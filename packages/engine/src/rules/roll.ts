@@ -11,7 +11,14 @@ export function produce(s: GameState, ctx: Ctx, total: number): void {
   s.board.hexes.forEach((hex, h) => {
     if (hex.number !== total || !hex.resource) return;
     if (s.robberHex === h) {
-      ctx.events.push({ type: 'ProductionBlocked', hex: h });
+      // §6.7 robber's toll: the robber's owner collects 1 of the tile's resource (paid like production, §5.3).
+      const toll = s.config.robberToll ? (s.robberOwner ?? null) : null;
+      if (toll !== null) owed[toll]![hex.resource] += 1;
+      ctx.events.push(
+        toll === null
+          ? { type: 'ProductionBlocked', hex: h }
+          : { type: 'ProductionBlocked', hex: h, tollTo: toll },
+      );
       return;
     }
     for (const v of topo.hexVertices[h]!) {

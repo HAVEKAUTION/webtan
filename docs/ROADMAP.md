@@ -180,7 +180,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Encyclopedia: the full rules in our own words with pictures of how roads, settlements and cities may be placed
 
 **Game variants (engine work, each behind a setting, tested like the base rules):**
-- [ ] Owner's house robber: whoever places the robber also collects that tile's resource on its rolls until someone moves it
+- [x] Owner's house robber: whoever places the robber also collects that tile's resource on its rolls until someone moves it
 - [ ] Split tiles: one tile, three resources, by which corner you build on (2 corners each)
 - [ ] 5-6 players (bigger island)
 - [ ] Expansion-style modes in our own words and art: sea exploration and ships, city improvements and knights, barbarians/traders, pirates/explorers, all mixable into a hybrid

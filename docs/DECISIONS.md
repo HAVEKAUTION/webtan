@@ -98,6 +98,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D82 | (2026-12-01) Watchable turns: every roll (anyone's) tumbles big in the middle of the table and lands with "X rolled N" (a 7 in red); a 7, Longest Road and Largest Army sweep across in a banner. Overlays only, no input blocking, newest replaces older; with the existing banner captions and piece drop-ins this covers opponents' turns | Owner: waiting should be watchable |
 
+| D83 | (2026-12-01) Owner's house robber as a setting, "Robber: collects a toll" (RULES §6.6/§6.7): whoever last moved the robber gets 1 of its tile's resource each time it rolls, owed and paid with production so the shortage rule applies; nobody owns it at the start. Chosen as 1 card per roll (not per building) so it stays a bonus, not a swing. Bots do not yet aim for toll tiles | Owner house rule |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

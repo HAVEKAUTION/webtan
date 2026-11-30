@@ -54,6 +54,7 @@ export function normaliseConfig(config: Partial<GameConfig>): GameConfig {
   if (!Number.isInteger(c.discardLimit) || c.discardLimit < 1) throw new Error('discardLimit must be ≥ 1');
   if (c.robberSteal !== 'choose' && c.robberSteal !== 'random')
     throw new Error("robberSteal must be 'choose' or 'random'");
+  if (typeof c.robberToll !== 'boolean') throw new Error('robberToll must be true or false');
   return c;
 }
 
@@ -101,6 +102,7 @@ export function createGame(config: Partial<GameConfig>, map: ResolvedMapDef, see
     board,
     turnOrder,
     robberHex,
+    robberOwner: null,
     vertices: Array(board.topology.vertexCount).fill(null),
     edges: Array(board.topology.edgeCount).fill(null),
     players: ids.map(newPlayer),

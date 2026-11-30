@@ -211,6 +211,12 @@ export function explainHex(ctx: ExplainContext, h: number): Explanation {
   }
   if (view.robberHex === h)
     lines.push('The robber is here: this tile produces nothing until the robber moves away.');
+  if (view.robberHex === h && view.config.robberToll)
+    lines.push(
+      view.robberOwner === null
+        ? "House rule: whoever moves the robber next collects this tile's resource each time it rolls."
+        : `House rule: ${ctx.names(view.robberOwner)} collects a toll from this tile each time it rolls.`,
+    );
   const owners = new Map<number, string[]>();
   for (const v of view.board.topology.hexVertices[h] ?? []) {
     const b = view.vertices[v];

@@ -29,6 +29,8 @@ export interface GameConfig {
   numberPlacement: NumberPlacement;
   /** Variant (owner request): 'random' = the engine picks the robbery victim at random. */
   robberSteal: 'choose' | 'random';
+  /** House-rule variant (owner, RULES §6.7): whoever last moved the robber collects its tile's resource. */
+  robberToll: boolean;
 }
 
 export const DEFAULT_CONFIG: GameConfig = {
@@ -40,6 +42,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   dice: 'random',
   numberPlacement: 'randomConstrained',
   robberSteal: 'choose',
+  robberToll: false,
 };
 
 export interface HexState {
@@ -119,6 +122,8 @@ export interface GameState {
   /** Turn order: player ids by seat. turnOrder[0] starts (RULES §3.1). */
   turnOrder: PlayerId[];
   robberHex: HexId | null;
+  /** Who last moved the robber (null until someone does); used by the robber's toll (§6.7). */
+  robberOwner?: PlayerId | null;
   vertices: (Building | null)[];
   edges: (PlayerId | null)[];
   players: PlayerState[];

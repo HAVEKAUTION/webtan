@@ -94,6 +94,8 @@ export function checkInvariants(s: GameState): string[] {
   // Robber.
   if (s.robberHex !== null && (s.robberHex < 0 || s.robberHex >= s.board.hexes.length))
     out.push('robber off the board');
+  const ro = s.robberOwner ?? null;
+  if (ro !== null && (ro < 0 || ro >= s.players.length)) out.push('robber owned by nobody at the table');
 
   // Awards and cached lengths.
   for (const p of s.players) {

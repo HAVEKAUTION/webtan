@@ -122,6 +122,15 @@ While on a hex, the robber prevents that hex from producing.
 ### 6.5 Knight
 Playing a Knight performs §6.2 and §6.3 (no discard step).
 
+### 6.6 Robber's owner
+The player who last moved the robber (by a 7 or a Knight) is its owner. Nobody owns it at the start.
+
+### 6.7 Variant: the robber's toll (owner's house rule, off by default)
+When enabled (`robberToll`), each time the robber's hex rolls, the hex still produces nothing for the buildings
+on it, but the robber's owner receives 1 of that hex's resource from the bank. The toll is owed and paid together
+with that roll's production, so the bank-shortage rule (§5.3) applies to it too. It lasts until someone moves the
+robber, which makes them the owner. The desert pays nothing.
+
 ## 7. Trading (only by the active player, only in Main phase)
 
 ### 7.1 Bank trade

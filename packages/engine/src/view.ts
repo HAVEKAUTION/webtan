@@ -28,6 +28,8 @@ export interface PlayerView {
   board: Board;
   turnOrder: PlayerId[];
   robberHex: HexId | null;
+  /** Who last moved the robber (the toll variant pays them). */
+  robberOwner: PlayerId | null;
   vertices: (Building | null)[];
   edges: (PlayerId | null)[];
   players: PublicPlayer[];
@@ -53,6 +55,7 @@ export function viewFor(s: GameState, viewer: Viewer, opts: { revealHands?: bool
     board: s.board,
     turnOrder: s.turnOrder.slice(),
     robberHex: s.robberHex,
+    robberOwner: s.robberOwner ?? null,
     vertices: s.vertices.slice(),
     edges: s.edges.slice(),
     players: s.players.map((p) => {

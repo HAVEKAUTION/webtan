@@ -92,6 +92,7 @@ export function NewLocalGame({
   const [botLevel, setBotLevel] = useState<BotLevel>('normal');
   const [turnSeconds, setTurnSeconds] = useState(0);
   const [vp, setVp] = useState(10);
+  const [robberToll, setRobberToll] = useState(false);
   const [delay, setDelay] = useState(700);
   const [err, setErr] = useState('');
 
@@ -102,6 +103,7 @@ export function NewLocalGame({
         ...DEFAULT_CONFIG,
         playerCount: count,
         victoryPoints: vp,
+        robberToll,
         numberPlacement: mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : mapKind,
       };
       const seats: SeatInfo[] = Array.from({ length: count }, (_, i) => ({
@@ -181,6 +183,16 @@ export function NewLocalGame({
         <label>
           Points to win{' '}
           <input type="number" min={3} max={20} value={vp} onChange={(e) => setVp(Number(e.target.value))} />
+        </label>
+        <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
+          Robber{' '}
+          <select
+            value={robberToll ? 'toll' : 'block'}
+            onChange={(e) => setRobberToll(e.target.value === 'toll')}
+          >
+            <option value="block">Blocks its tile (standard)</option>
+            <option value="toll">Collects a toll (house rule)</option>
+          </select>
         </label>
         <label>
           Turn timer{' '}
@@ -320,6 +332,18 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                 value={o.victoryPoints}
                 onChange={(e) => session.setOptions({ victoryPoints: Number(e.target.value) })}
               />
+            </label>
+            <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
+              Robber{' '}
+              <select
+                value={o.robberToll ? 'toll' : 'block'}
+                onChange={(e) =>
+                  ((t: boolean) => session.setOptions({ robberToll: t }))(e.target.value === 'toll')
+                }
+              >
+                <option value="block">Blocks its tile (standard)</option>
+                <option value="toll">Collects a toll (house rule)</option>
+              </select>
             </label>
             <label>
               Turn timer{' '}

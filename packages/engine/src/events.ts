@@ -13,7 +13,8 @@ export type GameEvent =
   | { type: 'DiceRolled'; player: PlayerId; dice: [number, number]; total: number }
   | { type: 'ResourcesProduced'; player: PlayerId; resources: ResourceCounts }
   | { type: 'ProductionShortage'; resource: Resource; owed: number; paid: number }
-  | { type: 'ProductionBlocked'; hex: HexId }
+  /** `tollTo`: the robber's toll variant (§6.7) pays this player the tile's resource instead. */
+  | { type: 'ProductionBlocked'; hex: HexId; tollTo?: PlayerId }
   | { type: 'DiscardRequired'; pending: Partial<Record<PlayerId, number>> }
   | { type: 'Discarded'; player: PlayerId; resources: ResourceCounts }
   | { type: 'RobberMoved'; player: PlayerId; hex: HexId }

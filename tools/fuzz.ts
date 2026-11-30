@@ -73,7 +73,7 @@ for (let i = 0; i < games && failures < maxFailures; i++) {
     seed,
     mapKind,
     biome,
-    config: { playerCount, robberSteal: i % 7 === 6 ? 'random' : 'choose' },
+    config: { playerCount, robberSteal: i % 7 === 6 ? 'random' : 'choose', robberToll: i % 3 === 1 },
     bots: mix.bots,
     maxTurns: 1500,
     check: (s) => {

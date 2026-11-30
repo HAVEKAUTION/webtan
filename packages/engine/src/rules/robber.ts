@@ -84,6 +84,7 @@ export const randomRobber: Handler<'randomRobber'> = (s, a, ctx) => {
 
 function placeRobber(s: GameState, ctx: Ctx, thief: PlayerId, hex: number, randomVictim: boolean): void {
   s.robberHex = hex;
+  s.robberOwner = thief;
   ctx.events.push({ type: 'RobberMoved', player: thief, hex });
   const candidates = stealCandidates(s, thief, hex);
   const a = { player: thief };

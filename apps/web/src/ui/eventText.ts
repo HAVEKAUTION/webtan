@@ -31,7 +31,9 @@ export function eventText(e: GameEvent, name: (p: number) => string): string | n
     case 'ProductionShortage':
       return `The bank is out of ${RESOURCE_NAME[e.resource]} {${e.resource}}: ${e.paid ? `only ${e.paid} paid` : 'nobody gets any'}`;
     case 'ProductionBlocked':
-      return 'The robber blocks a tile';
+      return e.tollTo === undefined
+        ? 'The robber blocks a tile'
+        : `The robber blocks a tile; ${name(e.tollTo)} collects its toll`;
     case 'DiscardRequired':
       return 'A 7! Everyone with more than 7 cards discards half';
     case 'Discarded':
