@@ -36,6 +36,12 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 | D30 | (2026-11-30) When several players may act (discards, trade replies), the runner asks discarders first, then trade recipients, then the active player | Deterministic order for logs; the engine itself accepts discards in any order (§6.1) |
 | D31 | (2026-11-30) Fuzz safety nets: 1,500 turns per game and 400 actions per turn; hitting either is a failure | Catches stalls and bot loops; real games are ~80–230 turns |
 | D32 | (2026-11-30) `randomBot` makes its bank trades goal-directed 75% of the time | Fuzz found a purely random game that couldn't finish in 1,500 turns (bug-reports/fuzz-fuzz-1836.json) |
+| D33 | (2026-11-30, owner) Randomness: dice/steals/shuffles stay on the seeded sfc32 RNG; the *seed* for each new game comes from the OS secure random source (crypto.getRandomValues). Online, the server commits to a secret seed before the game and reveals it after | sfc32 passes standard statistical tests and is unbiased (rejection sampling, tested). Mixing several generators adds no fairness. The secure seed makes games unpredictable; the seeded stream keeps exact replays for bug reports. Commit-reveal stops anyone, including the host, rigging rolls |
+| D34 | (2026-11-30, owner) Robber victim can be random (variant switch, owner asked); the log names who was robbed either way | More personable; avoids targeted feuds |
+| D35 | (2026-11-30, owner) Waiting turns should be watchable: activity toasts in M3, on-board animation of opponents' rolls/trades/builds in M4 | Owner finds waiting dull in other clients |
+| D36 | (2026-11-30, owner) Look: warm, traditional tabletop feel; movable 3D camera. Functionality first, visuals after | Owner preference |
+| D37 | (2026-11-30, owner) Platform: browser / itch.io first; Discord Activity later (the same web client, so it stays possible) | Discord adds auth/SDK work best done after online play exists |
+| D38 | (2026-11-30, owner) Online priority: private rooms with friends and partners, not just vs bots | Owner priority |
 
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?

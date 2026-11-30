@@ -48,6 +48,11 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
       player trade (hot-seat), event log
 - [ ] New-game screen (seats human/bot, map type, seed)
 - [ ] Bots take turns with a short readable delay (setting)
+- [ ] Game seed drawn from the OS secure random source (`crypto.getRandomValues`) when not typed in (owner 2026-11-30)
+- [ ] Variant: robber steals from a **random** eligible player instead of the thief choosing (config switch); log says "Red robbed Blue" / "Red robbed randomly: Blue" (owner 2026-11-30)
+- [ ] Activity feed: short toasts for what others just did (rolled 8, traded 4 Wool to the bank, built a road, robbed Blue), plus the full event log (owner 2026-11-30)
+- [ ] Building-costs card, tucked in a corner, opens on click/hover (owner 2026-11-30)
+- [ ] Dice stats panel: this game's roll histogram next to the expected odds (owner 2026-11-30)
 - [ ] Copy/download debug log; crash overlay; import log → replay viewer (step forward/back)
 - [ ] Playwright smoke test: start game with 4 bots, it finishes
 
@@ -58,6 +63,8 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [ ] Tiles + procedural props per terrain, number tokens, ocean, ports
 - [ ] Pieces with drop-in animation; robber
 - [ ] Picking layers (vertex/edge/hex), hover + legal highlights
+- [ ] Orbit/tilt/zoom camera you can move around the board (owner wants this; still limited so the board stays readable)
+- [ ] Visible opponent turns: their dice tumble, bank trades and builds animate on the board, so waiting is watchable (owner 2026-11-30)
 - [ ] Animation queue driven by events (dice, production pulses, cards to hand), skippable, speed setting
 - [ ] Graphics quality setting; render-on-demand
 - [ ] 2D view remains available via `D`
@@ -71,9 +78,13 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [ ] Hidden-hands pass-device curtain
 - [ ] Game-over screen with stats, rematch
 - [ ] Colour-blind palette, keyboard shortcuts, settings persistence
+- [ ] Help book: rules in our own words, costs, odds, glossary (owner 2026-11-30)
+- [ ] Visual direction: warm and traditional (tabletop), never harsh/brutalist (owner 2026-11-30)
 
 ## M6 — Stretch (local)
 - [ ] Map editor (paint terrains/numbers/ports, export JSON)
+- [ ] Map/seed generator (`pnpm maps` + in-app custom-game screen): choose tile counts per terrain, board size/shape, number rules, port count; batch-generate boards (owner 2026-11-30). The engine already accepts any custom map JSON.
+- [ ] Extra visual themes for boards and pieces (later: possibly unlocked by optional donations, never pay-to-win)
 - [ ] Sound effects
 - [ ] Balanced dice + friendly robber variants
 - [ ] Better bot ("Normal" difficulty)
@@ -82,3 +93,9 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [ ] `apps/server`: rooms, server-authoritative log, WebSocket protocol, reconnect by sequence number
 - [ ] Optimistic UI for deterministic actions
 - [ ] Hosting + static client (itch.io or similar for the client)
+- [ ] **Private rooms with friends** (top online priority for the owner): invite link/code, mix of humans and bots
+- [ ] Chat + quick emotes in online games
+- [ ] Server-side dice: commit-reveal seed so no client (or the host) can rig rolls
+- [ ] Anti-collusion basics for public games (later; private rooms are trusted)
+- [ ] Discord Activity version (the browser client inside Discord) — investigate once online play works
+- [ ] Opt-in, anonymous game-log collection to train more human-like bots (not stronger ones) — only with clear consent
