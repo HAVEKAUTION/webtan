@@ -5,13 +5,16 @@ docs/STRATEGY.md and docs/DISCORD.md.
 
 ## Overnight 2026-12-01 (latest; read this first)
 
-Done overnight (D86–D103), all committed; `pnpm check` (272 tests), `pnpm e2e` (6), `pnpm fuzz` (2,000 games),
+Done overnight (D86–D105), all committed; `pnpm check` (276 tests), `pnpm e2e` (6), `pnpm fuzz` (2,000 games),
 `pnpm lan-smoke` and `pnpm cheat-smoke` (19/19) green:
 - Online tables with join codes (D86), security pass (secret reconnect tokens, hidden seed, message validation, per-address
   limits, reconnect race fix: D87, D95, D98), provably fair dice (D96).
 - Rule book (D88), friendly robber (D89), XP/levels/achievements/recent games (D90), Hard bots (D91), colour-blind palette
   (D92), pass-and-play curtain (D93), beginner tips (D94).
-- 5–6 players on a large island (D97), duel preset for 2 players (D103).
+- 5–6 players on a large island (D97), duel preset for 2 players (D103), island size setting (D104), harbour rates on
+  your cards (D105). Docs (README, TESTING, SETUP, ARCHITECTURE, UX, roadmap header) brought up to date.
+- Watch: one `pnpm e2e` run had a single failure that 21 repeat runs could not reproduce (timing flake in one of the
+  six tests). If it recurs, run with `--repeat-each=5` and read test-results/ for which one.
 - Turn timer time bank (D101) and idle stand-in with "I'm back" (D102).
 - Upgrade-pack audit items: damaged saves set aside with a message (D99), reduce-motion calms the 3D board (D99), keyboard and
   screen-reader placement on the flat board, focus ring, contrast fixes (D100), clean console (favicon, Three deprecations).
