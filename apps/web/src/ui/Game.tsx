@@ -17,6 +17,10 @@ import {
   type PlayerView,
 } from '@webtan/engine';
 import { HelpBook } from './HelpBook';
+import { levelOf } from '../progress/progress';
+import { recordGame } from '../progress/store';
+import { loadProfile } from '../profile';
+import type { SeatInfo } from '../session/types';
 import { ReplaySession } from '../session/replay';
 import { LocalSession } from '../session/local';
 import { replay } from '@webtan/engine';
@@ -605,6 +609,11 @@ export function Game({
                   ))}
               </ul>
               <GameStory session={session} names={names} />
+              <ProgressGain
+                session={session}
+                me={youAre(session, snap.mySeat, seats)}
+                names={seats.map((x) => x.name)}
+              />
               <DiceStats rolls={view.stats.rolls} rollsBy={view.stats.rollsBy} names={names} />
               <div className="pick-row">
                 {session instanceof LocalSession && onRematch && (
@@ -982,4 +991,62 @@ function writePref(key: string, value: string) {
   } catch {
     // not remembered, still applied
   }
+}
+
+/**
+ * Which seat is "you" for XP and achievements: your online seat; locally the only human seat, or (pass-and-play)
+ * the human seat with your profile name. Otherwise nobody: spectators and all-bot games earn nothing.
+ */
+function youAre(session: Session, mySeat: number | null, seats: SeatInfo[]): number | null {
+  if (session.mode === 'net') return mySeat;
+  const humans = seats.map((s, i) => (s.kind === 'human' ? i : -1)).filter((i) => i >= 0);
+  if (humans.length === 1) return humans[0]!;
+  const mine = loadProfile().name.trim();
+  const named = humans.filter((i) => mine && seats[i]!.name.trim() === mine);
+  return named.length === 1 ? named[0]! : null;
+}
+
+/** XP, shells and any achievements this game earned you (counted once, even if the win screen reopens). */
+function ProgressGain({ session, me, names }: { session: Session; me: number | null; names: string[] }) {
+  const [gain, setGain] = useState<ReturnType<typeof recordGame>>(null);
+  useEffect(() => {
+    if (me === null) return;
+    let live = true;
+    session
+      .getLog()
+      .then((log) => {
+        const r = recordGame(log, me, names);
+        if (live && r) setGain(r);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+    // the game is over: seat and names are fixed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, me]);
+  if (!gain) return null;
+  const { result, progress } = gain;
+  const lv = levelOf(progress.xp);
+  const before = levelOf(progress.xp - result.xp).level;
+  return (
+    <div className="gain">
+      <div className="gain-row">
+        <b>+{result.xp} XP</b>
+        {result.shells > 0 && <b>+{result.shells} shells</b>}
+        <span>
+          Level {lv.level}
+          {lv.level > before && ' (level up!)'}
+        </span>
+      </div>
+      <div className="xp-bar" title={`${lv.into} / ${lv.need} XP to the next level`}>
+        <i style={{ width: `${(100 * lv.into) / lv.need}%` }} />
+      </div>
+      {result.unlocked.map((a) => (
+        <div key={a.id} className="gain-ach">
+          <StarIcon size={20} /> Achievement: <b>{a.title}</b> <small>{a.how}</small>
+        </div>
+      ))}
+    </div>
+  );
 }

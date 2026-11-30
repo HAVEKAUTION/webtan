@@ -3,6 +3,7 @@
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
 import { HelpBook } from './HelpBook';
+import { ProgressView } from './ProgressView';
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { PLAYER_COLOR_NAMES } from '@webtan/protocol';
@@ -120,7 +121,9 @@ export function MainMenu({
             <OnlinePanel profile={profile} onNet={onNet} onProfile={() => setPanel('profile')} />
           )}
           {panel === 'settings' && <SettingsPanel />}
-          {panel === 'profile' && <ProfilePanel profile={profile} onChange={editProfile} />}
+          {panel === 'profile' && (
+            <ProfilePanel profile={profile} onChange={editProfile} onWatch={onTheatre} />
+          )}
         </section>
       )}
 
@@ -247,7 +250,15 @@ function SettingsPanel() {
   );
 }
 
-function ProfilePanel({ profile, onChange }: { profile: Profile; onChange: (p: Profile) => void }) {
+function ProfilePanel({
+  profile,
+  onChange,
+  onWatch,
+}: {
+  profile: Profile;
+  onChange: (p: Profile) => void;
+  onWatch: (s: ReplaySession) => void;
+}) {
   return (
     <>
       <h3>Your profile</h3>
@@ -264,7 +275,7 @@ function ProfilePanel({ profile, onChange }: { profile: Profile; onChange: (p: P
         <span>Favourite colour ({PLAYER_COLOR_NAMES[profile.color] ?? ''})</span>
         <ColorPicker value={profile.color} taken={[]} onPick={(color) => onChange({ ...profile, color })} />
       </div>
-      <p className="hint">Stats, achievements and your recent games arrive with online accounts.</p>
+      <ProgressView onWatch={onWatch} />
     </>
   );
 }

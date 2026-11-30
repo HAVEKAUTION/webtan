@@ -111,6 +111,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D89 | (2026-12-01) Friendly robber (RULES §6.8), shown as "Protect beginners": the robber can't go on a tile touching an opponent with 2 or fewer public points; your own buildings never block you; if every tile would be blocked the protection lifts for that move (no dead end). Public points only, so a hidden Victory Point card never leaks through what's allowed | Roadmap variant; common online house rule |
 
+| D90 | (2026-12-01) Progress on this device: XP and levels (each level needs 100 XP more than the last), "shells" as the cosmetic-only currency (nothing to buy yet), lifetime stats, 12 achievements, and the last 5 finished games kept for the Theatre. All worked out from the game log at the win screen for the seat that is you (your online seat; locally the only human, or the human with your profile name), and counted once per game. XP by place 100/50/20/10 plus 5 per point; shells 30/10/0/0; each new achievement +50 XP +10 shells. Stored locally (progress and replays under separate keys); moves to accounts when we have them. No rating yet: it needs server-side results to be trustworthy | Owner wishlist |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

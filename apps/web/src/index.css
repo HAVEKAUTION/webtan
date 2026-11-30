@@ -357,6 +357,8 @@ code {
   flex-direction: column;
   gap: 0.7rem;
   animation: panel-in 0.28s ease-out;
+  max-height: 88vh;
+  overflow-y: auto;
 }
 .home-panel h3 {
   margin: 0;
@@ -473,4 +475,71 @@ code {
 .table-code small {
   grid-column: 1 / -1;
   opacity: 0.75;
+}
+.progress-view h4 {
+  margin: 1rem 0 0.4rem;
+}
+.pv-level {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+.pv-level > div {
+  flex: 1;
+}
+.pv-badge {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: #3a2a1c;
+  background: linear-gradient(160deg, #f0cf6a, #c98f2e);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.pv-stats {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 1rem;
+  margin: 0;
+}
+.pv-stats dd {
+  margin: 0;
+  font-weight: bold;
+  text-align: right;
+}
+.pv-ach,
+.pv-recent {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.pv-ach li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.pv-ach li.got {
+  opacity: 1;
+  filter: none;
+}
+.pv-ach span,
+.pv-recent span {
+  display: flex;
+  flex-direction: column;
+}
+.pv-ach small,
+.pv-recent small {
+  opacity: 0.75;
+}
+.pv-recent li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
 }

@@ -173,10 +173,10 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Build feedback: clicking a spot you can't build on says why ("too close to another settlement", "needs one of your roads"...)
 
 **Profiles and progression (needs accounts, after O1):**
-- [ ] Profile with customisation (name, colour, avatar/banner, cosmetic island extras); stats; last 3-5 games playable in the Theatre
+- [ ] Profile with customisation (name, colour, avatar/banner, cosmetic island extras); stats; last 3-5 games playable in the Theatre (done: name, colour, level, stats, achievements, last 5 games; still to do: avatar/banner, cosmetics to spend shells on)
 - [ ] Player cards shown while loading into an online match (name, level, stats)
-- [ ] Achievements (inspiration: Game Center / board-game apps): first win, Longest Road, Largest Army, win without trading, 3 cities, win on every biome, robbed 10 times, comeback win...
-- [ ] XP + a cosmetic-only currency from wins and achievements: 1st most XP + currency, 2nd some, 3rd only rating change + a little XP. Never buys gameplay (D70)
+- [x] Achievements (inspiration: Game Center / board-game apps): first win, Longest Road, Largest Army, win without trading, 3 cities, win on every biome, robbed 10 times, comeback win...
+- [x] XP + a cosmetic-only currency from wins and achievements: 1st most XP + currency, 2nd some, 3rd only rating change + a little XP. Never buys gameplay (D70)
 - [x] Encyclopedia: the full rules in our own words with pictures of how roads, settlements and cities may be placed
 
 **Game variants (engine work, each behind a setting, tested like the base rules):**

@@ -1939,3 +1939,40 @@ button.mini {
     flex-direction: column;
   }
 }
+
+/* XP and achievements on the win screen */
+.gain {
+  margin: 0.6rem 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(233, 196, 106, 0.18);
+}
+.gain-row {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.xp-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(58, 42, 28, 0.2);
+  margin-top: 0.4rem;
+  overflow: hidden;
+}
+.xp-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #d9a441, #f0cf6a);
+  transition: width 0.8s ease;
+}
+.gain-ach {
+  margin-top: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.gain-ach small {
+  opacity: 0.75;
+}
