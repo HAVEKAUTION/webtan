@@ -1,0 +1,338 @@
+/** Dialogs and side panels used during a game. They only collect choices; the engine decides legality. */
+import { useState } from 'react';
+import {
+  RESOURCES,
+  emptyCounts,
+  totalCards,
+  type Action,
+  type LegalSummary,
+  type PlayerView,
+  type Resource,
+  type ResourceCounts,
+} from '@webtan/engine';
+import { BankIcon, CheckIcon, CrossIcon, ResourceIcon, TradeIcon } from './icons';
+import { RichText } from './RichText';
+import { cardsText } from './eventText';
+import { RESOURCE_NAME, playerColor } from './theme';
+
+function Counter({
+  counts,
+  setCounts,
+  max,
+}: {
+  counts: ResourceCounts;
+  setCounts: (c: ResourceCounts) => void;
+  max?: Partial<ResourceCounts>;
+}) {
+  return (
+    <div className="counter">
+      {RESOURCES.map((r) => {
+        const full = max !== undefined && counts[r] >= (max[r] ?? 0);
+        return (
+          <div key={r} className="ctr">
+            <button
+              className="ctr-card"
+              disabled={full}
+              onClick={() => setCounts({ ...counts, [r]: counts[r] + 1 })}
+              title={`Add ${RESOURCE_NAME[r]}`}
+            >
+              <ResourceIcon resource={r} size={34} />
+              {max && <small>{max[r] ?? 0}</small>}
+            </button>
+            <div className="ctr-row">
+              <button
+                className="mini"
+                disabled={counts[r] === 0}
+                onClick={() => setCounts({ ...counts, [r]: counts[r] - 1 })}
+              >
+                −
+              </button>
+              <b>{counts[r]}</b>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function DiscardDialog({
+  hand,
+  count,
+  name,
+  onDone,
+}: {
+  hand: ResourceCounts;
+  count: number;
+  name: string;
+  onDone: (c: ResourceCounts) => void;
+}) {
+  const [sel, setSel] = useState(emptyCounts());
+  const n = totalCards(sel);
+  return (
+    <div className="overlay">
+      <div className="dialog">
+        <h3>
+          {name}: discard {count} cards
+        </h3>
+        <p className="hint">The robber came out. Pick which cards to give back to the bank.</p>
+        <Counter counts={sel} setCounts={setSel} max={hand} />
+        <button className="primary" disabled={n !== count} onClick={() => onDone(sel)}>
+          Discard {n} of {count}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function BankDialog({
+  legal,
+  hand,
+  bank,
+  onTrade,
+  onClose,
+}: {
+  legal: LegalSummary;
+  hand: ResourceCounts;
+  bank: ResourceCounts;
+  onTrade: (give: Resource, get: Resource) => void;
+  onClose: () => void;
+}) {
+  const [give, setGive] = useState<Resource | null>(null);
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+        <h3 className="with-icon">
+          <BankIcon size={28} /> Trade with the bank
+        </h3>
+        <p className="hint">Your rates include any harbours you have built on.</p>
+        <div className="label">You give</div>
+        <div className="pick-row">
+          {RESOURCES.map((r) => (
+            <button
+              key={r}
+              className={`res-pick ${give === r ? 'on' : ''}`}
+              disabled={hand[r] < legal.tradeRates[r]}
+              onClick={() => setGive(r)}
+              title={`${legal.tradeRates[r]} ${RESOURCE_NAME[r]}`}
+            >
+              <ResourceIcon resource={r} size={30} />
+              <span>{legal.tradeRates[r]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="label">You get 1</div>
+        <div className="pick-row">
+          {RESOURCES.map((r) => (
+            <button
+              key={r}
+              className="res-pick"
+              disabled={!give || give === r || bank[r] === 0}
+              onClick={() => {
+                if (!give) return;
+                onTrade(give, r);
+                setGive(null);
+              }}
+              title={RESOURCE_NAME[r]}
+            >
+              <ResourceIcon resource={r} size={30} />
+            </button>
+          ))}
+        </div>
+        <button onClick={onClose}>Done</button>
+      </div>
+    </div>
+  );
+}
+
+export function TradeDialog({
+  view,
+  seat,
+  hand,
+  names,
+  onPropose,
+  onClose,
+}: {
+  view: PlayerView;
+  seat: number;
+  hand: ResourceCounts;
+  names: (p: number) => string;
+  onPropose: (give: ResourceCounts, get: ResourceCounts, to: number[]) => void;
+  onClose: () => void;
+}) {
+  const others = view.turnOrder.filter((p) => p !== seat);
+  const [give, setGive] = useState(emptyCounts());
+  const [get, setGet] = useState(emptyCounts());
+  const [to, setTo] = useState<number[]>(others);
+  const ok =
+    totalCards(give) > 0 &&
+    totalCards(get) > 0 &&
+    to.length > 0 &&
+    RESOURCES.every((r) => !(give[r] && get[r]));
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+        <h3 className="with-icon">
+          <TradeIcon size={28} /> Offer a trade
+        </h3>
+        <div className="label">You give</div>
+        <Counter counts={give} setCounts={setGive} max={hand} />
+        <div className="label">You want</div>
+        <Counter counts={get} setCounts={setGet} />
+        <div className="label">Offer to</div>
+        <div className="pick-row">
+          {others.map((p) => (
+            <label key={p} className="who" style={{ borderColor: playerColor(p) }}>
+              <input
+                type="checkbox"
+                checked={to.includes(p)}
+                onChange={(e) => setTo(e.target.checked ? [...to, p] : to.filter((x) => x !== p))}
+              />
+              {names(p)}
+            </label>
+          ))}
+        </div>
+        <div className="pick-row">
+          <button className="primary" disabled={!ok} onClick={() => onPropose(give, get, to)}>
+            Send offer
+          </button>
+          <button onClick={onClose}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Trade offer card on the right side of the screen (reference layout). */
+export function OfferPanel({
+  view,
+  legal,
+  seat,
+  names,
+  act,
+}: {
+  view: PlayerView;
+  legal: LegalSummary;
+  seat: number;
+  names: (p: number) => string;
+  act: (a: Action) => void;
+}) {
+  const o = view.tradeOffer!;
+  const mine = o.from === seat;
+  if (!mine && !o.to.includes(seat)) return null;
+  // From the reader's side: what *you* would receive / pay.
+  const youGet = mine ? o.get : o.give;
+  const youPay = mine ? o.give : o.get;
+  return (
+    <div className="offer" style={{ ['--pc' as string]: playerColor(o.from) }}>
+      <div className="offer-title">{mine ? 'Your offer' : `Offer from ${names(o.from)}`}</div>
+      <div className="offer-line plus">
+        <span>+</span>
+        <RichText text={cardsText(youGet)} size={28} />
+      </div>
+      <div className="offer-line minus">
+        <span>−</span>
+        <RichText text={cardsText(youPay)} size={28} />
+      </div>
+      {legal.canRespondToTrade && (
+        <div className="offer-buttons">
+          <button
+            className="icon-btn"
+            title="Decline"
+            onClick={() => act({ type: 'respondTrade', player: seat, accept: false })}
+          >
+            <CrossIcon size={30} />
+          </button>
+          <button
+            className="icon-btn"
+            title="Accept"
+            onClick={() => act({ type: 'respondTrade', player: seat, accept: true })}
+          >
+            <CheckIcon size={30} />
+          </button>
+        </div>
+      )}
+      {mine && (
+        <div className="offer-replies">
+          {o.to.map((p) => (
+            <div key={p} className="reply" style={{ borderColor: playerColor(p) }}>
+              <span>{names(p)}</span>
+              <span className={`reply-state ${o.responses[p] ?? 'pending'}`}>
+                {o.responses[p] === 'accepted'
+                  ? 'accepts'
+                  : o.responses[p] === 'declined'
+                    ? 'declines'
+                    : 'thinking…'}
+              </span>
+              {legal.canConfirmTradeWith.includes(p) && (
+                <button
+                  className="primary mini"
+                  onClick={() => act({ type: 'confirmTrade', player: seat, with: p })}
+                >
+                  Trade
+                </button>
+              )}
+            </div>
+          ))}
+          {legal.canCancelTrade && (
+            <button className="mini" onClick={() => act({ type: 'cancelTrade', player: seat })}>
+              Withdraw offer
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function PickDialog({
+  title,
+  picks,
+  bank,
+  onDone,
+  onClose,
+}: {
+  title: string;
+  picks: number;
+  bank?: ResourceCounts;
+  onDone: (rs: Resource[]) => void;
+  onClose: () => void;
+}) {
+  const [sel, setSel] = useState<Resource[]>([]);
+  const left = (r: Resource) => (bank ? bank[r] - sel.filter((x) => x === r).length : Infinity);
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+        <h3>{title}</h3>
+        <div className="pick-row">
+          {RESOURCES.map((r) => (
+            <button
+              key={r}
+              className="res-pick"
+              disabled={sel.length >= picks || left(r) <= 0}
+              onClick={() => setSel([...sel, r])}
+              title={RESOURCE_NAME[r]}
+            >
+              <ResourceIcon resource={r} size={34} />
+            </button>
+          ))}
+        </div>
+        <div className="chosen">
+          Chosen:{' '}
+          {sel.length ? (
+            sel.map((r, i) => <ResourceIcon key={i} resource={r} size={26} />)
+          ) : (
+            <i>nothing yet</i>
+          )}
+        </div>
+        <div className="pick-row">
+          <button className="primary" disabled={sel.length !== picks} onClick={() => onDone(sel)}>
+            Play card
+          </button>
+          <button onClick={() => setSel([])}>Clear</button>
+          <button onClick={onClose}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  );
+}

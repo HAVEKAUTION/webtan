@@ -1,5 +1,5 @@
 /** Visual constants for the 2D board and HUD (ART_DIRECTION.md palette). No magic colours elsewhere. */
-import type { DevCard, PortType, Resource, Terrain } from '@webtan/engine';
+import type { DevCard, Resource, Terrain } from '@webtan/engine';
 
 export const THEME = {
   terrain: {
@@ -29,15 +29,6 @@ export const RESOURCE_NAME: Record<Resource, string> = {
   ore: 'Ore',
 };
 
-/** Temporary emoji icons; replaced by our own SVG icons in M5. */
-export const RESOURCE_ICON: Record<Resource, string> = {
-  lumber: '🌲',
-  brick: '🧱',
-  wool: '🐑',
-  grain: '🌾',
-  ore: '⛰️',
-};
-
 export const RESOURCE_COLOR: Record<Resource, string> = {
   lumber: THEME.terrain.forest,
   brick: THEME.terrain.hills,
@@ -62,8 +53,8 @@ export const DEV_HELP: Record<DevCard, string> = {
   victoryPoint: 'Worth 1 victory point (kept secret).',
 };
 
-export function portLabel(t: PortType): string {
-  return t === 'any' ? '3:1' : `2:1 ${RESOURCE_ICON[t]}`;
+export function playerInk(i: number): string {
+  return THEME.playerInk[i % THEME.playerInk.length]!;
 }
 
 export function playerColor(i: number): string {

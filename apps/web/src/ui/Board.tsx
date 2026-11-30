@@ -1,15 +1,19 @@
-/** 2D SVG board (the M3 view, kept later as the debug view). Reads only the PlayerView. */
-import { useMemo } from 'react';
-import { hexToPixel, pips, type Board as BoardData, type PlayerView } from '@webtan/engine';
-import { RESOURCE_ICON, THEME, playerColor, portLabel } from './theme';
+/** The board (SVG). Reads only the PlayerView; clickable spots come from the engine's LegalSummary. */
+import { memo, useMemo } from 'react';
+import { hexToPixel, pips, type Board as BoardData, type PlayerView, type PortType } from '@webtan/engine';
+import { ResourceIcon } from './icons';
+import { GROUND, TerrainArt } from './terrainArt';
+import { THEME, playerColor } from './theme';
 
-const R = 60;
+export const HEX_R = 60;
+const R = HEX_R;
+const INK = '#2a1d12';
 
 interface Geometry {
   hex: { x: number; y: number }[];
   vertex: { x: number; y: number }[];
   edge: { x1: number; y1: number; x2: number; y2: number; mx: number; my: number }[];
-  port: { x: number; y: number; label: string; v: { x: number; y: number }[] }[];
+  port: { x: number; y: number; type: PortType; v: { x: number; y: number }[] }[];
   box: { x: number; y: number; w: number; h: number };
 }
 
@@ -32,15 +36,15 @@ function geometry(board: BoardData): Geometry {
     const s = hexToPixel(sea, R);
     const m = edge[p.edge]!;
     return {
-      x: m.mx + (s.x - m.mx) * 0.55,
-      y: m.my + (s.y - m.my) * 0.55,
-      label: portLabel(p.type),
+      x: m.mx + (s.x - m.mx) * 0.62,
+      y: m.my + (s.y - m.my) * 0.62,
+      type: p.type,
       v: p.vertices.map((v) => vertex[v]!),
     };
   });
-  const xs = [...hex.map((h) => h.x), ...port.map((p) => p.x)];
-  const ys = [...hex.map((h) => h.y), ...port.map((p) => p.y)];
-  const pad = R * 1.5;
+  const xs = hex.map((h) => h.x);
+  const ys = hex.map((h) => h.y);
+  const pad = R * 2.15;
   const minX = Math.min(...xs) - pad;
   const minY = Math.min(...ys) - pad;
   return {
@@ -55,7 +59,7 @@ function geometry(board: BoardData): Geometry {
 function hexPoints(cx: number, cy: number, r: number): string {
   return Array.from({ length: 6 }, (_, i) => {
     const a = (Math.PI / 180) * (60 * i - 30);
-    return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
+    return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
   }).join(' ');
 }
 
@@ -63,8 +67,8 @@ export interface BoardTargets {
   vertices?: number[];
   edges?: number[];
   hexes?: number[];
-  /** Players whose buildings should be marked (steal choice). */
-  victims?: number[];
+  /** Buildings that can be robbed (vertex ids); clicking one picks its owner. */
+  victimVertices?: number[];
 }
 
 interface Props {
@@ -77,12 +81,253 @@ interface Props {
   onVictim?: (p: number) => void;
 }
 
+/** Static layers (sea, beach, tiles, tokens, ports): only re-rendered when the board itself changes. */
+const Island = memo(function Island({ board, g }: { board: BoardData; g: Geometry }) {
+  return (
+    <g>
+      <defs>
+        <radialGradient id="sea" cx="50%" cy="50%" r="65%">
+          <stop offset="0%" stopColor={THEME.oceanShallow} />
+          <stop offset="100%" stopColor={THEME.oceanDeep} />
+        </radialGradient>
+        {Object.entries(GROUND).map(([t, [base, light, dark]]) => (
+          <radialGradient key={t} id={`ground-${t}`} cx="45%" cy="40%" r="70%">
+            <stop offset="0%" stopColor={light} />
+            <stop offset="60%" stopColor={base} />
+            <stop offset="100%" stopColor={dark} />
+          </radialGradient>
+        ))}
+        <radialGradient id="token" cx="40%" cy="35%" r="70%">
+          <stop offset="0%" stopColor="#fffaf0" />
+          <stop offset="100%" stopColor="#e6d7b0" />
+        </radialGradient>
+        {g.hex.map((p, h) => (
+          <clipPath key={h} id={`hexclip-${h}`}>
+            <polygon points={hexPoints(p.x, p.y, R * 0.97)} />
+          </clipPath>
+        ))}
+      </defs>
+
+      {/* sea: deep water, a shallow band and a sand beach that follow the island's shape */}
+      {g.hex.map((p, h) => (
+        <circle
+          key={`deep${h}`}
+          cx={p.x}
+          cy={p.y}
+          r={R * 2.05}
+          fill={THEME.oceanDeep}
+          stroke="#163f4c"
+          strokeWidth={6}
+        />
+      ))}
+      {g.hex.map((p, h) => (
+        <circle key={`deep2${h}`} cx={p.x} cy={p.y} r={R * 2.02} fill={THEME.oceanDeep} />
+      ))}
+      {g.hex.map((p, h) => (
+        <circle key={`sh${h}`} cx={p.x} cy={p.y} r={R * 1.6} fill={THEME.oceanShallow} opacity={0.55} />
+      ))}
+      {g.hex.map((p, h) => (
+        <polygon
+          key={`sand${h}`}
+          points={hexPoints(p.x, p.y, R * 1.16)}
+          fill={THEME.sand}
+          stroke="#d9c58e"
+          strokeWidth={2}
+        />
+      ))}
+
+      {/* ports: a wooden pier to each of the two corners, and a badge */}
+      {g.port.map((p, i) => (
+        <g key={`port${i}`}>
+          {p.v.map((v, k) => {
+            const x = v.x + (p.x - v.x) * 0.25;
+            const y = v.y + (p.y - v.y) * 0.25;
+            return (
+              <g key={k}>
+                <line
+                  x1={x}
+                  y1={y}
+                  x2={p.x}
+                  y2={p.y}
+                  stroke="#5b3a20"
+                  strokeWidth={7}
+                  strokeLinecap="round"
+                />
+                <line
+                  x1={x}
+                  y1={y}
+                  x2={p.x}
+                  y2={p.y}
+                  stroke="#a77a4c"
+                  strokeWidth={4}
+                  strokeLinecap="round"
+                  strokeDasharray="5 3"
+                />
+              </g>
+            );
+          })}
+          <circle cx={p.x} cy={p.y} r={22} fill="#f8f1dc" stroke={INK} strokeWidth={2.2} />
+          <circle cx={p.x} cy={p.y} r={18.5} fill="none" stroke="#c4a56a" strokeWidth={1.4} />
+          {p.type === 'any' ? (
+            <text
+              x={p.x}
+              y={p.y + 6}
+              textAnchor="middle"
+              fontSize={16}
+              fontWeight={700}
+              fill={INK}
+              fontFamily="Georgia, serif"
+            >
+              3:1
+            </text>
+          ) : (
+            <>
+              <ResourceIcon resource={p.type} size={24} x={p.x - 12} y={p.y - 17} />
+              <text
+                x={p.x}
+                y={p.y + 15}
+                textAnchor="middle"
+                fontSize={10}
+                fontWeight={700}
+                fill={INK}
+                fontFamily="Georgia, serif"
+              >
+                2:1
+              </text>
+            </>
+          )}
+        </g>
+      ))}
+
+      {/* tiles */}
+      {board.hexes.map((hex, h) => {
+        const p = g.hex[h]!;
+        return (
+          <g key={`hex${h}`}>
+            <polygon points={hexPoints(p.x, p.y, R * 0.97)} fill={`url(#ground-${hex.terrain})`} />
+            <g clipPath={`url(#hexclip-${h})`}>
+              <g transform={`translate(${p.x} ${p.y})`}>
+                <TerrainArt terrain={hex.terrain} seed={h * 31 + 7} r={R} />
+              </g>
+            </g>
+            <polygon
+              points={hexPoints(p.x, p.y, R * 0.97)}
+              fill="none"
+              stroke="#00000040"
+              strokeWidth={2.5}
+            />
+            <polygon points={hexPoints(p.x, p.y, R * 0.9)} fill="none" stroke="#ffffff22" strokeWidth={2} />
+          </g>
+        );
+      })}
+
+      {/* number tokens */}
+      {board.hexes.map((hex, h) => {
+        if (hex.number === null) return null;
+        const p = g.hex[h]!;
+        const n = pips(hex.number);
+        const ink = n === 5 ? THEME.tokenRed : INK;
+        return (
+          <g key={`tok${h}`}>
+            <ellipse cx={p.x + 1.5} cy={p.y + 4} rx={19} ry={18} fill="#0005" />
+            <circle cx={p.x} cy={p.y} r={19} fill="url(#token)" stroke="#8a6a44" strokeWidth={1.6} />
+            <text
+              x={p.x}
+              y={p.y + 5}
+              textAnchor="middle"
+              fontSize={14 + n * 1.5}
+              fontWeight={700}
+              fill={ink}
+              fontFamily="Georgia, serif"
+            >
+              {hex.number}
+            </text>
+            {Array.from({ length: n }, (_, k) => (
+              <circle key={k} cx={p.x + (k - (n - 1) / 2) * 4} cy={p.y + 12.5} r={1.4} fill={ink} />
+            ))}
+          </g>
+        );
+      })}
+    </g>
+  );
+});
+
+function Settlement({ x, y, color }: { x: number; y: number; color: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cx={1} cy={11} rx={13} ry={4} fill="#0006" />
+      <path
+        d="M -10 10 V -2 L 0 -12 L 10 -2 V 10 Z"
+        fill={color}
+        stroke={INK}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <path d="M 0 -12 L 10 -2 V 10 H 2 V -4 Z" fill="#00000026" />
+      <path
+        d="M -12 0 L 0 -13 L 12 0"
+        fill="none"
+        stroke={INK}
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect x={-3} y={2} width={6} height={8} fill={INK} opacity={0.75} />
+    </g>
+  );
+}
+
+function City({ x, y, color }: { x: number; y: number; color: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cx={1} cy={13} rx={19} ry={5} fill="#0006" />
+      <path
+        d="M -16 12 V -6 L -7 -15 L 2 -6 V -1 H 16 V 12 Z"
+        fill={color}
+        stroke={INK}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <path d="M 2 -1 H 16 V 12 H 2 Z" fill="#00000026" />
+      <path
+        d="M -18 -4 L -7 -16 L 4 -4"
+        fill="none"
+        stroke={INK}
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect x={-10} y={3} width={6} height={9} fill={INK} opacity={0.75} />
+      <rect x={6} y={3} width={4} height={4} fill="#fff6c8" stroke={INK} strokeWidth={1} />
+    </g>
+  );
+}
+
+function Robber({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cx={2} cy={20} rx={13} ry={5} fill="#0007" />
+      <path
+        d="M -11 20 C -11 4 -7 -2 0 -2 C 7 -2 11 4 11 20 Z"
+        fill="#2b2b33"
+        stroke="#c9c3b5"
+        strokeWidth={1.6}
+      />
+      <circle cx={0} cy={-9} r={8} fill="#2b2b33" stroke="#c9c3b5" strokeWidth={1.6} />
+      <path
+        d="M -4 -12 C -2 -16 3 -15 4 -12"
+        fill="none"
+        stroke="#ffffff40"
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
 export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onVictim }: Props) {
   const g = useMemo(() => geometry(view.board), [view.board]);
-  const tv = new Set(targets.vertices ?? []);
-  const te = new Set(targets.edges ?? []);
-  const th = new Set(targets.hexes ?? []);
-  const victims = new Set(targets.victims ?? []);
+  const victims = new Set(targets.victimVertices ?? []);
   const lastRoll = view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null;
 
   return (
@@ -92,120 +337,44 @@ export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onV
       role="img"
       aria-label="Game board"
     >
-      <defs>
-        <radialGradient id="sea" cx="50%" cy="50%" r="60%">
-          <stop offset="0%" stopColor={THEME.oceanShallow} />
-          <stop offset="100%" stopColor={THEME.oceanDeep} />
-        </radialGradient>
-      </defs>
-      <rect x={g.box.x} y={g.box.y} width={g.box.w} height={g.box.h} fill="url(#sea)" rx={24} />
+      <Island board={view.board} g={g} />
 
-      {/* sand rim */}
-      {g.hex.map((p, h) => (
-        <polygon key={`sand${h}`} points={hexPoints(p.x, p.y, R * 1.12)} fill={THEME.sand} />
-      ))}
-
-      {/* ports */}
-      {g.port.map((p, i) => (
-        <g key={`port${i}`} className="port">
-          {p.v.map((v, k) => (
-            <line
-              key={k}
-              x1={p.x}
-              y1={p.y}
-              x2={v.x}
-              y2={v.y}
-              stroke="#8a6a44"
-              strokeWidth={5}
-              strokeLinecap="round"
-            />
-          ))}
-          <circle cx={p.x} cy={p.y} r={19} fill="#f8f1dc" stroke="#8a6a44" strokeWidth={2} />
-          <text x={p.x} y={p.y + 5} textAnchor="middle" fontSize={13} fontWeight={700} fill={THEME.ink}>
-            {p.label}
-          </text>
-        </g>
-      ))}
-
-      {/* tiles + tokens */}
-      {view.board.hexes.map((hex, h) => {
-        const p = g.hex[h]!;
-        const hot = lastRoll !== null && hex.number === lastRoll && view.robberHex !== h;
-        return (
-          <g key={`hex${h}`}>
+      {/* the hexes that just produced glow */}
+      {lastRoll !== null &&
+        view.board.hexes.map((hex, h) =>
+          hex.number === lastRoll && view.robberHex !== h ? (
             <polygon
-              points={hexPoints(p.x, p.y, R * 0.97)}
-              fill={THEME.terrain[hex.terrain]}
-              stroke={hot ? THEME.highlight : '#00000033'}
-              strokeWidth={hot ? 5 : 2}
+              key={`hot${h}`}
+              className="produce"
+              points={hexPoints(g.hex[h]!.x, g.hex[h]!.y, R * 0.93)}
+              fill="none"
+              stroke={THEME.highlight}
+              strokeWidth={5}
             />
-            {hex.resource && (
-              <text x={p.x} y={p.y - 26} textAnchor="middle" fontSize={18} opacity={0.85}>
-                {RESOURCE_ICON[hex.resource]}
-              </text>
-            )}
-            {hex.number !== null && (
-              <g>
-                <circle cx={p.x} cy={p.y + 4} r={19} fill={THEME.tokenCream} stroke="#00000044" />
-                <text
-                  x={p.x}
-                  y={p.y + 9}
-                  textAnchor="middle"
-                  fontSize={12 + pips(hex.number) * 1.6}
-                  fontWeight={700}
-                  fill={pips(hex.number) === 5 ? THEME.tokenRed : THEME.ink}
-                >
-                  {hex.number}
-                </text>
-                <text
-                  x={p.x}
-                  y={p.y + 19}
-                  textAnchor="middle"
-                  fontSize={8}
-                  fill={pips(hex.number) === 5 ? THEME.tokenRed : THEME.ink}
-                >
-                  {'•'.repeat(pips(hex.number))}
-                </text>
-              </g>
-            )}
-            {view.robberHex === h && (
-              <g className="robber">
-                <ellipse cx={p.x + 26} cy={p.y + 22} rx={11} ry={5} fill="#0005" />
-                <path
-                  d={`M ${p.x + 18} ${p.y + 22} Q ${p.x + 26} ${p.y - 14} ${p.x + 34} ${p.y + 22} Z`}
-                  fill="#2b2b33"
-                  stroke="#ddd"
-                  strokeWidth={1.5}
-                />
-                <circle cx={p.x + 26} cy={p.y - 2} r={6} fill="#2b2b33" stroke="#ddd" strokeWidth={1.5} />
-              </g>
-            )}
-            {th.has(h) && (
-              <polygon
-                className="target"
-                points={hexPoints(p.x, p.y, R * 0.9)}
-                fill={`${THEME.highlight}55`}
-                stroke={THEME.highlight}
-                strokeWidth={4}
-                onClick={() => onHex?.(h)}
-              />
-            )}
-          </g>
-        );
-      })}
+          ) : null,
+        )}
 
       {/* roads */}
       {view.edges.map((owner, e) => {
         if (owner === null) return null;
         const s = g.edge[e]!;
-        const k = 0.16;
+        const k = 0.17;
         const x1 = s.x1 + (s.x2 - s.x1) * k;
         const y1 = s.y1 + (s.y2 - s.y1) * k;
         const x2 = s.x2 - (s.x2 - s.x1) * k;
         const y2 = s.y2 - (s.y2 - s.y1) * k;
         return (
           <g key={`road${e}`}>
-            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#2a1d12" strokeWidth={11} strokeLinecap="round" />
+            <line
+              x1={x1 + 1.5}
+              y1={y1 + 3}
+              x2={x2 + 1.5}
+              y2={y2 + 3}
+              stroke="#0005"
+              strokeWidth={10}
+              strokeLinecap="round"
+            />
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK} strokeWidth={11} strokeLinecap="round" />
             <line
               x1={x1}
               y1={y1}
@@ -215,35 +384,56 @@ export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onV
               strokeWidth={7}
               strokeLinecap="round"
             />
+            <line
+              x1={x1}
+              y1={y1 - 1.5}
+              x2={x2}
+              y2={y2 - 1.5}
+              stroke="#ffffff40"
+              strokeWidth={2}
+              strokeLinecap="round"
+            />
           </g>
         );
       })}
 
+      {view.robberHex !== null && (
+        <Robber x={g.hex[view.robberHex]!.x + 24} y={g.hex[view.robberHex]!.y - 6} />
+      )}
+
+      {/* hex targets (robber) */}
+      {(targets.hexes ?? []).map((h) => (
+        <polygon
+          key={`ht${h}`}
+          className="target pulse"
+          points={hexPoints(g.hex[h]!.x, g.hex[h]!.y, R * 0.9)}
+          fill={`${THEME.highlight}40`}
+          stroke={THEME.highlight}
+          strokeWidth={5}
+          onClick={() => onHex?.(h)}
+        />
+      ))}
+
       {/* edge targets */}
-      {[...te].map((e) => {
+      {(targets.edges ?? []).map((e) => {
         const s = g.edge[e]!;
+        const seg = {
+          x1: s.x1 + (s.x2 - s.x1) * 0.2,
+          y1: s.y1 + (s.y2 - s.y1) * 0.2,
+          x2: s.x2 - (s.x2 - s.x1) * 0.2,
+          y2: s.y2 - (s.y2 - s.y1) * 0.2,
+        };
         return (
           <g key={`et${e}`} className="target" onClick={() => onEdge?.(e)}>
-            <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke="transparent" strokeWidth={22} />
+            <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke="transparent" strokeWidth={24} />
             <line
+              {...seg}
               className="pulse"
-              x1={s.x1 + (s.x2 - s.x1) * 0.2}
-              y1={s.y1 + (s.y2 - s.y1) * 0.2}
-              x2={s.x2 - (s.x2 - s.x1) * 0.2}
-              y2={s.y2 - (s.y2 - s.y1) * 0.2}
               stroke={THEME.highlight}
-              strokeWidth={11}
+              strokeWidth={12}
               strokeLinecap="round"
             />
-            <line
-              x1={s.x1 + (s.x2 - s.x1) * 0.2}
-              y1={s.y1 + (s.y2 - s.y1) * 0.2}
-              x2={s.x2 - (s.x2 - s.x1) * 0.2}
-              y2={s.y2 - (s.y2 - s.y1) * 0.2}
-              stroke={activeColor}
-              strokeWidth={6}
-              strokeLinecap="round"
-            />
+            <line {...seg} stroke={activeColor} strokeWidth={6} strokeLinecap="round" />
           </g>
         );
       })}
@@ -252,24 +442,8 @@ export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onV
       {view.vertices.map((b, v) => {
         if (!b) return null;
         const p = g.vertex[v]!;
-        const fill = playerColor(b.owner);
-        const marked = victims.has(b.owner);
-        const shape =
-          b.kind === 'settlement' ? (
-            <path
-              d={`M ${p.x - 10} ${p.y + 9} V ${p.y - 3} L ${p.x} ${p.y - 13} L ${p.x + 10} ${p.y - 3} V ${p.y + 9} Z`}
-              fill={fill}
-              stroke="#2a1d12"
-              strokeWidth={2.5}
-            />
-          ) : (
-            <path
-              d={`M ${p.x - 15} ${p.y + 11} V ${p.y - 4} L ${p.x - 7} ${p.y - 11} L ${p.x + 1} ${p.y - 4} V ${p.y - 2} H ${p.x + 15} V ${p.y + 11} Z`}
-              fill={fill}
-              stroke="#2a1d12"
-              strokeWidth={2.5}
-            />
-          );
+        const color = playerColor(b.owner);
+        const marked = victims.has(v);
         return (
           <g
             key={`b${v}`}
@@ -280,34 +454,30 @@ export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onV
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={20}
-                fill="none"
+                r={22}
+                fill={`${THEME.highlight}55`}
                 stroke={THEME.highlight}
                 strokeWidth={4}
                 className="pulse"
               />
             )}
-            {shape}
+            {b.kind === 'settlement' ? (
+              <Settlement x={p.x} y={p.y} color={color} />
+            ) : (
+              <City x={p.x} y={p.y} color={color} />
+            )}
           </g>
         );
       })}
 
       {/* vertex targets */}
-      {[...tv].map((v) => {
+      {(targets.vertices ?? []).map((v) => {
         const p = g.vertex[v]!;
         return (
           <g key={`vt${v}`} className="target" onClick={() => onVertex?.(v)}>
-            <circle cx={p.x} cy={p.y} r={16} fill="transparent" />
-            <circle
-              className="pulse"
-              cx={p.x}
-              cy={p.y}
-              r={10}
-              fill={activeColor}
-              fillOpacity={0.55}
-              stroke="#fff"
-              strokeWidth={2}
-            />
+            <circle cx={p.x} cy={p.y} r={17} fill="transparent" />
+            <circle className="pulse" cx={p.x} cy={p.y} r={11} fill={THEME.highlight} opacity={0.9} />
+            <circle cx={p.x} cy={p.y} r={7} fill={activeColor} stroke={INK} strokeWidth={2} />
           </g>
         );
       })}

@@ -76,7 +76,7 @@ export function NewLocalGame({
 }) {
   const [count, setCount] = useState<3 | 4>(4);
   const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot']);
-  const [names, setNames] = useState(['You', 'Blue bot', 'Orange bot', 'White bot']);
+  const [names, setNames] = useState(['Red', 'Blue bot', 'Orange bot', 'White bot']);
   const [mapKind, setMapKind] = useState<MapKind>('randomConstrained');
   const [seed, setSeed] = useState('');
   const [robberSteal, setRobberSteal] = useState<'choose' | 'random'>('choose');

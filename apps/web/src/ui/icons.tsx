@@ -1,0 +1,733 @@
+/**
+ * Webtan's own icon set: hand-built SVG, warm tabletop palette, no emoji (owner request, ART_DIRECTION.md).
+ * Every icon is drawn on a 64x64 grid with a dark ink outline so it reads on parchment and on the board.
+ */
+import type { ReactElement, ReactNode, SVGProps } from 'react';
+import type { DevCard, Resource } from '@webtan/engine';
+
+const INK = '#3a2a1c';
+
+type IconProps = { size?: number; title?: string } & Omit<SVGProps<SVGSVGElement>, 'children'>;
+
+function Svg({ size = 28, title, children, ...rest }: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      aria-hidden={title ? undefined : true}
+      role={title ? 'img' : undefined}
+      {...rest}
+    >
+      {title && <title>{title}</title>}
+      {children}
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------- resources
+
+export function LumberIcon(p: IconProps) {
+  const log = (y: number, x: number, w: number) => (
+    <g key={`${x},${y}`}>
+      <rect x={x} y={y - 7} width={w} height={14} rx={3} fill="#8a5a33" stroke={INK} strokeWidth={2} />
+      <path
+        d={`M ${x + 4} ${y - 2} h ${w - 14} M ${x + 8} ${y + 3} h ${w - 18}`}
+        stroke="#6b4426"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+      />
+      <ellipse cx={x + w} cy={y} rx={6} ry={7} fill="#e0b277" stroke={INK} strokeWidth={2} />
+      <ellipse cx={x + w} cy={y} rx={3.2} ry={4} fill="none" stroke="#b5814a" strokeWidth={1.3} />
+      <circle cx={x + w} cy={y} r={1} fill="#b5814a" />
+    </g>
+  );
+  return (
+    <Svg {...p}>
+      <ellipse cx={32} cy={56} rx={24} ry={4} fill="#0002" />
+      {log(46, 6, 40)}
+      {log(46, 18, 40)}
+      {log(32, 12, 40)}
+      <path d="M 40 14 q 6 -8 12 -6 q -2 6 -10 8 z" fill="#4f8a3a" stroke={INK} strokeWidth={1.5} />
+    </Svg>
+  );
+}
+
+export function BrickIcon(p: IconProps) {
+  const brick = (x: number, y: number) => (
+    <g key={`${x},${y}`}>
+      <path
+        d={`M ${x} ${y} h 24 l 5 -5 h -24 z`}
+        fill="#e08a5e"
+        stroke={INK}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M ${x + 24} ${y} l 5 -5 v 10 l -5 5 z`}
+        fill="#8e3f22"
+        stroke={INK}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <rect x={x} y={y} width={24} height={10} fill="#c4683f" stroke={INK} strokeWidth={1.8} />
+      <path
+        d={`M ${x + 4} ${y + 4} h 3 M ${x + 14} ${y + 6} h 4`}
+        stroke="#9c4a2a"
+        strokeWidth={1.4}
+        strokeLinecap="round"
+      />
+    </g>
+  );
+  return (
+    <Svg {...p}>
+      <ellipse cx={32} cy={56} rx={24} ry={4} fill="#0002" />
+      {brick(5, 43)}
+      {brick(31, 43)}
+      {brick(18, 30)}
+      {brick(11, 17)}
+    </Svg>
+  );
+}
+
+export function WoolIcon(p: IconProps) {
+  const puffs: [number, number, number][] = [
+    [22, 32, 9],
+    [32, 27, 10],
+    [42, 31, 9],
+    [47, 39, 8],
+    [38, 41, 9],
+    [27, 41, 9],
+    [18, 39, 7],
+  ];
+  return (
+    <Svg {...p}>
+      <ellipse cx={32} cy={57} rx={22} ry={4} fill="#0002" />
+      <path
+        d="M 23 45 v 9 M 30 46 v 9 M 37 46 v 9 M 44 45 v 9"
+        stroke={INK}
+        strokeWidth={3.5}
+        strokeLinecap="round"
+      />
+      {puffs.map(([x, y, r], i) => (
+        <circle key={i} cx={x} cy={y} r={r} fill="#f6f1e4" stroke={INK} strokeWidth={2} />
+      ))}
+      {puffs.map(([x, y, r], i) => (
+        <circle key={`h${i}`} cx={x - r * 0.3} cy={y - r * 0.3} r={r * 0.45} fill="#fffdf6" />
+      ))}
+      <ellipse cx={13} cy={33} rx={7} ry={8} fill="#3d332b" stroke={INK} strokeWidth={2} />
+      <ellipse
+        cx={9}
+        cy={28}
+        rx={4}
+        ry={2}
+        fill="#3d332b"
+        stroke={INK}
+        strokeWidth={1.5}
+        transform="rotate(-30 9 28)"
+      />
+      <circle cx={11} cy={32} r={1.4} fill="#fff" />
+    </Svg>
+  );
+}
+
+export function GrainIcon(p: IconProps) {
+  const stalk = (angle: number, i: number) => (
+    <g key={i} transform={`rotate(${angle} 32 56)`}>
+      <path d="M 32 56 V 16" stroke="#b8902e" strokeWidth={2.2} />
+      {[0, 1, 2, 3, 4].map((k) => (
+        <g key={k}>
+          <ellipse
+            cx={28.5}
+            cy={18 + k * 5}
+            rx={3}
+            ry={5}
+            fill="#f0c24e"
+            stroke={INK}
+            strokeWidth={1.3}
+            transform={`rotate(-25 28.5 ${18 + k * 5})`}
+          />
+          <ellipse
+            cx={35.5}
+            cy={18 + k * 5}
+            rx={3}
+            ry={5}
+            fill="#e5b23c"
+            stroke={INK}
+            strokeWidth={1.3}
+            transform={`rotate(25 35.5 ${18 + k * 5})`}
+          />
+        </g>
+      ))}
+      <ellipse cx={32} cy={13} rx={2.8} ry={5} fill="#f0c24e" stroke={INK} strokeWidth={1.3} />
+      <path d="M 32 9 V 3" stroke="#b8902e" strokeWidth={1} />
+    </g>
+  );
+  return (
+    <Svg {...p}>
+      <ellipse cx={32} cy={58} rx={16} ry={3.5} fill="#0002" />
+      {[-24, 24, -10, 10, 0].map(stalk)}
+      <rect x={26} y={42} width={12} height={6} rx={2} fill="#9c4a2a" stroke={INK} strokeWidth={1.6} />
+    </Svg>
+  );
+}
+
+export function OreIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <ellipse cx={32} cy={56} rx={25} ry={4} fill="#0002" />
+      <path
+        d="M 8 52 L 14 34 L 26 26 L 34 30 L 30 52 Z"
+        fill="#7d838c"
+        stroke={INK}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 14 34 L 26 26 L 22 40 Z"
+        fill="#a3a9b1"
+        stroke={INK}
+        strokeWidth={1.4}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 26 52 L 30 30 L 42 16 L 54 30 L 56 52 Z"
+        fill="#8a9099"
+        stroke={INK}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 30 30 L 42 16 L 40 36 Z"
+        fill="#b5bbc3"
+        stroke={INK}
+        strokeWidth={1.4}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 40 36 L 54 30 L 56 52 L 44 52 Z"
+        fill="#666c75"
+        stroke={INK}
+        strokeWidth={1.4}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 34 42 l 4 -3 l 3 4 l 4 -2"
+        fill="none"
+        stroke="#e8edf2"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M 16 44 l 3 -2 l 3 3" fill="none" stroke="#e8edf2" strokeWidth={1.6} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+const RESOURCE_ICONS: Record<Resource, (p: IconProps) => ReactElement> = {
+  lumber: LumberIcon,
+  brick: BrickIcon,
+  wool: WoolIcon,
+  grain: GrainIcon,
+  ore: OreIcon,
+};
+
+export function ResourceIcon({ resource, ...p }: IconProps & { resource: Resource }) {
+  const C = RESOURCE_ICONS[resource];
+  return <C {...p} />;
+}
+
+// ---------------------------------------------------------------- pieces
+
+export function RoadIcon({ color = '#c8a06a', ...p }: IconProps & { color?: string }) {
+  return (
+    <Svg {...p}>
+      <g transform="rotate(-30 32 32)">
+        <rect x={8} y={26} width={48} height={12} rx={3} fill={color} stroke={INK} strokeWidth={2.2} />
+        <path d="M 12 30 h 40" stroke="#ffffff55" strokeWidth={2} strokeLinecap="round" />
+      </g>
+    </Svg>
+  );
+}
+
+export function SettlementIcon({ color = '#e9d9a6', ...p }: IconProps & { color?: string }) {
+  return (
+    <Svg {...p}>
+      <ellipse cx={32} cy={55} rx={18} ry={3.5} fill="#0002" />
+      <path
+        d="M 16 54 V 30 L 32 14 L 48 30 V 54 Z"
+        fill={color}
+        stroke={INK}
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 12 32 L 32 11 L 52 32"
+        fill="none"
+        stroke="#8e3f22"
+        strokeWidth={5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect x={28} y={40} width={9} height={14} rx={1.5} fill={INK} />
+      <rect x={19} y={34} width={6} height={6} fill="#f6e7b0" stroke={INK} strokeWidth={1.4} />
+    </Svg>
+  );
+}
+
+export function CityIcon({ color = '#e9d9a6', ...p }: IconProps & { color?: string }) {
+  return (
+    <Svg {...p}>
+      <ellipse cx={32} cy={56} rx={24} ry={3.5} fill="#0002" />
+      <path
+        d="M 8 55 V 26 L 20 14 L 32 26 V 34 H 56 V 55 Z"
+        fill={color}
+        stroke={INK}
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 5 28 L 20 11 L 35 28"
+        fill="none"
+        stroke="#8e3f22"
+        strokeWidth={5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M 32 34 L 44 24 L 56 34" fill="#8e3f22" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+      <rect x={16} y={42} width={8} height={13} rx={1} fill={INK} />
+      <rect x={38} y={40} width={6} height={6} fill="#f6e7b0" stroke={INK} strokeWidth={1.4} />
+      <rect x={47} y={40} width={6} height={6} fill="#f6e7b0" stroke={INK} strokeWidth={1.4} />
+      <rect x={16} y={28} width={7} height={7} fill="#f6e7b0" stroke={INK} strokeWidth={1.4} />
+    </Svg>
+  );
+}
+
+// ---------------------------------------------------------------- cards and awards
+
+export function CardBackIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <rect
+        x={18}
+        y={10}
+        width={30}
+        height={42}
+        rx={4}
+        fill="#7a5a8c"
+        stroke={INK}
+        strokeWidth={2}
+        transform="rotate(10 33 31)"
+      />
+      <rect x={14} y={12} width={30} height={42} rx={4} fill="#f4ebd0" stroke={INK} strokeWidth={2} />
+      <rect x={18} y={16} width={22} height={34} rx={2} fill="none" stroke="#c4a56a" strokeWidth={1.6} />
+      <path d="M 29 25 l 4 8 l -4 8 l -4 -8 z" fill="#c4683f" stroke={INK} strokeWidth={1.3} />
+    </Svg>
+  );
+}
+
+export function ScrollIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 16 12 H 46 a 6 6 0 0 1 0 12 H 44 V 50 a 6 6 0 0 1 -6 6 H 12 a 6 6 0 0 1 0 -12 H 16 Z"
+        fill="#efe0f5"
+        stroke={INK}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <path d="M 16 12 a 6 6 0 0 0 0 12 H 44" fill="none" stroke={INK} strokeWidth={2} />
+      <path
+        d="M 22 32 h 16 M 22 38 h 14 M 22 44 h 10"
+        stroke="#7a5a8c"
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+      <circle cx={40} cy={48} r={6} fill="#b5312a" stroke={INK} strokeWidth={1.6} />
+    </Svg>
+  );
+}
+
+export function KnightIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 50 8 L 54 12 L 26 40 L 22 36 Z"
+        fill="#d7dde3"
+        stroke={INK}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <path d="M 18 34 l 12 12 M 20 44 l -6 6" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />
+      <path
+        d="M 12 16 H 38 V 34 C 38 46 25 54 25 54 C 25 54 12 46 12 34 Z"
+        fill="#2e6fd8"
+        stroke={INK}
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+      <path d="M 25 20 V 48 M 15 30 H 35" stroke="#f2d36b" strokeWidth={4} />
+    </Svg>
+  );
+}
+
+export function StarIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 32 6 L 39.6 22.6 L 57.7 24.6 L 44.2 36.8 L 48 54.7 L 32 45.6 L 16 54.7 L 19.8 36.8 L 6.3 24.6 L 24.4 22.6 Z"
+        fill="#f2c84b"
+        stroke={INK}
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+      <path d="M 32 14 L 36 24 L 32 40 L 28 24 Z" fill="#fff3b8" opacity={0.7} />
+    </Svg>
+  );
+}
+
+export function LongestRoadIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx={32} cy={32} r={26} fill="#f4ebd0" stroke={INK} strokeWidth={2.4} />
+      <path
+        d="M 14 44 L 26 32 L 38 38 L 50 22"
+        fill="none"
+        stroke="#8a5a33"
+        strokeWidth={7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 14 44 L 26 32 L 38 38 L 50 22"
+        fill="none"
+        stroke="#e0b277"
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function LargestArmyIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx={32} cy={32} r={26} fill="#f4ebd0" stroke={INK} strokeWidth={2.4} />
+      <path d="M 18 46 L 44 18 M 46 46 L 20 18" stroke="#8a9099" strokeWidth={5} strokeLinecap="round" />
+      <path d="M 18 46 L 44 18 M 46 46 L 20 18" stroke="#d7dde3" strokeWidth={2} strokeLinecap="round" />
+      <path d="M 14 42 l 8 8 M 50 42 l -8 8" stroke={INK} strokeWidth={4} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+const DEV_ICONS: Record<DevCard, (p: IconProps) => ReactElement> = {
+  knight: KnightIcon,
+  roadBuilding: (p) => <RoadIcon {...p} />,
+  yearOfPlenty: GrainIcon,
+  monopoly: (p) => (
+    <Svg {...p}>
+      <circle cx={32} cy={34} r={20} fill="#f2c84b" stroke={INK} strokeWidth={2.4} />
+      <path
+        d="M 18 18 L 22 8 L 32 16 L 42 8 L 46 18 Z"
+        fill="#f2c84b"
+        stroke={INK}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <text
+        x={32}
+        y={42}
+        textAnchor="middle"
+        fontSize={22}
+        fontWeight={700}
+        fill={INK}
+        fontFamily="Georgia, serif"
+      >
+        M
+      </text>
+    </Svg>
+  ),
+  victoryPoint: StarIcon,
+};
+
+export function DevCardIcon({ card, ...p }: IconProps & { card: DevCard }) {
+  const C = DEV_ICONS[card];
+  return <C {...p} />;
+}
+
+// ---------------------------------------------------------------- interface
+
+export function DieFace({ value, size = 44 }: { value: number; size?: number }) {
+  const pips: Record<number, [number, number][]> = {
+    1: [[32, 32]],
+    2: [
+      [20, 20],
+      [44, 44],
+    ],
+    3: [
+      [18, 18],
+      [32, 32],
+      [46, 46],
+    ],
+    4: [
+      [20, 20],
+      [44, 20],
+      [20, 44],
+      [44, 44],
+    ],
+    5: [
+      [18, 18],
+      [46, 18],
+      [32, 32],
+      [18, 46],
+      [46, 46],
+    ],
+    6: [
+      [20, 16],
+      [44, 16],
+      [20, 32],
+      [44, 32],
+      [20, 48],
+      [44, 48],
+    ],
+  };
+  return (
+    <Svg size={size} title={`${value}`}>
+      <rect x={5} y={5} width={54} height={54} rx={11} fill="#fffaf0" stroke={INK} strokeWidth={2.6} />
+      <rect x={9} y={9} width={46} height={46} rx={8} fill="none" stroke="#e9dcb8" strokeWidth={2} />
+      {(pips[value] ?? []).map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={5.2} fill={value === 1 ? '#b5312a' : INK} />
+      ))}
+    </Svg>
+  );
+}
+
+export function BankIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 6 24 L 32 8 L 58 24 Z"
+        fill="#c4a56a"
+        stroke={INK}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <rect x={8} y={24} width={48} height={5} fill="#e9d9a6" stroke={INK} strokeWidth={2} />
+      {[13, 25, 37, 49].map((x) => (
+        <rect key={x} x={x - 3} y={29} width={6} height={19} fill="#f4ebd0" stroke={INK} strokeWidth={1.8} />
+      ))}
+      <rect x={5} y={48} width={54} height={7} fill="#c4a56a" stroke={INK} strokeWidth={2} />
+    </Svg>
+  );
+}
+
+export function TradeIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 10 22 H 46 l -8 -8 M 54 42 H 18 l 8 8"
+        fill="none"
+        stroke={INK}
+        strokeWidth={7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 10 22 H 46 l -8 -8"
+        fill="none"
+        stroke="#c4683f"
+        strokeWidth={3.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 54 42 H 18 l 8 8"
+        fill="none"
+        stroke="#4f8a3a"
+        strokeWidth={3.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function BookIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 32 14 C 24 8 14 9 8 12 V 52 C 14 49 24 48 32 54 C 40 48 50 49 56 52 V 12 C 50 9 40 8 32 14 Z"
+        fill="#f4ebd0"
+        stroke={INK}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <path d="M 32 14 V 54" stroke={INK} strokeWidth={2} />
+      <path
+        d="M 14 22 h 12 M 14 30 h 12 M 14 38 h 10 M 38 22 h 12 M 38 30 h 12 M 38 38 h 9"
+        stroke="#a88a5e"
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function ChartIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <rect x={8} y={8} width={48} height={48} rx={6} fill="#f4ebd0" stroke={INK} strokeWidth={2.2} />
+      {(
+        [
+          [14, 34],
+          [22, 26],
+          [30, 16],
+          [38, 24],
+          [46, 36],
+        ] as [number, number][]
+      ).map(([x, y]) => (
+        <rect key={x} x={x} y={y} width={6} height={48 - y} fill="#c4683f" stroke={INK} strokeWidth={1.4} />
+      ))}
+    </Svg>
+  );
+}
+
+export function HelpIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx={32} cy={32} r={24} fill="#f4ebd0" stroke={INK} strokeWidth={2.4} />
+      <path
+        d="M 24 25 C 24 15 40 15 40 25 C 40 32 32 32 32 39"
+        fill="none"
+        stroke={INK}
+        strokeWidth={4.5}
+        strokeLinecap="round"
+      />
+      <circle cx={32} cy={47} r={3} fill={INK} />
+    </Svg>
+  );
+}
+
+export function MenuIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx={32} cy={32} r={24} fill="#f4ebd0" stroke={INK} strokeWidth={2.4} />
+      <path d="M 20 24 h 24 M 20 32 h 24 M 20 40 h 24" stroke={INK} strokeWidth={4} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function ChatIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 10 14 H 54 V 42 H 28 L 16 52 V 42 H 10 Z"
+        fill="#f4ebd0"
+        stroke={INK}
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+      <circle cx={22} cy={28} r={3} fill={INK} />
+      <circle cx={32} cy={28} r={3} fill={INK} />
+      <circle cx={42} cy={28} r={3} fill={INK} />
+    </Svg>
+  );
+}
+
+export function CopyIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <rect x={20} y={8} width={30} height={38} rx={4} fill="#e9dcb8" stroke={INK} strokeWidth={2.2} />
+      <rect x={12} y={18} width={30} height={38} rx={4} fill="#f4ebd0" stroke={INK} strokeWidth={2.2} />
+      <path
+        d="M 18 28 h 18 M 18 35 h 18 M 18 42 h 12"
+        stroke="#a88a5e"
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function CompassIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx={32} cy={32} r={24} fill="#f4ebd0" stroke={INK} strokeWidth={2.4} />
+      <path
+        d="M 32 12 L 38 32 L 32 52 L 26 32 Z"
+        fill="#b5312a"
+        stroke={INK}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 32 32 L 38 32 L 32 52 L 26 32 Z"
+        fill="#f4ebd0"
+        stroke={INK}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+      />
+      <circle cx={32} cy={32} r={3} fill={INK} />
+    </Svg>
+  );
+}
+
+export function CheckIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 12 34 L 26 48 L 52 18"
+        fill="none"
+        stroke={INK}
+        strokeWidth={10}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 12 34 L 26 48 L 52 18"
+        fill="none"
+        stroke="#6fbf4e"
+        strokeWidth={5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function CrossIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M 16 16 L 48 48 M 48 16 L 16 48" stroke={INK} strokeWidth={10} strokeLinecap="round" />
+      <path d="M 16 16 L 48 48 M 48 16 L 16 48" stroke="#d64541" strokeWidth={5} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function BotIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <rect x={14} y={20} width={36} height={30} rx={8} fill="#d7dde3" stroke={INK} strokeWidth={2.4} />
+      <path d="M 32 20 V 10" stroke={INK} strokeWidth={2.4} />
+      <circle cx={32} cy={9} r={4} fill="#c4683f" stroke={INK} strokeWidth={2} />
+      <circle cx={25} cy={33} r={4} fill={INK} />
+      <circle cx={39} cy={33} r={4} fill={INK} />
+      <path d="M 24 42 h 16" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function EndTurnIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 12 14 L 32 32 L 12 50 Z M 32 14 L 52 32 L 32 50 Z"
+        fill="#f4ebd0"
+        stroke={INK}
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}

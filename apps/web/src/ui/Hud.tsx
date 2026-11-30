@@ -1,15 +1,51 @@
-/** HUD pieces: player panels, hand, dev cards, event log, activity toasts, dice stats, costs card. */
-import { useEffect, useRef, useState } from 'react';
+/**
+ * HUD pieces (layout after the owner's reference: banners on top, icon rail on the left, hand at the bottom,
+ * dice and actions bottom-right, costs card bottom-left). Shows little by default; details on demand.
+ */
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { RESOURCES, type DevCard, type PlayerView, type ResourceCounts } from '@webtan/engine';
 import type { FeedItem, SeatInfo } from '../session/types';
-import { eventPlayer, eventText } from './eventText';
-import { DEV_HELP, DEV_NAME, RESOURCE_COLOR, RESOURCE_ICON, RESOURCE_NAME, playerColor } from './theme';
+import { eventPlayer, eventText, isToastWorthy } from './eventText';
+import {
+  BotIcon,
+  CardBackIcon,
+  CityIcon,
+  DevCardIcon,
+  KnightIcon,
+  LargestArmyIcon,
+  LongestRoadIcon,
+  ResourceIcon,
+  RoadIcon,
+  ScrollIcon,
+  SettlementIcon,
+  StarIcon,
+} from './icons';
+import { RichText } from './RichText';
+import { DEV_HELP, DEV_NAME, RESOURCE_COLOR, RESOURCE_NAME, playerColor, playerInk } from './theme';
 
 export function nameFn(seats: SeatInfo[]) {
   return (p: number) => seats[p]?.name ?? `Player ${p + 1}`;
 }
 
-export function PlayerPanels({
+// ---------------------------------------------------------------- player banners
+
+const STATS = ['cards', 'devCards', 'road', 'knights'] as const;
+type Stat = (typeof STATS)[number];
+const STAT_LABEL: Record<Stat, string> = {
+  cards: 'Resource cards in hand',
+  devCards: 'Development cards in hand',
+  road: 'Longest road length',
+  knights: 'Knights played',
+};
+
+function StatIcon({ stat }: { stat: Stat }) {
+  if (stat === 'cards') return <CardBackIcon size={20} />;
+  if (stat === 'devCards') return <ScrollIcon size={20} />;
+  if (stat === 'road') return <RoadIcon size={20} />;
+  return <KnightIcon size={20} />;
+}
+
+export function PlayerBanners({
   view,
   seats,
   mySeat,
@@ -18,43 +54,61 @@ export function PlayerPanels({
   seats: SeatInfo[];
   mySeat: number | null;
 }) {
+  const [stat, setStat] = useState<Stat>('cards');
+  const next = () => setStat(STATS[(STATS.indexOf(stat) + 1) % STATS.length]!);
   return (
-    <div className="players">
+    <div className="banners">
       {view.turnOrder.map((id) => {
         const p = view.players[id]!;
         const seat = seats[id]!;
         const active = view.turn.active === id;
-        const points = p.totalPoints ?? p.publicPoints;
+        const value =
+          stat === 'cards'
+            ? p.resourceCount
+            : stat === 'devCards'
+              ? p.devCardCount
+              : stat === 'road'
+                ? p.longestRoad
+                : p.knightsPlayed;
+        const points = id === mySeat && p.totalPoints !== undefined ? p.totalPoints : p.publicPoints;
         return (
           <div
             key={id}
-            className={`player ${active ? 'active' : ''} ${seat.connected ? '' : 'offline'}`}
-            style={{ borderColor: playerColor(id) }}
+            className={`banner ${active ? 'active' : ''} ${seat.connected ? '' : 'offline'}`}
+            style={{ ['--pc' as string]: playerColor(id), ['--pi' as string]: playerInk(id) }}
           >
-            <div className="pname">
-              <span className="swatch" style={{ background: playerColor(id) }} />
-              {seat.name}
-              {seat.kind === 'bot' && ' 🤖'}
-              {id === mySeat && <span className="you">you</span>}
-              {!seat.connected && <span className="offline-tag">offline</span>}
+            <div className="emblem" title={`${points} victory points`}>
+              <StarIcon size={44} />
+              <span className="emblem-vp">{points}</span>
             </div>
-            <div className="pstats">
-              <span title="Victory points" className="vp">
-                ★ {points}
-                {p.totalPoints !== undefined && p.totalPoints !== p.publicPoints && (
-                  <small title="Includes hidden Victory Point cards"> ({p.publicPoints} shown)</small>
+            <div className="banner-body">
+              <div className="banner-name">
+                {seat.kind === 'bot' && <BotIcon size={16} />}
+                <span>{seat.name}</span>
+                {id === mySeat && <span className="you">you</span>}
+                {!seat.connected && <span className="offline-tag">away</span>}
+              </div>
+              <div className="banner-row">
+                <button
+                  className="stat"
+                  onClick={next}
+                  title={`${STAT_LABEL[stat]} (click to show something else)`}
+                >
+                  <StatIcon stat={stat} />
+                  <b>{value}</b>
+                </button>
+                {view.awards.longestRoad === id && (
+                  <span title="Longest Road (+2)">
+                    <LongestRoadIcon size={22} />
+                  </span>
                 )}
-              </span>
-              <span title="Resource cards">🂠 {p.resourceCount}</span>
-              <span title="Development cards">📜 {p.devCardCount}</span>
-              <span title="Knights played">⚔ {p.knightsPlayed}</span>
-              <span title="Longest road length">🛤 {p.longestRoad}</span>
+                {view.awards.largestArmy === id && (
+                  <span title="Largest Army (+2)">
+                    <LargestArmyIcon size={22} />
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="awards">
-              {view.awards.longestRoad === id && <span className="award">Longest Road +2</span>}
-              {view.awards.largestArmy === id && <span className="award">Largest Army +2</span>}
-            </div>
-            {p.resources && id !== mySeat && <div className="mini-hand">{miniHand(p.resources)}</div>}
           </div>
         );
       })}
@@ -62,90 +116,98 @@ export function PlayerPanels({
   );
 }
 
-function miniHand(c: ResourceCounts) {
-  return RESOURCES.map((r) => (
-    <span key={r} className={c[r] ? '' : 'zero'}>
-      {RESOURCE_ICON[r]}
-      {c[r]}
-    </span>
-  ));
-}
+// ---------------------------------------------------------------- your hand
 
-export function Hand({ hand }: { hand: ResourceCounts }) {
-  return (
-    <div className="hand">
-      {RESOURCES.map((r) => (
-        <div
-          key={r}
-          className={`card ${hand[r] ? '' : 'empty'}`}
-          style={{ borderColor: RESOURCE_COLOR[r] }}
-          title={RESOURCE_NAME[r]}
-        >
-          <div className="icon">{RESOURCE_ICON[r]}</div>
-          <div className="count">{hand[r]}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function DevCards({
+export function HandBar({
+  hand,
   cards,
   fresh,
   playable,
   onPlay,
 }: {
+  hand: ResourceCounts;
   cards: DevCard[];
   fresh: DevCard[];
   playable: Partial<Record<DevCard, boolean>>;
   onPlay: (c: DevCard) => void;
 }) {
-  if (cards.length + fresh.length === 0) return null;
   const counts = new Map<DevCard, number>();
   for (const c of cards) counts.set(c, (counts.get(c) ?? 0) + 1);
   return (
-    <div className="devcards">
+    <div className="handbar">
+      {RESOURCES.map((r) => (
+        <div
+          key={r}
+          className={`rcard ${hand[r] ? '' : 'empty'}`}
+          style={{ ['--rc' as string]: RESOURCE_COLOR[r] }}
+          title={RESOURCE_NAME[r]}
+        >
+          <ResourceIcon resource={r} size={38} />
+          <span className="rcount">{hand[r]}</span>
+        </div>
+      ))}
+      {(counts.size > 0 || fresh.length > 0) && <div className="hand-divider" />}
       {[...counts].map(([c, n]) => (
-        <button key={c} className="dev" disabled={!playable[c]} onClick={() => onPlay(c)} title={DEV_HELP[c]}>
-          {DEV_NAME[c]}
-          {n > 1 && ` ×${n}`}
+        <button
+          key={c}
+          className="dcard"
+          disabled={!playable[c]}
+          onClick={() => onPlay(c)}
+          title={`${DEV_NAME[c]}: ${DEV_HELP[c]}`}
+        >
+          <DevCardIcon card={c} size={30} />
+          <span className="dname">{DEV_NAME[c]}</span>
+          {n > 1 && <span className="rcount">{n}</span>}
         </button>
       ))}
       {fresh.map((c, i) => (
-        <span key={`f${i}`} className="dev fresh" title="Bought this turn: playable from your next turn">
-          {DEV_NAME[c]} (new)
-        </span>
-      ))}
-    </div>
-  );
-}
-
-export function EventLog({ feed, names }: { feed: FeedItem[]; names: (p: number) => string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const lines = feed.flatMap((f) => {
-    const t = eventText(f.event, names);
-    return t ? [{ id: f.id, t, p: eventPlayer(f.event) }] : [];
-  });
-  const shown = lines.slice(-250);
-  useEffect(() => {
-    ref.current?.scrollTo({ top: ref.current.scrollHeight });
-  }, [shown.length]);
-  return (
-    <div className="log" ref={ref}>
-      {shown.map((l) => (
         <div
-          key={l.id}
-          className="line"
-          style={{ borderLeftColor: l.p === null ? 'transparent' : playerColor(l.p) }}
+          key={`f${i}`}
+          className="dcard fresh"
+          title={`${DEV_NAME[c]}: bought this turn, playable from your next turn`}
         >
-          {l.t}
+          <DevCardIcon card={c} size={30} />
+          <span className="dname">New</span>
         </div>
       ))}
     </div>
   );
 }
 
-/** Short-lived toasts for what just happened, so waiting for others isn't dull. */
+// ---------------------------------------------------------------- log, toasts, stats
+
+export function EventLog({ feed, names }: { feed: FeedItem[]; names: (p: number) => string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const lines = feed.flatMap((f) => {
+    const t = eventText(f.event, names);
+    return t ? [{ id: f.id, t, p: eventPlayer(f.event), turn: f.event.type === 'TurnStarted' }] : [];
+  });
+  const shown = lines.slice(-300);
+  useEffect(() => {
+    ref.current?.scrollTo({ top: ref.current.scrollHeight });
+  }, [shown.length]);
+  return (
+    <div className="log" ref={ref}>
+      {shown.map((l) =>
+        l.turn ? (
+          <div key={l.id} className="log-turn" style={{ color: l.p === null ? undefined : playerColor(l.p) }}>
+            {l.t}
+          </div>
+        ) : (
+          <div
+            key={l.id}
+            className="line"
+            style={{ borderLeftColor: l.p === null ? 'transparent' : playerColor(l.p) }}
+          >
+            <RichText text={l.t} />
+          </div>
+        ),
+      )}
+    </div>
+  );
+}
+
+/** Short-lived notes about what just happened, so waiting for others isn't dull. */
 export function ActivityToasts({ feed, names }: { feed: FeedItem[]; names: (p: number) => string }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -153,12 +215,12 @@ export function ActivityToasts({ feed, names }: { feed: FeedItem[]; names: (p: n
     return () => clearInterval(t);
   }, []);
   const recent = feed
-    .filter((f) => f.at > now - 4500 && f.event.type !== 'TurnEnded')
+    .filter((f) => f.at > now - 4000 && isToastWorthy(f.event))
     .flatMap((f) => {
       const t = eventText(f.event, names);
       return t ? [{ id: f.id, t, p: eventPlayer(f.event) }] : [];
     })
-    .slice(-4);
+    .slice(-3);
   return (
     <div className="toasts">
       {recent.map((r) => (
@@ -167,11 +229,16 @@ export function ActivityToasts({ feed, names }: { feed: FeedItem[]; names: (p: n
           className="toast"
           style={{ borderLeftColor: r.p === null ? '#999' : playerColor(r.p) }}
         >
-          {r.t}
+          <RichText text={r.t} />
         </div>
       ))}
     </div>
   );
+}
+
+/** Ways two dice make n (out of 36). */
+function diceWays(n: number): number {
+  return n < 2 || n > 12 ? 0 : 6 - Math.abs(7 - n);
 }
 
 export function DiceStats({ rolls }: { rolls: number[] }) {
@@ -183,7 +250,7 @@ export function DiceStats({ rolls }: { rolls: number[] }) {
   );
   return (
     <div className="dice-stats">
-      <div className="title">Dice this game ({total} rolls)</div>
+      <div className="panel-title">Dice this game · {total} rolls</div>
       <div className="bars">
         {Array.from({ length: 11 }, (_, i) => {
           const n = i + 2;
@@ -193,7 +260,7 @@ export function DiceStats({ rolls }: { rolls: number[] }) {
             <div
               key={n}
               className="bar"
-              title={`${n}: rolled ${got}, expected ${expected.toFixed(1)} (${((diceWays(n) / 36) * 100).toFixed(1)}%)`}
+              title={`${n}: rolled ${got} times, expected about ${expected.toFixed(1)} (${((diceWays(n) / 36) * 100).toFixed(1)}%)`}
             >
               <div className="fill" style={{ height: `${(got / max) * 100}%` }} />
               <div className="expected" style={{ bottom: `${(expected / max) * 100}%` }} />
@@ -202,44 +269,49 @@ export function DiceStats({ rolls }: { rolls: number[] }) {
           );
         })}
       </div>
-      <div className="legend">bars = rolled · line = expected</div>
+      <div className="legend">bars: rolled · line: expected</div>
     </div>
   );
 }
+
+// ---------------------------------------------------------------- costs card
+
+const COST_ROWS: { name: string; icon: ReactElement; cost: Partial<ResourceCounts>; vp: string }[] = [
+  { name: 'Road', icon: <RoadIcon size={22} />, cost: { lumber: 1, brick: 1 }, vp: '' },
+  {
+    name: 'Settlement',
+    icon: <SettlementIcon size={22} />,
+    cost: { lumber: 1, brick: 1, wool: 1, grain: 1 },
+    vp: '1',
+  },
+  { name: 'City', icon: <CityIcon size={22} />, cost: { grain: 2, ore: 3 }, vp: '2' },
+  { name: 'Development', icon: <ScrollIcon size={22} />, cost: { wool: 1, grain: 1, ore: 1 }, vp: '?' },
+];
 
 export function CostsCard() {
-  const [open, setOpen] = useState(false);
-  const rows: [string, Partial<ResourceCounts>, string][] = [
-    ['Road', { brick: 1, lumber: 1 }, '0 VP'],
-    ['Settlement', { brick: 1, lumber: 1, wool: 1, grain: 1 }, '1 VP'],
-    ['City', { ore: 3, grain: 2 }, '2 VP'],
-    ['Development card', { ore: 1, wool: 1, grain: 1 }, '?'],
-  ];
+  const [small, setSmall] = useState(false);
   return (
-    <div className={`costs ${open ? 'open' : ''}`}>
-      <button className="costs-tab" onClick={() => setOpen(!open)}>
-        {open ? 'Hide costs' : 'Costs'}
-      </button>
-      {open && (
-        <table>
-          <tbody>
-            {rows.map(([name, cost, vp]) => (
-              <tr key={name}>
-                <td>{name}</td>
-                <td>
-                  {RESOURCES.flatMap((r) => Array<string>(cost[r] ?? 0).fill(RESOURCE_ICON[r])).join(' ')}
-                </td>
-                <td className="vp">{vp}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+    <div
+      className={`costs-card ${small ? 'small' : ''}`}
+      onClick={() => setSmall(!small)}
+      title={small ? 'Show building costs' : 'Click to tuck away'}
+    >
+      <div className="costs-title">Building costs</div>
+      {!small &&
+        COST_ROWS.map((row) => (
+          <div key={row.name} className="cost-row">
+            <span className="cost-piece">{row.icon}</span>
+            <span className="cost-name">{row.name}</span>
+            <span className="cost-res">
+              {RESOURCES.flatMap((r) =>
+                Array.from({ length: row.cost[r] ?? 0 }, (_, k) => (
+                  <ResourceIcon key={`${r}${k}`} resource={r} size={20} />
+                )),
+              )}
+            </span>
+            <span className="cost-vp">{row.vp && `${row.vp}★`}</span>
+          </div>
+        ))}
     </div>
   );
-}
-
-/** Ways two dice make n (out of 36). */
-function diceWays(n: number): number {
-  return n < 2 || n > 12 ? 0 : 6 - Math.abs(7 - n);
 }

@@ -3,6 +3,7 @@ import {
   Rng,
   actorsFor,
   applyAction,
+  eventFor,
   heuristicBot,
   legalActions,
   replay,
@@ -49,6 +50,7 @@ export class LocalSession extends Emitter implements Session {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private botRng: Rng;
   private nextId = 0;
+  private focus = 0;
 
   constructor(
     log: GameLog,
@@ -130,14 +132,32 @@ export class LocalSession extends Emitter implements Session {
     }
   }
 
+  /**
+   * Whose eyes the screen shows: the human the game is waiting on (a discard or trade reply first, then the
+   * active player), else the last human who looked. Bots' hands and private events stay hidden (owner request).
+   */
+  private focusSeat(): number {
+    const s = this.state;
+    const humans = this.seats.flatMap((x, i) => (x.kind === 'human' ? [i] : []));
+    if (humans.length === 0) return this.focus;
+    const actors = actorsFor(s).filter((p) => humans.includes(p));
+    const waiting = actors.find((p) => p !== s.turn.active) ?? actors[0];
+    if (waiting !== undefined) this.focus = waiting;
+    else if (!humans.includes(this.focus)) this.focus = humans[0]!;
+    return this.focus;
+  }
+
   private refresh() {
     const s = this.state;
+    const allBots = this.seats.every((x) => x.kind === 'bot');
+    const focus = this.focusSeat();
+    const viewer = allBots ? 'spectator' : focus;
     this.snapshot = {
-      view: viewFor(s, 'spectator', { revealHands: true }),
-      legal: this.seats.map((seat, i) => (seat.kind === 'human' ? legalActions(s, i) : null)),
+      view: viewFor(s, viewer),
+      legal: this.seats.map((seat, i) => (seat.kind === 'human' && i === focus ? legalActions(s, i) : null)),
       seats: this.seats,
-      mySeat: null,
-      feed: this.feed,
+      mySeat: allBots ? null : focus,
+      feed: this.feed.map((f) => ({ ...f, event: eventFor(f.event, viewer) })),
       error: this.error,
       version: ++this.version,
     };
