@@ -19,7 +19,7 @@ import {
   type ResolvedMapDef,
 } from '@webtan/engine';
 import { TurnClock, clockMs, runTimeouts } from '@webtan/protocol';
-import { Emitter, type FeedItem, type SeatInfo, type Session, type Snapshot } from './types';
+import { Emitter, secureSeed, type FeedItem, type SeatInfo, type Session, type Snapshot } from './types';
 
 const SAVE_KEY = 'webtan.save.v1';
 
@@ -83,6 +83,21 @@ export class LocalSession extends Emitter implements Session {
     for (const e of r.events) this.feed.push({ id: this.nextId++, event: e, at: 0 });
     this.refresh();
     this.scheduleBots();
+  }
+
+  /** A new game on the same island with the same players and settings, fresh dice and seat order. */
+  rematch(): LocalSession {
+    this.close();
+    clearSave();
+    return LocalSession.create(
+      this.log.config,
+      this.log.map,
+      secureSeed(),
+      this.seats,
+      this.botDelayMs,
+      this.botLevel,
+      this.turnSeconds,
+    );
   }
 
   static create(

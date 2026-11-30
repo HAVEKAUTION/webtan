@@ -104,7 +104,7 @@ Recommended order:
 - [x] Player banners across the top: VP plus one stat at a time, cycled with a click (owner 2026-11-30)
 - [x] Hide what you shouldn't see: bots' hands and private events hidden in local games (D48)
 - [ ] Hidden-hands pass-device curtain
-- [ ] Game-over screen with stats, rematch
+- [x] Game-over screen with stats, rematch
 - [x] Pick your own player colour (D61)
 - [x] Rob a player from a window with public stats, or leave it to chance (D67)
 - [x] Hand cards spotlight on hover (D69)
@@ -125,7 +125,7 @@ Recommended order:
 - [ ] Map editor (paint terrains/numbers/ports, export JSON)
 - [ ] Map/seed generator (`pnpm maps` + in-app custom-game screen): choose tile counts per terrain, board size/shape, number rules, port count; batch-generate boards (owner 2026-11-30). The engine already accepts any custom map JSON.
 - [ ] Extra visual themes for boards and pieces (later: possibly unlocked by optional donations, never pay-to-win)
-- [ ] Sound effects
+- [x] Sound effects
 - [ ] Balanced dice + friendly robber variants
 - [x] Bot skill setting separate from speed: Easy / Normal (D51)
 - [ ] Hard bot
@@ -193,11 +193,11 @@ screen because it comes from the game state) is fine and may be added in the sou
 **Last of all:** run PRO_UPGRADE_PROMPTS.md (owner's file, not part of the project) once everything above is done, possibly several passes.
 
 ## Next up (owner 2026-11-30, not started)
-- [ ] Proper main menu (online-first like the big web clients: Play online / Create table / Join code / Play vs bots, profile name + colour, settings), local options folded into it
+- [x] Proper main menu (online-first like the big web clients: Play online / Create table / Join code / Play vs bots, profile name + colour, settings), local options folded into it
 - [x] Explain mode: while on, everything clickable (tiles, ports, roads, settlements, cities, buttons) glows/pulses
 - [x] Ships: sails that fill and flap with the wind, heel and wake, so they move like sailing boats
 - [x] Fisherman fishes: twitching line, occasional cast, rare catch into his bucket (D75)
-- [ ] Sound: Web Audio-generated effects + CC0 packs; music playlists per biome (owner may bring AI-made tracks), see docs/NEXT_SESSION.md
+- [x] Sound: Web Audio-generated effects + CC0 packs; music playlists per biome (owner may bring AI-made tracks), see docs/NEXT_SESSION.md
 - [ ] "Soul" pass after the main menu: sound + music, living island, big moments, personality (docs/NEXT_SESSION.md)
 
 ## Parked ideas (owner 2026-11-30, see docs/STRATEGY.md §6)

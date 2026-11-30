@@ -17,6 +17,9 @@ import {
   type PlayerView,
 } from '@webtan/engine';
 import { ReplaySession } from '../session/replay';
+import { LocalSession } from '../session/local';
+import { replay } from '@webtan/engine';
+import { gameStory } from './story';
 import type { Session, Snapshot } from '../session/types';
 import { TheatreBar } from './Theatre';
 import { Board, type BoardTargets, type Ghost } from './Board';
@@ -76,11 +79,14 @@ export function Game({
   session,
   onExit,
   onWatch,
+  onRematch,
 }: {
   session: Session;
   onExit: () => void;
   /** Opens the theatre on this game's log (from the game-over card). */
   onWatch?: (s: ReplaySession) => void;
+  /** Local games: start the rematch session. */
+  onRematch?: (s: LocalSession) => void;
 }) {
   const snap = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [buildSel, setBuildSel] = useState<{ mode: BuildMode; key: string }>({ mode: null, key: '' });
@@ -588,8 +594,12 @@ export function Game({
                     </li>
                   ))}
               </ul>
+              <GameStory session={session} names={names} />
               <DiceStats rolls={view.stats.rolls} rollsBy={view.stats.rollsBy} names={names} />
               <div className="pick-row">
+                {session instanceof LocalSession && onRematch && (
+                  <button onClick={() => onRematch(session.rematch())}>Rematch on this island</button>
+                )}
                 {onWatch && (
                   <button
                     onClick={async () =>
@@ -917,5 +927,33 @@ function CopyLogButton({ session, names }: { session: Session; names: string[] }
       />
       {msg && <div className="rail-msg">{msg}</div>}
     </>
+  );
+}
+
+/** The story of the finished game (story.ts), worked out from the full log once the game is over. */
+function GameStory({ session, names }: { session: Session; names: (p: number) => string }) {
+  const [lines, setLines] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    session
+      .getLog()
+      .then((log) => live && setLines(gameStory(replay(log).events, names)))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+    // names only change with seats, which are fixed once the game is over
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
+  if (!lines.length) return null;
+  return (
+    <div className="story">
+      <h3>The story of the game</h3>
+      <ul>
+        {lines.map((l) => (
+          <li key={l}>{l}</li>
+        ))}
+      </ul>
+    </div>
   );
 }

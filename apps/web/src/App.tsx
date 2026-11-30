@@ -48,6 +48,7 @@ export default function App() {
           session={screen.session}
           onExit={toMenu}
           onWatch={(s) => setScreen({ kind: 'theatre', session: s })}
+          onRematch={(s) => setScreen({ kind: 'local', session: s })}
         />
       )}
       {screen.kind === 'net' && (

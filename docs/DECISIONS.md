@@ -100,6 +100,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D83 | (2026-12-01) Owner's house robber as a setting, "Robber: collects a toll" (RULES §6.6/§6.7): whoever last moved the robber gets 1 of its tile's resource each time it rolls, owed and paid with production so the shortage rule applies; nobody owns it at the start. Chosen as 1 card per roll (not per building) so it stays a bonus, not a swing. Bots do not yet aim for toll tiles | Owner house rule |
 
+| D84 | (2026-12-01) Game over tells the story of the game (story.ts, from the replayed log: rolls, sevens, top harvester, most-robbed and by whom, Monopoly, biggest deal, Longest Road swaps, bank use) and offers "Rematch on this island" in local games (same map, players and settings; new seed so seats and dice differ) | Owner soul pass |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?
