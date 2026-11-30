@@ -481,8 +481,9 @@ export const CHAPTERS: Chapter[] = [
           or fewer. If every tile is protected, the rule lifts for that move.
         </li>
         <li>
-          <b>Turn timer:</b> when it runs out, the game takes a sensible action for you so nobody waits
-          forever.
+          <b>Turn timer:</b> when your turn’s time runs out you dip into your time bank (one extra turn's
+          worth for the whole game; the dial turns blue). When that is gone too, the game takes a sensible
+          action for you so nobody waits forever.
         </li>
         <li>
           <b>Leave it to chance:</b> when robbing, you may let the game pick the victim at random.

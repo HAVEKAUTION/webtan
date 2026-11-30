@@ -133,6 +133,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D100 | (2026-12-01) Keyboard and screen-reader play on the flat board: every highlighted corner, edge and robber tile is a focusable button named by what it touches ("Corner touching Forest 4, Fields 3 (harbour 2:1 Wool)"); Enter chooses, Enter again confirms. The 3D board stays mouse/touch (one key, D, switches to the flat board). A clear two-tone focus ring everywhere. Contrast audited by script on menu, setup and game screens: all text now meets AA except over textured backgrounds the script can't judge | Upgrade pack phase 8 (accessibility) |
 
+| D101 | (2026-12-01) Time bank: with a turn timer on, each person has one turn's worth of spare time for the whole game. It is spent only on their own decision steps (setup, roll, main, road building) after the step's time runs out; quick steps (discard, robber, steal) and trade replies have no bank. No increment: the bank never refills during a game (simple to explain; revisit if games feel rushed). The dial turns blue with the word "bank". Online, the server broadcasts when a bank starts (protocol 5 adds periodMs and banking; the ring now also drains correctly on quick steps, which used to start a third full) | Roadmap turn clock |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { verifyFairness, type ServerMessage } from '@webtan/protocol';
 import { MAX_CLIENTS_PER_ROOM, Room } from './room';
 
@@ -121,6 +121,30 @@ describe('security pass: connections', () => {
     room.leave('w3');
     expect(room.clients.has('w3')).toBe(false);
     expect(room.canJoin('one-too-many')).toBe(true);
+    room.dispose();
+  });
+});
+
+describe('time bank online (ROADMAP turn clock)', () => {
+  afterEach(() => vi.useRealTimers());
+  it('when your turn time is up everyone is told you are on your time bank', () => {
+    vi.useFakeTimers({ now: 0 });
+    const room = new Room(() => {});
+    const inbox = join(room, 'ann');
+    expect(room.setOptions('ann', { turnSeconds: 60 })).toBeNull();
+    expect(room.start('ann')).toBeNull();
+    const me = room.seatOf('ann')!;
+    const state = () => inbox.filter((m) => m.t === 'game').at(-1) as Extract<ServerMessage, { t: 'game' }>;
+    // let the bots play until it is my turn and my clock runs
+    for (let i = 0; i < 400 && !(room.game!.state.turn.active === me && state().remainingMs !== null); i++)
+      vi.advanceTimersByTime(250);
+    expect(room.game!.state.turn.active).toBe(me);
+    expect(state().banking).toBe(false);
+    expect(state().periodMs).toBe(60_000);
+    vi.advanceTimersByTime(60_000);
+    expect(state().banking).toBe(true);
+    expect(state().periodMs).toBe(60_000);
+    expect(state().remainingMs).toBe(60_000);
     room.dispose();
   });
 });

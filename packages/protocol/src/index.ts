@@ -13,7 +13,7 @@ import type {
   PlayerView,
 } from '@webtan/engine';
 
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 /** Player colours a seat can pick (index = colour id). The web theme holds the matching paint, in this order. */
 export const PLAYER_COLOR_NAMES = ['Red', 'Blue', 'Orange', 'White', 'Purple', 'Pink', 'Black'] as const;
@@ -126,6 +126,10 @@ export type ServerMessage =
       /** Time left on the turn clock in ms (null = no clock running). */
       remainingMs: number | null;
       turnSeconds: number;
+      /** Length of the current countdown in ms (the step's time, or the time bank being spent). */
+      periodMs: number;
+      /** The active player has run out of turn time and is spending their time bank. */
+      banking: boolean;
     }
   | { t: 'error'; message: string }
   /** The table could not be joined (unknown code, server full): the client should stop reconnecting. */

@@ -75,15 +75,18 @@ export class Room {
   private entropy = new Map<string, string>();
   private lastProof: FairnessProof | null = null;
   /** Turn timer: when it runs out, the waited-on people get the timeout step (protocol/clock.ts). */
-  private clock = new TurnClock(() => {
-    if (this.game)
-      runTimeouts(
-        () => this.game!.state,
-        (a) => void this.apply(a),
-        (p) => this.seats[p]?.kind === 'human',
-        this.botRng,
-      );
-  });
+  private clock = new TurnClock(
+    () => {
+      if (this.game)
+        runTimeouts(
+          () => this.game!.state,
+          (a) => void this.apply(a),
+          (p) => this.seats[p]?.kind === 'human',
+          this.botRng,
+        );
+    },
+    () => this.broadcast(),
+  );
 
   constructor(
     private onLog: (log: GameLog & { names: string[] }, gameId: number) => void,
@@ -283,6 +286,7 @@ export class Room {
     if (this.game) return 'Already started.';
     const empty = this.seats.findIndex((s) => s.kind === 'human' && !s.clientId);
     if (empty >= 0) return `Seat ${empty + 1} is open: someone must sit there, or make it a bot.`;
+    this.clock.newGame();
     // D33/D96: the seed mixes the server's committed secret (OS random) with every seated player's own random
     // string, so neither the server nor any player could have chosen it.
     const entropies = this.seats
@@ -370,7 +374,7 @@ export class Room {
     const now = Date.now();
     const person = (p: number) =>
       this.seats[p]?.kind === 'human' && !(now - (this.awaySince.get(p) ?? now) >= STAND_IN_AFTER_MS);
-    this.clock.update(g.state, this.options.turnSeconds, actorsFor(g.state).some(person), now);
+    this.clock.update(g.state, this.options.turnSeconds, person, now);
   }
 
   /** The next bot that should act now, if any (discards and trade replies can happen in parallel). */
@@ -487,6 +491,8 @@ export class Room {
         from,
         remainingMs: this.clock.deadline === null ? null : Math.max(0, this.clock.deadline - Date.now()),
         turnSeconds: this.options.turnSeconds,
+        periodMs: this.clock.periodMs,
+        banking: this.clock.banking,
       });
       c.eventCursor = g.events.length;
     }

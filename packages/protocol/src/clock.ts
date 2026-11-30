@@ -34,27 +34,92 @@ export function clockMs(s: GameState, turnSeconds: number): number {
   return (quick ? Math.max(20, Math.round(turnSeconds / 3)) : turnSeconds) * 1000;
 }
 
+/** Spare time each person gets per game (one turn's worth), spent only when their own turn's timer runs out. */
+export function bankMs(turnSeconds: number): number {
+  return turnSeconds * 1000;
+}
+
+/** Steps where the active player is the one deciding, so their time bank may be spent. */
+const BANK_PHASES = new Set(['setup', 'preRoll', 'main', 'roadBuilding']);
+
 export class TurnClock {
   private key: string | null = null;
   private timer: unknown = null;
   /** When the current clock runs out (ms, this machine's clock), or null when no clock is running. */
   deadline: number | null = null;
+  /** Length of the current countdown (ms): the step's time, or the bank being spent. */
+  periodMs = 0;
+  /** True while the active player is spending their time bank. */
+  banking = false;
+  private owner: number | null = null;
+  private bankStart = 0;
+  private turnSeconds = 0;
+  private banks = new Map<number, number>();
 
-  constructor(private onExpire: () => void) {}
+  /** onBank: the countdown was extended by someone's bank (tell the players). */
+  constructor(
+    private onExpire: () => void,
+    private onBank: () => void = () => {},
+  ) {}
 
-  /** Call after every state change. `waitingOnHuman`: the clock only runs while a person must act. */
-  update(s: GameState, turnSeconds: number, waitingOnHuman: boolean, now = Date.now()) {
-    const key = turnSeconds > 0 && waitingOnHuman ? clockKey(s) : null;
-    if (key === this.key) return;
+  /** A new game: everyone's bank is full again. */
+  newGame() {
     this.stop();
+    this.banks.clear();
+  }
+
+  /** Bank left for a player (ms). */
+  bankLeft(p: number): number {
+    return this.banks.get(p) ?? bankMs(this.turnSeconds);
+  }
+
+  /**
+   * Call after every state change. `human`: either whether a person must act now (no time bank), or a test for
+   * which players are people: the clock runs while a person must act, and a person whose own turn runs out
+   * spends their bank before the game acts for them.
+   */
+  update(s: GameState, turnSeconds: number, human: boolean | ((p: number) => boolean), now = Date.now()) {
+    const waiting = typeof human === 'function' ? actorsFor(s).some(human) : human;
+    const key = turnSeconds > 0 && waiting ? clockKey(s) : null;
+    if (key === this.key) return;
+    this.settle(now);
+    this.stop();
+    this.turnSeconds = turnSeconds;
     this.key = key;
     if (key === null) return;
     const ms = clockMs(s, turnSeconds);
+    this.periodMs = ms;
     this.deadline = now + ms;
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.onExpire();
-    }, ms);
+    this.owner =
+      typeof human === 'function' && BANK_PHASES.has(s.phase.kind) && human(s.turn.active)
+        ? s.turn.active
+        : null;
+    this.timer = setTimeout(() => this.expire(now + ms), ms);
+  }
+
+  private expire(now: number) {
+    this.timer = null;
+    const p = this.owner;
+    if (!this.banking && p !== null) {
+      const left = this.bankLeft(p);
+      if (left >= 1000) {
+        this.banking = true;
+        this.bankStart = now;
+        this.periodMs = left;
+        this.deadline = now + left;
+        this.timer = setTimeout(() => this.expire(now + left), left);
+        this.onBank();
+        return;
+      }
+    }
+    if (this.banking && p !== null) this.banks.set(p, 0);
+    this.onExpire();
+  }
+
+  /** Charge the bank for the time spent from it in the period that is ending. */
+  private settle(now: number) {
+    if (!this.banking || this.owner === null) return;
+    this.banks.set(this.owner, Math.max(0, this.bankLeft(this.owner) - (now - this.bankStart)));
   }
 
   stop() {
@@ -62,6 +127,9 @@ export class TurnClock {
     this.timer = null;
     this.key = null;
     this.deadline = null;
+    this.periodMs = 0;
+    this.banking = false;
+    this.owner = null;
   }
 }
 

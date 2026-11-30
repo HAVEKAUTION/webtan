@@ -18,7 +18,7 @@ import {
   type GameState,
   type ResolvedMapDef,
 } from '@webtan/engine';
-import { TurnClock, clockMs, runTimeouts } from '@webtan/protocol';
+import { TurnClock, runTimeouts } from '@webtan/protocol';
 import { Emitter, secureSeed, type FeedItem, type SeatInfo, type Session, type Snapshot } from './types';
 
 const SAVE_KEY = 'webtan.save.v1';
@@ -85,13 +85,15 @@ export class LocalSession extends Emitter implements Session {
   private botRng: Rng;
   private nextId = 0;
   private focus = 0;
-  private clock = new TurnClock(() =>
-    runTimeouts(
-      () => this.state,
-      (a) => this.dispatch(a),
-      (p) => this.seats[p]?.kind === 'human',
-      this.botRng,
-    ),
+  private clock = new TurnClock(
+    () =>
+      runTimeouts(
+        () => this.state,
+        (a) => this.dispatch(a),
+        (p) => this.seats[p]?.kind === 'human',
+        this.botRng,
+      ),
+    () => this.refresh(),
   );
 
   constructor(
@@ -235,7 +237,7 @@ export class LocalSession extends Emitter implements Session {
   private refresh() {
     const s = this.state;
     const person = (p: number) => this.seats[p]?.kind === 'human';
-    this.clock.update(s, this.turnSeconds, actorsFor(s).some(person));
+    this.clock.update(s, this.turnSeconds, person);
     const deadline = this.clock.deadline;
     const allBots = this.seats.every((x) => x.kind === 'bot');
     const focus = this.focusSeat();
@@ -248,7 +250,7 @@ export class LocalSession extends Emitter implements Session {
       feed: this.feed.map((f) => ({ ...f, event: eventFor(f.event, viewer) })),
       error: this.error,
       version: ++this.version,
-      clock: deadline === null ? null : { deadline, ms: clockMs(s, this.turnSeconds) },
+      clock: deadline === null ? null : { deadline, ms: this.clock.periodMs, banking: this.clock.banking },
     };
     this.emit();
   }

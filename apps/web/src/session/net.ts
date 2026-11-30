@@ -160,7 +160,7 @@ export class NetSession extends Emitter implements Session {
           clock:
             m.remainingMs === null
               ? null
-              : { deadline: Date.now() + m.remainingMs, ms: m.turnSeconds * 1000 },
+              : { deadline: Date.now() + m.remainingMs, ms: m.periodMs, banking: m.banking },
         };
         break;
       }
