@@ -51,7 +51,7 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [x] Game seed drawn from the OS secure random source (`crypto.getRandomValues`) when not typed in (owner 2026-11-30)
 - [x] Variant: robber steals from a **random** eligible player instead of the thief choosing (config switch); log says "Red robbed Blue" / "Red robbed randomly: Blue" (owner 2026-11-30)
 - [x] Activity feed: short toasts for what others just did (rolled 8, traded 4 Wool to the bank, built a road, robbed Blue), plus the full event log (owner 2026-11-30)
-- [x] Building-costs card, tucked in a corner, opens on click/hover (owner 2026-11-30)
+- [x] Building-costs card, always on the table (click to tuck away), not a button (owner 2026-11-30, D45)
 - [x] Dice stats panel: this game's roll histogram next to the expected odds (owner 2026-11-30)
 - [x] Copy/download debug log; crash overlay
 - [ ] Import log → replay viewer (step forward/back)
@@ -62,10 +62,10 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 
 ## M4 — 3D diorama board
 - [ ] Three.js scene, camera, lighting, Theme object
-- [ ] Tiles + procedural props per terrain, number tokens, ocean, ports
+- [ ] Tiles + procedural props per terrain, number tokens, ocean, ports (2D versions done: terrain scenery, piers, shaded tokens)
 - [ ] Pieces with drop-in animation; robber
 - [ ] Picking layers (vertex/edge/hex), hover + legal highlights
-- [ ] Orbit/tilt/zoom camera you can move around the board (owner wants this; still limited so the board stays readable)
+- [x] Pan/zoom/tilt/turn camera, already working on the 2D board (CSS 3D, D47); carry the same controls into Three.js
 - [ ] Visible opponent turns: their dice tumble, bank trades and builds animate on the board, so waiting is watchable (owner 2026-11-30)
 - [ ] Animation queue driven by events (dice, production pulses, cards to hand), skippable, speed setting
 - [ ] Graphics quality setting; render-on-demand
@@ -76,7 +76,9 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 ## M5 — Polish + beginner mode
 - [ ] Beginner mode (UX.md list)
 - [ ] "Why can't I?" tooltips from engine error codes
-- [ ] HUD visual pass (parchment/wood style), SVG resource icons
+- [x] HUD visual pass (parchment/wood style), own SVG icon set, no emoji (D45, D46)
+- [x] Player banners across the top: VP plus one stat at a time, cycled with a click (owner 2026-11-30)
+- [x] Hide what you shouldn't see: bots' hands and private events hidden in local games (D48)
 - [ ] Hidden-hands pass-device curtain
 - [ ] Game-over screen with stats, rematch
 - [ ] Colour-blind palette, keyboard shortcuts, settings persistence
@@ -84,6 +86,10 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [ ] Visual direction: warm and traditional (tabletop), never harsh/brutalist (owner 2026-11-30)
 
 ## M6 — Stretch (local)
+- [x] Biome presets: Temperate isle, Sunbaked badlands, Deep jungle, Iron highlands, Golden plains (D44)
+- [ ] Scenario presets built on biomes (goals such as "first to 3 cities"), possibly a ranked rotation
+- [ ] Duo Mode A: two people share one seat (docs/DUO_MODE.md)
+- [ ] Duo Mode B: allied 2v2 seats with team score and partner perks, behind a switch (needs owner answers in DUO_MODE.md)
 - [ ] Map editor (paint terrains/numbers/ports, export JSON)
 - [ ] Map/seed generator (`pnpm maps` + in-app custom-game screen): choose tile counts per terrain, board size/shape, number rules, port count; batch-generate boards (owner 2026-11-30). The engine already accepts any custom map JSON.
 - [ ] Extra visual themes for boards and pieces (later: possibly unlocked by optional donations, never pay-to-win)
@@ -96,6 +102,8 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [ ] Optimistic UI for deterministic actions
 - [ ] Hosting + static client (itch.io or similar for the client)
 - [ ] **Private rooms with friends** (top online priority for the owner): invite link/code, mix of humans and bots
+- [ ] Accounts (simple: name + login link) and a **friends list**: add by code, see who is online, invite to a room (owner 2026-11-30, D49)
+- [ ] Larger 5–6 player island so three Duo teams can play
 - [ ] Chat + quick emotes in online games
 - [ ] Server-side dice: commit-reveal seed so no client (or the host) can rig rolls
 - [ ] Anti-collusion basics for public games (later; private rooms are trusted)
