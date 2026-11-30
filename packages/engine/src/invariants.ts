@@ -7,9 +7,9 @@ import { totalPoints } from './rules/common';
 import { stealCandidates } from './rules/robber';
 import type { GameState } from './state';
 import {
-  BANK_PER_RESOURCE,
+  bankPerResource,
+  devDeckCounts,
   DEV_CARDS,
-  DEV_DECK_COUNTS,
   PIECES,
   RESOURCES,
   totalCards,
@@ -23,9 +23,11 @@ export function checkInvariants(s: GameState): string[] {
   const n = s.players.length;
 
   // Resources conserved and non-negative.
+  const bankSize = bankPerResource(s.config.playerCount);
+  const deckCounts = devDeckCounts(s.config.playerCount);
   for (const r of RESOURCES) {
     const sum = s.bank[r] + s.players.reduce((a, p) => a + p.resources[r], 0);
-    if (sum !== BANK_PER_RESOURCE) out.push(`${r}: bank + hands = ${sum}, expected ${BANK_PER_RESOURCE}`);
+    if (sum !== bankSize) out.push(`${r}: bank + hands = ${sum}, expected ${bankSize}`);
     if (s.bank[r] < 0) out.push(`bank ${r} negative`);
     for (const p of s.players) if (p.resources[r] < 0) out.push(`P${p.id} ${r} negative`);
   }
@@ -42,7 +44,7 @@ export function checkInvariants(s: GameState): string[] {
           p.playedDevCards.filter((x) => x === c).length,
         0,
       );
-    if (count !== DEV_DECK_COUNTS[c]) out.push(`dev card ${c}: ${count}, expected ${DEV_DECK_COUNTS[c]}`);
+    if (count !== deckCounts[c]) out.push(`dev card ${c}: ${count}, expected ${deckCounts[c]}`);
   }
   for (const p of s.players) {
     if (p.playedDevCards.includes('victoryPoint')) out.push(`P${p.id} has a played Victory Point card`);

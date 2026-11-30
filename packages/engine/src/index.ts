@@ -9,7 +9,15 @@ export * from './geometry/hex';
 export { buildTopology, coastalCycle, type Topology } from './geometry/topology';
 export * from './maps/types';
 export { classicMap, standardPortSlots } from './maps/standard';
-export { generateMap, resolveMap, standardTemplate } from './maps/generate';
+export {
+  generateMap,
+  largeTemplate,
+  mapSizeFor,
+  resolveMap,
+  standardTemplate,
+  type MapSize,
+} from './maps/generate';
+export { LARGE_SHAPE } from './maps/large';
 export { BIOMES, BIOME_IDS, biomeTerrains, isBiomeId, type Biome, type BiomeId } from './maps/biomes';
 export { validateMap, numberViolations, type MapValidation } from './maps/validate';
 export { createGame, buildBoard } from './create';

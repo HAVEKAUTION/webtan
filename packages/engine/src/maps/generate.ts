@@ -15,6 +15,7 @@ import {
   standardPortSlots,
 } from './standard';
 import { BIOMES, biomeTerrains, isBiomeId, type BiomeId } from './biomes';
+import { LARGE_NUMBERS, LARGE_PORTS, LARGE_SHAPE, largePortSlots, scaleTerrains } from './large';
 import type { MapDef, MapKind, NumberPlacement, ResolvedMapDef } from './types';
 import { DEFAULT_CONSTRAINTS, numberViolations, validateMap, type NumberConstraints } from './validate';
 
@@ -35,6 +36,22 @@ export function standardTemplate(): MapDef {
   };
 }
 
+/** The 30-tile island for 5–6 players, every field random. */
+export function largeTemplate(): MapDef {
+  return {
+    id: 'large-random',
+    name: 'Large island',
+    hexes: LARGE_SHAPE.map((h) => ({ q: h.q, r: h.r, terrain: 'random', number: 'random' })),
+    ports: largePortSlots().map((s) => ({ ...s, type: 'random' })),
+  };
+}
+
+/** Island size for a player count: 5–6 players need the large island. */
+export type MapSize = 'standard' | 'large';
+export function mapSizeFor(playerCount: number): MapSize {
+  return playerCount > 4 ? 'large' : 'standard';
+}
+
 /** Constraint relaxation order when a board can't be found: balance first, then identical, then red. */
 const RELAXATION: NumberConstraints[] = [
   DEFAULT_CONSTRAINTS,
@@ -52,6 +69,10 @@ export function resolveMap(
   seed: string,
   placement: NumberPlacement = 'randomConstrained',
   terrainPool: readonly Terrain[] = STANDARD_TERRAINS,
+  pools: { numbers: readonly number[]; ports: readonly PortType[] } = {
+    numbers: STANDARD_NUMBERS,
+    ports: STANDARD_PORTS,
+  },
 ): ResolvedMapDef {
   const rng = new Rng(seedRng(`${seed}#map`));
 
@@ -61,7 +82,7 @@ export function resolveMap(
   randomTerrainIdx.forEach((hi, j) => (withTerrain[hi]!.terrain = terrains[j] as Terrain));
 
   const portIdx = def.ports.flatMap((p, i) => (p.type === 'random' ? [i] : []));
-  const portTypes = rng.shuffle(poolOf(STANDARD_PORTS, portIdx.length));
+  const portTypes = rng.shuffle(poolOf(pools.ports, portIdx.length));
   const ports = def.ports.map((p) => ({ ...p }));
   portIdx.forEach((pi, j) => (ports[pi]!.type = portTypes[j] as PortType));
 
@@ -78,7 +99,7 @@ export function resolveMap(
     ...(def.robber ? { robber: def.robber } : {}),
   };
   const needIdx = base.hexes.flatMap((h, i) => (h.number !== undefined && Number.isNaN(h.number) ? [i] : []));
-  const pool = poolOf(STANDARD_NUMBERS, needIdx.length);
+  const pool = poolOf(pools.numbers, needIdx.length);
 
   const assign = (nums: readonly number[]): ResolvedMapDef => {
     const hexes = base.hexes.map((h) => ({ ...h }));
@@ -133,11 +154,30 @@ function spiralOrder(base: ResolvedMapDef, rng: Rng): ResolvedMapDef | null {
  * random island (the fixed classic layout ignores it, and the spiral falls back to random numbers if the
  * number of deserts differs).
  */
-export function generateMap(kind: MapKind, seed: string, opts: { biome?: BiomeId } = {}): ResolvedMapDef {
+export function generateMap(
+  kind: MapKind,
+  seed: string,
+  opts: { biome?: BiomeId; size?: MapSize } = {},
+): ResolvedMapDef {
   const biome = opts.biome ?? 'standard';
   if (!isBiomeId(biome)) throw new Error(`Unknown biome "${String(biome)}"`);
   let map: ResolvedMapDef;
-  if (kind === 'classic' && biome === 'standard') {
+  if (opts.size === 'large') {
+    // no fixed layout or spiral for the large island: numbers are placed randomly with the usual constraints
+    const placement: NumberPlacement = kind === 'fullyRandom' ? 'fullyRandom' : 'randomConstrained';
+    map = resolveMap(
+      largeTemplate(),
+      seed,
+      placement,
+      scaleTerrains(biomeTerrains(biome), LARGE_SHAPE.length),
+      {
+        numbers: LARGE_NUMBERS,
+        ports: LARGE_PORTS,
+      },
+    );
+    const label = biome === 'standard' ? 'Large island' : `${BIOMES[biome].name} (large)`;
+    map = { ...map, id: `large-${biome}-${kind}-${seed}`, name: label };
+  } else if (kind === 'classic' && biome === 'standard') {
     map = classicMap();
   } else {
     const placement: NumberPlacement = kind === 'classic' ? 'randomConstrained' : kind;

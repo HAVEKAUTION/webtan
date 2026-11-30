@@ -13,8 +13,9 @@ import {
   type Port,
 } from './state';
 import {
-  BANK_PER_RESOURCE,
-  DEV_DECK_COUNTS,
+  MAX_PLAYERS,
+  bankPerResource,
+  devDeckCounts,
   DEV_CARDS,
   PIECES,
   TERRAIN_RESOURCE,
@@ -47,8 +48,8 @@ export function buildBoard(map: ResolvedMapDef): Board {
 
 export function normaliseConfig(config: Partial<GameConfig>): GameConfig {
   const c = { ...DEFAULT_CONFIG, ...config };
-  if (!Number.isInteger(c.playerCount) || c.playerCount < 2 || c.playerCount > 4) {
-    throw new Error(`playerCount must be 2–4 (got ${c.playerCount})`);
+  if (!Number.isInteger(c.playerCount) || c.playerCount < 2 || c.playerCount > MAX_PLAYERS) {
+    throw new Error(`playerCount must be 2–${MAX_PLAYERS} (got ${c.playerCount})`);
   }
   if (!Number.isInteger(c.victoryPoints) || c.victoryPoints < 3) throw new Error('victoryPoints must be ≥ 3');
   if (!Number.isInteger(c.discardLimit) || c.discardLimit < 1) throw new Error('discardLimit must be ≥ 1');
@@ -80,7 +81,8 @@ export function createGame(config: Partial<GameConfig>, map: ResolvedMapDef, see
 
   const ids = Array.from({ length: cfg.playerCount }, (_, i) => i);
   const turnOrder = cfg.randomSeatOrder ? rng.shuffle(ids) : ids;
-  const deck: DevCard[] = DEV_CARDS.flatMap((c) => Array<DevCard>(DEV_DECK_COUNTS[c]).fill(c));
+  const counts = devDeckCounts(cfg.playerCount);
+  const deck: DevCard[] = DEV_CARDS.flatMap((c) => Array<DevCard>(counts[c]).fill(c));
   const devDeck = rng.shuffle(deck);
 
   // RULES §3.4: robber on the map's chosen hex, else the first desert, else off-board.
@@ -90,12 +92,13 @@ export function createGame(config: Partial<GameConfig>, map: ResolvedMapDef, see
     : board.hexes.findIndex((h) => h.terrain === 'desert');
   const robberHex = robberIdx >= 0 ? robberIdx : null;
 
+  const bankSize = bankPerResource(cfg.playerCount);
   const bank: ResourceCounts = {
-    lumber: BANK_PER_RESOURCE,
-    brick: BANK_PER_RESOURCE,
-    wool: BANK_PER_RESOURCE,
-    grain: BANK_PER_RESOURCE,
-    ore: BANK_PER_RESOURCE,
+    lumber: bankSize,
+    brick: bankSize,
+    wool: bankSize,
+    grain: bankSize,
+    ore: bankSize,
   };
 
   return {

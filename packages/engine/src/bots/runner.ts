@@ -8,7 +8,7 @@ import { createGame } from '../create';
 import type { RuleError } from '../errors';
 import { actorsFor, legalActions } from '../legal';
 import { newLog, type GameLog } from '../log';
-import { generateMap } from '../maps/generate';
+import { generateMap, mapSizeFor } from '../maps/generate';
 import type { BiomeId } from '../maps/biomes';
 import type { MapKind } from '../maps/types';
 import { Rng, seedRng } from '../rng';
@@ -57,6 +57,7 @@ export function playBotGame(opts: BotGameOptions): BotGameResult {
   const config: GameConfig = { ...DEFAULT_CONFIG, ...opts.config };
   const map = generateMap(opts.mapKind ?? config.numberPlacement, opts.seed, {
     biome: opts.biome ?? 'standard',
+    size: mapSizeFor(config.playerCount),
   });
   const log = newLog(config, map, opts.seed);
   let state = createGame(config, map, opts.seed);

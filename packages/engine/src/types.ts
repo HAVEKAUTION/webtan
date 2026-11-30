@@ -37,8 +37,32 @@ export const DEV_DECK_COUNTS: Record<DevCard, number> = {
 };
 export const DEV_DECK_SIZE = 25;
 
+/** RULES §1.8: the bigger deck for 5–6 players (34 cards). */
+export const LARGE_DEV_DECK_COUNTS: Record<DevCard, number> = {
+  knight: 20,
+  victoryPoint: 5,
+  roadBuilding: 3,
+  yearOfPlenty: 3,
+  monopoly: 3,
+};
+
+/** Development deck for a game of this many players (RULES §1.5, §1.7). */
+export function devDeckCounts(playerCount: number): Record<DevCard, number> {
+  return playerCount > 4 ? LARGE_DEV_DECK_COUNTS : DEV_DECK_COUNTS;
+}
+
 /** RULES §1.4 */
 export const BANK_PER_RESOURCE = 19;
+
+/** RULES §1.8: 5–6 players use 24 cards of each resource. */
+export const LARGE_BANK_PER_RESOURCE = 24;
+
+export function bankPerResource(playerCount: number): number {
+  return playerCount > 4 ? LARGE_BANK_PER_RESOURCE : BANK_PER_RESOURCE;
+}
+
+/** Most players a game can have (5–6 use the large island). */
+export const MAX_PLAYERS = 6;
 
 /** RULES §1.6 */
 export const PIECES = { roads: 15, settlements: 5, cities: 4 } as const;
@@ -80,7 +104,7 @@ export function isResource(x: unknown): x is Resource {
   return typeof x === 'string' && (RESOURCES as readonly string[]).includes(x);
 }
 
-/** RULES §1.7 */
+/** RULES §1.8 */
 export const COSTS = {
   road: { brick: 1, lumber: 1 },
   settlement: { brick: 1, lumber: 1, wool: 1, grain: 1 },

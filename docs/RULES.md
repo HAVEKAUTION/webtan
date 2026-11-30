@@ -41,6 +41,17 @@ A port sits on a coastal edge; both vertices of that edge grant access.
 | City (upgrade) | 3 Ore + 2 Grain |
 | Development card | 1 Ore + 1 Wool + 1 Grain |
 
+### 1.8 Five or six players
+With 5 or 6 players (`playerCount` up to 6) the game uses a larger island and bigger supplies; every other rule is
+unchanged.
+- Island: 30 tiles in rows of 3-4-5-6-5-4-3 (6 Forest, 6 Pasture, 6 Fields, 5 Hills, 5 Mountains, 2 Desert; a
+  biome's mix is scaled up in the same proportions).
+- Number tokens (28): 2 and 12 twice each; 3, 4, 5, 6, 8, 9, 10, 11 three times each.
+- Harbours (11): five 3:1, and one 2:1 each for Lumber, Brick, Grain and Ore, plus two for Wool.
+- Bank: 24 of each resource. Development deck (34): 20 Knight, 5 Victory Point, 3 Road Building, 3 Year of
+  Plenty, 3 Monopoly.
+- Pieces per player are the same (§1.6).
+
 ## 2. Board placement rules
 
 ### 2.1 Distance rule
