@@ -1,4 +1,137 @@
-import { ENGINE_VERSION } from '@webtan/engine';
+/**
+ * pnpm fuzz — plays many bot-vs-bot games, checking every invariant after every action (TESTING.md §4).
+ *
+ *   FUZZ_GAMES=10000 pnpm fuzz       number of games (default 2000)
+ *   FUZZ_SEED=abc pnpm fuzz          seed prefix (default "fuzz")
+ *   FUZZ_MAX_FAILURES=5 pnpm fuzz    stop after this many failing games (default 5)
+ *
+ * A failing game is saved to bug-reports/fuzz-<seed>.json (replay it with `pnpm replay <file>`), and the run
+ * exits non-zero. A game that hits the turn cap (no winner) is a failure too.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import {
+  ENGINE_VERSION,
+  checkInvariants,
+  heuristicBot,
+  playBotGame,
+  randomBot,
+  replay,
+  type Bot,
+  type BotGameFailure,
+  type MapKind,
+} from '@webtan/engine';
 
 const games = Number(process.env.FUZZ_GAMES ?? 2000);
-console.log(`Webtan engine ${ENGINE_VERSION}: fuzzing (${games} games) is implemented in M2.`);
+const prefix = process.env.FUZZ_SEED ?? 'fuzz';
+const maxFailures = Number(process.env.FUZZ_MAX_FAILURES ?? 5);
+const reportDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'bug-reports');
+
+const MIXES: { name: string; bots: Bot[] }[] = [
+  { name: 'random', bots: [randomBot] },
+  { name: 'heuristic', bots: [heuristicBot] },
+  { name: 'mixed', bots: [heuristicBot, randomBot] },
+];
+const MAPS: MapKind[] = ['randomConstrained', 'classic', 'classicSpiral', 'fullyRandom'];
+
+interface Stats {
+  games: number;
+  turns: number;
+  actions: number;
+}
+const byMix = new Map<string, Stats>(MIXES.map((m) => [m.name, { games: 0, turns: 0, actions: 0 }]));
+let failures = 0;
+let wins = 0;
+let totalActions = 0;
+let totalTurns = 0;
+const t0 = process.hrtime.bigint();
+
+function saveFailure(seed: string, failure: BotGameFailure | { kind: 'replayMismatch' }, log: unknown) {
+  mkdirSync(reportDir, { recursive: true });
+  const file = join(reportDir, `fuzz-${seed}.json`);
+  writeFileSync(
+    file,
+    JSON.stringify({ kind: 'fuzz', engineVersion: ENGINE_VERSION, seed, failure, log }, null, 1),
+  );
+  return file;
+}
+
+console.log(`Webtan fuzz: ${games} games, engine ${ENGINE_VERSION}, seed prefix "${prefix}"`);
+
+for (let i = 0; i < games && failures < maxFailures; i++) {
+  const seed = `${prefix}-${i}`;
+  const mix = MIXES[i % MIXES.length]!;
+  const mapKind = MAPS[Math.floor(i / MIXES.length) % MAPS.length]!;
+  const playerCount = i % 5 === 4 ? 3 : 4;
+
+  const r = playBotGame({
+    seed,
+    mapKind,
+    config: { playerCount },
+    bots: mix.bots,
+    maxTurns: 1500,
+    check: (s) => {
+      const v = checkInvariants(s);
+      return v.length ? v.join('; ') : null;
+    },
+  });
+
+  let failure: BotGameFailure | { kind: 'replayMismatch' } | undefined = r.failure;
+  if (!failure && r.state.winner === null) failure = { kind: 'turnCap', index: r.log.actions.length };
+  if (!failure) {
+    // Determinism: replaying the log must reproduce the exact final state.
+    const again = replay(JSON.parse(JSON.stringify(r.log)));
+    if (
+      again.error ||
+      !isDeepStrictEqual(JSON.parse(JSON.stringify(again.state)), JSON.parse(JSON.stringify(r.state)))
+    ) {
+      failure = { kind: 'replayMismatch' };
+    }
+  }
+
+  if (failure) {
+    failures++;
+    const file = saveFailure(seed, failure, r.log);
+    console.log(
+      `\nFAIL game ${i} (${mix.name}, ${mapKind}, ${playerCount}p): ${JSON.stringify(failure).slice(0, 300)}`,
+    );
+    console.log(`  saved ${file}`);
+    continue;
+  }
+
+  wins++;
+  totalActions += r.log.actions.length;
+  totalTurns += r.state.turn.number;
+  const st = byMix.get(mix.name)!;
+  st.games++;
+  st.turns += r.state.turn.number;
+  st.actions += r.log.actions.length;
+
+  if ((i + 1) % 1000 === 0) {
+    const secs = Number(process.hrtime.bigint() - t0) / 1e9;
+    console.log(`  ${i + 1} games… ${(((i + 1) / secs) | 0).toString()} games/s`);
+  }
+}
+
+const secs = Number(process.hrtime.bigint() - t0) / 1e9;
+const played = wins + failures;
+console.log(`\nPlayed ${played} games in ${secs.toFixed(1)} s (${(played / secs).toFixed(0)} games/s)`);
+console.log(
+  `Finished with a winner: ${wins}/${played} (${((100 * wins) / Math.max(1, played)).toFixed(1)}%)`,
+);
+if (wins) {
+  console.log(
+    `Average game: ${(totalTurns / wins).toFixed(1)} turns, ${(totalActions / wins).toFixed(0)} actions`,
+  );
+  for (const [name, st] of byMix) {
+    if (st.games)
+      console.log(`  ${name.padEnd(9)} ${(st.turns / st.games).toFixed(1)} turns avg over ${st.games} games`);
+  }
+}
+if (failures) {
+  console.log(`\n${failures} failing game(s). Reproduce with: pnpm replay bug-reports/fuzz-<seed>.json`);
+  process.exit(1);
+}
+console.log('\nAll clean.');
