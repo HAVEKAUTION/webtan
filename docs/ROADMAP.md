@@ -1,7 +1,7 @@
 # Roadmap
 
 Each milestone ends with something the owner can run and try. Tick boxes as items land.
-**Current milestone: M1**
+**Current milestone: M2**
 
 ---
 
@@ -15,16 +15,16 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 **Done when:** `pnpm check` passes and `pnpm dev` opens a page.
 
 ## M1 — Board and setup (engine)
-- [ ] Hex geometry + topology builder (BOARD_GEOMETRY.md) + tests (54/72/30 counts, symmetry)
-- [ ] Map format, validation, `classic`, `randomConstrained`, `classicSpiral` generators
-- [ ] Seeded RNG with serialisable state
-- [ ] GameState, Action, events, Result/RuleError types
-- [ ] Setup phase (§3) including starting resources
-- [ ] Rolling + production + bank shortage (§4–5)
-- [ ] Building roads/settlements/cities (§2, §8), piece limits
-- [ ] Bank trade + port trade (§7.1–7.2, §7.4)
-- [ ] `viewFor` redaction, `legalActions`
-- [ ] `replay(log)`
+- [x] Hex geometry + topology builder (BOARD_GEOMETRY.md) + tests (54/72/30 counts, symmetry)
+- [x] Map format, validation, `classic`, `randomConstrained`, `classicSpiral` generators
+- [x] Seeded RNG with serialisable state
+- [x] GameState, Action, events, Result/RuleError types
+- [x] Setup phase (§3) including starting resources
+- [x] Rolling + production + bank shortage (§4–5)
+- [x] Building roads/settlements/cities (§2, §8), piece limits
+- [x] Bank trade + port trade (§7.1–7.2, §7.4)
+- [x] `viewFor` redaction, `legalActions`
+- [x] `replay(log)`
 
 **Done when:** unit tests cover every RULES section listed above.
 

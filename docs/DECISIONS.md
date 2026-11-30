@@ -20,6 +20,18 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 | D14 | (2026-11-30) Engine purity enforced by ESLint (`Math.random`, `Date`, `performance`, DOM, timers, `fetch`, `console` banned in `packages/engine/src`) | Catches CLAUDE.md violations mechanically. |
 | D15 | (2026-11-30) `pnpm lint` = ESLint + `prettier --check`; Markdown is excluded from Prettier | Keeps code formatted; docs stay as authored. |
 | D16 | (2026-11-30) Only `esbuild` is allowed to run install scripts (`allowBuilds` in `pnpm-workspace.yaml`) | pnpm blocks install scripts by default; tsx needs esbuild's. |
+| D17 | (2026-11-30) `PlayerId` is a number (index into `state.players`); seat order is a separate `turnOrder` array | JSON-friendly, simple indexing; random seating (§3.1) just shuffles `turnOrder` |
+| D18 | (2026-11-30) Static board data (map, topology, terrains, numbers, ports) lives in one `state.board` object shared by reference | Never changes during a game; never copied |
+| D19 | (2026-11-30) `applyAction` copies the small mutable parts of state (~150 array slots) and lets handlers edit the copy | Simpler and safer than hand-written structural sharing; still ~µs per action. Errors just discard the copy, so failed actions can never half-apply |
+| D20 | (2026-11-30) Map generation uses its own RNG stream seeded from `"<seed>#map"`; the game RNG is seeded from `"<seed>"` | Changing the map type never changes the dice for a given seed, and vice versa |
+| D21 | (2026-11-30) Port positions on the standard island are computed: coastline edges 0,3,7,10,13,17,20,23,27 walking around the coast | Even spacing, no two ports share a corner; no hand-typed coordinates to get wrong |
+| D22 | (2026-11-30) Random-board balance check: each resource's average pips per hex must be within 2.4–4.2; if 3,000 tries fail, relax balance, then "no identical neighbours", then "no adjacent 6/8" | Fair boards almost always (>99%); generation can never hang |
+| D23 | (2026-11-30) After moving the robber with eligible victims, choosing a victim is required (no "skip steal") | Matches the traditional rule; RULES §6.3 says the choice action is required |
+| D24 | (2026-11-30) Road Building can't be played if you have no road pieces or no legal spot; the road-building step ends automatically when you run out of pieces/spots or have placed 2 | Removes the need for a "stop early" action and can't waste the card |
+| D25 | (2026-11-30) Year of Plenty: must name exactly 2 resources the bank can supply (or 1 if the bank has only 1 card in total) | Clear reading of RULES §9.4 |
+| D26 | (2026-11-30) Longest Road holder keeps the award only while still ≥ 5 *and* tied for longest | §10.1 "nobody ≥ 5 → nobody holds it" applies to the holder too |
+| D27 | (2026-11-30) Proposing a trade requires holding the offered cards; accepting requires holding the requested cards; confirm re-checks both | Avoids offers that can never complete |
+| D28 | (2026-11-30) Victory Point cards bought this turn count immediately toward winning | RULES §11.2 "counting hidden VP cards"; VP cards are never "played" |
 
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
