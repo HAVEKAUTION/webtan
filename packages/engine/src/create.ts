@@ -1,0 +1,115 @@
+/** createGame(config, map, seed) → initial GameState (setup phase, RULES §3). */
+import { hexKey } from './geometry/hex';
+import { buildTopology } from './geometry/topology';
+import type { ResolvedMapDef } from './maps/types';
+import { validateMap } from './maps/validate';
+import { Rng, seedRng } from './rng';
+import {
+  DEFAULT_CONFIG,
+  type Board,
+  type GameConfig,
+  type GameState,
+  type PlayerState,
+  type Port,
+} from './state';
+import {
+  BANK_PER_RESOURCE,
+  DEV_DECK_COUNTS,
+  DEV_CARDS,
+  PIECES,
+  TERRAIN_RESOURCE,
+  emptyCounts,
+  type DevCard,
+  type PortType,
+  type ResourceCounts,
+} from './types';
+import { ENGINE_VERSION } from './version';
+
+export function buildBoard(map: ResolvedMapDef): Board {
+  const v = validateMap(map);
+  if (!v.ok) throw new Error(`Invalid map: ${v.errors.join('; ')}`);
+  const topology = buildTopology(map.hexes.map((h) => ({ q: h.q, r: h.r })));
+  const hexes = map.hexes.map((h) => ({
+    terrain: h.terrain,
+    number: h.number ?? null,
+    resource: TERRAIN_RESOURCE[h.terrain],
+  }));
+  const idByKey = new Map(map.hexes.map((h, i) => [hexKey(h), i]));
+  const vertexPort: (PortType | null)[] = Array(topology.vertexCount).fill(null);
+  const ports: Port[] = map.ports.map((p) => {
+    const edge = topology.hexEdges[idByKey.get(hexKey(p))!]![p.dir]!;
+    const vertices = topology.edgeVertices[edge]!;
+    for (const vx of vertices) vertexPort[vx] = p.type;
+    return { edge, type: p.type, vertices };
+  });
+  return { map, topology, hexes, ports, vertexPort };
+}
+
+export function normaliseConfig(config: Partial<GameConfig>): GameConfig {
+  const c = { ...DEFAULT_CONFIG, ...config };
+  if (!Number.isInteger(c.playerCount) || c.playerCount < 2 || c.playerCount > 4) {
+    throw new Error(`playerCount must be 2–4 (got ${c.playerCount})`);
+  }
+  if (!Number.isInteger(c.victoryPoints) || c.victoryPoints < 3) throw new Error('victoryPoints must be ≥ 3');
+  if (!Number.isInteger(c.discardLimit) || c.discardLimit < 1) throw new Error('discardLimit must be ≥ 1');
+  return c;
+}
+
+function newPlayer(id: number): PlayerState {
+  return {
+    id,
+    resources: emptyCounts(),
+    devCards: [],
+    newDevCards: [],
+    playedDevCards: [],
+    knightsPlayed: 0,
+    supply: { roads: PIECES.roads, settlements: PIECES.settlements, cities: PIECES.cities },
+    longestRoad: 0,
+  };
+}
+
+export function createGame(config: Partial<GameConfig>, map: ResolvedMapDef, seed: string): GameState {
+  const cfg = normaliseConfig(config);
+  const board = buildBoard(map);
+  const rng = new Rng(seedRng(seed));
+
+  const ids = Array.from({ length: cfg.playerCount }, (_, i) => i);
+  const turnOrder = cfg.randomSeatOrder ? rng.shuffle(ids) : ids;
+  const deck: DevCard[] = DEV_CARDS.flatMap((c) => Array<DevCard>(DEV_DECK_COUNTS[c]).fill(c));
+  const devDeck = rng.shuffle(deck);
+
+  // RULES §3.4: robber on the map's chosen hex, else the first desert, else off-board.
+  const start = map.robber;
+  const robberIdx = start
+    ? map.hexes.findIndex((h) => h.q === start.q && h.r === start.r)
+    : board.hexes.findIndex((h) => h.terrain === 'desert');
+  const robberHex = robberIdx >= 0 ? robberIdx : null;
+
+  const bank: ResourceCounts = {
+    lumber: BANK_PER_RESOURCE,
+    brick: BANK_PER_RESOURCE,
+    wool: BANK_PER_RESOURCE,
+    grain: BANK_PER_RESOURCE,
+    ore: BANK_PER_RESOURCE,
+  };
+
+  return {
+    engineVersion: ENGINE_VERSION,
+    config: cfg,
+    board,
+    turnOrder,
+    robberHex,
+    vertices: Array(board.topology.vertexCount).fill(null),
+    edges: Array(board.topology.edgeCount).fill(null),
+    players: ids.map(newPlayer),
+    bank,
+    devDeck,
+    phase: { kind: 'setup', round: 1, step: 'settlement' },
+    turn: { number: 0, active: turnOrder[0]!, rolled: false, devCardPlayed: false, dice: null },
+    awards: { longestRoad: null, largestArmy: null },
+    tradeOffer: null,
+    rng: rng.state,
+    winner: null,
+    actionCount: 0,
+  };
+}

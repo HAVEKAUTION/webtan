@@ -1,0 +1,105 @@
+/** Rolling, production and ending the turn (RULES §4, §5, §6.1 trigger). */
+import { ruleError } from '../errors';
+import type { GameState } from '../state';
+import { RESOURCES, emptyCounts, totalCards, type PlayerId, type ResourceCounts } from '../types';
+import { cancelOffer, player, requireActive, wrongPhase, type Ctx, type Handler } from './common';
+
+/** RULES §5.1–5.3. */
+export function produce(s: GameState, ctx: Ctx, total: number): void {
+  const owed: ResourceCounts[] = s.players.map(() => emptyCounts());
+  const topo = s.board.topology;
+  s.board.hexes.forEach((hex, h) => {
+    if (hex.number !== total || !hex.resource) return;
+    if (s.robberHex === h) {
+      ctx.events.push({ type: 'ProductionBlocked', hex: h });
+      return;
+    }
+    for (const v of topo.hexVertices[h]!) {
+      const b = s.vertices[v];
+      if (b) owed[b.owner]![hex.resource] += b.kind === 'city' ? 2 : 1;
+    }
+  });
+
+  const paid: ResourceCounts[] = s.players.map(() => emptyCounts());
+  for (const r of RESOURCES) {
+    const totalOwed = owed.reduce((sum, o) => sum + o[r], 0);
+    if (totalOwed === 0) continue;
+    if (totalOwed <= s.bank[r]) {
+      owed.forEach((o, p) => (paid[p]![r] = o[r]));
+      continue;
+    }
+    // Bank shortage (§5.3).
+    const owedPlayers = owed.flatMap((o, p) => (o[r] > 0 ? [p] : []));
+    let given = 0;
+    if (owedPlayers.length === 1) {
+      given = s.bank[r];
+      paid[owedPlayers[0]!]![r] = given;
+    }
+    ctx.events.push({ type: 'ProductionShortage', resource: r, owed: totalOwed, paid: given });
+  }
+
+  paid.forEach((got, p) => {
+    if (totalCards(got) === 0) return;
+    const pl = player(s, p);
+    for (const r of RESOURCES) {
+      pl.resources[r] += got[r];
+      s.bank[r] -= got[r];
+    }
+    ctx.events.push({ type: 'ResourcesProduced', player: p, resources: got });
+  });
+}
+
+/** RULES §6.1: who must discard, and how many. */
+export function discardsFor(s: GameState): Partial<Record<PlayerId, number>> {
+  const pending: Partial<Record<PlayerId, number>> = {};
+  for (const pl of s.players) {
+    const n = totalCards(pl.resources);
+    if (n > s.config.discardLimit) pending[pl.id] = Math.floor(n / 2);
+  }
+  return pending;
+}
+
+export const rollDice: Handler<'rollDice'> = (s, a, ctx) => {
+  const notActive = requireActive(s, a.player);
+  if (notActive) return notActive;
+  if (s.phase.kind !== 'preRoll') {
+    if (s.turn.rolled) return ruleError('WRONG_PHASE', 'You already rolled this turn.');
+    return wrongPhase(s, 'roll');
+  }
+  const dice: [number, number] = [ctx.rng.die(), ctx.rng.die()];
+  const total = dice[0] + dice[1];
+  s.turn.rolled = true;
+  s.turn.dice = dice;
+  ctx.events.push({ type: 'DiceRolled', player: a.player, dice, total });
+
+  if (total !== 7) {
+    produce(s, ctx, total);
+    s.phase = { kind: 'main' };
+    return;
+  }
+  const pending = discardsFor(s);
+  if (Object.keys(pending).length > 0) {
+    s.phase = { kind: 'discard', pending };
+    ctx.events.push({ type: 'DiscardRequired', pending: { ...pending } });
+  } else {
+    s.phase = { kind: 'moveRobber', source: 'seven' };
+  }
+};
+
+/** RULES §4.1 step 4 and §4.2. */
+export const endTurn: Handler<'endTurn'> = (s, a, ctx) => {
+  const notActive = requireActive(s, a.player);
+  if (notActive) return notActive;
+  if (s.phase.kind !== 'main') return wrongPhase(s, 'end your turn');
+  const pl = player(s, a.player);
+  pl.devCards.push(...pl.newDevCards);
+  pl.newDevCards = [];
+  cancelOffer(s, ctx, 'turnEnded');
+  ctx.events.push({ type: 'TurnEnded', player: a.player });
+
+  const pos = s.turnOrder.indexOf(a.player);
+  const next = s.turnOrder[(pos + 1) % s.turnOrder.length]!;
+  s.turn = { number: s.turn.number + 1, active: next, rolled: false, devCardPlayed: false, dice: null };
+  s.phase = { kind: 'preRoll' };
+  ctx.events.push({ type: 'TurnStarted', player: next, turn: s.turn.number });
+};

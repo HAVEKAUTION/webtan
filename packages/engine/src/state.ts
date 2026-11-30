@@ -1,0 +1,131 @@
+/** Game state types (ARCHITECTURE.md "State sketch"). Everything here is plain JSON-serialisable data. */
+import type { Topology } from './geometry/topology';
+import type { NumberPlacement, ResolvedMapDef } from './maps/types';
+import type { RngState } from './rng';
+import type {
+  DevCard,
+  EdgeId,
+  HexId,
+  PlayerId,
+  PortType,
+  Resource,
+  ResourceCounts,
+  Terrain,
+  VertexId,
+} from './types';
+
+/** RULES §12 variant switches. */
+export interface GameConfig {
+  playerCount: number;
+  victoryPoints: number;
+  discardLimit: number;
+  /** RULES §3.1: shuffle seat order with the game RNG. */
+  randomSeatOrder: boolean;
+  /** Reserved (later). Must be false for now. */
+  friendlyRobber: boolean;
+  /** Reserved (later). Must be 'random' for now. */
+  dice: 'random';
+  /** Recorded for reference; the map in the log is already resolved. */
+  numberPlacement: NumberPlacement;
+}
+
+export const DEFAULT_CONFIG: GameConfig = {
+  playerCount: 4,
+  victoryPoints: 10,
+  discardLimit: 7,
+  randomSeatOrder: true,
+  friendlyRobber: false,
+  dice: 'random',
+  numberPlacement: 'randomConstrained',
+};
+
+export interface HexState {
+  terrain: Terrain;
+  number: number | null;
+  resource: Resource | null;
+}
+
+export interface Port {
+  edge: EdgeId;
+  type: PortType;
+  vertices: readonly [VertexId, VertexId];
+}
+
+/** Static per game, never copied: shared by reference between states. */
+export interface Board {
+  map: ResolvedMapDef;
+  topology: Topology;
+  hexes: readonly HexState[];
+  ports: readonly Port[];
+  vertexPort: readonly (PortType | null)[];
+}
+
+export interface Building {
+  owner: PlayerId;
+  kind: 'settlement' | 'city';
+}
+
+export interface PlayerState {
+  id: PlayerId;
+  resources: ResourceCounts;
+  /** Playable this turn (bought on an earlier turn). Includes Victory Point cards. */
+  devCards: DevCard[];
+  /** Bought this turn: not playable until next turn (RULES §9.1). Moved to devCards at end of turn. */
+  newDevCards: DevCard[];
+  /** Played face-up (Knights count toward Largest Army). */
+  playedDevCards: DevCard[];
+  knightsPlayed: number;
+  supply: { roads: number; settlements: number; cities: number };
+  /** Cached longest-road length (RULES §10.1), recomputed after every road/settlement. */
+  longestRoad: number;
+}
+
+export interface TradeOffer {
+  from: PlayerId;
+  give: ResourceCounts;
+  get: ResourceCounts;
+  to: PlayerId[];
+  responses: Partial<Record<PlayerId, 'pending' | 'accepted' | 'declined'>>;
+}
+
+export type Phase =
+  | { kind: 'setup'; round: 1 | 2; step: 'settlement' | 'road'; lastSettlement?: VertexId }
+  | { kind: 'preRoll' }
+  | { kind: 'discard'; pending: Partial<Record<PlayerId, number>> }
+  | { kind: 'moveRobber'; source: 'seven' | 'knight' }
+  | { kind: 'steal'; candidates: PlayerId[] }
+  | { kind: 'main' }
+  | { kind: 'roadBuilding'; remaining: number }
+  | { kind: 'gameOver' };
+
+export interface TurnState {
+  /** 0 during setup; 1 for the first normal turn. */
+  number: number;
+  active: PlayerId;
+  rolled: boolean;
+  devCardPlayed: boolean;
+  dice: [number, number] | null;
+}
+
+export interface GameState {
+  engineVersion: string;
+  config: GameConfig;
+  board: Board;
+  /** Turn order: player ids by seat. turnOrder[0] starts (RULES §3.1). */
+  turnOrder: PlayerId[];
+  robberHex: HexId | null;
+  vertices: (Building | null)[];
+  edges: (PlayerId | null)[];
+  players: PlayerState[];
+  bank: ResourceCounts;
+  /** Top of the deck is the last element. Order hidden from views. */
+  devDeck: DevCard[];
+  phase: Phase;
+  turn: TurnState;
+  awards: { longestRoad: PlayerId | null; largestArmy: PlayerId | null };
+  tradeOffer: TradeOffer | null;
+  rng: RngState;
+  winner: PlayerId | null;
+  /** Number of actions applied so far (== log length). */
+  actionCount: number;
+}

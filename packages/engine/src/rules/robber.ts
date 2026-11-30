@@ -1,0 +1,85 @@
+/** The robber: discard, move, steal (RULES §6). */
+import { ruleError } from '../errors';
+import type { GameState } from '../state';
+import { RESOURCES, totalCards, type HexId, type PlayerId, type Resource } from '../types';
+import { player, requireActive, resumePhase, type Handler } from './common';
+
+export const discard: Handler<'discard'> = (s, a, ctx) => {
+  if (s.phase.kind !== 'discard') return ruleError('WRONG_PHASE', 'Nobody needs to discard right now.');
+  const need = s.phase.pending[a.player];
+  if (need === undefined) return ruleError('NOT_DISCARDING', "You don't need to discard.");
+  const pl = player(s, a.player);
+  const give = a.resources;
+  if (totalCards(give) !== need) {
+    return ruleError('WRONG_DISCARD_COUNT', `You must discard exactly ${need} card${need === 1 ? '' : 's'}.`);
+  }
+  if (RESOURCES.some((r) => give[r] > pl.resources[r])) {
+    return ruleError('NOT_ENOUGH_CARDS', "You don't have those cards.");
+  }
+  for (const r of RESOURCES) {
+    pl.resources[r] -= give[r];
+    s.bank[r] += give[r];
+  }
+  delete s.phase.pending[a.player];
+  ctx.events.push({ type: 'Discarded', player: a.player, resources: { ...give } });
+  if (Object.keys(s.phase.pending).length === 0) s.phase = { kind: 'moveRobber', source: 'seven' };
+};
+
+/** Opponents with a building on `hex` and at least one card (RULES §6.3). */
+export function stealCandidates(s: GameState, p: PlayerId, hex: HexId): PlayerId[] {
+  const out = new Set<PlayerId>();
+  for (const v of s.board.topology.hexVertices[hex]!) {
+    const b = s.vertices[v];
+    if (b && b.owner !== p && totalCards(player(s, b.owner).resources) > 0) out.add(b.owner);
+  }
+  return [...out].sort((x, y) => x - y);
+}
+
+export function robberHexError(s: GameState, hex: unknown) {
+  if (typeof hex !== 'number' || !Number.isInteger(hex) || hex < 0 || hex >= s.board.hexes.length) {
+    return ruleError('INVALID_ACTION', 'No such hex.');
+  }
+  if (hex === s.robberHex) return ruleError('ROBBER_SAME_HEX', 'The robber has to move to a different hex.');
+  return null;
+}
+
+export const moveRobber: Handler<'moveRobber'> = (s, a, ctx) => {
+  const notActive = requireActive(s, a.player);
+  if (notActive) return notActive;
+  if (s.phase.kind !== 'moveRobber') return ruleError('WRONG_PHASE', "You can't move the robber right now.");
+  const err = robberHexError(s, a.hex);
+  if (err) return err;
+  s.robberHex = a.hex;
+  ctx.events.push({ type: 'RobberMoved', player: a.player, hex: a.hex });
+  const candidates = stealCandidates(s, a.player, a.hex);
+  if (candidates.length === 0) {
+    ctx.events.push({ type: 'NoStealPossible', player: a.player });
+    s.phase = resumePhase(s);
+  } else {
+    s.phase = { kind: 'steal', candidates };
+  }
+};
+
+export const steal: Handler<'steal'> = (s, a, ctx) => {
+  const notActive = requireActive(s, a.player);
+  if (notActive) return notActive;
+  if (s.phase.kind !== 'steal') return ruleError('WRONG_PHASE', 'There is nobody to steal from right now.');
+  if (!s.phase.candidates.includes(a.victim)) {
+    return ruleError('NOT_A_STEAL_CANDIDATE', "You can't steal from that player.");
+  }
+  const victim = player(s, a.victim);
+  const n = totalCards(victim.resources);
+  let k = ctx.rng.int(n);
+  let taken: Resource = 'lumber';
+  for (const r of RESOURCES) {
+    if (k < victim.resources[r]) {
+      taken = r;
+      break;
+    }
+    k -= victim.resources[r];
+  }
+  victim.resources[taken] -= 1;
+  player(s, a.player).resources[taken] += 1;
+  ctx.events.push({ type: 'CardStolen', thief: a.player, victim: a.victim, resource: taken });
+  s.phase = resumePhase(s);
+};

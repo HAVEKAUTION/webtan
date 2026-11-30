@@ -1,0 +1,49 @@
+/**
+ * Action union. Every action names the acting `player`. Actions with random outcomes (roll, steal, buy dev
+ * card) never carry the outcome: the engine draws it from the RNG in state (ARCHITECTURE.md).
+ */
+import type { EdgeId, HexId, PlayerId, Resource, ResourceCounts, VertexId } from './types';
+
+export type Action =
+  | { type: 'buildSettlement'; player: PlayerId; vertex: VertexId }
+  | { type: 'buildRoad'; player: PlayerId; edge: EdgeId }
+  | { type: 'buildCity'; player: PlayerId; vertex: VertexId }
+  | { type: 'buyDevCard'; player: PlayerId }
+  | { type: 'rollDice'; player: PlayerId }
+  | { type: 'endTurn'; player: PlayerId }
+  | { type: 'discard'; player: PlayerId; resources: ResourceCounts }
+  | { type: 'moveRobber'; player: PlayerId; hex: HexId }
+  | { type: 'steal'; player: PlayerId; victim: PlayerId }
+  | { type: 'bankTrade'; player: PlayerId; give: Resource; get: Resource }
+  | { type: 'playKnight'; player: PlayerId }
+  | { type: 'playRoadBuilding'; player: PlayerId }
+  | { type: 'playYearOfPlenty'; player: PlayerId; resources: Resource[] }
+  | { type: 'playMonopoly'; player: PlayerId; resource: Resource }
+  | { type: 'proposeTrade'; player: PlayerId; give: ResourceCounts; get: ResourceCounts; to: PlayerId[] }
+  | { type: 'respondTrade'; player: PlayerId; accept: boolean }
+  | { type: 'confirmTrade'; player: PlayerId; with: PlayerId }
+  | { type: 'cancelTrade'; player: PlayerId };
+
+export type ActionType = Action['type'];
+export type ActionOf<T extends ActionType> = Extract<Action, { type: T }>;
+
+export const ACTION_TYPES: readonly ActionType[] = [
+  'buildSettlement',
+  'buildRoad',
+  'buildCity',
+  'buyDevCard',
+  'rollDice',
+  'endTurn',
+  'discard',
+  'moveRobber',
+  'steal',
+  'bankTrade',
+  'playKnight',
+  'playRoadBuilding',
+  'playYearOfPlenty',
+  'playMonopoly',
+  'proposeTrade',
+  'respondTrade',
+  'confirmTrade',
+  'cancelTrade',
+];

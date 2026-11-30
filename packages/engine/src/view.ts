@@ -1,0 +1,89 @@
+/** viewFor(state, viewer): redacts private information (RULES §13). */
+import type { GameEvent } from './events';
+import { hiddenPoints, publicPoints } from './rules/common';
+import type { Board, Building, GameConfig, GameState, Phase, TradeOffer, TurnState } from './state';
+import { totalCards, type DevCard, type HexId, type PlayerId, type ResourceCounts } from './types';
+
+export type Viewer = PlayerId | 'spectator';
+
+export interface PublicPlayer {
+  id: PlayerId;
+  resourceCount: number;
+  devCardCount: number;
+  knightsPlayed: number;
+  playedDevCards: DevCard[];
+  supply: { roads: number; settlements: number; cities: number };
+  longestRoad: number;
+  publicPoints: number;
+  /** Only present for the viewer themself (or for everyone once the game is over). */
+  resources?: ResourceCounts;
+  devCards?: DevCard[];
+  newDevCards?: DevCard[];
+  totalPoints?: number;
+}
+
+export interface PlayerView {
+  viewer: Viewer;
+  config: GameConfig;
+  board: Board;
+  turnOrder: PlayerId[];
+  robberHex: HexId | null;
+  vertices: (Building | null)[];
+  edges: (PlayerId | null)[];
+  players: PublicPlayer[];
+  bank: ResourceCounts;
+  devDeckCount: number;
+  phase: Phase;
+  turn: TurnState;
+  awards: { longestRoad: PlayerId | null; largestArmy: PlayerId | null };
+  tradeOffer: TradeOffer | null;
+  winner: PlayerId | null;
+  actionCount: number;
+}
+
+export function viewFor(s: GameState, viewer: Viewer): PlayerView {
+  const reveal = s.phase.kind === 'gameOver';
+  return {
+    viewer,
+    config: s.config,
+    board: s.board,
+    turnOrder: s.turnOrder.slice(),
+    robberHex: s.robberHex,
+    vertices: s.vertices.slice(),
+    edges: s.edges.slice(),
+    players: s.players.map((p) => {
+      const pub: PublicPlayer = {
+        id: p.id,
+        resourceCount: totalCards(p.resources),
+        devCardCount: p.devCards.length + p.newDevCards.length,
+        knightsPlayed: p.knightsPlayed,
+        playedDevCards: p.playedDevCards.slice(),
+        supply: { ...p.supply },
+        longestRoad: p.longestRoad,
+        publicPoints: publicPoints(s, p.id),
+      };
+      if (reveal || viewer === p.id) {
+        pub.resources = { ...p.resources };
+        pub.devCards = p.devCards.slice();
+        pub.newDevCards = p.newDevCards.slice();
+        pub.totalPoints = publicPoints(s, p.id) + hiddenPoints(s, p.id);
+      }
+      return pub;
+    }),
+    bank: { ...s.bank },
+    devDeckCount: s.devDeck.length,
+    phase: JSON.parse(JSON.stringify(s.phase)) as Phase,
+    turn: { ...s.turn },
+    awards: { ...s.awards },
+    tradeOffer: s.tradeOffer ? (JSON.parse(JSON.stringify(s.tradeOffer)) as TradeOffer) : null,
+    winner: s.winner,
+    actionCount: s.actionCount,
+  };
+}
+
+/** Redacts the private parts of an event for a viewer. */
+export function eventFor(e: GameEvent, viewer: Viewer): GameEvent {
+  if (e.type === 'CardStolen' && viewer !== e.thief && viewer !== e.victim) return { ...e, resource: null };
+  if (e.type === 'DevCardBought' && viewer !== e.player) return { ...e, card: null };
+  return e;
+}
