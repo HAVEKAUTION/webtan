@@ -9,6 +9,8 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 hosting). M5 items done: rule book, colour-blind palette, sound, turn clock with time bank, game-over screen and
 rematch. Also done: 5–6 players, duel preset, island size, Hard bots, XP/achievements, keyboard play. Next: one
 HTTPS deployment, then Discord. The plan below is kept for history.
+Later 2026-12-01 (owner playtest): close buttons and Esc everywhere, in-game sound sliders, phone layout, finer zoom,
+Motion setting, richer profile, Knight always your choice (D106–D111).
 
 
 Done: the full rules engine (M0–M2), the playable 2D game and LAN multiplayer (M3), and most of the 3D board (M4),
@@ -93,7 +95,7 @@ Recommended order:
 - [x] Pan/zoom/tilt/turn camera, already working on the 2D board (CSS 3D, D47); carry the same controls into Three.js
 - [x] Visible opponent turns: their dice tumble, bank trades and builds animate on the board, so waiting is watchable (owner 2026-11-30)
 - [ ] Animation queue driven by events (dice, production pulses, cards to hand), skippable, speed setting
-- [ ] Graphics quality setting; render-on-demand (phones already get fewer pixels and smaller shadows)
+- [ ] Graphics quality setting; render-on-demand (phones already get fewer pixels and smaller shadows; Motion setting Follow device / Full / Still done, D110)
 - [x] Round 2 from owner feedback: lower relief, waves washing over beach and piers, tight tile joins, bigger pieces, ships and islets, fewer on-screen buttons (D63)
 - [x] Brick and Ore art redone in 2D and 3D (D64)
 - [x] Painted edge-to-edge tile landscapes on both boards (D71)
@@ -179,7 +181,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Build feedback: clicking a spot you can't build on says why ("too close to another settlement", "needs one of your roads"...)
 
 **Profiles and progression (needs accounts, after O1):**
-- [ ] Profile with customisation (name, colour, avatar/banner, cosmetic island extras); stats; last 3-5 games playable in the Theatre (done: name, colour, level, stats, achievements, last 5 games; still to do: avatar/banner, cosmetics to spend shells on)
+- [ ] Profile with customisation (name, colour, avatar/banner, cosmetic island extras); stats; last 3-5 games playable in the Theatre (done: name, colour, level, stats, achievements, last 5 games, player card with title, finishes, recent form, per-game averages and play style, D111; still to do: avatar/banner, cosmetics to spend shells on)
 - [ ] Player cards shown while loading into an online match (name, level, stats)
 - [x] Achievements (inspiration: Game Center / board-game apps): first win, Longest Road, Largest Army, win without trading, 3 cities, win on every biome, robbed 10 times, comeback win...
 - [x] XP + a cosmetic-only currency from wins and achievements: 1st most XP + currency, 2nd some, 3rd only rating change + a little XP. Never buys gameplay (D70)

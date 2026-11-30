@@ -3,7 +3,21 @@
 Read this first, then docs/ROADMAP.md ("Where we are" + "Next up"), docs/DECISIONS.md (D61–D75),
 docs/STRATEGY.md and docs/DISCORD.md.
 
-## Overnight 2026-12-01 (latest; read this first)
+## Owner playtest fixes 2026-12-01 (latest; read this first)
+
+Owner asked for exits everywhere, working volume, phone fixes, a living ocean on phones, finer zoom, a richer
+profile and a whole-game assessment. Done (D106-D111), all committed, check/e2e green:
+- Knight is always your choice; chance only on a 7 (D106, engine 0.3.0).
+- Close button + Esc on every panel; in-game sound panel with sliders; music volume via Web Audio (D107).
+- Phone layout: seat setup, profile button, one-line tips, compact banner moments (D108).
+- Zoom: + and - buttons and keys, finer wheel, closer view, pan out to Jimbob's islet when zoomed in (D109).
+- Motion setting (Follow device / Full / Still): Reduce Motion on phones was freezing the sea (D110).
+- Richer profile: player card, title, play style, finishes, form, per-game averages (D111).
+- docs/upgrade/ASSESSMENT.md: scores per area, what's left, release checklist. Next, in its order: hosting,
+  opponent-turn animations, split ui/Game.tsx, 3D colours into the Theme.
+- Ask the owner: does the sea move on their phone with Motion set to Full? (Only emulation-tested.)
+
+## Overnight 2026-12-01
 
 Done overnight (D86–D105), all committed; `pnpm check` (276 tests), `pnpm e2e` (6), `pnpm fuzz` (2,000 games),
 `pnpm lan-smoke` and `pnpm cheat-smoke` (19/19) green:

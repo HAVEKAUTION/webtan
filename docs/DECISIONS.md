@@ -145,6 +145,16 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D106 | (2026-12-01) A Knight is always the player's own choice (owner): no "Random robber" or "Leave it to chance" after a Knight (engine error KNIGHT_CHOOSES), and the robberSteal "random" table setting applies to a 7 only. Out of time during a Knight's robber step, the normal bot chooses for you, never chance. The steal phase now records its source. Engine 0.3.0: replays of older logs that used a random robber after a Knight will stop at that action | Owner request |
 
+| D107 | (2026-12-01) Every panel has one way out: a round close button (CloseButton.tsx, top-right, 40px for thumbs) and Esc, on the main-menu panels, the in-game log/stats panels and the sound panel. The in-game sound button now opens a panel with the same sliders as Settings (music, game sounds, sea and wind, mute) instead of only muting. Music runs through a Web Audio gain node, because iPhones ignore an audio element's volume. | Owner: "allowing for exits out of all screens", "volume sliders appear not to work" |
+
+| D108 | (2026-12-01) Phones (under 560px wide): seat colours sit on their own row above the name, the profile button shrinks to its badge, and beginner tips show as one line under the status bar (tap to read it all) so they never cover the board. Menus already scrolled; the problem was height. | Owner: mobile playtest; iPhone 13 screenshots |
+
+| D109 | (2026-12-01) Zoom: + and - buttons under the compass and + / - keys, wheel steps about 40% finer, closest view 1.5 units (was 2.2; closer put the camera inside a number disc), and once zoomed in you may pan out as far as the islets so Jimbob can be seen up close. Zoomed out, the island stays in view as before. | Owner: "finer, more detailed zoom ... such as Jimbob" |
+
+| D110 | (2026-12-01) Motion is a setting (Follow device / Full / Still, ui/motion.ts), replacing D99's silent follow-the-system rule. The likely cause of "the ocean isn't animating on mobile" is the phone's Reduce Motion switch, which stilled the sea, boats and animations with no hint why; Settings now says so when it applies, and Full brings everything back. The still rules in CSS hang off an html.calm class. | Owner: "mobile animations of the ocean and such are not functioning" |
+
+| D111 | (2026-12-01) Richer profile, from stats already recorded (nothing new stored): player card (initial in your colour, level badge, a title from Newcomer to Island legend, play style once 3 games are played), record tiles, finishes bar, recent form, per-game averages, all-time totals. Logic in progress/summary.ts with tests. | Owner: "making the profile slightly more detailed" |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

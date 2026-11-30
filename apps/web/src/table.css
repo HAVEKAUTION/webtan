@@ -2103,9 +2103,9 @@ html.calm .roll-show .roll-caption {
 }
 
 @media (max-width: 560px) {
-  /* phones: one line under the status bar; tap the text to read it all */
+  /* phones: one line under the status bar and the Building costs tab; tap the text to read it all */
   .tip-bubble {
-    top: 92px;
+    top: 118px;
     left: 70px;
     right: 62px; /* clear of the compass and 2D buttons */
     transform: none;
@@ -2140,4 +2140,27 @@ html.calm .roll-show .roll-caption {
   font-weight: bold;
   line-height: 1;
   color: #3a2a1c;
+}
+
+/* Phones: what a player just did shows as two short lines under their banner, not a tall box over the HUD. */
+@media (max-width: 560px) {
+  .banners {
+    z-index: 6; /* the few-second moments draw over the Building costs tab */
+  }
+  .banner-feed .moment {
+    font-size: 0.68rem;
+    line-height: 1.2;
+    max-width: 100%;
+    padding: 0.1rem 0.3rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    z-index: 5;
+  }
+  .banner-feed .moment svg {
+    width: 12px;
+    height: 12px;
+  }
 }
