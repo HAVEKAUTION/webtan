@@ -1,0 +1,132 @@
+/**
+ * Watchable turns (M4, owner 2026-11-30): every roll tumbles big in the middle of the table, whoever rolled it,
+ * and big moments (a 7, Longest Road, Largest Army) sweep across in a banner. Overlays only: they never block
+ * input or delay the game, and they skip themselves when the next one arrives.
+ */
+import { useEffect, useRef, useState } from 'react';
+import type { FeedItem } from '../session/types';
+import { DieFace } from './icons';
+import { playerColor } from './theme';
+
+interface Roll {
+  id: number;
+  dice: [number, number];
+  total: number;
+  who: string;
+  color: string;
+}
+interface Moment {
+  id: number;
+  text: string;
+  color: string;
+}
+
+/** The newest roll and the newest big moment among fresh events (pure, for tests). */
+export function pickShows(
+  fresh: FeedItem[],
+  names: (p: number) => string,
+): { roll: Roll | null; moment: Moment | null } {
+  let roll: Roll | null = null;
+  let moment: Moment | null = null;
+  for (const f of fresh) {
+    const e = f.event;
+    if (e.type === 'DiceRolled')
+      roll = { id: f.id, dice: e.dice, total: e.total, who: names(e.player), color: playerColor(e.player) };
+    else if (e.type === 'DiscardRequired')
+      moment = { id: f.id, text: 'A 7! The robber stirs', color: '#3a2a1c' };
+    else if (e.type === 'AwardChanged' && e.to !== null)
+      moment = {
+        id: f.id,
+        text: `${names(e.to)} takes ${e.award === 'longestRoad' ? 'Longest Road' : 'Largest Army'}!`,
+        color: playerColor(e.to),
+      };
+  }
+  return { roll, moment };
+}
+
+const ROLL_MS = 1700;
+const MOMENT_MS = 2600;
+
+export function TableShow({ feed, names }: { feed: FeedItem[]; names: (p: number) => string }) {
+  const [roll, setRoll] = useState<Roll | null>(null);
+  const [moment, setMoment] = useState<Moment | null>(null);
+  const seen = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!feed.length) return;
+    const last = feed[feed.length - 1]!.id;
+    if (seen.current === null) {
+      seen.current = last; // a loaded game: nothing to replay
+      return;
+    }
+    const fresh = feed.filter((f) => f.id > seen.current!);
+    seen.current = last;
+    const show = pickShows(fresh, names);
+    if (show.roll) setRoll(show.roll);
+    if (show.moment) setMoment(show.moment);
+  }, [feed, names]);
+
+  useEffect(() => {
+    if (!roll) return;
+    const t = setTimeout(() => setRoll(null), ROLL_MS);
+    return () => clearTimeout(t);
+  }, [roll]);
+  useEffect(() => {
+    if (!moment) return;
+    const t = setTimeout(() => setMoment(null), MOMENT_MS);
+    return () => clearTimeout(t);
+  }, [moment]);
+
+  return (
+    <>
+      {roll && <RollShow key={roll.id} roll={roll} />}
+      {moment && (
+        <div
+          key={moment.id}
+          className="moment-sweep"
+          style={{ ['--mc' as string]: moment.color }}
+          aria-live="polite"
+        >
+          {moment.text}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Two dice tumbling through random faces, then landing on the roll. */
+function RollShow({ roll }: { roll: Roll }) {
+  const [faces, setFaces] = useState<[number, number]>([1 + ((roll.id * 7) % 6), 1 + ((roll.id * 3) % 6)]);
+  const [landed, setLanded] = useState(false);
+  useEffect(() => {
+    let n = 0;
+    const id = setInterval(() => {
+      n++;
+      if (n >= 7) {
+        setFaces(roll.dice);
+        setLanded(true);
+        clearInterval(id);
+      } else setFaces([1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]);
+    }, 70);
+    return () => clearInterval(id);
+  }, [roll]);
+  return (
+    <div
+      className={`roll-show ${landed ? 'landed' : ''}`}
+      style={{ ['--rc' as string]: roll.color }}
+      aria-hidden
+    >
+      <div className="roll-dice">
+        <span className="roll-die a">
+          <DieFace value={faces[0]} size={72} />
+        </span>
+        <span className="roll-die b">
+          <DieFace value={faces[1]} size={72} />
+        </span>
+      </div>
+      <div className="roll-caption">
+        {roll.who} rolled <b className={roll.total === 7 ? 'seven' : ''}>{roll.total}</b>
+      </div>
+    </div>
+  );
+}

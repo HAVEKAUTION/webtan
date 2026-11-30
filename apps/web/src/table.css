@@ -1651,3 +1651,131 @@ button.mini {
     box-shadow: 0 0 0 3px #ffd76acc;
   }
 }
+
+/* watchable turns: the big roll and moment banners (TableShow.tsx) */
+.roll-show {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+  z-index: 30;
+  animation: roll-life 1.7s ease-in-out forwards;
+}
+.roll-dice {
+  display: flex;
+  gap: 14px;
+  filter: drop-shadow(0 10px 12px #0009);
+}
+.roll-die {
+  display: inline-block;
+}
+.roll-show:not(.landed) .roll-die.a {
+  animation: die-tumble 0.18s linear infinite;
+}
+.roll-show:not(.landed) .roll-die.b {
+  animation: die-tumble 0.22s linear infinite reverse;
+}
+.roll-show.landed .roll-die {
+  animation: die-land 0.3s ease-out;
+}
+.roll-caption {
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: #fffaf0ee;
+  color: #3a2a1c;
+  border: 2px solid var(--rc);
+  font-size: 1.05rem;
+  box-shadow: 0 6px 16px #0007;
+  opacity: 0;
+}
+.roll-show.landed .roll-caption {
+  opacity: 1;
+  transition: opacity 0.2s;
+}
+.roll-caption b {
+  font-size: 1.3em;
+}
+.roll-caption b.seven {
+  color: #c23b2a;
+}
+@keyframes die-tumble {
+  from {
+    transform: rotate(0deg) translateY(-6px);
+  }
+  to {
+    transform: rotate(360deg) translateY(-6px);
+  }
+}
+@keyframes die-land {
+  0% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes roll-life {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.8);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.moment-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26%;
+  padding: 0.7rem 0;
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fffaf0;
+  text-shadow: 0 2px 4px #000a;
+  background: linear-gradient(90deg, #0000, var(--mc) 20%, var(--mc) 80%, #0000);
+  pointer-events: none;
+  z-index: 29;
+  animation: sweep 2.6s ease-in-out forwards;
+}
+@keyframes sweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  15% {
+    transform: translateX(0);
+    opacity: 0.95;
+  }
+  80% {
+    transform: translateX(0);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-die,
+  .moment-sweep,
+  .roll-show {
+    animation: none !important;
+  }
+  .roll-show .roll-caption {
+    opacity: 1;
+  }
+}

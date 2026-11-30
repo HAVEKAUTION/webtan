@@ -29,6 +29,7 @@ import { BankDialog, DiscardDialog, OfferPanel, PickDialog, StealDialog, TradeDi
 import { ClockDial, ClockRing } from './TurnTimer';
 import { useGameSounds } from '../audio/useGameSounds';
 import { LoadingScreen } from './Brand';
+import { TableShow } from './TableShow';
 import { sound } from '../audio/sound';
 import { CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
@@ -330,6 +331,7 @@ export function Game({
         )}
 
         <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
+        <TableShow feed={snap.feed} names={names} />
         <div className="status" data-help="status">
           {statusLine(view, legal, names, seat, session.mode === 'local')}
           <ClockDial clock={snap.clock} />

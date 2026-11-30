@@ -85,7 +85,7 @@ Recommended order:
 - [x] Pieces with drop-in animation; hopping robber; producing tiles glow (D59)
 - [x] Picking (vertex/edge/hex/victim), hover cursor, pulsing legal highlights, ghost + confirm (D58)
 - [x] Pan/zoom/tilt/turn camera, already working on the 2D board (CSS 3D, D47); carry the same controls into Three.js
-- [ ] Visible opponent turns: their dice tumble, bank trades and builds animate on the board, so waiting is watchable (owner 2026-11-30)
+- [x] Visible opponent turns: their dice tumble, bank trades and builds animate on the board, so waiting is watchable (owner 2026-11-30)
 - [ ] Animation queue driven by events (dice, production pulses, cards to hand), skippable, speed setting
 - [ ] Graphics quality setting; render-on-demand (phones already get fewer pixels and smaller shadows)
 - [x] Round 2 from owner feedback: lower relief, waves washing over beach and piers, tight tile joins, bigger pieces, ships and islets, fewer on-screen buttons (D63)

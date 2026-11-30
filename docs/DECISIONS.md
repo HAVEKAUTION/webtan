@@ -96,6 +96,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D81 | (2026-12-01) Sailing ships: one shared wind (slowly turning, gusty) blows over the sea. Sails are cloth meshes that belly with a following wind and flap when it is ahead; yards brace round to a side wind; a pennant streams downwind; hulls heel with a side wind; speed rises with gusts and a following wind; a wake grows with speed. Cosmetic only, local time, no game state | Owner request |
 
+| D82 | (2026-12-01) Watchable turns: every roll (anyone's) tumbles big in the middle of the table and lands with "X rolled N" (a 7 in red); a 7, Longest Road and Largest Army sweep across in a banner. Overlays only, no input blocking, newest replaces older; with the existing banner captions and piece drop-ins this covers opponents' turns | Owner: waiting should be watchable |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?
