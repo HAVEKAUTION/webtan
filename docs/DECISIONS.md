@@ -131,6 +131,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D99 | (2026-12-01) The system "reduce motion" setting now also calms the 3D board: sea, boats, windmills and the menu camera hold still, highlights stop pulsing (shown slightly enlarged instead), and pieces appear in place rather than dropping. The win glow (a brightness fade) stays. A damaged or outdated save is moved aside to webtan.save.broken with a message and a download button, never silently discarded | Upgrade pack phase 8 (accessibility, failure states) |
 
+| D100 | (2026-12-01) Keyboard and screen-reader play on the flat board: every highlighted corner, edge and robber tile is a focusable button named by what it touches ("Corner touching Forest 4, Fields 3 (harbour 2:1 Wool)"); Enter chooses, Enter again confirms. The 3D board stays mouse/touch (one key, D, switches to the flat board). A clear two-tone focus ring everywhere. Contrast audited by script on menu, setup and game screens: all text now meets AA except over textured backgrounds the script can't judge | Upgrade pack phase 8 (accessibility) |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

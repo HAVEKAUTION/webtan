@@ -87,3 +87,25 @@ test('a damaged save is set aside with a message, not a crash', async ({ page })
   expect(await page.evaluate(() => localStorage.getItem('webtan.save.v1'))).toBeNull();
   expect(errors).toEqual([]);
 });
+test('the first settlement and road can be placed with the keyboard alone (flat board)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Solo/ }).click();
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByLabel(/Bot speed/).selectOption('250');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.locator('.tip-bubble').waitFor({ timeout: 30000 });
+  await page.keyboard.press('d');
+  const corner = page.getByRole('button', { name: /^Corner touching/ }).first();
+  await corner.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Confirm build' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  const edge = page.getByRole('button', { name: /^(Edge between|Coast edge)/ }).first();
+  await expect(edge).toBeVisible({ timeout: 5000 });
+  await edge.focus();
+  await page.keyboard.press(' ');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: /^(Edge between|Coast edge)/ })).toHaveCount(0, {
+    timeout: 5000,
+  });
+});

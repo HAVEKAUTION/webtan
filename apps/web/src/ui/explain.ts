@@ -45,7 +45,7 @@ const TERRAIN_RESOURCE: Record<string, Resource | null> = {
   mountains: 'ore',
   desert: null,
 };
-const TERRAIN_NAME: Record<string, string> = {
+export const TERRAIN_NAME: Record<string, string> = {
   forest: 'Forest',
   hills: 'Hills',
   pasture: 'Pasture',

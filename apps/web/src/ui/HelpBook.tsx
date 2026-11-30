@@ -132,6 +132,10 @@ export const SHORTCUTS: [string, string][] = [
   ['1 / 2 / 3', 'Build a road / settlement / city (press again to cancel)'],
   ['D', 'Switch between the 3D and the flat board'],
   ['Esc', 'Cancel what you were doing, or close a window'],
+  [
+    'Tab, then Enter',
+    'On the flat board: move between the highlighted spots (each is read out by name), choose one, then Enter again to build',
+  ],
 ];
 
 export const CHAPTERS: Chapter[] = [

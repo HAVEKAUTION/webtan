@@ -12,6 +12,7 @@ import { ResourceIcon } from './icons';
 import { GROUND, TerrainArt } from './terrainArt';
 import { groundLayout, groundUrl } from './groundPaint';
 import { THEME, playerColor } from './theme';
+import { asButton, edgeLabel, hexLabel, vertexLabel } from './spotLabel';
 
 export const HEX_R = 60;
 const R = HEX_R;
@@ -503,6 +504,7 @@ export function Board({
           stroke={THEME.highlight}
           strokeWidth={5}
           onClick={() => onHex?.(h)}
+          {...asButton(hexLabel(view, h), () => onHex?.(h))}
         />
       ))}
 
@@ -544,7 +546,12 @@ export function Board({
           y2: s.y2 - (s.y2 - s.y1) * 0.2,
         };
         return (
-          <g key={`et${e}`} className="target" onClick={() => onEdge?.(e)}>
+          <g
+            key={`et${e}`}
+            className="target"
+            onClick={() => onEdge?.(e)}
+            {...asButton(edgeLabel(view, e), () => onEdge?.(e))}
+          >
             <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke="transparent" strokeWidth={24} />
             <line
               {...seg}
@@ -594,7 +601,12 @@ export function Board({
       {(targets.vertices ?? []).map((v) => {
         const p = g.vertex[v]!;
         return (
-          <g key={`vt${v}`} className="target" onClick={() => onVertex?.(v)}>
+          <g
+            key={`vt${v}`}
+            className="target"
+            onClick={() => onVertex?.(v)}
+            {...asButton(vertexLabel(view, v), () => onVertex?.(v))}
+          >
             <circle cx={p.x} cy={p.y} r={17} fill="transparent" />
             <circle className="pulse" cx={p.x} cy={p.y} r={11} fill={THEME.highlight} opacity={0.9} />
             <circle cx={p.x} cy={p.y} r={7} fill={activeColor} stroke={INK} strokeWidth={2} />
