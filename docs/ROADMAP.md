@@ -138,7 +138,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Turn clock: per-player time bank + increment + cap; short timers for discards and trade replies; after 2–3 timeouts a bot stands in (host setting, off by default for friends)
 - [ ] Every resource transfer visible: bank/harbour trades and steals animate cards between banner and bank
 - [ ] Trade panel 2.0: counter-offers, others can join a counter, "1 for anything" offers, harbour rates printed on your cards, cap on open offers
-- [ ] Dice modes for the host: Random (default) / Balanced (36-card deck, reshuffle at 12, fewer repeats) — engine variant with tests
+- [x] Dice modes for the host: Random (default) / Balanced (36-card deck, reshuffle at 12, fewer repeats) — engine variant with tests
 - [ ] Provable fairness: every client adds a seed; server reveals its seed after the game; theatre/replay re-checks it
 - [ ] Lobby info settings: optional card tracker, hide bank card counts
 - [ ] Bots: answer trades instantly, never feed the leader; Hard level

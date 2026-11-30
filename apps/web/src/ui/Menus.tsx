@@ -93,6 +93,7 @@ export function NewLocalGame({
   const [turnSeconds, setTurnSeconds] = useState(0);
   const [vp, setVp] = useState(10);
   const [robberToll, setRobberToll] = useState(false);
+  const [dice, setDice] = useState<'random' | 'balanced'>('random');
   const [delay, setDelay] = useState(700);
   const [err, setErr] = useState('');
 
@@ -104,6 +105,7 @@ export function NewLocalGame({
         playerCount: count,
         victoryPoints: vp,
         robberToll,
+        dice,
         numberPlacement: mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : mapKind,
       };
       const seats: SeatInfo[] = Array.from({ length: count }, (_, i) => ({
@@ -183,6 +185,13 @@ export function NewLocalGame({
         <label>
           Points to win{' '}
           <input type="number" min={3} max={20} value={vp} onChange={(e) => setVp(Number(e.target.value))} />
+        </label>
+        <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
+          Dice{' '}
+          <select value={dice} onChange={(e) => setDice(e.target.value as 'random' | 'balanced')}>
+            <option value="random">Random</option>
+            <option value="balanced">Balanced (less luck)</option>
+          </select>
         </label>
         <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
           Robber{' '}
@@ -332,6 +341,20 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                 value={o.victoryPoints}
                 onChange={(e) => session.setOptions({ victoryPoints: Number(e.target.value) })}
               />
+            </label>
+            <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
+              Dice{' '}
+              <select
+                value={o.dice}
+                onChange={(e) =>
+                  ((d: 'random' | 'balanced') => session.setOptions({ dice: d }))(
+                    e.target.value as 'random' | 'balanced',
+                  )
+                }
+              >
+                <option value="random">Random</option>
+                <option value="balanced">Balanced (less luck)</option>
+              </select>
             </label>
             <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
               Robber{' '}

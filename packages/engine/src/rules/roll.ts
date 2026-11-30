@@ -66,6 +66,15 @@ export function discardsFor(s: GameState): Partial<Record<PlayerId, number>> {
   return pending;
 }
 
+/** RULES §4.3 balanced dice: all 36 pairs in a deck, drawn without replacement, reshuffled at 12 left. */
+export const DICE_RESHUFFLE_AT = 12;
+function drawBalanced(s: GameState, ctx: Ctx): [number, number] {
+  if (!s.diceDeck || s.diceDeck.length <= DICE_RESHUFFLE_AT)
+    s.diceDeck = Array.from({ length: 36 }, (_, i) => i);
+  const code = s.diceDeck.splice(ctx.rng.int(s.diceDeck.length), 1)[0]!;
+  return [Math.floor(code / 6) + 1, (code % 6) + 1];
+}
+
 export const rollDice: Handler<'rollDice'> = (s, a, ctx) => {
   const notActive = requireActive(s, a.player);
   if (notActive) return notActive;
@@ -73,7 +82,10 @@ export const rollDice: Handler<'rollDice'> = (s, a, ctx) => {
     if (s.turn.rolled) return ruleError('WRONG_PHASE', 'You already rolled this turn.');
     return wrongPhase(s, 'roll');
   }
-  const dice: [number, number] = [ctx.rng.die(), ctx.rng.die()];
+  const dice =
+    s.config.dice === 'balanced'
+      ? drawBalanced(s, ctx)
+      : ([ctx.rng.die(), ctx.rng.die()] as [number, number]);
   const total = dice[0] + dice[1];
   s.turn.rolled = true;
   s.turn.dice = dice;

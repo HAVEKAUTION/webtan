@@ -94,6 +94,13 @@ export function checkInvariants(s: GameState): string[] {
   // Robber.
   if (s.robberHex !== null && (s.robberHex < 0 || s.robberHex >= s.board.hexes.length))
     out.push('robber off the board');
+  if (s.diceDeck) {
+    if (
+      new Set(s.diceDeck).size !== s.diceDeck.length ||
+      s.diceDeck.some((c) => !Number.isInteger(c) || c < 0 || c > 35)
+    )
+      out.push('balanced dice deck is corrupt');
+  }
   const ro = s.robberOwner ?? null;
   if (ro !== null && (ro < 0 || ro >= s.players.length)) out.push('robber owned by nobody at the table');
 
@@ -164,7 +171,7 @@ export function checkInvariants(s: GameState): string[] {
         if (pl.id !== viewer && (pl.resources || pl.devCards || pl.newDevCards))
           out.push(`view of P${viewer} leaks P${pl.id}`);
       }
-      if ('rng' in v || 'devDeck' in v) out.push(`view of P${viewer} leaks rng/deck`);
+      if ('rng' in v || 'devDeck' in v || 'diceDeck' in v) out.push(`view of P${viewer} leaks rng/deck`);
     }
   }
   return out;

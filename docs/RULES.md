@@ -85,6 +85,11 @@ The robber starts on the desert. If a map has no desert, it starts off-board (no
 ### 4.2 Must roll
 The turn cannot end, and no trading/building can happen, until the dice are rolled.
 
+### 4.3 Variant: balanced dice (off by default)
+With `dice: 'balanced'`, rolls are drawn without replacement from a deck holding each of the 36 ordered dice
+pairs once. When 12 or fewer pairs remain (before a draw), the deck is refilled to all 36. Over a game every total
+turns up close to its true odds, so long droughts and streaks are rarer, but nobody can count the last rolls exactly.
+
 ## 5. Production
 
 ### 5.1 Basic

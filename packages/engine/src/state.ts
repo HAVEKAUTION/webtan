@@ -23,8 +23,8 @@ export interface GameConfig {
   randomSeatOrder: boolean;
   /** Reserved (later). Must be false for now. */
   friendlyRobber: boolean;
-  /** Reserved (later). Must be 'random' for now. */
-  dice: 'random';
+  /** RULES §4.3: 'balanced' draws rolls from a deck of the 36 dice pairs (variant). */
+  dice: 'random' | 'balanced';
   /** Recorded for reference; the map in the log is already resolved. */
   numberPlacement: NumberPlacement;
   /** Variant (owner request): 'random' = the engine picks the robbery victim at random. */
@@ -130,6 +130,8 @@ export interface GameState {
   bank: ResourceCounts;
   /** Top of the deck is the last element. Order hidden from views. */
   devDeck: DevCard[];
+  /** Balanced dice (§4.3): the dice pairs still in the deck, coded (d1 - 1) * 6 + (d2 - 1). Hidden like the dev deck. */
+  diceDeck?: number[];
   phase: Phase;
   turn: TurnState;
   awards: { longestRoad: PlayerId | null; largestArmy: PlayerId | null };

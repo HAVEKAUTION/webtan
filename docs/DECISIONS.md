@@ -102,6 +102,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D84 | (2026-12-01) Game over tells the story of the game (story.ts, from the replayed log: rolls, sevens, top harvester, most-robbed and by whom, Monopoly, biggest deal, Longest Road swaps, bank use) and offers "Rematch on this island" in local games (same map, players and settings; new seed so seats and dice differ) | Owner soul pass |
 
+| D85 | (2026-12-01) Balanced dice (RULES §4.3) as a host setting: a hidden deck of the 36 dice pairs, drawn without replacement and refilled at 12 left (so the final rolls of a cycle can't be counted). Kept hidden from views like the dev deck; fuzzed. Answers the owner's "less luck, more control" note | Owner research |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

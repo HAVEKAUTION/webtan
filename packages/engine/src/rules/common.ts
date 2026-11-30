@@ -23,6 +23,7 @@ export function cloneState(s: GameState): GameState {
     players: s.players.map(clonePlayer),
     bank: { ...s.bank },
     devDeck: s.devDeck.slice(),
+    ...(s.diceDeck ? { diceDeck: s.diceDeck.slice() } : {}),
     phase: clonePhase(s.phase),
     turn: { ...s.turn, dice: s.turn.dice ? [s.turn.dice[0], s.turn.dice[1]] : null },
     awards: { ...s.awards },

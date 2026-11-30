@@ -54,6 +54,7 @@ export function normaliseConfig(config: Partial<GameConfig>): GameConfig {
   if (!Number.isInteger(c.discardLimit) || c.discardLimit < 1) throw new Error('discardLimit must be ≥ 1');
   if (c.robberSteal !== 'choose' && c.robberSteal !== 'random')
     throw new Error("robberSteal must be 'choose' or 'random'");
+  if (c.dice !== 'random' && c.dice !== 'balanced') throw new Error("dice must be 'random' or 'balanced'");
   if (typeof c.robberToll !== 'boolean') throw new Error('robberToll must be true or false');
   return c;
 }
