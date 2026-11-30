@@ -1179,11 +1179,17 @@ export function setTipsOn(on: boolean) {
   writePref(TIPS_KEY, on ? '1' : '0');
 }
 
+/** On phones the tip is one line until tapped, so it never hides the board (owner 2026-12-01). */
 function TipBubble({ text, onHide }: { text: string | null; onHide: () => void }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [text]);
   if (!text) return null;
   return (
-    <div className="tip-bubble" role="status">
-      <b>Tip</b> {text}
+    <div className={open ? 'tip-bubble open' : 'tip-bubble'} role="status">
+      <b>Tip</b>{' '}
+      <span className="tip-text" onClick={() => setOpen(!open)}>
+        {text}
+      </span>
       <button onClick={onHide} title="Turn tips off (back on in Settings)">
         Hide tips
       </button>

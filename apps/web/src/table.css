@@ -2002,7 +2002,8 @@ button.mini {
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
-  max-width: min(34rem, 88vw);
+  width: max-content; /* else an absolutely placed box at left:50% only gets half the screen and squeezes */
+  max-width: min(34rem, 94vw);
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -2104,4 +2105,36 @@ button.mini {
 .sound-pop .panel-title {
   margin-bottom: 8px;
   padding-right: 40px;
+}
+
+@media (max-width: 560px) {
+  /* phones: one line under the status bar; tap the text to read it all */
+  .tip-bubble {
+    top: 92px;
+    left: 70px;
+    right: 62px; /* clear of the compass and 2D buttons */
+    transform: none;
+    width: auto;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    padding: 0.35rem 0.45rem 0.35rem 0.6rem;
+    gap: 0.4rem;
+  }
+  .tip-bubble button {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .tip-bubble:not(.open) .tip-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1;
+  }
+  .tip-bubble .tip-text {
+    cursor: pointer;
+  }
 }

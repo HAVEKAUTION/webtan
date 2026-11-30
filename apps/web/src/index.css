@@ -607,3 +607,29 @@ code {
 .close-x:hover {
   background: #ffe9b0;
 }
+
+/* Phones (owner 2026-12-01): seats stack as colour row, then name + kind; the profile button shrinks to its badge. */
+@media (max-width: 560px) {
+  .seat-row {
+    flex-wrap: wrap;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid #3a2a1c22;
+  }
+  .seat-row .color-picker {
+    flex-basis: 100%;
+    gap: 8px;
+  }
+  .seat-row .swatch-btn {
+    width: 28px;
+    height: 28px;
+  }
+  .home-profile > span:not(.avatar) {
+    display: none;
+  }
+  .home-profile {
+    padding: 0.3rem;
+  }
+  .home-nav {
+    top: 4.2rem !important;
+  }
+}
