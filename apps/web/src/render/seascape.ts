@@ -43,40 +43,99 @@ function ship(color: string, seed: number, material: THREE.Material): THREE.Grou
   return g;
 }
 
-function islet(seed: number, material: THREE.Material): THREE.Group {
+type Variant = 'palms' | 'lighthouse' | 'fishers' | 'wreck';
+
+function palm(k: Kit, r: () => number, x: number, z: number, y = 0) {
+  const lean = 0.25 + r() * 0.2;
+  const top = new THREE.Vector3(x + Math.sin(lean) * 0.25, y + 0.28, z);
+  k.add(CYL, '#8a6a44', mat(x + Math.sin(lean) * 0.12, y + 0.14, z, 0, 0, -lean, 0.014, 0.28, 0.014));
+  for (let l = 0; l < 6; l++) {
+    const la = (l / 6) * 6.28;
+    k.add(
+      BOX,
+      '#3f8a3a',
+      mat(
+        top.x + Math.cos(la) * 0.06,
+        top.y - 0.015,
+        top.z + Math.sin(la) * 0.06,
+        0,
+        -la,
+        0.35,
+        0.13,
+        0.008,
+        0.035,
+      ),
+      0.1,
+      r,
+    );
+  }
+}
+
+/** Small islands, each with its own little story so they don't all look alike (owner: islets felt generic). */
+function islet(seed: number, variant: Variant, material: THREE.Material, glow: THREE.Material): THREE.Group {
   const r = rng(seed);
   const k = new Kit();
-  const w = 0.35 + r() * 0.25;
-  k.add(HEMI, '#e2cf98', mat(0, -0.06, 0, 0, 0, 0, w, 0.16, w * 0.8), 0.05, r);
-  k.add(HEMI, '#7fae4a', mat(0.04, 0.02, 0, 0, 0, 0, w * 0.55, 0.08, w * 0.45), 0.08, r);
-  for (let i = 0; i < 2 + Math.floor(r() * 2); i++) {
-    // a leaning palm: trunk and a crown of drooping leaves
-    const a = r() * 6.28;
-    const x = Math.cos(a) * w * 0.3;
-    const z = Math.sin(a) * w * 0.25;
-    const lean = 0.25 + r() * 0.2;
-    const top = new THREE.Vector3(x + Math.sin(lean) * 0.25, 0.28, z);
-    k.add(CYL, '#8a6a44', mat(x + Math.sin(lean) * 0.12, 0.14, z, 0, 0, -lean, 0.014, 0.28, 0.014));
-    for (let l = 0; l < 6; l++) {
-      const la = (l / 6) * 6.28;
+  const w = variant === 'lighthouse' ? 0.32 : 0.38 + r() * 0.22;
+  const g = new THREE.Group();
+  if (variant === 'lighthouse') {
+    // a rocky stack with a striped lighthouse whose lamp glows
+    for (let i = 0; i < 5; i++) {
+      const a = r() * 6.28;
+      const s = 0.12 + r() * 0.1;
       k.add(
-        BOX,
-        '#3f8a3a',
-        mat(
-          top.x + Math.cos(la) * 0.06,
-          top.y - 0.015,
-          top.z + Math.sin(la) * 0.06,
-          0,
-          -la,
-          0.35,
-          0.13,
-          0.008,
-          0.035,
-        ),
+        roughen(DODECA, 0.3, r),
+        '#7c838b',
+        mat(Math.cos(a) * 0.12, s * 0.3, Math.sin(a) * 0.1, r(), r(), r(), s),
         0.1,
         r,
       );
     }
+    k.add(CYL, '#f4efe4', mat(0, 0.36, 0, 0, 0, 0, 0.07, 0.36, 0.07));
+    for (const y of [0.25, 0.41]) k.add(CYL, '#c0392b', mat(0, y, 0, 0, 0, 0, 0.072, 0.06, 0.072));
+    k.add(CYL, '#3a2a1c', mat(0, 0.55, 0, 0, 0, 0, 0.09, 0.02, 0.09));
+    k.add(CONE, '#c0392b', mat(0, 0.66, 0, 0, 0, 0, 0.07, 0.08, 0.07));
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.07, 8), glow);
+    lamp.position.y = 0.6;
+    g.add(lamp);
+    g.userData.lamp = lamp;
+  } else {
+    k.add(HEMI, '#e2cf98', mat(0, -0.06, 0, 0, 0, 0, w, 0.16, w * 0.8), 0.05, r);
+    k.add(HEMI, '#7fae4a', mat(0.04, 0.02, 0, 0, 0, 0, w * 0.55, 0.08, w * 0.45), 0.08, r);
+  }
+  if (variant === 'fishers') {
+    // a hut on stilts over the water, a jetty, a rowing boat and drying nets
+    const hx = w * 0.85;
+    for (const [dx, dz] of [
+      [-0.08, -0.07],
+      [0.08, -0.07],
+      [-0.08, 0.07],
+      [0.08, 0.07],
+    ])
+      k.add(CYL, '#5a3a22', mat(hx + dx!, 0.04, dz!, 0, 0, 0, 0.01, 0.16, 0.01));
+    k.add(BOX, '#8a6a44', mat(hx, 0.12, 0, 0, 0, 0, 0.2, 0.015, 0.18));
+    k.add(BOX, '#b08a5a', mat(hx, 0.19, 0, 0, 0, 0, 0.16, 0.12, 0.14), 0.05, r);
+    k.add(BOX, '#7a4a2a', mat(hx, 0.27, 0, 0, 0, 0.5, 0.11, 0.015, 0.17));
+    k.add(BOX, '#7a4a2a', mat(hx, 0.27, 0, 0, 0, -0.5, 0.11, 0.015, 0.17));
+    k.add(BOX, '#8a6a44', mat(hx + 0.22, 0.1, 0, 0, 0, 0, 0.26, 0.012, 0.06));
+    k.add(hullGeom(), '#6b4426', mat(hx + 0.26, 0.0, 0.12, 0, 0.3, 0, 0.45, 0.6, 0.45), 0.06, r);
+    k.add(BOX, '#d8cfb8', mat(-w * 0.2, 0.09, w * 0.2, 0, 0.6, 0, 0.16, 0.1, 0.006));
+    k.add(CYL, '#5a3a22', mat(-w * 0.2 - 0.07, 0.07, w * 0.2 - 0.05, 0, 0, 0, 0.008, 0.14, 0.008));
+    palm(k, r, -w * 0.15, -w * 0.15);
+  }
+  if (variant === 'wreck') {
+    // an old ship run aground, tilted, with a broken mast and a chest on the sand
+    const wreck = mat(w * 0.7, -0.02, 0.05, 0.35, 0.8, 0.25, 1.4, 1.4, 1.4);
+    k.add(hullGeom(), '#4f3420', wreck, 0.08, r);
+    k.add(CYL, '#4a3220', wreck.clone().multiply(mat(0.02, 0.13, 0, 0, 0, 0.5, 0.008, 0.2, 0.008)));
+    k.add(BOX, '#d8ccae', wreck.clone().multiply(mat(0.06, 0.13, 0, 0, 0, 0.5, 0.01, 0.08, 0.12)), 0.08, r);
+    k.add(BOX, '#7a4a2a', mat(-w * 0.15, 0.06, w * 0.05, 0, 0.4, 0, 0.08, 0.05, 0.055));
+    k.add(BOX, '#d4a73a', mat(-w * 0.15, 0.09, w * 0.05, 0, 0.4, 0, 0.082, 0.012, 0.057));
+    palm(k, r, -w * 0.3, -w * 0.2);
+  }
+  for (let i = 0; i < (variant === 'palms' ? 2 + Math.floor(r() * 2) : 0); i++) {
+    // a leaning palm: trunk and a crown of drooping leaves
+    const a = r() * 6.28;
+    palm(k, r, Math.cos(a) * w * 0.3, Math.sin(a) * w * 0.25);
   }
   for (let i = 0; i < 3; i++) {
     const a = r() * 6.28;
@@ -89,7 +148,6 @@ function islet(seed: number, material: THREE.Material): THREE.Group {
       r,
     );
   }
-  const g = new THREE.Group();
   const m = k.build(material);
   if (m) g.add(m);
   // a ring of surf around it
@@ -116,17 +174,26 @@ export function createSeascape(centre: THREE.Vector3, inner: number, seed: numbe
   const r = rng(seed + 991);
   const ships = ['#c0392b', '#2e6fd8', '#e0a030'].map((c, i) => {
     const s = ship(c, seed + i * 31, material);
-    const orbit = inner + 0.9 + i * 0.9 + r() * 0.4;
+    // Ships were far too small next to the pieces (owner); now about two tiles long... well, one.
+    s.scale.setScalar(2.4);
+    const orbit = inner + 1.5 + i * 1.2 + r() * 0.4;
     const speed = (0.025 + r() * 0.02) * (i % 2 ? -1 : 1);
     const phase = r() * 6.28;
     group.add(s);
     return { s, orbit, speed, phase };
   });
+  const glow = new THREE.MeshStandardMaterial({
+    color: '#ffe9a0',
+    emissive: '#ffcc55',
+    emissiveIntensity: 1.2,
+  });
+  const variants: Variant[] = ['lighthouse', 'fishers', 'wreck', 'palms'];
   const islets: THREE.Group[] = [];
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * 6.28 + r() * 0.9;
-    const d = inner + 3.6 + r() * 2.2;
-    const g = islet(seed + 100 + i, material);
+    const d = inner + 5.2 + r() * 2.2;
+    const g = islet(seed + 100 + i, variants[(i + seed) % 4]!, material, glow);
+    g.scale.setScalar(1.8);
     g.position.set(centre.x + Math.cos(a) * d, 0, centre.z + Math.sin(a) * d);
     g.rotation.y = r() * 6.28;
     group.add(g);
@@ -154,6 +221,8 @@ export function createSeascape(centre: THREE.Vector3, inner: number, seed: numbe
         const k = 1 + Math.sin(t * 1.2 + i) * 0.06;
         foam.scale.set(k, 1, k * 0.8);
         (foam.material as THREE.MeshBasicMaterial).opacity = 0.4 + Math.sin(t * 1.2 + i) * 0.15;
+        const lamp = g.userData.lamp as THREE.Mesh | undefined;
+        if (lamp) lamp.scale.setScalar(1 + Math.max(0, Math.sin(t * 2)) * 0.35);
       }
     },
   };

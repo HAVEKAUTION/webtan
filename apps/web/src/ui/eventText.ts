@@ -43,7 +43,7 @@ export function eventText(e: GameEvent, name: (p: number) => string): string | n
     case 'CardStolen': {
       const what = e.resource ? ` (${`{${e.resource}}`})` : '';
       return e.random
-        ? `${name(e.thief)} robbed randomly: ${name(e.victim)}${what}`
+        ? `${name(e.thief)} left it to chance and robbed ${name(e.victim)}${what}`
         : `${name(e.thief)} robbed ${name(e.victim)}${what}`;
     }
     case 'DevCardBought':

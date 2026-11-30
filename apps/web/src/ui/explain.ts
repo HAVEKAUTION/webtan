@@ -330,6 +330,15 @@ export function explain(ctx: ExplainContext, key: string): Explanation | null {
           'Use the board instead to pick the tile and victim yourself.',
         ],
       };
+    case 'steal':
+      return {
+        title: 'Robbing',
+        lines: [
+          'After moving the robber you take one random card from a player with a building on that tile.',
+          'You only see public facts: how many cards each has, development cards held, knights played, road length and points. Never which cards.',
+          '"Leave it to chance" lets the game pick the player, and everyone is told it was random.',
+        ],
+      };
     case 'end-turn':
       return {
         title: 'End turn',

@@ -99,6 +99,16 @@ function placeRobber(s: GameState, ctx: Ctx, thief: PlayerId, hex: number, rando
   }
 }
 
+/** Owner variant (RULES §6.3): the thief lets fate pick which eligible player is robbed. */
+export const stealRandom: Handler<'stealRandom'> = (s, a, ctx) => {
+  const notActive = requireActive(s, a.player);
+  if (notActive) return notActive;
+  if (s.phase.kind !== 'steal') return ruleError('WRONG_PHASE', 'There is nobody to steal from right now.');
+  const c = s.phase.candidates;
+  takeRandomCard(s, ctx, a.player, c[ctx.rng.int(c.length)]!, true);
+  s.phase = resumePhase(s);
+};
+
 export const steal: Handler<'steal'> = (s, a, ctx) => {
   const notActive = requireActive(s, a.player);
   if (notActive) return notActive;

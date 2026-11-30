@@ -531,9 +531,27 @@
     box-shadow 0.15s;
   cursor: default;
 }
-.pcard:hover {
-  transform: rotate(var(--rot, 0deg)) translateY(calc(var(--drop, 0px) - 14px));
-  z-index: 2;
+/* Hover spotlight (owner 2026-11-30): the card under the pointer straightens, rises and grows; the rest of the
+   hand sinks back and dims. Only on devices that really hover, so taps on phones don't leave cards stuck up. */
+.pcard {
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 0.18s,
+    filter 0.18s;
+}
+@media (hover: hover) {
+  .handbar:has(.pcard:hover) .pcard:not(:hover) {
+    transform: rotate(var(--rot, 0deg)) translateY(calc(var(--drop, 0px) + 10px)) scale(0.94);
+    filter: brightness(0.72) saturate(0.8);
+  }
+  .pcard:hover {
+    transform: rotate(0deg) translateY(calc(var(--drop, 0px) - 30px)) scale(1.22);
+    z-index: 3;
+    box-shadow:
+      0 0 0 3px var(--rc, #6b4f8a) inset,
+      0 0 0 2px #fff6d8,
+      0 18px 30px #000a;
+  }
 }
 .pcard-name {
   align-self: stretch;
@@ -570,8 +588,10 @@
   z-index: -2;
 }
 .pcard .rcount {
+  /* top-left: the next card in the fan overlaps the right edge */
   top: -10px;
-  right: -10px;
+  left: -10px;
+  right: auto;
   z-index: 1;
 }
 .pcard.dev {
@@ -1476,4 +1496,79 @@ button.mini {
 .action-btn.is-disabled {
   filter: grayscale(0.85);
   opacity: 0.6;
+}
+
+/* Robbing: pick a player (D67) */
+.overlay.soft {
+  background: #0004;
+}
+.steal-dialog {
+  min-width: 360px;
+  max-width: 94vw;
+}
+.steal-sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #5a4630;
+}
+.steal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.steal-row {
+  display: grid;
+  grid-template-columns: 1fr repeat(5, auto);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 2px solid #8a6a44;
+  border-left: 8px solid var(--pc);
+  border-radius: 10px;
+  background: #fffaf0;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.steal-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px #0004;
+}
+.steal-name {
+  font-weight: bold;
+  text-align: left;
+}
+.steal-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.steal-random {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 12px;
+  border: 2px dashed #8a6a44;
+  border-radius: 10px;
+  background: #f3e6c4;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+.steal-random small {
+  font-weight: normal;
+  font-size: 0.78rem;
+  color: #5a4630;
+}
+@media (max-width: 600px) {
+  .steal-row {
+    grid-template-columns: 1fr repeat(5, auto);
+    gap: 5px;
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
 }

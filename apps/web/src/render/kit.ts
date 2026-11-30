@@ -147,3 +147,28 @@ export function ringSpots(
   }
   return out;
 }
+
+/**
+ * How far a tile-local point reaches toward the nearest hex edge (edge midpoints sit at 0.866 along 0°, 60°, …).
+ * Roads lie along the edges, so scenery must stay well inside them (owner: props overlapping roads looked janky).
+ */
+export function edgeReach(x: number, z: number): number {
+  let m = 0;
+  for (let k = 0; k < 6; k++) {
+    const a = (k * Math.PI) / 3;
+    m = Math.max(m, x * Math.cos(a) + z * Math.sin(a));
+  }
+  return m;
+}
+
+/** Inner limit for scenery: an object of radius `rad` centred here never reaches a road or a building. */
+export const SCENERY_LIMIT = 0.64;
+
+/** Pulls a point toward the tile centre until an object of radius `rad` there stays clear of roads. */
+export function keepIn(x: number, z: number, rad = 0.1): [number, number] {
+  const lim = SCENERY_LIMIT - rad;
+  const m = edgeReach(x, z);
+  if (m <= lim) return [x, z];
+  const f = lim / m;
+  return [x * f, z * f];
+}

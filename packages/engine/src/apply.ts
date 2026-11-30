@@ -28,7 +28,7 @@ import { Rng } from './rng';
 import { buildCity, buildRoad, buildSettlement, buyDevCard } from './rules/build';
 import { cloneState, totalPoints, type Ctx, type Handler } from './rules/common';
 import { playKnight, playMonopoly, playRoadBuilding, playYearOfPlenty } from './rules/devcards';
-import { discard, moveRobber, randomRobber, steal } from './rules/robber';
+import { discard, moveRobber, randomRobber, steal, stealRandom } from './rules/robber';
 import { endTurn, rollDice } from './rules/roll';
 import { bankTrade, cancelTrade, confirmTrade, proposeTrade, respondTrade } from './rules/trade';
 import type { GameState } from './state';
@@ -45,6 +45,7 @@ const HANDLERS: { [T in ActionType]: Handler<T> } = {
   moveRobber,
   steal,
   randomRobber,
+  stealRandom,
   bankTrade,
   playKnight,
   playRoadBuilding,

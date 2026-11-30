@@ -72,6 +72,7 @@ export class BoardScene {
   private tiles: THREE.Mesh[] = [];
   private spinners: THREE.Object3D[] = [];
   private signs: THREE.Object3D[] = [];
+  private tokens: THREE.Object3D[] = [];
   private water: ReturnType<typeof createWater> | null = null;
   private sea: Seascape | null = null;
   private pieces = new Map<string, THREE.Object3D>();
@@ -141,6 +142,7 @@ export class BoardScene {
     this.robber = null;
     this.spinners = [];
     this.signs = [];
+    this.tokens = [];
     this.tileTops = [];
     this.tiles = [];
     const g = geometry(board);
@@ -200,7 +202,9 @@ export class BoardScene {
       if (hex.number !== undefined && hex.number !== null) {
         const t = tokenMesh(hex.number);
         t.position.set(p.x, top + 0.025, p.z);
+        t.userData.y = top + 0.025;
         this.world.add(t);
+        this.tokens.push(t);
       }
     });
     const props = kit.build(propMat);
@@ -667,6 +671,17 @@ export class BoardScene {
     // Lean sign faces back toward the camera so they read from above as well as from the side.
     const elevation = Math.PI / 2 - this.pitch;
     for (const s of this.signs) (s.userData.head as THREE.Object3D).rotation.x = -elevation * 0.8;
+    // Numbers and harbour signs grow as you zoom out so they stay readable (owner 2026-11-30); tokens lift a
+    // little as they grow so scenery never pokes through them.
+    const zk = THREE.MathUtils.clamp(0.66 + this.dist * 0.04, 1, 1.35);
+    for (const tk of this.tokens) {
+      // the token grows taller rather than floating, so it still sits on the tile
+      const lift = (zk - 1) * 0.1;
+      tk.scale.set(zk, 1 + lift / 0.045, zk);
+      tk.position.y = (tk.userData.y as number) + lift / 2;
+    }
+    const sk = THREE.MathUtils.clamp(0.5 + this.dist * 0.07, 1, 1.9);
+    for (const s of this.signs) s.scale.setScalar(sk);
     const pulse = 1 + Math.sin(t * 5.5) * 0.12;
     for (const p of this.pulsing) p.scale.setScalar(pulse * ((p.userData.base as number | undefined) ?? 1));
 

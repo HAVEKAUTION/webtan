@@ -10,7 +10,18 @@ import {
   type Resource,
   type ResourceCounts,
 } from '@webtan/engine';
-import { BankIcon, CheckIcon, CrossIcon, ResourceIcon, TradeIcon } from './icons';
+import {
+  BankIcon,
+  CardBackIcon,
+  CheckIcon,
+  CrossIcon,
+  KnightIcon,
+  ResourceIcon,
+  RoadIcon,
+  ScrollIcon,
+  StarIcon,
+  TradeIcon,
+} from './icons';
 import { RichText } from './RichText';
 import { cardsText } from './eventText';
 import { RESOURCE_NAME, playerColor } from './theme';
@@ -349,6 +360,69 @@ export function PickDialog({
           <button onClick={() => setSel([])}>Clear</button>
           <button onClick={onClose}>Cancel</button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Robbing (owner 2026-11-30): pick a player, not a building. Shows only public facts (hand size, development
+ * cards held, knights played, longest road, points) and offers "Leave it to chance" (engine action `stealRandom`).
+ */
+export function StealDialog({
+  view,
+  candidates,
+  names,
+  onSteal,
+  onRandom,
+}: {
+  view: PlayerView;
+  candidates: number[];
+  names: (p: number) => string;
+  onSteal: (p: number) => void;
+  onRandom: () => void;
+}) {
+  return (
+    <div className="overlay soft">
+      <div className="dialog steal-dialog" data-help="steal">
+        <h3>Who do you rob?</h3>
+        <p className="steal-sub">You take one card at random from the player you pick.</p>
+        <div className="steal-list">
+          {candidates.map((p) => {
+            const pl = view.players[p]!;
+            return (
+              <button
+                key={p}
+                className="steal-row"
+                style={{ ['--pc' as string]: playerColor(p) }}
+                onClick={() => onSteal(p)}
+              >
+                <span className="steal-name">{names(p)}</span>
+                <span className="steal-stat" title="Cards in hand">
+                  <CardBackIcon size={20} /> {pl.resourceCount}
+                </span>
+                <span className="steal-stat" title="Development cards held">
+                  <ScrollIcon size={20} /> {pl.devCardCount}
+                </span>
+                <span className="steal-stat" title="Knights played">
+                  <KnightIcon size={20} /> {pl.knightsPlayed}
+                </span>
+                <span className="steal-stat" title="Longest road">
+                  <RoadIcon size={20} /> {pl.longestRoad}
+                </span>
+                <span className="steal-stat" title="Points">
+                  <StarIcon size={20} /> {pl.publicPoints}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {candidates.length > 1 && (
+          <button className="steal-random" onClick={onRandom}>
+            Leave it to chance
+            <small>A random player is robbed, and everyone is told it was random.</small>
+          </button>
+        )}
       </div>
     </div>
   );

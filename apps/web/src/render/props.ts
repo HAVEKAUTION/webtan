@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import type { Terrain } from '@webtan/engine';
-import { Kit, mat, rng, roughen, ringSpots } from './kit';
+import { Kit, mat, rng, roughen, ringSpots, edgeReach, keepIn, SCENERY_LIMIT } from './kit';
 
 // Shared unit geometries (centred on the origin, size 1).
 const CONE7 = new THREE.ConeGeometry(1, 1, 7);
@@ -54,7 +54,11 @@ export function buildProps(
 ): PropsOut {
   const r = rng(seed * 7919 + 17);
   const spinners: THREE.Object3D[] = [];
-  const ground = (x: number, z: number, yaw = 0) => mat(cx + x, top, cz + z, 0, yaw, 0);
+  // Every prop is placed through here, so none can reach the roads and buildings along the edges.
+  const ground = (x: number, z: number, yaw = 0, rad = 0.1) => {
+    const [kx, kz] = keepIn(x, z, rad);
+    return mat(cx + kx, top, cz + kz, 0, yaw, 0);
+  };
 
   switch (terrain) {
     case 'forest': {
@@ -151,7 +155,7 @@ export function buildProps(
           const x = ux * t + vx * off + (r() - 0.5) * 0.02;
           const z = uz * t + vz * off + (r() - 0.5) * 0.02;
           const d = Math.hypot(x, z);
-          if (d > 0.8 || d < 0.36) continue;
+          if (edgeReach(x, z) > SCENERY_LIMIT - 0.03 || d < 0.36) continue;
           let corner = false;
           for (let k = 0; k < 6; k++) {
             const ca = ((-30 + 60 * k) * Math.PI) / 180;
@@ -173,8 +177,8 @@ export function buildProps(
       }
       // A windmill on most fields (the owner liked it), otherwise a haystack.
       const wa = r() * 6.28;
-      const wx = Math.cos(wa) * 0.62;
-      const wz = Math.sin(wa) * 0.62;
+      const wx = Math.cos(wa) * 0.46;
+      const wz = Math.sin(wa) * 0.46;
       if (r() < 0.7) {
         const b = ground(wx, wz, 0);
         kit.add(
@@ -197,7 +201,7 @@ export function buildProps(
         const sm = sk.build(spinnerMaterial);
         if (sm) sails.add(sm);
         const outward = Math.atan2(wx, wz);
-        sails.position.set(cx + wx + Math.sin(outward) * 0.1, top + 0.3, cz + wz + Math.cos(outward) * 0.1);
+        sails.position.set(cx + wx + Math.sin(outward) * 0.09, top + 0.3, cz + wz + Math.cos(outward) * 0.09);
         sails.rotation.y = outward;
         scene.add(sails);
         spinners.push(sails);
@@ -213,7 +217,7 @@ export function buildProps(
       // one low clay hill
       const hp = ringSpots(r, 1, 0.5, 0.68)[0];
       if (hp) {
-        const b = ground(hp.x, hp.z, r() * 6.28);
+        const b = ground(hp.x, hp.z, r() * 6.28, 0.2);
         kit.add(HEMI, '#a9552f', at(b, 0, 0, 0, 0, 0, 0, 0.2, 0.1, 0.16), 0.1, r);
         kit.add(HEMI, '#c26a3f', at(b, 0.02, 0.05, 0, 0, 0, 0, 0.12, 0.08, 0.1), 0.1, r);
       }
@@ -221,7 +225,7 @@ export function buildProps(
       // a running-bond brick wall: separate bricks with pale mortar showing between them
       {
         const wa = base;
-        const wb = ground(Math.cos(wa) * 0.58, Math.sin(wa) * 0.58, -wa + Math.PI / 2);
+        const wb = ground(Math.cos(wa) * 0.58, Math.sin(wa) * 0.58, -wa + Math.PI / 2, 0.16);
         const BW = 0.085;
         const BH = 0.036;
         kit.add(BOX, '#d9c7a0', at(wb, 0, 0.085, 0, 0, 0, 0, 0.36, 0.17, 0.036));
@@ -260,7 +264,7 @@ export function buildProps(
       // a dug clay pit with a spade in the spoil heap
       {
         const ca = base + Math.PI * (1.25 + r() * 0.2);
-        const cb = ground(Math.cos(ca) * 0.55, Math.sin(ca) * 0.55, r() * 6.28);
+        const cb = ground(Math.cos(ca) * 0.55, Math.sin(ca) * 0.55, r() * 6.28, 0.22);
         kit.add(CYL7, '#7a3519', at(cb, 0, 0.004, 0, 0, 0, 0, 0.15, 0.008, 0.11));
         kit.add(CYL7, '#56230f', at(cb, 0, 0.006, 0, 0, 0, 0, 0.11, 0.008, 0.075));
         kit.add(HEMI, '#b8603a', at(cb, 0.17, 0, 0, 0, 0, 0, 0.07, 0.05, 0.06), 0.1, r);
@@ -281,10 +285,10 @@ export function buildProps(
 
     case 'mountains': {
       // two jagged stone peaks with snow
-      ringSpots(r, 2, 0.48, 0.66).forEach((p, i) => {
-        const b = ground(p.x, p.z, r() * 6.28);
+      ringSpots(r, 2, 0.46, 0.6).forEach((p, i) => {
+        const w = (0.17 + r() * 0.04) * p.s;
+        const b = ground(p.x, p.z, r() * 6.28, w);
         const h = (0.4 + r() * 0.16) * p.s;
-        const w = (0.22 + r() * 0.06) * p.s;
         kit.add(
           roughen(PEAK, 0.22, r),
           i % 2 ? '#7d838c' : '#6f747c',

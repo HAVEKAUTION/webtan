@@ -81,6 +81,7 @@ export function normaliseAction(s: GameState, raw: unknown): Action | RuleError 
     case 'buyDevCard':
     case 'rollDice':
     case 'randomRobber':
+    case 'stealRandom':
     case 'endTurn':
     case 'playKnight':
     case 'playRoadBuilding':

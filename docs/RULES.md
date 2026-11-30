@@ -112,6 +112,9 @@ The active player moves the robber to a different land hex (desert allowed, same
 The active player may steal 1 random resource from one opponent who has a building adjacent to the new robber hex
 and at least 1 resource card. If there's exactly one eligible victim, the engine still requires the choice action
 (the UI may auto-select). If none, stealing is skipped.
+Variant (owner, 2026-11-30): instead of choosing, the thief may let the engine pick the victim uniformly at random
+among the eligible players (`stealRandom`). The resulting CardStolen event is marked `random` so everyone is told
+the victim was not chosen.
 
 ### 6.4 Blocking
 While on a hex, the robber prevents that hex from producing.

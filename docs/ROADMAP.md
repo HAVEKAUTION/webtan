@@ -18,6 +18,8 @@ Recommended order:
 4. **M5 polish** in parallel where it's small: game-over screen + rematch, help book, colour-blind palette,
    sound, turn clock for online games.
 5. **Later**: accounts/friends list, ranked with AFK penalties, custom map sizes, Duo Mode, map editor.
+6. **After Discord**: native iOS/Android wrapper (docs/STRATEGY.md §3); donations page; cosmetics only, never
+   paywalled play (D70).
 
 ---
 
@@ -89,6 +91,7 @@ Recommended order:
 - [x] Round 2 from owner feedback: lower relief, waves washing over beach and piers, tight tile joins, bigger pieces, ships and islets, fewer on-screen buttons (D63)
 - [x] Brick and Ore art redone in 2D and 3D (D64)
 - [ ] Theme object for the 3D colours (currently in render/ modules)
+- [x] Round 3: raised, zoom-scaled number tokens; signs readable; scenery kept off roads; bigger ships and story islets (D68, D69)
 - [x] 2D view remains available via `D` or the 2D/3D button
 
 **Owner test:** does it look and feel good? Collect feedback on colours, camera, readability.
@@ -102,6 +105,8 @@ Recommended order:
 - [ ] Hidden-hands pass-device curtain
 - [ ] Game-over screen with stats, rematch
 - [x] Pick your own player colour (D61)
+- [x] Rob a player from a window with public stats, or leave it to chance (D67)
+- [x] Hand cards spotlight on hover (D69)
 - [x] Action area and hand redesign: round tokens, Trade menu, free-floating fanned cards (D62)
 - [ ] Colour-blind palette, keyboard shortcuts, settings persistence
 - [ ] Help book: rules in our own words, costs, odds, glossary (owner 2026-11-30)
@@ -152,6 +157,11 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Owner: create the Discord application (team), URL mappings, client secret in the server environment
 
 **Owner test:** launch Webtan from a voice channel with a friend on the team and play.
+
+## Parked ideas (owner 2026-11-30, see docs/STRATEGY.md §6)
+- [ ] Off-turn fun: poke sheep, harbour bell, emotes thrown at banners; never slows a turn
+- [ ] Profile cosmetics: what sails around your island, piece and tile model sets
+- [ ] Quick-chat lines shown on passing ships
 
 ## Later — Online
 - [ ] **Custom maps**: pick island size with a slider, merged with the biome/world generator (owner 2026-11-30)

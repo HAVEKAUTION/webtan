@@ -115,37 +115,67 @@ function canvas(size = 256): [HTMLCanvasElement, CanvasRenderingContext2D] {
   return [c, c.getContext('2d')!];
 }
 
+/** Small local xorshift (token grain only). */
+function rngLocal(seed: number) {
+  let x = seed | 0 || 1;
+  return () => {
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    return ((x >>> 0) % 100000) / 100000;
+  };
+}
+
 function pipCount(n: number) {
   return 6 - Math.abs(7 - n);
 }
 
 /** A number token: a cream disc with the number (red for 6 and 8) and probability dots. */
 export function tokenMesh(n: number): THREE.Group {
-  const [c, ctx] = canvas();
-  const g = ctx.createRadialGradient(110, 100, 20, 128, 128, 128);
+  // Drawn at 512px so the number stays crisp when zoomed in; the number and pips are embossed (a light edge
+  // above-left, a shadow below-right) so they read as raised out of the token (owner 2026-11-30).
+  const [c, ctx] = canvas(512);
+  const g = ctx.createRadialGradient(220, 200, 40, 256, 256, 256);
   g.addColorStop(0, '#fffaf0');
-  g.addColorStop(1, '#e6d7b0');
+  g.addColorStop(1, '#e3d2a6');
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.arc(128, 128, 124, 0, Math.PI * 2);
+  ctx.arc(256, 256, 250, 0, Math.PI * 2);
   ctx.fill();
+  // a fine paper grain
+  const grain = rngLocal(n * 97 + 5);
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = grain() < 0.5 ? '#0000000b' : '#ffffff18';
+    ctx.fillRect(grain() * 512, grain() * 512, 2, 2);
+  }
   ctx.strokeStyle = '#a88a5e';
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 10;
   ctx.beginPath();
-  ctx.arc(128, 128, 112, 0, Math.PI * 2);
+  ctx.arc(256, 256, 226, 0, Math.PI * 2);
   ctx.stroke();
   const red = n === 6 || n === 8;
-  ctx.fillStyle = red ? '#c0392b' : '#2a1d12';
+  const ink = red ? '#b8281c' : '#24180e';
   const p = pipCount(n);
-  ctx.font = `bold ${78 + p * 9}px Georgia, 'Times New Roman', serif`;
+  ctx.font = `bold ${190 + p * 12}px Georgia, 'Times New Roman', serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(n), 128, 116);
-  for (let i = 0; i < p; i++) {
-    ctx.beginPath();
-    ctx.arc(128 + (i - (p - 1) / 2) * 17, 192, 6.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  const emboss = (draw: (dx: number, dy: number) => void) => {
+    ctx.fillStyle = '#ffffffd0';
+    draw(-4, -4);
+    ctx.fillStyle = '#00000066';
+    draw(5, 6);
+    ctx.fillStyle = ink;
+    draw(0, 0);
+  };
+  emboss((dx, dy) => ctx.fillText(String(n), 256 + dx, 222 + dy));
+  const pips = (dx: number, dy: number) => {
+    for (let i = 0; i < p; i++) {
+      ctx.beginPath();
+      ctx.arc(256 + (i - (p - 1) / 2) * 38 + dx, 392 + dy, 15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  emboss(pips);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -220,8 +250,9 @@ export function portSign(type: PortType): THREE.Group {
     });
   }
   const g = new THREE.Group();
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.75, 6), paint('#6b4426'));
-  post.position.y = 0.1;
+  // The post stops below the board (owner: it used to run up through the "3:1"); a small fork holds the board.
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.027, 0.5, 6), paint('#6b4426'));
+  post.position.y = -0.03;
   post.castShadow = true;
   // An upright board; the scene turns the whole sign to face the camera so it is always readable.
   const disc = new THREE.Mesh(
@@ -236,8 +267,10 @@ export function portSign(type: PortType): THREE.Group {
   face.position.set(0, 0, 0.016);
   // The head tilts back toward the camera (the scene sets its x rotation), the post stays upright.
   const head = new THREE.Group();
-  head.position.y = 0.48;
-  head.add(disc, face);
+  head.position.y = 0.44;
+  const fork = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 0.05), paint('#6b4426'));
+  fork.position.set(0, -0.215, -0.01);
+  head.add(disc, face, fork);
   g.add(post, head);
   g.userData.head = head;
   g.userData.billboard = true;

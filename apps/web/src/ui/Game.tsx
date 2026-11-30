@@ -25,7 +25,7 @@ import { webglAvailable } from '../render/webgl';
 
 const Board3D = lazy(() => import('../render/Board3D'));
 const VIEW_KEY = 'webtan.boardView';
-import { BankDialog, DiscardDialog, OfferPanel, PickDialog, TradeDialog } from './dialogs';
+import { BankDialog, DiscardDialog, OfferPanel, PickDialog, StealDialog, TradeDialog } from './dialogs';
 import { CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
   ExplainingContext,
@@ -216,12 +216,6 @@ export function Game({
       if (build === 'city') targets.vertices = legal.cityVertices;
     } else if (phase.kind === 'moveRobber') {
       targets.hexes = legal.robberHexes;
-    } else if (phase.kind === 'steal' && view.robberHex !== null) {
-      const around = view.board.topology.hexVertices[view.robberHex] ?? [];
-      targets.victimVertices = around.filter((v) => {
-        const b = view.vertices[v];
-        return b && legal.stealCandidates.includes(b.owner);
-      });
     }
   }
   const onVertex = (v: number) => {
@@ -502,6 +496,19 @@ export function Game({
             }}
           />
         )}
+        {legal &&
+          seat !== null &&
+          phase.kind === 'steal' &&
+          legal.stealCandidates.length > 0 &&
+          !explaining && (
+            <StealDialog
+              view={view}
+              candidates={legal.stealCandidates}
+              names={names}
+              onSteal={(p) => act({ type: 'steal', player: seat, victim: p })}
+              onRandom={() => act({ type: 'stealRandom', player: seat })}
+            />
+          )}
         {session instanceof ReplaySession && <TheatreBar session={session} />}
         {view.winner !== null && session.mode !== 'replay' && (
           <div className="overlay">

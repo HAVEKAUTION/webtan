@@ -157,3 +157,40 @@ describe('RULES §6.5 Knight moves the robber without discards', () => {
     expect(c.players[0]!.knightsPlayed).toBe(1);
   });
 });
+
+describe('RULES §6.3 variant: steal from a random player (owner request)', () => {
+  const base = scenario().build();
+  const h = hexAt(base, 1, -1);
+  const c = (i: number) => corner(base, h, i);
+  const setup = (seed: string) => {
+    const s = seven((sc) =>
+      sc.settlement(1, c(0)).settlement(2, c(3)).hand(1, { wool: 2 }).hand(2, { ore: 2 }),
+    );
+    return act({ ...s, rng: seedRng(seed) }, { type: 'moveRobber', player: 0, hex: h });
+  };
+
+  it('robs one eligible player, chosen by the engine, and marks the steal as random', () => {
+    const victims = new Set<number>();
+    for (let i = 0; i < 30; i++) {
+      const a = setup(`sr-${i}`);
+      expect(a.phase).toEqual({ kind: 'steal', candidates: [1, 2] });
+      const { state, events } = actEvents(a, { type: 'stealRandom', player: 0 });
+      const ev = events.find((e) => e.type === 'CardStolen');
+      expect(ev).toMatchObject({ type: 'CardStolen', thief: 0, random: true });
+      if (ev?.type === 'CardStolen') victims.add(ev.victim);
+      expect(totalCards(state.players[0]!.resources)).toBe(1);
+      expect(state.phase.kind).toBe('main');
+    }
+    expect(victims).toEqual(new Set([1, 2]));
+  });
+
+  it('a chosen steal is not marked random', () => {
+    const { events } = actEvents(setup('x'), { type: 'steal', player: 0, victim: 1 });
+    expect(events.find((e) => e.type === 'CardStolen')).toMatchObject({ random: false });
+  });
+
+  it('only during the steal step, and only for the active player', () => {
+    expectError(scenario().turn(0).build(), { type: 'stealRandom', player: 0 }, 'WRONG_PHASE');
+    expect(applyAction(setup('y'), { type: 'stealRandom', player: 1 }).ok).toBe(false);
+  });
+});
