@@ -166,8 +166,8 @@ Ordered by the report's priorities. Done items are ticked.
 ## Owner wishlist, 2026-12-01 (sorted into milestones; see docs/NEXT_SESSION.md)
 
 **Now (polish round):**
-- [ ] Main menu: Solo / Online / Settings + profile icon; calm animated island background (random isles, ships, Jimbob fishing)
-- [ ] Loading screen: "Webtan." wordmark with a letter or the full stop built from hexagons
+- [x] Main menu: Solo / Online / Settings + profile icon; calm animated island background (random isles, ships, Jimbob fishing)
+- [x] Loading screen: "Webtan." wordmark with a letter or the full stop built from hexagons
 - [x] Music (owner's "Seaside Hymn" for the isles) + generated ambience (waves, wind gusts, distant seagull) + effects (building, dice, cards)
 - [x] Jimbob (the memorial fisherman, D75) modelled as the owner remembers him: 3-day stubble, black track pants with white side stripes, brown-ish t-shirt, a small cigarette pack beside him; he casts now and then and rarely catches a fish
 - [x] Build feedback: clicking a spot you can't build on says why ("too close to another settlement", "needs one of your roads"...)

@@ -4,24 +4,24 @@ import {
   BIOMES,
   BIOME_IDS,
   DEFAULT_CONFIG,
-  ENGINE_VERSION,
   generateMap,
   type BiomeId,
   type BotLevel,
   type MapKind,
 } from '@webtan/engine';
-import { LocalSession, clearSave, hasSave } from '../session/local';
+import { LocalSession, clearSave } from '../session/local';
 import { ReplaySession } from '../session/replay';
-import { savedName, type NetSession } from '../session/net';
+import type { NetSession } from '../session/net';
 import { secureSeed, type SeatInfo } from '../session/types';
 import { PLAYER_COLOR_NAMES, TURN_SECONDS_CHOICES } from '@webtan/protocol';
 import { BotIcon } from './icons';
 import { colorById } from './theme';
+import { loadProfile } from '../profile';
 
 const COLOR_NAMES: readonly string[] = PLAYER_COLOR_NAMES;
 
 /** Round colour swatches; the picked one is ringed. Colours used by other seats are marked but still clickable (they swap). */
-function ColorPicker({
+export function ColorPicker({
   value,
   taken,
   onPick,
@@ -53,63 +53,6 @@ const MAP_KINDS: [MapKind, string][] = [
   ['classic', 'Classic layout'],
 ];
 
-export function MainMenu({
-  onLocal,
-  onNet,
-  onContinue,
-  onTheatre,
-}: {
-  onLocal: () => void;
-  onNet: (name: string) => void;
-  onContinue: () => void;
-  onTheatre: (s: ReplaySession) => void;
-}) {
-  const [name, setName] = useState(savedName());
-  const saved = hasSave();
-  const served = location.port !== '5173'; // the Vite dev server has no game server behind it
-  return (
-    <div className="menu">
-      <h1>Webtan</h1>
-      <p className="tag">Settle the island. Trade. Build. Win.</p>
-      <div className="menu-card">
-        <h3>Play on this computer</h3>
-        {saved && (
-          <button className="primary" onClick={onContinue}>
-            Continue saved game
-          </button>
-        )}
-        <button onClick={onLocal}>New game (you + bots, or pass-and-play)</button>
-        <TheatreOpener onOpen={onTheatre} />
-      </div>
-      <div className="menu-card">
-        <h3>Play with friends on your network</h3>
-        {served ? (
-          <>
-            <label>
-              Your name{' '}
-              <input
-                value={name}
-                maxLength={20}
-                placeholder="e.g. Sam"
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            <button className="primary" disabled={!name.trim()} onClick={() => onNet(name.trim())}>
-              Join the table
-            </button>
-          </>
-        ) : (
-          <p className="hint">
-            Network play needs the game server. Start it with <code>pnpm host</code> and open the address it
-            prints.
-          </p>
-        )}
-      </div>
-      <p className="hint">Engine {ENGINE_VERSION}</p>
-    </div>
-  );
-}
-
 export function NewLocalGame({
   onStart,
   onBack,
@@ -119,8 +62,15 @@ export function NewLocalGame({
 }) {
   const [count, setCount] = useState<3 | 4>(4);
   const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot']);
-  const [names, setNames] = useState(['Red', 'Blue bot', 'Orange bot', 'White bot']);
-  const [colors, setColors] = useState([0, 1, 2, 3]);
+  // Seat 1 starts as you: your profile name and colour (the other seats take the next free colours).
+  const [colors, setColors] = useState(() => {
+    const mine = loadProfile().color % COLOR_NAMES.length;
+    return [mine, ...[...COLOR_NAMES.keys()].filter((c) => c !== mine)].slice(0, 4);
+  });
+  const [names, setNames] = useState(() => [
+    loadProfile().name || COLOR_NAMES[colors[0]!]!,
+    ...colors.slice(1).map((c) => `${COLOR_NAMES[c]} bot`),
+  ]);
   /** Picking a colour another seat has swaps the two; default names follow their colour. */
   const pickColor = (seat: number, c: number) => {
     const next = colors.slice();
@@ -446,7 +396,7 @@ function BiomePicker({ value, onChange }: { value: BiomeId; onChange: (b: BiomeI
 }
 
 /** Main-menu entry to the theatre: pick a saved game log (from "Copy log" or the server's logs folder). */
-function TheatreOpener({ onOpen }: { onOpen: (s: ReplaySession) => void }) {
+export function TheatreOpener({ onOpen }: { onOpen: (s: ReplaySession) => void }) {
   const [err, setErr] = useState('');
   return (
     <>

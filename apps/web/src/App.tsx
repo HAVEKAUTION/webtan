@@ -4,7 +4,8 @@ import { NetSession, savedName, wasAtTable } from './session/net';
 import type { ReplaySession } from './session/replay';
 import type { Session } from './session/types';
 import { Game } from './ui/Game';
-import { Lobby, MainMenu, NewLocalGame } from './ui/Menus';
+import { Lobby, NewLocalGame } from './ui/Menus';
+import { MainMenu } from './ui/MainMenu';
 
 type Screen =
   | { kind: 'menu' }

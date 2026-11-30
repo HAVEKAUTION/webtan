@@ -28,6 +28,7 @@ const VIEW_KEY = 'webtan.boardView';
 import { BankDialog, DiscardDialog, OfferPanel, PickDialog, StealDialog, TradeDialog } from './dialogs';
 import { ClockDial, ClockRing } from './TurnTimer';
 import { useGameSounds } from '../audio/useGameSounds';
+import { LoadingScreen } from './Brand';
 import { sound } from '../audio/sound';
 import { CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
@@ -307,7 +308,7 @@ export function Game({
     <ExplainingContext.Provider value={explaining}>
       <div className={`table ${explaining ? 'explaining' : ''}`}>
         {use3d ? (
-          <Suspense fallback={<div className="board3d-loading">Building the island…</div>}>
+          <Suspense fallback={<LoadingScreen />}>
             <Board3D {...boardProps} extra={viewSwitch} />
           </Suspense>
         ) : (

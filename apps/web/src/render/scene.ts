@@ -97,6 +97,8 @@ export class BoardScene {
   private dist = 10;
   private yaw = 0;
   private pitch = 0.62;
+  /** Main-menu backdrop: the camera circles the island slowly on its own. */
+  private attract = false;
 
   constructor(private container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -476,6 +478,18 @@ export class BoardScene {
     this.camera.lookAt(this.target);
   }
 
+  /** Turns the slow circling camera of the main menu on (input should be blocked by the caller). */
+  setAttract(on: boolean) {
+    this.attract = on;
+    this.resize();
+    if (on) {
+      this.resetView();
+      this.pitch = 0.42;
+      this.dist *= 1.35;
+      this.placeCamera();
+    }
+  }
+
   resetView() {
     this.target.copy(this.centre);
     this.yaw = 0;
@@ -710,6 +724,9 @@ export class BoardScene {
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
     this.camera.aspect = w / h;
+    // Main menu: draw the island right of centre, clear of the menu on wide screens.
+    if (this.attract && w > 820) this.camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
+    else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.placeCamera();
   }
@@ -721,6 +738,10 @@ export class BoardScene {
     const now = performance.now();
     this.water?.tick(t);
     this.sea?.tick(t);
+    if (this.attract) {
+      this.yaw = t * 0.035;
+      this.placeCamera();
+    }
     for (const s of this.spinners) s.rotation.z = t * 1.2;
     for (const s of this.signs)
       s.rotation.y = Math.atan2(this.camera.position.x - s.position.x, this.camera.position.z - s.position.z);

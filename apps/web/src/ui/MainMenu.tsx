@@ -1,0 +1,235 @@
+/**
+ * The main menu (owner 2026-12-01): Solo / Online / Settings and a profile button, over a living island
+ * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
+ */
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { ENGINE_VERSION } from '@webtan/engine';
+import { PLAYER_COLOR_NAMES } from '@webtan/protocol';
+import { hasSave } from '../session/local';
+import type { ReplaySession } from '../session/replay';
+import { sound, type SoundSettings } from '../audio/sound';
+import { loadProfile, saveProfile, type Profile } from '../profile';
+import { Wordmark } from './Brand';
+import { ColorPicker, TheatreOpener } from './Menus';
+import { colorById } from './theme';
+import { webglAvailable } from '../render/webgl';
+
+const MenuBackdrop = lazy(() => import('../render/MenuBackdrop'));
+
+type Panel = 'solo' | 'online' | 'settings' | 'profile' | null;
+
+export function MainMenu({
+  onLocal,
+  onNet,
+  onContinue,
+  onTheatre,
+}: {
+  onLocal: () => void;
+  onNet: (name: string) => void;
+  onContinue: () => void;
+  onTheatre: (s: ReplaySession) => void;
+}) {
+  const [panel, setPanel] = useState<Panel>(null);
+  const [profile, setProfile] = useState<Profile>(loadProfile);
+  const toggle = (p: Panel) => setPanel(panel === p ? null : p);
+  useEffect(() => {
+    sound.ambience(true);
+    sound.setMusic('default');
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPanel(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  const editProfile = (p: Profile) => {
+    setProfile(p);
+    saveProfile(p);
+  };
+
+  return (
+    <div className="home">
+      {webglAvailable() && (
+        <Suspense fallback={null}>
+          <MenuBackdrop />
+        </Suspense>
+      )}
+      <div className="home-shade" />
+
+      <button
+        className="home-profile"
+        title="Your profile"
+        aria-label="Your profile"
+        onClick={() => toggle('profile')}
+      >
+        <span className="avatar" style={{ background: colorById(profile.color) }}>
+          {(profile.name.trim()[0] ?? '?').toUpperCase()}
+        </span>
+        <span>{profile.name.trim() || 'Set your name'}</span>
+      </button>
+
+      <nav className="home-nav">
+        <Wordmark size={84} />
+        <p className="home-tag">Settle the island. Trade. Build. Win.</p>
+        <HomeButton
+          on={panel === 'solo'}
+          onClick={() => toggle('solo')}
+          label="Solo"
+          sub="You against bots, or pass-and-play"
+        />
+        <HomeButton
+          on={panel === 'online'}
+          onClick={() => toggle('online')}
+          label="Online"
+          sub="Play with friends"
+        />
+        <HomeButton
+          on={panel === 'settings'}
+          onClick={() => toggle('settings')}
+          label="Settings"
+          sub="Sound and music"
+        />
+      </nav>
+
+      {panel && (
+        <section className="home-panel" key={panel}>
+          {panel === 'solo' && (
+            <>
+              <h3>Solo</h3>
+              {hasSave() && (
+                <button className="primary" onClick={onContinue}>
+                  Continue saved game
+                </button>
+              )}
+              <button className={hasSave() ? '' : 'primary'} onClick={onLocal}>
+                New game
+              </button>
+              <TheatreOpener onOpen={onTheatre} />
+            </>
+          )}
+          {panel === 'online' && (
+            <OnlinePanel profile={profile} onNet={onNet} onProfile={() => setPanel('profile')} />
+          )}
+          {panel === 'settings' && <SettingsPanel />}
+          {panel === 'profile' && <ProfilePanel profile={profile} onChange={editProfile} />}
+        </section>
+      )}
+
+      <footer className="home-foot">
+        <span>Engine {ENGINE_VERSION}</span>
+        <span className="home-dedication">For Jimbob, gone fishing. Always with the boys.</span>
+      </footer>
+    </div>
+  );
+}
+
+function HomeButton({
+  label,
+  sub,
+  on,
+  onClick,
+}: {
+  label: string;
+  sub: string;
+  on: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button className={`home-btn ${on ? 'on' : ''}`} onClick={onClick}>
+      <span className="home-btn-label">{label}</span>
+      <span className="home-btn-sub">{sub}</span>
+    </button>
+  );
+}
+
+function OnlinePanel({
+  profile,
+  onNet,
+  onProfile,
+}: {
+  profile: Profile;
+  onNet: (name: string) => void;
+  onProfile: () => void;
+}) {
+  const served = location.port !== '5173'; // the Vite dev server has no game server behind it
+  const name = profile.name.trim();
+  return (
+    <>
+      <h3>Online</h3>
+      {!served ? (
+        <p className="hint">
+          Online play needs the game server. Start it with <code>pnpm host</code> and open the address it
+          prints. Public tables with a join code are coming.
+        </p>
+      ) : name ? (
+        <>
+          <p className="hint">Joining as {name}.</p>
+          <button className="primary" onClick={() => onNet(name)}>
+            Join the table
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="hint">Pick a name first so your friends know who you are.</p>
+          <button className="primary" onClick={onProfile}>
+            Set your name
+          </button>
+        </>
+      )}
+    </>
+  );
+}
+
+function SettingsPanel() {
+  const s = useSyncExternalStore(
+    (fn) => sound.subscribe(fn),
+    () => sound.settings,
+  );
+  const slider = (key: 'music' | 'effects' | 'ambience', label: string) => (
+    <label className="slider">
+      <span>{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={1}
+        step={0.05}
+        value={s[key]}
+        onChange={(e) => sound.set({ [key]: Number(e.target.value) } as Partial<SoundSettings>)}
+      />
+      <span className="slider-val">{Math.round(s[key] * 100)}</span>
+    </label>
+  );
+  return (
+    <>
+      <h3>Settings</h3>
+      {slider('music', 'Music')}
+      {slider('effects', 'Game sounds')}
+      {slider('ambience', 'Sea and wind')}
+      <label className="check">
+        <input type="checkbox" checked={s.muted} onChange={(e) => sound.set({ muted: e.target.checked })} />{' '}
+        Mute everything
+      </label>
+    </>
+  );
+}
+
+function ProfilePanel({ profile, onChange }: { profile: Profile; onChange: (p: Profile) => void }) {
+  return (
+    <>
+      <h3>Your profile</h3>
+      <label className="field">
+        <span>Name</span>
+        <input
+          value={profile.name}
+          maxLength={20}
+          placeholder="e.g. Sam"
+          onChange={(e) => onChange({ ...profile, name: e.target.value })}
+        />
+      </label>
+      <div className="field">
+        <span>Favourite colour ({PLAYER_COLOR_NAMES[profile.color] ?? ''})</span>
+        <ColorPicker value={profile.color} taken={[]} onPick={(color) => onChange({ ...profile, color })} />
+      </div>
+      <p className="hint">Stats, achievements and your recent games arrive with online accounts.</p>
+    </>
+  );
+}
