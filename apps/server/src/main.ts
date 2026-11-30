@@ -162,7 +162,10 @@ wss.on('connection', (ws: WebSocket) => {
       case 'action':
         return fail(room.act(clientId, m.action));
       case 'getLog':
-        if (room.game) send({ t: 'log', log: room.game.log });
+        {
+          const log = room.publicLog();
+          if (log) send({ t: 'log', log });
+        }
         return;
     }
   };

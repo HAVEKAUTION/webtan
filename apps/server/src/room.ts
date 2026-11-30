@@ -375,6 +375,19 @@ export class Room {
 
   // ---------- sending
 
+  /** Seed placeholder in logs handed out before the game is over. */
+  static readonly HIDDEN_SEED = 'hidden-until-game-over';
+
+  /**
+   * The log as players may see it. Security pass 2026-12-01: the seed decides every future roll, steal and card,
+   * so it is withheld until the game is over (the server's own copy in logs/ always has it).
+   */
+  publicLog(): GameLog | null {
+    if (!this.game) return null;
+    const log = this.game.log;
+    return this.game.state.winner === null ? { ...log, seed: Room.HIDDEN_SEED } : log;
+  }
+
   lobbyState(): LobbyState {
     return {
       code: this.code,

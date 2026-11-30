@@ -46,3 +46,15 @@ describe('player colours (owner: pick your own colour)', () => {
     expect(room.setColor('nobody', 1)).not.toBeNull();
   });
 });
+
+describe('security: hidden information over the network', () => {
+  it('the log handed to players hides the seed until the game is over', () => {
+    const room = new Room(() => {});
+    join(room, 'ann');
+    expect(room.start('ann')).toBeNull();
+    const log = room.publicLog()!;
+    expect(log.seed).toBe(Room.HIDDEN_SEED);
+    expect(room.game!.log.seed).not.toBe(Room.HIDDEN_SEED); // the server's own copy is complete
+    room.dispose();
+  });
+});

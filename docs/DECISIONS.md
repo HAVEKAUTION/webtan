@@ -121,6 +121,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D94 | (2026-12-01) Beginner tips: a one-line bubble under the status line says what is possible right now and why (setup, robber, discard, trade replies, what you can afford, harbour rates, what a settlement still needs). Never suggests the best move. On by default, "Hide tips" in the bubble, back on in Settings. Pure `beginnerTip()` in tips.ts with tests. Together with the existing explain mode and build feedback this covers UX.md's beginner mode except the production heat overlay | UX.md |
 
+| D95 | (2026-12-01) Security fix: `getLog` used to return the full log mid-game, seed included, and the seed predicts every future roll, steal and development card. The server now hides the seed until the game is over (its own copy in logs/ is always complete, so bug reports still work from the server side). `pnpm cheat-smoke` checks it (19 checks) | Found during the cheating smoke-test pass |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

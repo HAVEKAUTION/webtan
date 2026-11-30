@@ -170,6 +170,13 @@ if (firstGame) {
       !('devDeck' in v) &&
       !('diceDeck' in v),
   );
+  // ask for the log mid-game: the seed would predict every roll, steal and card
+  bad.send({ t: 'getLog' });
+  const midLog = (await bad.next((m) => m.t === 'log', 3000)) as Extract<ServerMessage, { t: 'log' }> | null;
+  check(
+    'the seed stays secret until the game is over',
+    midLog !== null && midLog.log.seed === 'hidden-until-game-over',
+  );
   // act as another seat, act out of turn, give yourself cards
   const before = bad.msgs.filter((m) => m.t === 'error').length;
   bad.send({ t: 'action', action: { type: 'rollDice', player: 0 } });
