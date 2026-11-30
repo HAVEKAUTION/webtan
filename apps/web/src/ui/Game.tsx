@@ -382,6 +382,7 @@ export function Game({
         {toast && <div className="error-toast">{toast}</div>}
         {tips && !toast && session.mode !== 'replay' && (
           <TipBubble
+            key={beginnerTip(view, legal, seat) ?? 'none'}
             text={beginnerTip(view, legal, seat)}
             onHide={() => {
               setTipsOn(false);
@@ -1182,7 +1183,6 @@ export function setTipsOn(on: boolean) {
 /** On phones the tip is one line until tapped, so it never hides the board (owner 2026-12-01). */
 function TipBubble({ text, onHide }: { text: string | null; onHide: () => void }) {
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [text]);
   if (!text) return null;
   return (
     <div className={open ? 'tip-bubble open' : 'tip-bubble'} role="status">
