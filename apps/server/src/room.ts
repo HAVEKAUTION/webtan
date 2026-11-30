@@ -294,7 +294,8 @@ export class Room {
     if (clientId !== this.hostId) return 'Only the host can change options.';
     if (this.game) return 'The game has already started.';
     const next = { ...this.options, ...o };
-    if (![3, 4, 5, 6].includes(next.playerCount)) return 'Player count must be 3 to 6.';
+    if (![2, 3, 4, 5, 6].includes(next.playerCount)) return 'Player count must be 2 to 6.';
+    if (next.discardLimit !== 7 && next.discardLimit !== 9) return 'Unknown discard option.';
     if (!Number.isInteger(next.victoryPoints) || next.victoryPoints < 3 || next.victoryPoints > 20) {
       return 'Points to win must be between 3 and 20.';
     }
@@ -340,6 +341,7 @@ export class Room {
       ...DEFAULT_CONFIG,
       playerCount: this.options.playerCount,
       victoryPoints: this.options.victoryPoints,
+      discardLimit: this.options.discardLimit,
       robberSteal: this.options.robberSteal,
       robberToll: this.options.robberToll,
       friendlyRobber: this.options.friendlyRobber,

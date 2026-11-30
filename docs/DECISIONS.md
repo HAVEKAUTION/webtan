@@ -137,6 +137,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D102 | (2026-12-01) Idle players online: when the turn timer runs out on a person's own turn 3 times in a row (ignored trade offers and discards don't count), a bot plays for them; their banner says "away" and they see an "I'm back" card (a new 'back' message) that hands the seat straight back. Making any move also counts. Only with a turn timer on, which friends' tables leave off by default | Roadmap turn clock |
 
+| D103 | (2026-12-01) Duel (RULES §1.9): "2 (duel: first to 15)" in the player count fills in 15 points, discard above 9 and the friendly robber; all three stay editable, and switching back to 3+ players restores the standard values. Standard island and every normal rule otherwise; no special duel rules (dice decks, trade limits) until the owner has played some. Discard limit is now a setting (7 or 9) locally and online (RoomOptions.discardLimit). The fuzzer plays a duel every 11th game | Roadmap 1v1 preset |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

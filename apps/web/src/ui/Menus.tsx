@@ -15,7 +15,7 @@ import { LocalSession, clearSave } from '../session/local';
 import { ReplaySession } from '../session/replay';
 import type { NetSession } from '../session/net';
 import { secureSeed, type SeatInfo } from '../session/types';
-import { PLAYER_COLOR_NAMES, TURN_SECONDS_CHOICES } from '@webtan/protocol';
+import { PLAYER_COLOR_NAMES, TURN_SECONDS_CHOICES, type RoomOptions } from '@webtan/protocol';
 import { BotIcon } from './icons';
 import { colorById } from './theme';
 import { loadProfile } from '../profile';
@@ -62,7 +62,7 @@ export function NewLocalGame({
   onStart: (s: LocalSession) => void;
   onBack: () => void;
 }) {
-  const [count, setCount] = useState<3 | 4 | 5 | 6>(4);
+  const [count, setCount] = useState<2 | 3 | 4 | 5 | 6>(4);
   const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot', 'bot', 'bot']);
   const [curtain, setCurtain] = useState(curtainOn);
   // Seat 1 starts as you: your profile name and colour (the other seats take the next free colours).
@@ -97,6 +97,7 @@ export function NewLocalGame({
   const [vp, setVp] = useState(10);
   const [robberToll, setRobberToll] = useState(false);
   const [friendlyRobber, setFriendlyRobber] = useState(false);
+  const [discardLimit, setDiscardLimit] = useState(7);
   const [dice, setDice] = useState<'random' | 'balanced'>('random');
   const [delay, setDelay] = useState(700);
   const [err, setErr] = useState('');
@@ -108,6 +109,7 @@ export function NewLocalGame({
         ...DEFAULT_CONFIG,
         playerCount: count,
         victoryPoints: vp,
+        discardLimit,
         robberToll,
         friendlyRobber,
         dice,
@@ -142,7 +144,24 @@ export function NewLocalGame({
       <div className="menu-card form">
         <label>
           Players{' '}
-          <select value={count} onChange={(e) => setCount(Number(e.target.value) as 3 | 4 | 5 | 6)}>
+          <select
+            value={count}
+            onChange={(e) => {
+              const n = Number(e.target.value) as 2 | 3 | 4 | 5 | 6;
+              // RULES §1.9 duel preset (still editable below); leaving the duel restores the standard switches
+              if (n === 2) {
+                setVp(15);
+                setDiscardLimit(9);
+                setFriendlyRobber(true);
+              } else if (count === 2) {
+                setVp(10);
+                setDiscardLimit(7);
+                setFriendlyRobber(false);
+              }
+              setCount(n);
+            }}
+          >
+            <option value={2}>2 (duel: first to 15)</option>
             <option value={3}>3</option>
             <option value={4}>4</option>
             <option value={5}>5 (large island)</option>
@@ -192,6 +211,13 @@ export function NewLocalGame({
         <label>
           Points to win{' '}
           <input type="number" min={3} max={20} value={vp} onChange={(e) => setVp(Number(e.target.value))} />
+        </label>
+        <label title="On a 7, everyone holding more cards than this gives back half">
+          Discard on a 7 above{' '}
+          <select value={discardLimit} onChange={(e) => setDiscardLimit(Number(e.target.value))}>
+            <option value={7}>7 cards (standard)</option>
+            <option value={9}>9 cards (duel)</option>
+          </select>
         </label>
         <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
           Dice{' '}
@@ -355,8 +381,19 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               Players{' '}
               <select
                 value={o.playerCount}
-                onChange={(e) => session.setOptions({ playerCount: Number(e.target.value) as 3 | 4 | 5 | 6 })}
+                onChange={(e) => {
+                  const n = Number(e.target.value) as RoomOptions['playerCount'];
+                  // RULES §1.9 duel preset (still editable); leaving the duel restores the standard switches
+                  session.setOptions(
+                    n === 2
+                      ? { playerCount: 2, victoryPoints: 15, discardLimit: 9, friendlyRobber: true }
+                      : o.playerCount === 2
+                        ? { playerCount: n, victoryPoints: 10, discardLimit: 7, friendlyRobber: false }
+                        : { playerCount: n },
+                  );
+                }}
               >
+                <option value={2}>2 (duel: first to 15)</option>
                 <option value={3}>3</option>
                 <option value={4}>4</option>
                 <option value={5}>5 (large island)</option>
@@ -423,6 +460,16 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               >
                 <option value="no">No</option>
                 <option value="yes">Yes: no robbing players on 2 points or fewer</option>
+              </select>
+            </label>
+            <label title="On a 7, everyone holding more cards than this gives back half">
+              Discard on a 7 above{' '}
+              <select
+                value={o.discardLimit}
+                onChange={(e) => session.setOptions({ discardLimit: Number(e.target.value) as 7 | 9 })}
+              >
+                <option value={7}>7 cards (standard)</option>
+                <option value={9}>9 cards (duel)</option>
               </select>
             </label>
             <label>

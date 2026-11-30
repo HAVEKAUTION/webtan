@@ -52,6 +52,11 @@ unchanged.
   Plenty, 3 Monopoly.
 - Pieces per player are the same (§1.6).
 
+### 1.9 Two players (duel)
+Two players use the standard island and every normal rule. The menus offer a duel preset that changes only
+variant switches (§12): first to 15 points, discard on a 7 only above 9 cards, and the friendly robber (§6.8), so
+the longer game stays close and nobody is robbed out of it early.
+
 ## 2. Board placement rules
 
 ### 2.1 Distance rule
@@ -241,9 +246,9 @@ the first check in their next turn (start of their turn).
 | `victoryPoints` | 10 | Points to win |
 | `discardLimit` | 7 | Hand size above which you discard on a 7 |
 | `friendlyRobber` | false | §6.8: the robber can't go on a tile touching an opponent with ≤ 2 public points |
-| `dice` | `"random"` | (later) `"balanced"` = draw from a shuffled deck of 36 outcomes |
+| `dice` | `"random"` | `"balanced"` = draw from a shuffled deck of 36 outcomes |
 | `numberPlacement` | `"randomConstrained"` | `"classicSpiral"`, `"randomConstrained"`, `"fullyRandom"` |
-| `players` | 4 | 3–4 now; 5–6 needs the extension board (later) |
+| `playerCount` | 4 | 2–6: 2 is the duel (§1.9), 5–6 use the large island (§1.8) |
 
 ## 13. Information visibility
 - Public: board, buildings, robber, each player's hand **count**, dev card **count**, played knights, awards, visible VP.

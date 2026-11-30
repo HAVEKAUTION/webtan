@@ -67,8 +67,8 @@ for (let i = 0; i < games && failures < maxFailures; i++) {
   const seed = `${prefix}-${i}`;
   const mix = MIXES[i % MIXES.length]!;
   const mapKind = MAPS[Math.floor(i / MIXES.length) % MAPS.length]!;
-  // mostly 4 players; every 5th game 3, every 7th 5 or 6 (large island)
-  const playerCount = i % 7 === 5 ? 5 + (i % 2) : i % 5 === 4 ? 3 : 4;
+  // mostly 4 players; every 5th game 3, every 7th 5 or 6 (large island), every 11th a duel
+  const playerCount = i % 11 === 10 ? 2 : i % 7 === 5 ? 5 + (i % 2) : i % 5 === 4 ? 3 : 4;
   // Every 3rd game uses a non-standard biome.
   const biome = i % 3 === 2 ? BIOME_IDS[1 + (Math.floor(i / 3) % (BIOME_IDS.length - 1))]! : 'standard';
 
@@ -80,7 +80,9 @@ for (let i = 0; i < games && failures < maxFailures; i++) {
       playerCount,
       robberSteal: i % 7 === 6 ? 'random' : 'choose',
       robberToll: i % 3 === 1,
-      friendlyRobber: i % 5 === 3,
+      friendlyRobber: i % 5 === 3 || playerCount === 2,
+      discardLimit: playerCount === 2 ? 9 : 7,
+      victoryPoints: playerCount === 2 ? 15 : 10,
       dice: i % 4 === 2 ? 'balanced' : 'random',
     },
     bots: mix.bots,

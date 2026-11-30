@@ -142,7 +142,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Provable fairness: every client adds a seed; server reveals its seed after the game; the win screen re-checks it
 - [ ] Lobby info settings: optional card tracker, hide bank card counts
 - [ ] Bots: answer trades instantly, never feed the leader; Hard level
-- [ ] 1v1 preset (15 VP, 9-card discard limit, friendly robber) as a starting point for Duo Mode tuning
+- [x] 1v1 preset (15 VP, 9-card discard limit, friendly robber) as a starting point for Duo Mode tuning: RULES §1.9, "2 (duel)" in local and online setup (D103)
 
 ## O1 — Online rooms + hosting (next after M4)
 - [x] Server hosts many rooms keyed by id (invite code now, Discord instance id later); empty rooms expire

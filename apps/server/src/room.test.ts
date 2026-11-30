@@ -172,3 +172,18 @@ describe('idle players online (ROADMAP turn clock)', () => {
     room.dispose();
   });
 });
+
+describe('RULES §1.9 duel tables online', () => {
+  it('the host can make a 2-player table with the duel switches; the game uses them', () => {
+    const room = new Room(() => {});
+    join(room, 'ann');
+    expect(
+      room.setOptions('ann', { playerCount: 2, victoryPoints: 15, discardLimit: 9, friendlyRobber: true }),
+    ).toBeNull();
+    expect(room.seats).toHaveLength(2);
+    expect(room.start('ann')).toBeNull();
+    expect(room.game!.state.config).toMatchObject({ playerCount: 2, victoryPoints: 15, discardLimit: 9 });
+    expect(room.setOptions('ann', { discardLimit: 8 as 9 })).not.toBeNull();
+    room.dispose();
+  });
+});
