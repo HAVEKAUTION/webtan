@@ -17,6 +17,8 @@ import {
   type PlayerView,
 } from '@webtan/engine';
 import { HelpBook } from './HelpBook';
+import { CloseButton } from './CloseButton';
+import { SoundSliders } from './MainMenu';
 import { NetSession } from '../session/net';
 import { verifyFairness } from '@webtan/protocol';
 import { beginnerTip } from './tips';
@@ -221,7 +223,11 @@ export function Game({
   }, []);
 
   useGameSounds(snap?.feed);
-  const [muted, setMuted] = useState(sound.settings.muted);
+  const muted = useSyncExternalStore(
+    (fn) => sound.subscribe(fn),
+    () => sound.settings.muted,
+  );
+  const [soundOpen, setSoundOpen] = useState(false);
 
   if (!snap) return <div className="center-msg">Waiting for the game…</div>;
   const { view, seats } = snap;
@@ -426,13 +432,10 @@ export function Game({
             icon={<BlockTradeIcon size={30} />}
           />
           <RailButton
-            title={muted ? 'Sound is off. Click to turn it on' : 'Turn sound off'}
+            title="Sound: music, game sounds, sea and wind"
             help="sound"
-            on={muted}
-            onClick={() => {
-              sound.set({ muted: !muted });
-              setMuted(!muted);
-            }}
+            on={soundOpen}
+            onClick={() => setSoundOpen(!soundOpen)}
             icon={<SoundIcon size={30} muted={muted} />}
           />
           <CopyLogButton session={session} names={seats.map((x) => x.name)} />
@@ -475,8 +478,16 @@ export function Game({
             </button>
           </div>
         )}
+        {soundOpen && (
+          <div className="sound-pop" role="dialog" aria-label="Sound">
+            <CloseButton onClose={() => setSoundOpen(false)} />
+            <div className="panel-title">Sound</div>
+            <SoundSliders />
+          </div>
+        )}
         {panel && (
           <aside className="side-panel">
+            <CloseButton onClose={() => setPanel(null)} />
             {panel === 'log' && (
               <>
                 <div className="panel-title">Game log</div>

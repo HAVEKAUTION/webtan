@@ -445,17 +445,20 @@ code {
   flex-direction: column;
   gap: 0.3rem;
 }
-.home-panel .slider {
+.home-panel .slider,
+.sound-pop .slider {
   display: grid;
   grid-template-columns: 7.5rem 1fr 2.2rem;
   align-items: center;
   gap: 0.5rem;
 }
-.home-panel .slider input {
+.home-panel .slider input,
+.sound-pop .slider input {
   min-width: 0;
   width: 100%;
 }
-.home-panel .slider-val {
+.home-panel .slider-val,
+.sound-pop .slider-val {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -582,4 +585,25 @@ code {
   outline: 3px solid #f4d58a;
   outline-offset: 2px;
   box-shadow: 0 0 0 5px #3a2a1c;
+}
+
+/* The close button every panel shares (CloseButton.tsx): top-right corner, big enough for a thumb. */
+.close-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4ead2;
+  border: 2px solid #3a2a1c;
+  color: #3a2a1c;
+  cursor: pointer;
+  z-index: 2;
+}
+.close-x:hover {
+  background: #ffe9b0;
 }

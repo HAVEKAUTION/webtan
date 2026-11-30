@@ -109,3 +109,20 @@ test('the first settlement and road can be placed with the keyboard alone (flat 
     timeout: 5000,
   });
 });
+test('menu panels and the in-game sound panel can always be closed (button and Esc)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Settings/ }).click();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('.home-panel')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Solo/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.home-panel')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Solo/ }).click();
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.locator('.tip-bubble').waitFor({ timeout: 30000 });
+  await page.getByRole('button', { name: /^Sound:/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Sound' })).toBeVisible();
+  await page.getByRole('dialog', { name: 'Sound' }).getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog', { name: 'Sound' })).toHaveCount(0);
+});

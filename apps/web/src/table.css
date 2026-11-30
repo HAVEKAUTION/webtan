@@ -2086,3 +2086,22 @@ button.mini {
   border-radius: 4px;
   padding: 0 4px;
 }
+
+/* In-game sound panel, beside the left rail. */
+.sound-pop {
+  position: absolute;
+  left: 74px;
+  top: 330px;
+  z-index: 40;
+  width: min(300px, 80vw);
+  padding: 14px 16px 10px;
+  background: var(--parchment, #f4ead2);
+  color: #3a2a1c;
+  border: 2px solid #3a2a1c;
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+.sound-pop .panel-title {
+  margin-bottom: 8px;
+  padding-right: 40px;
+}

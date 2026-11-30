@@ -41,6 +41,11 @@ class SoundSystem {
   private stopAmb: (() => void) | null = null;
   private wantAmbience = false;
   private music: HTMLAudioElement | null = null;
+  /**
+   * Music volume goes through Web Audio: phones (iOS Safari) ignore HTMLAudioElement.volume, which made the music
+   * slider do nothing there (owner 2026-12-01). The element plays at full volume into this gain node.
+   */
+  private musicGain: GainNode | null = null;
   private wantMusic: string | null = null;
   private listeners = new Set<() => void>();
 
@@ -80,7 +85,8 @@ class SoundSystem {
     const on = s.muted ? 0 : 1;
     if (this.fx) this.fx.gain.value = s.effects * on;
     if (this.amb) this.amb.gain.value = s.ambience * 0.8 * on;
-    if (this.music) this.music.volume = Math.min(1, s.music * on);
+    if (this.musicGain) this.musicGain.gain.value = Math.min(1, s.music * on);
+    else if (this.music) this.music.volume = Math.min(1, s.music * on); // no Web Audio: best effort
   }
 
   subscribe(fn: () => void) {
@@ -98,6 +104,9 @@ class SoundSystem {
     this.apply();
     if (this.music && this.settings.music > 0 && !this.settings.muted && this.music.paused)
       void this.music.play().catch(() => {});
+    if (this.music && (this.settings.music === 0 || this.settings.muted) && !this.music.paused)
+      this.music.pause();
+    if (this.ctx?.state === 'suspended') void this.ctx.resume();
     for (const fn of this.listeners) fn();
   }
 
@@ -133,6 +142,15 @@ class SoundSystem {
       this.music = new Audio();
       this.music.loop = true;
       this.music.preload = 'auto';
+      try {
+        const src = this.ctx.createMediaElementSource(this.music);
+        this.musicGain = this.ctx.createGain();
+        src.connect(this.musicGain);
+        this.musicGain.connect(this.ctx.destination);
+        this.music.volume = 1;
+      } catch {
+        this.musicGain = null; // falls back to element volume
+      }
     }
     if (!this.music.src.endsWith(src)) this.music.src = src;
     this.apply();

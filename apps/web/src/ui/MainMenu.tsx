@@ -3,6 +3,7 @@
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
 import { HelpBook } from './HelpBook';
+import { CloseButton } from './CloseButton';
 import { setTipsOn, tipsOn } from './Game';
 import { ProgressView } from './ProgressView';
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
@@ -110,6 +111,7 @@ export function MainMenu({
 
       {panel && (
         <section className="home-panel" key={panel}>
+          <CloseButton onClose={() => setPanel(null)} />
           {panel === 'solo' && (
             <>
               <h3>Solo</h3>
@@ -225,6 +227,19 @@ function OnlinePanel({
 }
 
 function SettingsPanel() {
+  return (
+    <>
+      <h3>Settings</h3>
+      <SoundSliders />
+      <ColorBlindSwitch />
+      <TipsSwitch />
+      <p className="hint">Keys in a game: R roll, E end turn, 1/2/3 build. All of them are in How to play.</p>
+    </>
+  );
+}
+
+/** Music, game sounds, sea and wind, and mute: the main menu's Settings and the in-game sound panel share it. */
+export function SoundSliders() {
   const s = useSyncExternalStore(
     (fn) => sound.subscribe(fn),
     () => sound.settings,
@@ -245,7 +260,6 @@ function SettingsPanel() {
   );
   return (
     <>
-      <h3>Settings</h3>
       {slider('music', 'Music')}
       {slider('effects', 'Game sounds')}
       {slider('ambience', 'Sea and wind')}
@@ -253,9 +267,6 @@ function SettingsPanel() {
         <input type="checkbox" checked={s.muted} onChange={(e) => sound.set({ muted: e.target.checked })} />{' '}
         Mute everything
       </label>
-      <ColorBlindSwitch />
-      <TipsSwitch />
-      <p className="hint">Keys in a game: R roll, E end turn, 1/2/3 build. All of them are in How to play.</p>
     </>
   );
 }
