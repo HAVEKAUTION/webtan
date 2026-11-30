@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+**/dist
+logs
+bug-reports
+research_notes
+reports
+playwright-report
+test-results
+coverage
+.git
+*.png
+*.jpg
+*.mp3
+!apps/web/public/**
+PRO_UPGRADE_PROMPTS.md

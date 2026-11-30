@@ -11,6 +11,7 @@ import { loadProgress } from '../progress/store';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
+import { isHomeNetwork } from '../session/where';
 import type { ReplaySession } from '../session/replay';
 import { sound } from '../audio/sound';
 import { loadProfile, loadShowcase, type Profile } from '../profile';
@@ -211,7 +212,9 @@ function OnlinePanel({
               Join with code
             </button>
           </form>
-          <button onClick={() => onNet(name, 'LAN')}>Join the local network table</button>
+          {isHomeNetwork(location.hostname) && (
+            <button onClick={() => onNet(name, 'LAN')}>Join the local network table</button>
+          )}
         </>
       ) : (
         <>

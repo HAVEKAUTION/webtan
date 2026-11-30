@@ -155,7 +155,7 @@ Ordered by the report's priorities. Done items are ticked.
 ## O1 — Online rooms + hosting (next after M4)
 - [x] Server hosts many rooms keyed by id (invite code now, Discord instance id later); empty rooms expire
 - [x] Invite link/code flow in the menu ("Create table" / "Join with code"); host settings as in the LAN lobby
-- [ ] Deploy: one HTTPS host serving client + WebSocket; health check; logs per room
+- [ ] Deploy: one HTTPS host serving client + WebSocket; health check; logs per room (ready: Dockerfile, /healthz, internet mode, D116; waiting on the owner picking a host, docs/DEPLOY.md)
 - [ ] Reconnect by player identity (not just browser id); stand-in bot already covers drops (D57)
 - [x] Guard every localStorage use (iframes may block it)
 - [x] Turn clock for online rooms (research backlog item) and server action rate limits (D87 flood guard, D98 per-address limits, D101-D102 time bank and idle stand-in)

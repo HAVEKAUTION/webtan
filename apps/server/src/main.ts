@@ -6,6 +6,7 @@
  *   PORT=9000 pnpm host  (another port)
  *
  * Other computers on the same network open http://<this computer's IP>:8787
+ * On the internet, see hosting.ts for the settings (PUBLIC, TRUST_PROXY, LOG_DIR, LOG_KEEP_DAYS) and docs/DEPLOY.md.
  */
 import { createReadStream, existsSync, mkdirSync, statSync, writeFile } from 'node:fs';
 import { createServer, type IncomingMessage } from 'node:http';
@@ -19,11 +20,13 @@ import type { Room } from './room';
 import { LAN_CODE, Rooms, normaliseCode, publicId } from './rooms';
 import { PerKeyLimit, RateLimit } from './rateLimit';
 import { parseClientMessage } from './validate';
+import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..', '..');
 const dist = join(root, 'apps', 'web', 'dist');
-const logDir = join(root, 'logs');
+const config = readConfig(process.env);
+const logDir = config.logDir ?? join(root, 'logs');
 const port = Number(process.env.PORT ?? 8787);
 
 const TYPES: Record<string, string> = {
@@ -44,18 +47,26 @@ const server = createServer((req, res) => {
     return;
   }
   const url = new URL(req.url ?? '/', 'http://x');
+  // for the host's health checks and uptime monitors
+  if (url.pathname === '/healthz') {
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, protocol: PROTOCOL_VERSION, tables: rooms.size }));
+    return;
+  }
   let file = normalize(join(dist, decodeURIComponent(url.pathname)));
   if (!file.startsWith(dist)) {
     res.writeHead(403).end();
     return;
   }
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(dist, 'index.html');
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+  res.writeHead(200, fileHeaders(url.pathname, TYPES[extname(file)] ?? 'application/octet-stream'));
   createReadStream(file).pipe(res);
 });
 
 // Game logs are saved after every action, so a bug in an online game can always be replayed.
 mkdirSync(logDir, { recursive: true });
+pruneLogs(logDir, config.logKeepDays);
+setInterval(() => pruneLogs(logDir, config.logKeepDays), 86_400_000).unref();
 // One file per game: lan-<server start time>-game<N>.json (the theatre can open any of them).
 const runStamp = new Date().toISOString().replace(/[:.]/g, '-');
 let pending: { log: GameLog; file: string } | null = null;
@@ -92,7 +103,7 @@ function cleanName(raw: string): string {
 }
 
 wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
-  const ip = req.socket.remoteAddress ?? 'unknown';
+  const ip = clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for'], config.trustProxy);
   const open = (connectionsByIp.get(ip) ?? 0) + 1;
   connectionsByIp.set(ip, open);
   ws.on('close', () => {
@@ -139,6 +150,13 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
       if (m.protocol !== PROTOCOL_VERSION) return fail('Version mismatch: refresh the page.');
       if (room) return fail('Already at a table.');
       let target: Room | null;
+      const wantsLan =
+        m.room === undefined || m.room === null || (m.room !== 'new' && normaliseCode(m.room) === LAN_CODE);
+      if (config.public && wantsLan) {
+        // on the internet a shared "LAN" table would let strangers wander in
+        send({ t: 'noRoom', message: 'Create a new table, or ask your friend for their table code.' });
+        return ws.close();
+      }
       if (m.room === undefined || m.room === null) target = rooms.lan();
       else if (m.room === 'new') {
         if (!creations.take(ip)) {
@@ -237,3 +255,16 @@ server.listen(port, '0.0.0.0', () => {
   console.log(`\nGame logs are saved in ${logDir}`);
   console.log('Press Ctrl+C to stop.\n');
 });
+
+/** A host stopping or redeploying the server sends SIGTERM: finish writing game logs, then go. */
+function shutdown() {
+  for (const c of wss.clients) c.close(1012, 'Server restarting');
+  const started = Date.now();
+  const wait = () => {
+    if ((!writing && !pending) || Date.now() - started > 5000) process.exit(0);
+    setTimeout(wait, 50);
+  };
+  wait();
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
