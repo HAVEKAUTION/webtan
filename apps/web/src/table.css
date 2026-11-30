@@ -94,12 +94,11 @@
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .pulse,
-  .produce,
-  .toast {
-    animation: none;
-  }
+/* still board: the device asks for less motion, or Settings > Motion > Still (ui/motion.ts) */
+html.calm .pulse,
+html.calm .produce,
+html.calm .toast {
+  animation: none;
 }
 
 /* player banners */
@@ -1217,13 +1216,12 @@ button.mini {
 .mill-sails {
   animation: sails 9s linear infinite;
 }
-@media (prefers-reduced-motion: reduce) {
-  .foam,
-  .wave,
-  .sea-swell,
-  .mill-sails {
-    animation: none;
-  }
+/* still board: the device asks for less motion, or Settings > Motion > Still (ui/motion.ts) */
+html.calm .foam,
+html.calm .wave,
+html.calm .sea-swell,
+html.calm .mill-sails {
+  animation: none;
 }
 
 /* theatre playback bar (bottom centre) */
@@ -1387,11 +1385,10 @@ button.mini {
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .drop-in,
-  .ghost {
-    animation: none;
-  }
+/* still board: the device asks for less motion, or Settings > Motion > Still (ui/motion.ts) */
+html.calm .drop-in,
+html.calm .ghost {
+  animation: none;
 }
 
 /* phones held sideways: little height, so hand and actions share the bottom row */
@@ -1645,11 +1642,10 @@ button.mini {
       0 0 18px 4px #ffd76a88;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .table.explaining [data-help] {
-    animation: none;
-    box-shadow: 0 0 0 3px #ffd76acc;
-  }
+/* still board: the device asks for less motion, or Settings > Motion > Still (ui/motion.ts) */
+html.calm .table.explaining [data-help] {
+  animation: none;
+  box-shadow: 0 0 0 3px #ffd76acc;
 }
 
 /* watchable turns: the big roll and moment banners (TableShow.tsx) */
@@ -1769,15 +1765,14 @@ button.mini {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .roll-die,
-  .moment-sweep,
-  .roll-show {
-    animation: none !important;
-  }
-  .roll-show .roll-caption {
-    opacity: 1;
-  }
+/* still board: the device asks for less motion, or Settings > Motion > Still (ui/motion.ts) */
+html.calm .roll-die,
+html.calm .moment-sweep,
+html.calm .roll-show {
+  animation: none !important;
+}
+html.calm .roll-show .roll-caption {
+  opacity: 1;
 }
 
 /* game over: the story of the game */

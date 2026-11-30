@@ -3,6 +3,7 @@
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
 import { HelpBook } from './HelpBook';
+import { motion, type MotionChoice as MotionChoiceT } from './motion';
 import { CloseButton } from './CloseButton';
 import { setTipsOn, tipsOn } from './Game';
 import { ProgressView } from './ProgressView';
@@ -231,6 +232,7 @@ function SettingsPanel() {
     <>
       <h3>Settings</h3>
       <SoundSliders />
+      <MotionChoice />
       <ColorBlindSwitch />
       <TipsSwitch />
       <p className="hint">Keys in a game: R roll, E end turn, 1/2/3 build. All of them are in How to play.</p>
@@ -302,6 +304,28 @@ function ProfilePanel({
 }
 
 /** Colour-blind friendly player colours, with a preview of the seven colours. */
+/** Sea, boats and animations: follow the device, always full, or still (ui/motion.ts). */
+function MotionChoice() {
+  const c = useSyncExternalStore(motion.subscribe, () => motion.choice);
+  return (
+    <div className="field">
+      <label className="slider">
+        <span>Motion</span>
+        <select value={c} onChange={(e) => motion.set(e.target.value as MotionChoiceT)}>
+          <option value="auto">Follow device</option>
+          <option value="full">Full</option>
+          <option value="still">Still</option>
+        </select>
+      </label>
+      {c === 'auto' && motion.systemReduce && (
+        <p className="hint">
+          This device asks for less motion, so the sea and boats hold still. Pick Full to bring them to life.
+        </p>
+      )}
+    </div>
+  );
+}
+
 function ColorBlindSwitch() {
   const [on, setOn] = useState(colorBlind);
   return (

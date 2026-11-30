@@ -23,6 +23,7 @@ import {
 import { buildProps } from './props';
 import { groundLayout, paintGround } from '../ui/groundPaint';
 import { createWater } from './water';
+import { calmMotion } from '../ui/motion';
 import { createSeascape, type Seascape } from './seascape';
 
 // Owner: a gentler rise, so the sea can wash up over the beach and the piers.
@@ -836,11 +837,6 @@ export class BoardScene {
 }
 
 /** Screen pixels at the top of the game screen taken by the banners and status line (kept clear of the island). */
-const reduceMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-/** True while the system asks for reduced motion (read live, so changing the setting applies at once). */
-export function calmMotion(): boolean {
-  return reduceMotion?.matches ?? false;
-}
 
 export function hudTop(h: number): number {
   return Math.min(130, h * 0.17);

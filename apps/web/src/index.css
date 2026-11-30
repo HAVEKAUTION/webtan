@@ -633,3 +633,7 @@ code {
     top: 4.2rem !important;
   }
 }
+.home-panel .slider select {
+  grid-column: 2 / span 2;
+  min-width: 0;
+}
