@@ -117,6 +117,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D92 | (2026-12-01) Accessibility: (1) "Colour-blind friendly colours" in Settings swaps the player palette for Okabe-Ito hues with very different lightness (same colour names, so nothing else changes), saved on the device; (2) keyboard shortcuts R/Space roll, E end turn, 1/2/3 road/settlement/city, D board view, Esc cancel, listed in How to play. Shortcuts only dispatch actions the engine checks, like buttons | Roadmap accessibility line |
 
+| D93 | (2026-12-01) Pass-and-play curtain: with 2+ humans on one device, an opaque "Pass the device to Blue" screen appears whenever the game starts waiting on a different human (turns, discards, trade replies), until that person taps. On by default (owner: we shouldn't see everything), switch in New game, remembered on the device. Completes D48 | UX.md hot-seat |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

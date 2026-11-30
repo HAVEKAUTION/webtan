@@ -1,4 +1,5 @@
 /** Start menu, local new-game form, and the network lobby. */
+import { curtainOn, setCurtainOn } from './Game';
 import { useState, useSyncExternalStore } from 'react';
 import {
   BIOMES,
@@ -62,6 +63,7 @@ export function NewLocalGame({
 }) {
   const [count, setCount] = useState<3 | 4>(4);
   const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot']);
+  const [curtain, setCurtain] = useState(curtainOn);
   // Seat 1 starts as you: your profile name and colour (the other seats take the next free colours).
   const [colors, setColors] = useState(() => {
     const mine = loadProfile().color % COLOR_NAMES.length;
@@ -233,6 +235,22 @@ export function NewLocalGame({
             <option value="hard">Hard</option>
           </select>
         </label>
+        {kinds.slice(0, count).filter((k) => k === 'human').length >= 2 && (
+          <label
+            className="check"
+            title="Between two people sharing this device, cover the screen so nobody sees the next player's cards"
+          >
+            <input
+              type="checkbox"
+              checked={curtain}
+              onChange={(e) => {
+                setCurtainOn(e.target.checked);
+                setCurtain(e.target.checked);
+              }}
+            />{' '}
+            Hide each player's cards when passing the device
+          </label>
+        )}
         <label>
           Bot speed{' '}
           <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>

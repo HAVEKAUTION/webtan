@@ -103,7 +103,7 @@ Recommended order:
 - [x] HUD visual pass (parchment/wood style), own SVG icon set, no emoji (D45, D46)
 - [x] Player banners across the top: VP plus one stat at a time, cycled with a click (owner 2026-11-30)
 - [x] Hide what you shouldn't see: bots' hands and private events hidden in local games (D48)
-- [ ] Hidden-hands pass-device curtain
+- [x] Hidden-hands pass-device curtain
 - [x] Game-over screen with stats, rematch
 - [x] Pick your own player colour (D61)
 - [x] Rob a player from a window with public stats, or leave it to chance (D67)

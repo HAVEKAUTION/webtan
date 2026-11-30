@@ -30,3 +30,18 @@ test('the rule book opens from the menu', async ({ page }) => {
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('dialog', { name: 'How to play' })).toHaveCount(0);
 });
+
+test('pass-and-play covers the screen between two humans', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Solo/ }).click();
+  await page.getByRole('button', { name: 'New game' }).click();
+  const kinds = page.locator('.seat-row select');
+  await kinds.nth(1).selectOption('human');
+  await expect(page.getByLabel(/Hide each player's cards/)).toBeChecked();
+  await page.getByRole('button', { name: 'Start' }).click();
+
+  const curtain = page.locator('.pass-curtain');
+  await expect(curtain).toBeVisible();
+  await curtain.getByRole('button').click();
+  await expect(curtain).toHaveCount(0);
+});

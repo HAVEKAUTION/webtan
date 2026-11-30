@@ -190,6 +190,8 @@ export function Game({
 
   // 3D board by default when the device can draw it; the flat board stays one click (or the D key) away.
   const [book, setBook] = useState(false);
+  /** Pass-and-play: the human who last confirmed they're at the screen (curtain hides the next player's hand). */
+  const [cleared, setCleared] = useState<number | null>(null);
   const [use3d, setUse3d] = useState(() => readPref(VIEW_KEY) !== '2d' && webglAvailable());
   const toggleView = () =>
     setUse3d((on) => {
@@ -344,6 +346,13 @@ export function Game({
 
         <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
         <TableShow feed={snap.feed} names={names} />
+        {session.mode === 'local' &&
+          seat !== null &&
+          seat !== cleared &&
+          curtainOn() &&
+          seats.filter((x) => x.kind === 'human').length >= 2 && (
+            <PassCurtain name={names(seat)} color={playerColor(seat)} onReady={() => setCleared(seat)} />
+          )}
         <div className="status" data-help="status">
           {statusLine(view, legal, names, seat, session.mode === 'local')}
           <ClockDial clock={snap.clock} />
@@ -1095,4 +1104,28 @@ function Shortcuts({
     return () => window.removeEventListener('keydown', onKey);
   }, [legal, seat, view, build, setBuild, act]);
   return null;
+}
+
+const CURTAIN_KEY = 'webtan.curtain';
+/** Pass-and-play curtain preference (New game screen); on unless switched off. */
+export function curtainOn(): boolean {
+  return readPref(CURTAIN_KEY) !== '0';
+}
+export function setCurtainOn(on: boolean) {
+  writePref(CURTAIN_KEY, on ? '1' : '0');
+}
+
+/** Full-screen cover between two humans sharing one device, so nobody sees the next player's hand. */
+function PassCurtain({ name, color, onReady }: { name: string; color: string; onReady: () => void }) {
+  return (
+    <div className="pass-curtain" style={{ ['--pc' as string]: color }}>
+      <div>
+        <p>Pass the device to</p>
+        <h2>{name}</h2>
+        <button className="primary" autoFocus onClick={onReady}>
+          I'm {name}: show my cards
+        </button>
+      </div>
+    </div>
+  );
 }

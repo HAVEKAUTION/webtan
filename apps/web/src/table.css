@@ -1976,3 +1976,21 @@ button.mini {
 .gain-ach small {
   opacity: 0.75;
 }
+
+/* Pass-and-play curtain: fully opaque so the next hand stays private */
+.pass-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #2c4a55, #10232b);
+  color: #f3e6c8;
+  text-align: center;
+}
+.pass-curtain h2 {
+  font-size: 3rem;
+  margin: 0.2rem 0 1.4rem;
+  color: var(--pc);
+  text-shadow: 0 2px 0 #10232b;
+}
