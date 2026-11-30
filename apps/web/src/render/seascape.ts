@@ -3,6 +3,7 @@
  * that circle the island and bob on the swell, and a few tiny islets with palms and rocks. Decoration only.
  */
 import * as THREE from 'three';
+import { createJimbob, type Jimbob } from './jimbob';
 import { Kit, mat, rng, roughen } from './kit';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -10,7 +11,6 @@ const CYL = new THREE.CylinderGeometry(1, 1, 1, 7);
 const CONE = new THREE.ConeGeometry(1, 1, 7);
 const HEMI = new THREE.SphereGeometry(1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2);
 const DODECA = new THREE.DodecahedronGeometry(1, 0);
-const SPHERE = new THREE.SphereGeometry(1, 8, 6);
 
 function hullGeom(): THREE.BufferGeometry {
   // A boat outline seen from above, extruded downwards: pointed bow (+x), square stern.
@@ -45,81 +45,6 @@ function ship(color: string, seed: number, material: THREE.Material): THREE.Grou
 }
 
 type Variant = 'palms' | 'lighthouse' | 'fishers' | 'wreck' | 'paradise';
-
-/**
- * In memory of a good friend of the owner who loved fishing: in every game he sits at the end of the jetty on
- * the fishing-paradise islet, rod out, always with the boys. Click him five times. (Owner request, 2026-11-30.)
- */
-function fisherman(material: THREE.Material): THREE.Group {
-  const k = new Kit();
-  const skin = '#e0b08a';
-  // sitting on the jetty edge, legs over the water, facing +x
-  k.add(BOX, '#3b5a7a', mat(0, 0.035, 0, 0, 0, 0, 0.05, 0.03, 0.06)); // shorts
-  for (const z of [-0.016, 0.016]) {
-    k.add(BOX, '#3b5a7a', mat(0.035, 0.03, z, 0, 0, 0, 0.04, 0.022, 0.022));
-    k.add(BOX, skin, mat(0.058, -0.005, z, 0, 0, 0, 0.018, 0.06, 0.018));
-  }
-  k.add(BOX, '#c8553d', mat(-0.004, 0.085, 0, 0, 0, -0.12, 0.04, 0.07, 0.065)); // shirt
-  k.add(SPHERE, skin, mat(0.002, 0.14, 0, 0, 0, 0, 0.024));
-  k.add(CYL, '#d9c58a', mat(0.002, 0.162, 0, 0, 0, 0, 0.04, 0.008, 0.04)); // hat brim
-  k.add(CYL, '#d9c58a', mat(0.002, 0.172, 0, 0, 0, 0, 0.022, 0.02, 0.022));
-  k.add(BOX, skin, mat(0.03, 0.09, 0.025, 0, 0, -0.9, 0.05, 0.014, 0.014)); // arm to the rod
-  // rod and line
-  k.add(CYL, '#5a3a22', mat(0.13, 0.15, 0.03, 0, 0, -0.95, 0.004, 0.26, 0.004));
-  k.add(CYL, '#e8e8e8', mat(0.23, 0.11, 0.03, 0, 0, 0, 0.0012, 0.16, 0.0012));
-  // tackle box and a bucket with the catch
-  k.add(BOX, '#2f6b3a', mat(-0.06, 0.02, 0.06, 0, 0.3, 0, 0.05, 0.03, 0.035));
-  k.add(CYL, '#8a8f96', mat(-0.05, 0.025, -0.06, 0, 0, 0, 0.022, 0.045, 0.022));
-  k.add(BOX, '#9fb8c8', mat(-0.05, 0.052, -0.06, 0.4, 0, 0.3, 0.03, 0.008, 0.01));
-  const g = new THREE.Group();
-  const m = k.build(material);
-  if (m) g.add(m);
-  const bobber = new THREE.Mesh(
-    new THREE.SphereGeometry(0.012, 8, 6),
-    new THREE.MeshStandardMaterial({ color: '#e0452f' }),
-  );
-  bobber.position.set(0.23, 0.03, 0.03);
-  g.add(bobber);
-  g.userData.bobber = bobber;
-  // an invisible, generous click target (he is small)
-  const pick = new THREE.Mesh(
-    new THREE.SphereGeometry(0.14, 8, 6),
-    new THREE.MeshBasicMaterial({ visible: false }),
-  );
-  pick.position.set(0.03, 0.09, 0);
-  g.add(pick);
-  g.userData.pick = pick;
-  return g;
-}
-
-/** A little speech bubble sprite. */
-function bubble(text: string): THREE.Sprite {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 128;
-  const x = c.getContext('2d')!;
-  x.fillStyle = '#fffaf0';
-  x.strokeStyle = '#3a2a1c';
-  x.lineWidth = 6;
-  x.beginPath();
-  x.roundRect(8, 8, 240, 84, 30);
-  x.moveTo(110, 92);
-  x.lineTo(128, 122);
-  x.lineTo(146, 92);
-  x.fill();
-  x.stroke();
-  x.fillStyle = '#3a2a1c';
-  x.font = 'bold 56px Georgia, serif';
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  x.fillText(text, 128, 52);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false }));
-  sp.scale.set(0.5, 0.25, 1);
-  sp.renderOrder = 10;
-  return sp;
-}
 
 function palm(k: Kit, r: () => number, x: number, z: number, y = 0) {
   const lean = 0.25 + r() * 0.2;
@@ -188,10 +113,11 @@ function islet(seed: number, variant: Variant, material: THREE.Material, glow: T
     for (let i = 0; i < 4; i++)
       for (const z of [-0.05, 0.05])
         k.add(CYL, '#5a3a22', mat(jx + i * 0.11, 0.02, z, 0, 0, 0, 0.01, 0.12, 0.01));
-    const f = fisherman(material);
-    f.position.set(jx + 0.3, 0.066, 0);
-    g.add(f);
-    g.userData.fisher = f;
+    // Jimbob (D75), see jimbob.ts
+    const jim = createJimbob(material);
+    jim.group.position.set(jx + 0.3, 0.066, 0);
+    g.add(jim.group);
+    g.userData.jimbob = jim;
     // a fish that jumps in the bay now and then
     const fish = new THREE.Mesh(
       new THREE.SphereGeometry(1, 7, 5),
@@ -303,36 +229,21 @@ export function createSeascape(centre: THREE.Vector3, inner: number, seed: numbe
     group.add(g);
     islets.push(g);
   }
-  const fisher = islets.map((g) => g.userData.fisher as THREE.Group | undefined).find(Boolean) ?? null;
-  let speech: { sprite: THREE.Sprite; until: number } | null = null;
-  let clock = 0;
+  const jim = islets.map((g) => g.userData.jimbob as Jimbob | undefined).find(Boolean) ?? null;
   return {
     group,
-    fisherPick: (fisher?.userData.pick as THREE.Object3D | undefined) ?? null,
+    fisherPick: jim?.pick ?? null,
     fisherSays(text: string) {
-      if (!fisher) return;
-      if (speech) fisher.remove(speech.sprite);
-      const sprite = bubble(text);
-      sprite.position.set(0.02, 0.36, 0);
-      fisher.add(sprite);
-      speech = { sprite, until: clock + 2.5 };
+      jim?.say(text);
     },
     tick(t: number) {
-      clock = t;
-      if (fisher) {
-        const b = fisher.userData.bobber as THREE.Mesh;
-        b.position.y = 0.03 + Math.sin(t * 2.2) * 0.008 - (Math.sin(t * 0.37) > 0.97 ? 0.02 : 0);
-      }
+      jim?.tick(t);
       const fish = islets[0]?.userData.fish as THREE.Mesh | undefined;
       if (fish) {
         const k = (t % 7) / 0.9; // a short arc every 7 seconds
         fish.visible = k < 1;
         fish.position.y = -0.02 + Math.sin(Math.min(1, k) * Math.PI) * 0.12;
         fish.rotation.z = (0.5 - Math.min(1, k)) * 2;
-      }
-      if (speech && t > speech.until) {
-        fisher?.remove(speech.sprite);
-        speech = null;
       }
       for (const { s, orbit, speed, phase } of ships) {
         const a = phase + t * speed;

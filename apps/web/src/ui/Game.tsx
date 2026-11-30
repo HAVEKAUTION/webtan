@@ -27,6 +27,8 @@ const Board3D = lazy(() => import('../render/Board3D'));
 const VIEW_KEY = 'webtan.boardView';
 import { BankDialog, DiscardDialog, OfferPanel, PickDialog, StealDialog, TradeDialog } from './dialogs';
 import { ClockDial, ClockRing } from './TurnTimer';
+import { useGameSounds } from '../audio/useGameSounds';
+import { sound } from '../audio/sound';
 import { CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
   ExplainingContext,
@@ -42,6 +44,7 @@ import {
   CheckIcon,
   CrossIcon,
   BlockTradeIcon,
+  SoundIcon,
   BookIcon,
   ChartIcon,
   HelpIcon,
@@ -194,6 +197,9 @@ export function Game({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  useGameSounds(snap?.feed);
+  const [muted, setMuted] = useState(sound.settings.muted);
+
   if (!snap) return <div className="center-msg">Waiting for the game…</div>;
   const { view, seats } = snap;
   setSeatColors(seats.map((s) => s.color));
@@ -320,7 +326,18 @@ export function Game({
                 blocked.all || blocked.from.length ? { all: false, from: [] } : { all: true, from: [] },
               )
             }
+            help="block"
             icon={<BlockTradeIcon size={30} />}
+          />
+          <RailButton
+            title={muted ? 'Sound is off. Click to turn it on' : 'Turn sound off'}
+            help="sound"
+            on={muted}
+            onClick={() => {
+              sound.set({ muted: !muted });
+              setMuted(!muted);
+            }}
+            icon={<SoundIcon size={30} muted={muted} />}
           />
           <CopyLogButton session={session} names={seats.map((x) => x.name)} />
           <div className="rail-sep" />

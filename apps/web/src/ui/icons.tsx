@@ -867,3 +867,26 @@ export function EndTurnIcon(p: IconProps) {
     </Svg>
   );
 }
+
+/** Sound on/off: a wooden-toned speaker with sound waves, or a red cross when muted. */
+export function SoundIcon({ muted = false, ...p }: IconProps & { muted?: boolean }) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 10 25 H 21 L 34 13 V 51 L 21 39 H 10 Z"
+        fill="#c8a06a"
+        stroke={INK}
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+      {muted ? (
+        <path d="M 42 24 L 56 40 M 56 24 L 42 40" stroke="#c23b2a" strokeWidth={4.5} strokeLinecap="round" />
+      ) : (
+        <g fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round">
+          <path d="M 41 24 Q 46 32 41 40" />
+          <path d="M 47 18 Q 56 32 47 46" />
+        </g>
+      )}
+    </Svg>
+  );
+}

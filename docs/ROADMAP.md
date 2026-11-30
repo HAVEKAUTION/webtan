@@ -163,11 +163,40 @@ Ordered by the report's priorities. Done items are ticked.
 
 **Owner test:** launch Webtan from a voice channel with a friend on the team and play.
 
+## Owner wishlist, 2026-12-01 (sorted into milestones; see docs/NEXT_SESSION.md)
+
+**Now (polish round):**
+- [ ] Main menu: Solo / Online / Settings + profile icon; calm animated island background (random isles, ships, Jimbob fishing)
+- [ ] Loading screen: "Webtan." wordmark with a letter or the full stop built from hexagons
+- [x] Music (owner's "Seaside Hymn" for the isles) + generated ambience (waves, wind gusts, distant seagull) + effects (building, dice, cards)
+- [x] Jimbob (the memorial fisherman, D75) modelled as the owner remembers him: 3-day stubble, black track pants with white side stripes, brown-ish t-shirt, a small cigarette pack beside him; he casts now and then and rarely catches a fish
+- [ ] Build feedback: clicking a spot you can't build on says why ("too close to another settlement", "needs one of your roads"...)
+
+**Profiles and progression (needs accounts, after O1):**
+- [ ] Profile with customisation (name, colour, avatar/banner, cosmetic island extras); stats; last 3-5 games playable in the Theatre
+- [ ] Player cards shown while loading into an online match (name, level, stats)
+- [ ] Achievements (inspiration: Game Center / board-game apps): first win, Longest Road, Largest Army, win without trading, 3 cities, win on every biome, robbed 10 times, comeback win...
+- [ ] XP + a cosmetic-only currency from wins and achievements: 1st most XP + currency, 2nd some, 3rd only rating change + a little XP. Never buys gameplay (D70)
+- [ ] Encyclopedia: the full rules in our own words with pictures of how roads, settlements and cities may be placed
+
+**Game variants (engine work, each behind a setting, tested like the base rules):**
+- [ ] Owner's house robber: whoever places the robber also collects that tile's resource on its rolls until someone moves it
+- [ ] Split tiles: one tile, three resources, by which corner you build on (2 corners each)
+- [ ] 5-6 players (bigger island)
+- [ ] Expansion-style modes in our own words and art: sea exploration and ships, city improvements and knights, barbarians/traders, pirates/explorers, all mixable into a hybrid
+- [ ] Less luck, more control options (balanced dice is already planned); smarter negotiation tools
+
+**Considered, not doing (keeps the code clean):** a smoke-based "handshake" between clients to stop cheating. The server already
+decides everything (clients can't cheat the rules); a cosmetic version (Jimbob's smoke thickening as the game goes on, the same on every
+screen because it comes from the game state) is fine and may be added in the soul pass.
+
+**Last of all:** run PRO_UPGRADE_PROMPTS.md (owner's file, not part of the project) once everything above is done, possibly several passes.
+
 ## Next up (owner 2026-11-30, not started)
 - [ ] Proper main menu (online-first like the big web clients: Play online / Create table / Join code / Play vs bots, profile name + colour, settings), local options folded into it
 - [ ] Explain mode: while on, everything clickable (tiles, ports, roads, settlements, cities, buttons) glows/pulses
 - [ ] Ships: sails that fill and flap with the wind, heel and wake, so they move like sailing boats
-- [ ] Fisherman fishes: twitching line, occasional cast, rare catch into his bucket (D75)
+- [x] Fisherman fishes: twitching line, occasional cast, rare catch into his bucket (D75)
 - [ ] Sound: Web Audio-generated effects + CC0 packs; music playlists per biome (owner may bring AI-made tracks), see docs/NEXT_SESSION.md
 - [ ] "Soul" pass after the main menu: sound + music, living island, big moments, personality (docs/NEXT_SESSION.md)
 

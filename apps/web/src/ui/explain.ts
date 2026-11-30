@@ -427,6 +427,14 @@ export function explain(ctx: ExplainContext, key: string): Explanation | null {
           'Switch between the 3D island and the flat board. The D key does the same. Your choice is remembered on this device.',
         ],
       };
+    case 'sound':
+      return {
+        title: 'Sound',
+        lines: [
+          'Turns all sound on or off: the music, the sea and wind, and the game sounds.',
+          'Volumes for each are in Settings on the main menu.',
+        ],
+      };
     case 'timer':
       return {
         title: 'Turn timer',

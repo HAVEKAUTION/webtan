@@ -85,6 +85,9 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 | D74 | (2026-11-30, owner) Banner +/- chips are grouped into one burst per player (events within 1.5 s of their newest) that stays fixed and animates once (deltaBursts). Before, they re-animated every 0.4 s and totals drifted as events aged out, which looked like extra cards | Owner bug report: banners flashed repeatedly after rolls |
 | D75 | (2026-11-30, owner) In memory of the owner's late friend who loved fishing: every game has a fishing-paradise islet where he sits at the end of a jetty with his rod, bobber, tackle box and a bucket of fish; a fish jumps in the bay. Clicking him every fifth time shows a bubble saying "egg". Must stay in every game | Owner dedication; permanent feature |
 
+| D76 | (2026-12-01) Sound: all effects and the ambience (waves, foam, wind gusts, a distant seagull) are generated with Web Audio in code: free, no licences, no files. Music is the owner's own track (Seaside Hymn) at 35% by default, off by default on phones; playlists are keyed by biome so each island type can get its own mood. One sound per kind per event batch; a loaded game stays quiet | Owner: no money spent on sound |
+| D77 | (2026-12-01) Jimbob (D75) modelled as the owner remembers him: 3-day growth, black track pants with white side stripes, brown t-shirt, a plain cigarette pack beside him (no brand). He casts every 26 s and lands a fish about one cast in four. The smoke/anti-cheat handshake idea is declined: the server already decides everything; a cosmetic smoke that thickens with game time may come in the soul pass | Owner dedication |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?
