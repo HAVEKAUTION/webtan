@@ -518,7 +518,8 @@ export class BoardScene {
     this.pitch = 0.62;
     const fov = (this.camera.fov * Math.PI) / 180;
     const h = this.container.clientHeight || 1;
-    const free = this.attract ? 1 : (h - hudTop(h)) / h;
+    const w = this.container.clientWidth || 1;
+    const free = this.attract ? 1 : (h - hudTop(h, w) - hudBottom(h, w)) / h;
     const fitV = this.radius / Math.tan(fov / 2) / free;
     const fitH = this.radius / (Math.tan(fov / 2) * this.camera.aspect);
     this.dist = Math.max(fitV, fitH) * 1.02;
@@ -760,8 +761,9 @@ export class BoardScene {
     // Main menu: draw the island right of centre, clear of the menu on wide screens.
     if (this.attract && w > 820) this.camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
     else if (!this.attract) {
-      // In a game the top band holds the player banners and status line: centre the island in the rest.
-      this.camera.setViewOffset(w, h, 0, -hudTop(h) / 2, w, h);
+      // In a game the top band holds the banners, status and tip, the bottom band your cards and the actions:
+      // centre the island in the space between them.
+      this.camera.setViewOffset(w, h, 0, -(hudTop(h, w) - hudBottom(h, w)) / 2, w, h);
     } else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.placeCamera();
@@ -859,6 +861,15 @@ export class BoardScene {
 
 /** Screen pixels at the top of the game screen taken by the banners and status line (kept clear of the island). */
 
-export function hudTop(h: number): number {
-  return Math.min(130, h * 0.17);
+export function hudTop(h: number, w = 1280): number {
+  if (h <= 520) return Math.min(110, h * 0.28); // phone held sideways: banners, status and a one-line tip
+  if (w <= 700) return Math.min(160, h * 0.24); // phone: banners, status, costs tab, one-line tip
+  return Math.min(175, h * 0.22);
+}
+
+/** Screen pixels at the bottom taken by your cards, the dice and the action bar (kept clear of the island). */
+export function hudBottom(h: number, w = 1280): number {
+  if (h <= 520) return Math.min(70, h * 0.18);
+  if (w <= 700) return Math.min(150, h * 0.22);
+  return Math.min(125, h * 0.16);
 }

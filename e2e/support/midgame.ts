@@ -1,0 +1,65 @@
+/**
+ * A saved local game paused at a busy moment: your turn (seat 0, human), dice rolled, a hand of 7+ cards. Built by
+ * letting the normal bot play every seat, so it is a real game, then handed to the page as its save file.
+ */
+import {
+  DEFAULT_CONFIG,
+  Rng,
+  createGame,
+  generateMap,
+  heuristicBot,
+  legalActions,
+  mapSizeFor,
+  newLog,
+  nextActor,
+  seedRng,
+  applyAction,
+  totalCards,
+  viewFor,
+  type GameState,
+} from '../../packages/engine/src';
+
+export function midgameSave(seed = 'layout-1') {
+  return botsUntil(
+    seed,
+    (state) =>
+      state.phase.kind === 'main' &&
+      state.turn.active === 0 &&
+      !state.tradeOffer &&
+      totalCards(state.players[0]!.resources) >= 7,
+  );
+}
+
+/** Your first setup turn, after at least one other player has built (so some corners are crossed out). */
+export function setupSave(seed = 'setup-1') {
+  return botsUntil(
+    seed,
+    (state) => state.phase.kind === 'setup' && state.turn.active === 0 && state.vertices.some(Boolean),
+  );
+}
+
+function botsUntil(seed: string, ready: (s: GameState) => boolean) {
+  const config = { ...DEFAULT_CONFIG };
+  const map = generateMap('randomConstrained', seed, { biome: 'standard', size: mapSizeFor(4) });
+  const log = newLog(config, map, seed);
+  let state = createGame(config, map, seed);
+  const rng = new Rng(seedRng(`${seed}#bots`));
+  for (let i = 0; i < 20000; i++) {
+    if (ready(state)) break;
+    const p = nextActor(state);
+    if (p === null) throw new Error('game ended before the wanted moment');
+    const action = heuristicBot(viewFor(state, p), legalActions(state, p), rng);
+    const r = applyAction(state, action);
+    if (!r.ok) throw new Error(r.error.message);
+    state = r.state;
+    log.actions.push(action);
+  }
+  const names = ['Red', 'Blue bot', 'Orange bot', 'White bot'];
+  return {
+    log,
+    seats: names.map((name, i) => ({ name, kind: i === 0 ? 'human' : 'bot', connected: true, color: i })),
+    botDelayMs: 600,
+    botLevel: 'normal',
+    turnSeconds: 0,
+  };
+}

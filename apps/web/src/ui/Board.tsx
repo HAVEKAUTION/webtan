@@ -555,6 +555,9 @@ export function Board({
             {...asButton(edgeLabel(view, e), () => onEdge?.(e))}
           >
             <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke="transparent" strokeWidth={24} />
+            {/* a real area under the line: a level road's box is otherwise zero pixels tall, which hid its focus
+                ring from keyboard players (and made it count as invisible) */}
+            <circle cx={(s.x1 + s.x2) / 2} cy={(s.y1 + s.y2) / 2} r={14} fill="transparent" />
             <line
               {...seg}
               className="pulse"

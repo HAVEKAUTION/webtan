@@ -396,7 +396,7 @@ export function Game({
           <ClockDial clock={snap.clock} />
         </div>
         {toast && <div className="error-toast">{toast}</div>}
-        {tipsShown && !toast && session.mode !== 'replay' && (
+        {tipsShown && !toast && !panel && !soundOpen && !explaining && session.mode !== 'replay' && (
           <TipBubble
             key={beginnerTip(view, legal, seat) ?? 'none'}
             text={beginnerTip(view, legal, seat)}
@@ -528,8 +528,6 @@ export function Game({
           </aside>
         )}
 
-        <CostsCard />
-
         {pending && (
           <div className="confirm-build" role="dialog" aria-label="Confirm build">
             <span>
@@ -548,44 +546,48 @@ export function Game({
           </div>
         )}
 
-        {me && seat !== null && (
-          <HandBar
-            rates={myRates(view, seat)}
-            hand={hand}
-            cards={me.devCards ?? []}
-            fresh={me.newDevCards ?? []}
-            playable={legal?.playable ?? {}}
-            onPlay={(c: DevCard) => {
-              if (c === 'knight') act({ type: 'playKnight', player: seat });
-              else if (c === 'roadBuilding') act({ type: 'playRoadBuilding', player: seat });
-              else if (c === 'yearOfPlenty') setDialog('yearOfPlenty');
-              else if (c === 'monopoly') setDialog('monopoly');
-            }}
-          />
-        )}
-
-        <div className="corner">
-          {view.turn.dice && (
-            <div className="dice" data-help="dice">
-              <DieFace value={view.turn.dice[0]} />
-              <DieFace value={view.turn.dice[1]} />
-            </div>
-          )}
-          {legal && seat !== null && (
-            <ActionBar
-              legal={legal}
-              view={view}
-              seat={seat}
-              build={build}
-              setBuild={setBuild}
-              openDialog={setDialog}
-              act={act}
-              clock={snap.clock}
+        {/* One bottom row: costs card | your cards | dice and actions, so they can never collide (owner 2026-12-01). */}
+        <div className="bottom-hud">
+          <CostsCard />
+          {me && seat !== null && (
+            <HandBar
+              rates={myRates(view, seat)}
+              hand={hand}
+              cards={me.devCards ?? []}
+              fresh={me.newDevCards ?? []}
+              playable={legal?.playable ?? {}}
+              onPlay={(c: DevCard) => {
+                if (c === 'knight') act({ type: 'playKnight', player: seat });
+                else if (c === 'roadBuilding') act({ type: 'playRoadBuilding', player: seat });
+                else if (c === 'yearOfPlenty') setDialog('yearOfPlenty');
+                else if (c === 'monopoly') setDialog('monopoly');
+              }}
             />
           )}
-          {legal && seat !== null && (
-            <Shortcuts legal={legal} seat={seat} view={view} build={build} setBuild={setBuild} act={act} />
-          )}
+
+          <div className="corner">
+            {view.turn.dice && (
+              <div className="dice" data-help="dice">
+                <DieFace value={view.turn.dice[0]} />
+                <DieFace value={view.turn.dice[1]} />
+              </div>
+            )}
+            {legal && seat !== null && (
+              <ActionBar
+                legal={legal}
+                view={view}
+                seat={seat}
+                build={build}
+                setBuild={setBuild}
+                openDialog={setDialog}
+                act={act}
+                clock={snap.clock}
+              />
+            )}
+            {legal && seat !== null && (
+              <Shortcuts legal={legal} seat={seat} view={view} build={build} setBuild={setBuild} act={act} />
+            )}
+          </div>
         </div>
 
         {legal && seat !== null && view.tradeOffer && (

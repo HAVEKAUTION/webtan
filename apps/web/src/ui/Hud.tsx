@@ -202,7 +202,7 @@ export function HandBar({
   const explaining = useContext(ExplainingContext);
   const stack = (n: number) => (n >= 3 ? 'stack3' : n === 2 ? 'stack2' : '');
   return (
-    <div className="handbar">
+    <div className="handbar" style={{ ['--n' as string]: Math.max(1, items.length) }}>
       {items.length === 0 && <div className="hand-empty">No cards in hand</div>}
       {items.map((it, i) => {
         if (it.kind === 'res')
@@ -403,7 +403,8 @@ const COST_ROWS: { name: string; icon: ReactElement; cost: Partial<ResourceCount
 
 export function CostsCard() {
   // Phones start with the card folded into a small tab (tap to open), so it never covers the hand.
-  const [small, setSmall] = useState(() => matchMedia('(max-width: 700px), (max-height: 520px)').matches);
+  // Below 1200px wide it also starts folded, so the bottom row keeps room for your cards and the actions.
+  const [small, setSmall] = useState(() => matchMedia('(max-width: 1199px), (max-height: 520px)').matches);
   return (
     <div
       className={`costs-card ${small ? 'small' : ''}`}

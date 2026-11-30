@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setupSave } from './support/midgame';
 
 /** ROADMAP M3: start a game with 4 bots in a real browser; it must finish with no page errors. */
 test('a 4-bot game plays to the end', async ({ page }) => {
@@ -88,22 +89,24 @@ test('a damaged save is set aside with a message, not a crash', async ({ page })
   expect(errors).toEqual([]);
 });
 test('the first settlement and road can be placed with the keyboard alone (flat board)', async ({ page }) => {
+  // start at your own setup turn (a fixed save), so no bot is moving while the keys are pressed
+  await page.addInitScript((sv) => localStorage.setItem('webtan.save.v1', JSON.stringify(sv)), setupSave());
   await page.goto('/');
   await page.getByRole('button', { name: /^Solo/ }).click();
-  await page.getByRole('button', { name: 'New game' }).click();
-  await page.getByLabel(/Bot speed/).selectOption('250');
-  await page.getByRole('button', { name: 'Start' }).click();
+  await page.getByRole('button', { name: /^Continue/ }).click();
   await page.locator('.tip-bubble').waitFor({ timeout: 30000 });
   await page.keyboard.press('d');
   const corner = page.getByRole('button', { name: /^Corner touching/ }).first();
-  await corner.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog', { name: 'Confirm build' })).toBeVisible();
+  // press on the element itself: a re-render between focus() and a page-level key press could drop the focus
+  await corner.press('Enter');
+  const confirm = page.getByRole('dialog', { name: 'Confirm build' });
+  await expect(confirm).toBeVisible();
+  // the Build button takes focus by itself, so Enter confirms
+  await expect(confirm.getByTitle('Build (Enter)')).toBeFocused();
   await page.keyboard.press('Enter');
   const edge = page.getByRole('button', { name: /^(Edge between|Coast edge)/ }).first();
   await expect(edge).toBeVisible({ timeout: 5000 });
-  await edge.focus();
-  await page.keyboard.press(' ');
+  await edge.press(' ');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: /^(Edge between|Coast edge)/ })).toHaveCount(0, {
     timeout: 5000,
