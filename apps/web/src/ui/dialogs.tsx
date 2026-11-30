@@ -210,16 +210,20 @@ export function OfferPanel({
   seat,
   names,
   act,
+  hidden = false,
+  onBlock,
 }: {
   view: PlayerView;
   legal: LegalSummary;
   seat: number;
   names: (p: number) => string;
   act: (a: Action) => void;
+  hidden?: boolean;
+  onBlock?: (from: number) => void;
 }) {
   const o = view.tradeOffer!;
   const mine = o.from === seat;
-  if (!mine && !o.to.includes(seat)) return null;
+  if (hidden || (!mine && !o.to.includes(seat))) return null;
   // From the reader's side: what *you* would receive / pay.
   const youGet = mine ? o.get : o.give;
   const youPay = mine ? o.give : o.get;
@@ -251,6 +255,15 @@ export function OfferPanel({
             <CheckIcon size={30} />
           </button>
         </div>
+      )}
+      {!mine && onBlock && (
+        <button
+          className="link-btn"
+          title={`Decline this and every later offer from ${names(o.from)} this game`}
+          onClick={() => onBlock(o.from)}
+        >
+          Block offers from {names(o.from)}
+        </button>
       )}
       {mine && (
         <div className="offer-replies">

@@ -37,12 +37,15 @@ describe('RULES §12 variant robberSteal = "random" (owner request)', () => {
 });
 
 describe('dice stats', () => {
-  it('counts each roll total', () => {
+  it('counts each roll total, overall and per player (owner request)', () => {
     const s = scenario().turn(0, false).rollTo(8).build();
     const after = act(s, { type: 'rollDice', player: 0 });
     expect(after.stats.rolls[8]).toBe(1);
     expect(after.stats.rolls.reduce((a, b) => a + b, 0)).toBe(1);
     expect(viewFor(after, 2).stats.rolls[8]).toBe(1);
+    expect(after.stats.rollsBy[0]![8]).toBe(1);
+    expect(after.stats.rollsBy[1]!.reduce((a, b) => a + b, 0)).toBe(0);
+    expect(viewFor(after, 2).stats.rollsBy[0]![8]).toBe(1);
   });
 
   it('viewFor revealHands shows every hand (hot-seat) but never the deck or RNG', () => {

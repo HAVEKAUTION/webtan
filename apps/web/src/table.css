@@ -262,23 +262,64 @@
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 6px;
-  background: #3a2a1ccc;
-  border: 2px solid #2a1d12;
-  border-radius: 14px;
-  box-shadow: var(--shadow);
+  align-items: center;
+  gap: 6px;
+  padding: 10px 7px;
+  background: linear-gradient(90deg, #4a3522, #3a2a1c 60%, #33251a);
+  border: 2px solid #22180f;
+  border-radius: 16px;
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 #ffffff1a;
+}
+.rail-sep {
+  width: 28px;
+  height: 2px;
+  margin: 2px 0;
+  background: #c4a56a55;
+  border-radius: 1px;
 }
 .rail-btn {
-  padding: 4px;
-  border-radius: 10px;
-  background: #f4ebd0;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fbf3dc, #e6d4a6);
+  border: 2px solid #8a6a44;
   display: grid;
   place-items: center;
+  box-shadow: 0 2px 0 #22180f;
+  transition: transform 0.12s;
+}
+.rail-btn:hover {
+  transform: translateY(-1px);
 }
 .rail-btn.on {
-  background: #ffe9a3;
-  border-color: #c99a2e;
+  background: radial-gradient(circle at 35% 30%, #fff4c4, #f0c75a);
+  border-color: #b8861f;
+  box-shadow:
+    0 2px 0 #22180f,
+    0 0 0 3px #ffe27a88;
+}
+.rail-tip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  background: #2a1d12ee;
+  color: #f4ebd0;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  z-index: 5;
+}
+.rail-btn:hover .rail-tip {
+  opacity: 1;
 }
 .rail-msg {
   position: absolute;
@@ -530,13 +571,35 @@
   border-radius: 14px;
   box-shadow: var(--shadow);
 }
+.act-group {
+  display: flex;
+  gap: 4px;
+  padding: 0 4px;
+}
+.act-group + .act-group {
+  border-left: 2px solid #c4a56a44;
+  padding-left: 8px;
+}
 .action-btn {
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  display: grid;
-  place-items: center;
+  width: 60px;
+  height: 62px;
+  padding: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
   border-radius: 12px;
+  background: linear-gradient(#fbf3dc, #e6d4a6);
+}
+.act-label {
+  font-size: 0.66rem;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.action-btn:disabled .act-label {
+  opacity: 0.55;
 }
 .action-btn.on {
   background: #ffe9a3;
@@ -770,4 +833,41 @@ button.mini {
   .side-panel {
     bottom: 120px;
   }
+}
+
+/* dice stats tabs */
+.ds-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0.2rem 0 0.35rem;
+}
+.ds-tabs button {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 2px solid var(--pc, #8a6a44);
+  background: #fbf3dc;
+}
+.ds-tabs button.on {
+  background: var(--pc, #8a6a44);
+  color: #fff;
+  text-shadow: 0 1px 1px #0006;
+}
+.ds-summary {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+/* small text button inside cards */
+.link-btn {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0.2rem 0;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  color: #7d3a1d;
+  cursor: pointer;
 }

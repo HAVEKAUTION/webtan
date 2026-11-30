@@ -250,55 +250,125 @@ export function RoadIcon({ color = '#c8a06a', ...p }: IconProps & { color?: stri
   );
 }
 
+/**
+ * A cottage in three-quarter view: lit gable front, shaded side wall, tiled roof plane, chimney.
+ * `color` is the wall colour (player colour on the board, plaster in menus).
+ */
 export function SettlementIcon({ color = '#e9d9a6', ...p }: IconProps & { color?: string }) {
   return (
     <Svg {...p}>
-      <ellipse cx={32} cy={55} rx={18} ry={3.5} fill="#0002" />
+      <ellipse cx={34} cy={55} rx={22} ry={4} fill="#0003" />
+      {/* side wall (shaded) */}
       <path
-        d="M 16 54 V 30 L 32 14 L 48 30 V 54 Z"
+        d="M 31 34 L 51 26 V 46 L 31 54 Z"
         fill={color}
         stroke={INK}
-        strokeWidth={2.4}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <path d="M 31 34 L 51 26 V 46 L 31 54 Z" fill="#000" opacity={0.28} />
+      <path d="M 39 37 l 6 -2.4 v 6 l -6 2.4 z" fill="#f6dc8a" stroke={INK} strokeWidth={1.4} />
+      {/* front gable */}
+      <path
+        d="M 11 54 V 34 L 21 22 L 31 34 V 54 Z"
+        fill={color}
+        stroke={INK}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <path d="M 11 34 H 31" stroke={INK} strokeWidth={1.4} opacity={0.55} />
+      <path d="M 17.5 54 V 44 a 3.5 3.5 0 0 1 7 0 V 54 Z" fill="#5a3a22" stroke={INK} strokeWidth={1.4} />
+      <circle cx={21} cy={29} r={2.2} fill="#f6dc8a" stroke={INK} strokeWidth={1.2} />
+      {/* chimney */}
+      <path d="M 41 17 V 9 h 5 v 6" fill="#9a6a4a" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
+      {/* roof plane with tile rows */}
+      <path
+        d="M 20 21 L 41 12.5 L 55 27 L 33 36 Z"
+        fill="#a8482a"
+        stroke={INK}
+        strokeWidth={2.2}
         strokeLinejoin="round"
       />
       <path
-        d="M 12 32 L 32 11 L 52 32"
-        fill="none"
-        stroke="#8e3f22"
-        strokeWidth={5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M 24 25 L 45 16.6 M 28 29.5 L 49.5 21 M 31 33.3 L 52.5 24.6"
+        stroke="#7d321b"
+        strokeWidth={1.5}
       />
-      <rect x={28} y={40} width={9} height={14} rx={1.5} fill={INK} />
-      <rect x={19} y={34} width={6} height={6} fill="#f6e7b0" stroke={INK} strokeWidth={1.4} />
+      <path d="M 20 21 L 41 12.5" stroke="#d27a52" strokeWidth={1.6} strokeLinecap="round" />
     </Svg>
   );
 }
 
+/** A walled town: crenellated stone tower with a pennant, and a tall hall beside it. */
 export function CityIcon({ color = '#e9d9a6', ...p }: IconProps & { color?: string }) {
   return (
     <Svg {...p}>
-      <ellipse cx={32} cy={56} rx={24} ry={3.5} fill="#0002" />
+      <ellipse cx={34} cy={57} rx={26} ry={4} fill="#0003" />
+      {/* tower side + front */}
       <path
-        d="M 8 55 V 26 L 20 14 L 32 26 V 34 H 56 V 55 Z"
+        d="M 25 20 L 32 17 V 53 L 25 56 Z"
         fill={color}
         stroke={INK}
-        strokeWidth={2.4}
+        strokeWidth={2.2}
         strokeLinejoin="round"
       />
+      <path d="M 25 20 L 32 17 V 53 L 25 56 Z" fill="#000" opacity={0.28} />
+      <path d="M 8 56 V 20 H 25 V 56 Z" fill={color} stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
+      {/* merlons */}
       <path
-        d="M 5 28 L 20 11 L 35 28"
-        fill="none"
-        stroke="#8e3f22"
-        strokeWidth={5}
-        strokeLinecap="round"
+        d="M 7 21 V 14 h 4.5 v 4 h 3 v -4 h 4.5 v 4 h 3 v -4 h 4 v 7 Z"
+        fill={color}
+        stroke={INK}
+        strokeWidth={2}
         strokeLinejoin="round"
       />
-      <path d="M 32 34 L 44 24 L 56 34" fill="#8e3f22" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
-      <rect x={16} y={42} width={8} height={13} rx={1} fill={INK} />
-      <rect x={38} y={40} width={6} height={6} fill="#f6e7b0" stroke={INK} strokeWidth={1.4} />
-      <rect x={47} y={40} width={6} height={6} fill="#f6e7b0" stroke={INK} strokeWidth={1.4} />
-      <rect x={16} y={28} width={7} height={7} fill="#f6e7b0" stroke={INK} strokeWidth={1.4} />
+      <path d="M 26 21 V 14 l 6 -2.5 v 7" fill={color} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+      <path d="M 26 14 l 6 -2.5 v 7 L 26 21 Z" fill="#000" opacity={0.28} />
+      {/* stone courses */}
+      <path
+        d="M 8 31 H 25 M 8 42 H 25 M 14 20 v 11 M 19 31 v 11 M 13 42 v 14"
+        stroke={INK}
+        strokeWidth={1.1}
+        opacity={0.4}
+      />
+      <path d="M 14 30 v -5 a 2.5 2.5 0 0 1 5 0 v 5 Z" fill="#3a2a1c" />
+      {/* pennant */}
+      <path d="M 16.5 14 V 2" stroke={INK} strokeWidth={1.8} strokeLinecap="round" />
+      <path
+        d="M 17 2.5 L 28 5.5 L 17 9 Z"
+        fill="#c23b2a"
+        stroke={INK}
+        strokeWidth={1.4}
+        strokeLinejoin="round"
+      />
+      {/* hall side + front + roof */}
+      <path
+        d="M 46 38 L 58 33 V 52 L 46 57 Z"
+        fill={color}
+        stroke={INK}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <path d="M 46 38 L 58 33 V 52 L 46 57 Z" fill="#000" opacity={0.28} />
+      <path d="M 50 41 l 4 -1.6 v 5 l -4 1.6 z" fill="#f6dc8a" stroke={INK} strokeWidth={1.2} />
+      <path
+        d="M 30 57 V 38 L 38 27 L 46 38 V 57 Z"
+        fill={color}
+        stroke={INK}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <path d="M 34.5 57 V 49 a 3.5 3.5 0 0 1 7 0 V 57 Z" fill="#5a3a22" stroke={INK} strokeWidth={1.4} />
+      <rect x={35.5} y={40} width={5} height={5} fill="#f6dc8a" stroke={INK} strokeWidth={1.2} />
+      <path
+        d="M 37.5 26 L 50 21 L 60 33.5 L 47 39 Z"
+        fill="#a8482a"
+        stroke={INK}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <path d="M 40.5 30 L 53 25 M 43.8 34.5 L 56.5 29.3" stroke="#7d321b" strokeWidth={1.4} />
+      <path d="M 37.5 26 L 50 21" stroke="#d27a52" strokeWidth={1.6} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -522,33 +592,74 @@ export function BankIcon(p: IconProps) {
   );
 }
 
+function TradeArt() {
+  const card = (x: number, y: number, rot: number, edge: string, mark: ReactNode) => (
+    <g transform={`rotate(${rot} ${x + 11} ${y + 15})`}>
+      <rect x={x} y={y} width={22} height={30} rx={3} fill="#f6ecd2" stroke={INK} strokeWidth={2} />
+      <rect x={x + 3} y={y + 3} width={16} height={24} rx={2} fill="none" stroke={edge} strokeWidth={2} />
+      {mark}
+    </g>
+  );
+  return (
+    <>
+      <ellipse cx={32} cy={56} rx={20} ry={3.5} fill="#0002" />
+      {card(
+        10,
+        18,
+        -12,
+        '#b5562d',
+        <path d="M 16 33 h 10 M 21 28 v 10" stroke="#b5562d" strokeWidth={3} strokeLinecap="round" />,
+      )}
+      {card(
+        32,
+        18,
+        12,
+        '#4f8a3a',
+        <path d="M 38 33 h 10 M 43 28 v 10" stroke="#4f8a3a" strokeWidth={3} strokeLinecap="round" />,
+      )}
+      {/* swap arrows */}
+      <path d="M 16 14 Q 32 2 48 13" fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+      <path d="M 16 14 Q 32 2 48 13" fill="none" stroke="#e0b04a" strokeWidth={2.6} strokeLinecap="round" />
+      <path
+        d="M 42 8 L 50 14 L 41 16.5 Z"
+        fill="#e0b04a"
+        stroke={INK}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+      />
+      <path d="M 48 54 Q 32 63 16 54" fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+      <path d="M 48 54 Q 32 63 16 54" fill="none" stroke="#e0b04a" strokeWidth={2.6} strokeLinecap="round" />
+      <path
+        d="M 22 59.5 L 14 54 L 23 51.5 Z"
+        fill="#e0b04a"
+        stroke={INK}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+      />
+    </>
+  );
+}
+
+/** Two cards changing hands. */
 export function TradeIcon(p: IconProps) {
   return (
     <Svg {...p}>
-      <path
-        d="M 10 22 H 46 l -8 -8 M 54 42 H 18 l 8 8"
-        fill="none"
-        stroke={INK}
-        strokeWidth={7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 10 22 H 46 l -8 -8"
-        fill="none"
-        stroke="#c4683f"
-        strokeWidth={3.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 54 42 H 18 l 8 8"
-        fill="none"
-        stroke="#4f8a3a"
-        strokeWidth={3.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <TradeArt />
+    </Svg>
+  );
+}
+
+/** Trade offers blocked: the trade picture under a red "no" ring. */
+export function BlockTradeIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <g opacity={0.75}>
+        <TradeArt />
+      </g>
+      <circle cx={32} cy={33} r={22} fill="none" stroke={INK} strokeWidth={7} />
+      <circle cx={32} cy={33} r={22} fill="none" stroke="#c23b2a" strokeWidth={4} />
+      <path d="M 17 18 L 47 48" stroke={INK} strokeWidth={7} strokeLinecap="round" />
+      <path d="M 17 18 L 47 48" stroke="#c23b2a" strokeWidth={4} strokeLinecap="round" />
     </Svg>
   );
 }

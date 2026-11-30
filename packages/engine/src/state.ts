@@ -130,7 +130,7 @@ export interface GameState {
   rng: RngState;
   winner: PlayerId | null;
   /** Dice statistics: rolls[n] = how many times n was rolled (index 2..12). */
-  stats: { rolls: number[] };
+  stats: { rolls: number[]; /** rollsBy[player][n]: the same, per player who rolled. */ rollsBy: number[][] };
   /** Number of actions applied so far (== log length). */
   actionCount: number;
 }

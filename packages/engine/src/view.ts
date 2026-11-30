@@ -38,7 +38,7 @@ export interface PlayerView {
   awards: { longestRoad: PlayerId | null; largestArmy: PlayerId | null };
   tradeOffer: TradeOffer | null;
   winner: PlayerId | null;
-  stats: { rolls: number[] };
+  stats: { rolls: number[]; /** rollsBy[player][n]: the same, per player who rolled. */ rollsBy: number[][] };
   actionCount: number;
 }
 
@@ -81,7 +81,7 @@ export function viewFor(s: GameState, viewer: Viewer, opts: { revealHands?: bool
     awards: { ...s.awards },
     tradeOffer: s.tradeOffer ? (JSON.parse(JSON.stringify(s.tradeOffer)) as TradeOffer) : null,
     winner: s.winner,
-    stats: { rolls: s.stats.rolls.slice() },
+    stats: { rolls: s.stats.rolls.slice(), rollsBy: s.stats.rollsBy.map((r) => r.slice()) },
     actionCount: s.actionCount,
   };
 }

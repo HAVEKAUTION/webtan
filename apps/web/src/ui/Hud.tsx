@@ -241,8 +241,19 @@ function diceWays(n: number): number {
   return n < 2 || n > 12 ? 0 : 6 - Math.abs(7 - n);
 }
 
-export function DiceStats({ rolls }: { rolls: number[] }) {
+export function DiceStats({
+  rolls: all,
+  rollsBy,
+  names,
+}: {
+  rolls: number[];
+  rollsBy: number[][];
+  names: (p: number) => string;
+}) {
+  const [who, setWho] = useState<number | null>(null);
+  const rolls = who === null ? all : (rollsBy[who] ?? all);
   const total = rolls.reduce((a, b) => a + b, 0);
+  const sevens = rolls[7] ?? 0;
   const max = Math.max(
     1,
     ...rolls.slice(2),
@@ -250,7 +261,25 @@ export function DiceStats({ rolls }: { rolls: number[] }) {
   );
   return (
     <div className="dice-stats">
-      <div className="panel-title">Dice this game · {total} rolls</div>
+      <div className="panel-title">Dice rolls</div>
+      <div className="ds-tabs">
+        <button className={who === null ? 'on' : ''} onClick={() => setWho(null)}>
+          Whole game
+        </button>
+        {rollsBy.map((_, p) => (
+          <button
+            key={p}
+            className={who === p ? 'on' : ''}
+            style={{ ['--pc' as string]: playerColor(p) }}
+            onClick={() => setWho(p)}
+          >
+            {names(p)}
+          </button>
+        ))}
+      </div>
+      <div className="ds-summary">
+        {total} {total === 1 ? 'roll' : 'rolls'} · {sevens} {sevens === 1 ? 'seven' : 'sevens'}
+      </div>
       <div className="bars">
         {Array.from({ length: 11 }, (_, i) => {
           const n = i + 2;

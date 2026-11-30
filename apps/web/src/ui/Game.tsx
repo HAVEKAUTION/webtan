@@ -15,6 +15,7 @@ import { BankDialog, DiscardDialog, OfferPanel, PickDialog, TradeDialog } from '
 import { ActivityToasts, CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
   BankIcon,
+  BlockTradeIcon,
   BookIcon,
   ChartIcon,
   CityIcon,
@@ -43,8 +44,10 @@ export function Game({ session, onExit }: { session: Session; onExit: () => void
   const snap = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [buildSel, setBuildSel] = useState<{ mode: BuildMode; key: string }>({ mode: null, key: '' });
   const [dialog, setDialog] = useState<Dialog>(null);
-  const [panel, setPanel] = useState<Panel>('log');
+  const [panel, setPanel] = useState<Panel>(null);
   const [dismissed, setDismissed] = useState<number | null>(null);
+  // Trade blocking (owner request): a choice of this player, so the UI auto-declines on their behalf.
+  const [blocked, setBlocked] = useState<{ all: boolean; from: number[] }>({ all: false, from: [] });
 
   // Errors show for a few seconds.
   const errorId = snap?.error?.id ?? null;
@@ -54,6 +57,19 @@ export function Game({ session, onExit }: { session: Session; onExit: () => void
     return () => clearTimeout(t);
   }, [errorId]);
   const toast = snap?.error && snap.error.id !== dismissed ? snap.error.message : null;
+
+  // Auto-decline offers this player has blocked. The engine still decides whether declining is legal.
+  const offer = snap?.view.tradeOffer ?? null;
+  const replySeat = snap?.mySeat ?? null;
+  const mustReply =
+    offer !== null &&
+    replySeat !== null &&
+    (snap?.legal[replySeat]?.canRespondToTrade ?? false) &&
+    (blocked.all || blocked.from.includes(offer.from));
+  useEffect(() => {
+    if (mustReply && replySeat !== null)
+      session.dispatch({ type: 'respondTrade', player: replySeat, accept: false });
+  }, [mustReply, replySeat, session]);
 
   // Build mode lasts until anything happens in the game.
   const buildKey = snap ? `${snap.view.turn.active}:${snap.view.phase.kind}:${snap.view.actionCount}` : '';
@@ -119,6 +135,7 @@ export function Game({ session, onExit }: { session: Session; onExit: () => void
 
       <nav className="rail">
         <RailButton title="Menu" onClick={onExit} icon={<MenuIcon size={30} />} />
+        <div className="rail-sep" />
         <RailButton
           title="Game log"
           on={panel === 'log'}
@@ -131,6 +148,21 @@ export function Game({ session, onExit }: { session: Session; onExit: () => void
           onClick={() => setPanel(panel === 'stats' ? null : 'stats')}
           icon={<ChartIcon size={30} />}
         />
+        <div className="rail-sep" />
+        <RailButton
+          title={
+            blocked.all || blocked.from.length
+              ? 'Trade offers are blocked. Click to accept offers again'
+              : 'Block all trade offers from other players'
+          }
+          on={blocked.all || blocked.from.length > 0}
+          onClick={() =>
+            setBlocked(
+              blocked.all || blocked.from.length ? { all: false, from: [] } : { all: true, from: [] },
+            )
+          }
+          icon={<BlockTradeIcon size={30} />}
+        />
         <CopyLogButton session={session} />
       </nav>
       {panel && (
@@ -141,7 +173,9 @@ export function Game({ session, onExit }: { session: Session; onExit: () => void
               <EventLog feed={snap.feed} names={names} />
             </>
           )}
-          {panel === 'stats' && <DiceStats rolls={view.stats.rolls} />}
+          {panel === 'stats' && (
+            <DiceStats rolls={view.stats.rolls} rollsBy={view.stats.rollsBy} names={names} />
+          )}
         </aside>
       )}
 
@@ -183,7 +217,17 @@ export function Game({ session, onExit }: { session: Session; onExit: () => void
       </div>
 
       {legal && seat !== null && view.tradeOffer && (
-        <OfferPanel view={view} legal={legal} seat={seat} names={names} act={act} />
+        <OfferPanel
+          view={view}
+          legal={legal}
+          seat={seat}
+          names={names}
+          act={act}
+          hidden={
+            view.tradeOffer.from !== seat && (blocked.all || blocked.from.includes(view.tradeOffer.from))
+          }
+          onBlock={(p) => setBlocked({ ...blocked, from: [...blocked.from, p] })}
+        />
       )}
       {legal && seat !== null && legal.discardCount > 0 && (
         <DiscardDialog
@@ -277,8 +321,9 @@ function RailButton({
   on?: boolean;
 }) {
   return (
-    <button className={`rail-btn ${on ? 'on' : ''}`} title={title} aria-label={title} onClick={onClick}>
+    <button className={`rail-btn ${on ? 'on' : ''}`} aria-label={title} onClick={onClick}>
       {icon}
+      <span className="rail-tip">{title}</span>
     </button>
   );
 }
@@ -356,45 +401,55 @@ function ActionBar({
     <div className="actions">
       {main && (
         <>
-          <ActionButton
-            title="Build a road"
-            on={build === 'road'}
-            disabled={legal.roadEdges.length === 0}
-            onClick={() => toggle('road')}
-            icon={<RoadIcon size={34} />}
-          />
-          <ActionButton
-            title="Build a settlement"
-            on={build === 'settlement'}
-            disabled={legal.settlementVertices.length === 0}
-            onClick={() => toggle('settlement')}
-            icon={<SettlementIcon size={34} />}
-          />
-          <ActionButton
-            title="Upgrade to a city"
-            on={build === 'city'}
-            disabled={legal.cityVertices.length === 0}
-            onClick={() => toggle('city')}
-            icon={<CityIcon size={34} />}
-          />
-          <ActionButton
-            title="Buy a development card"
-            disabled={!legal.canBuyDevCard}
-            onClick={() => act({ type: 'buyDevCard', player: seat })}
-            icon={<ScrollIcon size={34} />}
-          />
-          <ActionButton
-            title="Trade with the bank or a harbour"
-            disabled={!legal.canTrade}
-            onClick={() => openDialog('bank')}
-            icon={<BankIcon size={34} />}
-          />
-          <ActionButton
-            title="Offer a trade to players"
-            disabled={!hasCards}
-            onClick={() => openDialog('trade')}
-            icon={<TradeIcon size={34} />}
-          />
+          <div className="act-group">
+            <ActionButton
+              label="Road"
+              title="Build a road"
+              on={build === 'road'}
+              disabled={legal.roadEdges.length === 0}
+              onClick={() => toggle('road')}
+              icon={<RoadIcon size={34} />}
+            />
+            <ActionButton
+              label="Settlement"
+              title="Build a settlement"
+              on={build === 'settlement'}
+              disabled={legal.settlementVertices.length === 0}
+              onClick={() => toggle('settlement')}
+              icon={<SettlementIcon size={34} />}
+            />
+            <ActionButton
+              label="City"
+              title="Upgrade to a city"
+              on={build === 'city'}
+              disabled={legal.cityVertices.length === 0}
+              onClick={() => toggle('city')}
+              icon={<CityIcon size={34} />}
+            />
+            <ActionButton
+              label="Card"
+              title="Buy a development card"
+              disabled={!legal.canBuyDevCard}
+              onClick={() => act({ type: 'buyDevCard', player: seat })}
+              icon={<ScrollIcon size={34} />}
+            />
+          </div>
+          <div className="act-group">
+            <ActionButton
+              label="Bank"
+              title="Trade with the bank or a harbour"
+              disabled={!legal.canTrade}
+              onClick={() => openDialog('bank')}
+              icon={<BankIcon size={34} />}
+            />
+            <ActionButton
+              label="Players"
+              title="Offer a trade to players"
+              disabled={!hasCards}
+              onClick={() => openDialog('trade')}
+              icon={<TradeIcon size={34} />}
+            />
+          </div>
         </>
       )}
       {legal.canEndTurn && (
@@ -412,12 +467,14 @@ function ActionBar({
 }
 
 function ActionButton({
+  label,
   title,
   icon,
   onClick,
   disabled,
   on,
 }: {
+  label: string;
   title: string;
   icon: ReactElement;
   onClick: () => void;
@@ -433,6 +490,7 @@ function ActionButton({
       onClick={onClick}
     >
       {icon}
+      <span className="act-label">{label}</span>
     </button>
   );
 }
