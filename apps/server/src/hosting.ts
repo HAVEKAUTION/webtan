@@ -6,6 +6,8 @@
  *   TRUST_PROXY=1     the host puts a proxy in front: take the visitor's address from X-Forwarded-For
  *   LOG_DIR=/data/logs   where game logs go (default: logs/ in the repository)
  *   LOG_KEEP_DAYS=14  game logs older than this are deleted at start and once a day (0 keeps everything)
+ *   DATA_DIR=/data    where the accounts database lives (default: data/ in the repository)
+ *   PUBLIC_ORIGIN=https://webtan.example   the site's address, for passkeys (default: taken from each request)
  */
 import { readdirSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,6 +17,8 @@ export interface HostingConfig {
   trustProxy: boolean;
   logDir: string | null;
   logKeepDays: number;
+  dataDir: string | null;
+  publicOrigin: string | null;
 }
 
 const yes = (v: string | undefined) => v === '1' || v?.toLowerCase() === 'true';
@@ -26,6 +30,8 @@ export function readConfig(env: Record<string, string | undefined>): HostingConf
     trustProxy: yes(env.TRUST_PROXY),
     logDir: env.LOG_DIR?.trim() || null,
     logKeepDays: Number.isFinite(keep) && keep > 0 ? keep : 0,
+    dataDir: env.DATA_DIR?.trim() || null,
+    publicOrigin: env.PUBLIC_ORIGIN?.trim().replace(/\/+$/, '') || null,
   };
 }
 

@@ -8,8 +8,8 @@
  * Other computers on the same network open http://<this computer's IP>:8787
  * On the internet, see hosting.ts for the settings (PUBLIC, TRUST_PROXY, LOG_DIR, LOG_KEEP_DAYS) and docs/DEPLOY.md.
  */
-import { createReadStream, existsSync, mkdirSync, statSync, writeFile } from 'node:fs';
-import { createServer, type IncomingMessage } from 'node:http';
+import { createReadStream, existsSync, mkdirSync, rmSync, statSync, writeFile } from 'node:fs';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,12 +21,23 @@ import { LAN_CODE, Rooms, normaliseCode, publicId } from './rooms';
 import { PerKeyLimit, RateLimit } from './rateLimit';
 import { parseClientMessage } from './validate';
 import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
+import { AccountStore } from './accounts/store';
+import { AccountApi, COOKIE, readCookie } from './accounts/api';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..', '..');
 const dist = join(root, 'apps', 'web', 'dist');
 const config = readConfig(process.env);
 const logDir = config.logDir ?? join(root, 'logs');
+const dataDir = config.dataDir ?? join(root, 'data');
+mkdirSync(dataDir, { recursive: true });
+// browser tests start from an empty accounts database every run
+if (process.env.E2E_FRESH === '1')
+  for (const f of ['accounts.db', 'accounts.db-wal', 'accounts.db-shm'])
+    rmSync(join(dataDir, f), { force: true });
+const accounts = new AccountStore(join(dataDir, 'accounts.db'));
+setInterval(() => accounts.sweep(), 3_600_000).unref();
+const api = new AccountApi();
 const port = Number(process.env.PORT ?? 8787);
 
 const TYPES: Record<string, string> = {
@@ -41,6 +52,23 @@ const TYPES: Record<string, string> = {
 };
 
 const server = createServer((req, res) => {
+  const ip = clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for'], config.trustProxy);
+  api
+    .handle(req, res, {
+      store: accounts,
+      ip,
+      trustProxy: config.trustProxy,
+      publicOrigin: config.publicOrigin,
+    })
+    .then((handled) => {
+      if (!handled) serveFile(req, res);
+    })
+    .catch(() => {
+      if (!res.headersSent) res.writeHead(500).end();
+    });
+});
+
+function serveFile(req: IncomingMessage, res: ServerResponse) {
   if (!existsSync(dist)) {
     res.writeHead(500, { 'content-type': 'text/plain' });
     res.end('The web app has not been built. Run "pnpm host" (it builds first).');
@@ -61,7 +89,7 @@ const server = createServer((req, res) => {
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(dist, 'index.html');
   res.writeHead(200, fileHeaders(url.pathname, TYPES[extname(file)] ?? 'application/octet-stream'));
   createReadStream(file).pipe(res);
-});
+}
 
 // Game logs are saved after every action, so a bug in an online game can always be replayed.
 mkdirSync(logDir, { recursive: true });
@@ -192,7 +220,9 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
       if (token.length < 8) return fail('Bad hello.');
       clientId = publicId(token);
       // printable characters only, trimmed, at most 20
-      const name = cleanName(String(m.name ?? ''));
+      // signed in: the account's (already checked) name; otherwise whatever they typed, checked here
+      const account = accounts.session(readCookie(req, COOKIE));
+      const name = account ? account.name : cleanName(String(m.name ?? ''));
       if (target.isRemoved(clientId)) {
         send({ t: 'noRoom', message: 'The host removed you from this table.' });
         return ws.close();

@@ -3,7 +3,9 @@
  * shooters' player cards, a battle-pass style track). Tabs: Showcase, Voyage, Achievements, Statistics, Matches.
  * Everything is local to this device for now; signing other players' profiles needs accounts (docs/RELEASE_PLAN.md).
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { account } from '../../account/account';
+import { AccountTab } from './AccountTab';
 import { PLAYER_COLOR_NAMES, checkText, textProblemMessage } from '@webtan/protocol';
 import { ACHIEVEMENTS, levelOf } from '../../progress/progress';
 import { loadProgress, loadRecent } from '../../progress/store';
@@ -38,28 +40,44 @@ import { CheckIcon, StarIcon } from '../icons';
 import { colorById } from '../theme';
 import './profile.css';
 
-type Tab = 'showcase' | 'voyage' | 'achievements' | 'stats' | 'matches';
+type Tab = 'showcase' | 'voyage' | 'achievements' | 'stats' | 'matches' | 'account';
+/** Which tab was open, kept across the reload that signing in causes. */
+const lastTab: { current: Tab } = { current: 'showcase' };
 const TABS: [Tab, string][] = [
   ['showcase', 'Showcase'],
   ['voyage', 'Voyage'],
   ['achievements', 'Achievements'],
   ['stats', 'Statistics'],
   ['matches', 'Matches'],
+  ['account', 'Account'],
 ];
 const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
 
-export function ProfileScreen({
+/** Signing in on a new device can bring progress from the account: everything below reloads when that happens. */
+export function ProfileScreen(props: { onBack: () => void; onWatch: (s: ReplaySession) => void }) {
+  const state = useSyncExternalStore(account.subscribe, () => account.state);
+  const key = state.status === 'in' ? `in-${state.account.friendCode}` : state.status;
+  return <ProfileBody key={key} {...props} signedIn={state.status === 'in'} />;
+}
+
+function ProfileBody({
   onBack,
   onWatch,
+  signedIn,
 }: {
   onBack: () => void;
   onWatch: (s: ReplaySession) => void;
+  signedIn: boolean;
 }) {
   const [profile, setProfile] = useState(loadProfile);
   const [progress] = useState(loadProgress);
   const [recent] = useState(loadRecent);
   const [save, setSave] = useState<ShowcaseSave>(loadShowcase);
-  const [tab, setTab] = useState<Tab>('showcase');
+  const [nameError, setNameError] = useState('');
+  const [tab, setTab] = useState<Tab>(lastTab.current);
+  useEffect(() => {
+    lastTab.current = tab;
+  }, [tab]);
 
   const u = unlocks(progress, save.claimed);
   const showcase = cleanShowcase(save.showcase, progress, u);
@@ -131,10 +149,25 @@ export function ProfileScreen({
             name={profile.name}
             color={profile.color}
             onName={(n) => {
+              setNameError('');
               const p = { ...profile, name: n };
               setProfile(p);
               saveProfile(p);
             }}
+            onNameDone={(n) => {
+              if (!signedIn) return;
+              // the account's name is checked by the server; if it says no, show why and put the old one back
+              account.rename(n).catch((e: Error) => {
+                setNameError(e.message);
+                const back = {
+                  ...profile,
+                  name: account.state.status === 'in' ? account.state.account.name : n,
+                };
+                setProfile(back);
+                saveProfile(back);
+              });
+            }}
+            nameError={nameError}
             onColor={(c) => {
               const p = { ...profile, color: c };
               setProfile(p);
@@ -156,6 +189,7 @@ export function ProfileScreen({
         {tab === 'achievements' && <AchievementsTab got={progress.achievements} />}
         {tab === 'stats' && <StatsTab progress={progress} recent={recent} />}
         {tab === 'matches' && <MatchesTab recent={recent} onWatch={onWatch} />}
+        {tab === 'account' && <AccountTab />}
       </main>
     </div>
   );
@@ -170,6 +204,8 @@ function ShowcaseTab({
   name,
   color,
   onName,
+  onNameDone,
+  nameError,
   onColor,
   choose,
 }: {
@@ -179,6 +215,8 @@ function ShowcaseTab({
   name: string;
   color: number;
   onName: (n: string) => void;
+  onNameDone: (n: string) => void;
+  nameError: string;
   onColor: (c: number) => void;
   choose: (p: Partial<Showcase>) => void;
 }) {
@@ -235,8 +273,9 @@ function ShowcaseTab({
               placeholder="e.g. Sam"
               aria-invalid={!!nameProblem}
               onChange={(e) => onName(e.target.value)}
+              onBlur={(e) => onNameDone(e.target.value)}
             />
-            {nameProblem && <small className="error">{nameProblem}</small>}
+            {(nameProblem || nameError) && <small className="error">{nameProblem || nameError}</small>}
           </label>
           <div className="field">
             <span>Colour ({PLAYER_COLOR_NAMES[color] ?? ''})</span>

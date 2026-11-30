@@ -7,3 +7,5 @@ playwright-report/
 test-results/
 logs/
 research_notes/
+data/
+e2e-data/

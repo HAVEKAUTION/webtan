@@ -475,3 +475,56 @@
   height: 10px;
   background: #ffffff33;
 }
+
+/* account tab */
+.pf-why {
+  margin: 0 0 0.6rem;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+.pf-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+.pf-row input {
+  flex: 1;
+  min-width: 12rem;
+}
+.pf-account .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.5rem;
+}
+.pf-account .check {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.pf-code {
+  display: inline-block;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  background: #3a2a1c;
+  color: #ffe9b0;
+  font-family: 'Courier New', monospace;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+.pf-code.small {
+  padding: 0.15rem 0.5rem;
+  font-size: 1rem;
+}
+.pf-recovery {
+  border-color: #c98f2e;
+  box-shadow: 0 0 0 3px #f0cf6a88;
+}
+.pf-msg {
+  background: var(--parchment);
+  padding: 0.5rem 0.8rem;
+  border-radius: 10px;
+}

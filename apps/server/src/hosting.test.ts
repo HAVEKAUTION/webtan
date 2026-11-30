@@ -6,7 +6,15 @@ import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
 
 describe('hosting on the internet (docs/RELEASE_PLAN.md)', () => {
   it('defaults are the living-room server; PUBLIC keeps logs two weeks', () => {
-    expect(readConfig({})).toEqual({ public: false, trustProxy: false, logDir: null, logKeepDays: 0 });
+    expect(readConfig({})).toEqual({
+      public: false,
+      trustProxy: false,
+      logDir: null,
+      logKeepDays: 0,
+      dataDir: null,
+      publicOrigin: null,
+    });
+    expect(readConfig({ PUBLIC_ORIGIN: 'https://x.dev/' }).publicOrigin).toBe('https://x.dev');
     expect(readConfig({ PUBLIC: '1' }).logKeepDays).toBe(14);
     expect(readConfig({ PUBLIC: 'true', LOG_KEEP_DAYS: '3', LOG_DIR: '/data' })).toMatchObject({
       public: true,

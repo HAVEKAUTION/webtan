@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { AccountStore, SESSION_DAYS, newAccountId, sha } from './store';
+
+const key = (id = 'cred-1') => ({
+  id,
+  publicKey: new Uint8Array([1, 2, 3]),
+  counter: 0,
+  transports: ['internal'],
+});
+
+describe('account store (owner: accounts must be very safe)', () => {
+  it('creates an account with a friend code, a passkey and a one-time recovery code', () => {
+    const s = new AccountStore(':memory:');
+    const id = newAccountId();
+    const { account, recoveryCode } = s.create(id, 'Sam', key());
+    expect(account.friendCode).toMatch(/^[A-Z2-9]{8}$/);
+    expect(recoveryCode).toMatch(/^([A-Z2-9]{4}-){4}[A-Z2-9]{4}$/);
+    expect(s.passkeysOf(id)).toHaveLength(1);
+    expect(s.passkey('cred-1')!.publicKey).toEqual(new Uint8Array([1, 2, 3]));
+    expect(s.byFriendCode(account.friendCode.toLowerCase())!.id).toBe(id);
+  });
+
+  it('sessions: only a fingerprint is stored; expired ones stop working', () => {
+    let t = 1_000;
+    const s = new AccountStore(':memory:', () => t);
+    const id = newAccountId();
+    s.create(id, 'Sam', key());
+    const tok = s.startSession(id);
+    expect(s.session(tok)!.id).toBe(id);
+    expect(s.session('nonsense')).toBeNull();
+    expect(s.session(sha(tok))).toBeNull(); // the stored fingerprint is not itself a token
+    t += SESSION_DAYS * 86_400_000 + 1;
+    expect(s.session(tok)).toBeNull();
+  });
+
+  it('a recovery code works once, typed loosely, and is replaced', () => {
+    const s = new AccountStore(':memory:');
+    const id = newAccountId();
+    const { recoveryCode } = s.create(id, 'Sam', key());
+    const loose = recoveryCode.toLowerCase().replace(/-/g, ' ');
+    const r = s.recover(loose)!;
+    expect(r.account.id).toBe(id);
+    expect(r.recoveryCode).not.toBe(recoveryCode);
+    expect(s.recover(recoveryCode)).toBeNull();
+    expect(s.recover(r.recoveryCode)!.account.id).toBe(id);
+  });
+
+  it('deleting an account removes its passkeys and sessions too', () => {
+    const s = new AccountStore(':memory:');
+    const id = newAccountId();
+    s.create(id, 'Sam', key());
+    const tok = s.startSession(id);
+    s.delete(id);
+    expect(s.get(id)).toBeNull();
+    expect(s.passkey('cred-1')).toBeNull();
+    expect(s.session(tok)).toBeNull();
+  });
+
+  it('sign out everywhere ends every session', () => {
+    const s = new AccountStore(':memory:');
+    const id = newAccountId();
+    s.create(id, 'Sam', key());
+    const a = s.startSession(id);
+    const b = s.startSession(id);
+    s.endAllSessions(id);
+    expect(s.session(a)).toBeNull();
+    expect(s.session(b)).toBeNull();
+  });
+});

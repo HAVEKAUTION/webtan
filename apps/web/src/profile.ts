@@ -3,6 +3,7 @@
  * achievements and match history come with online tables (ROADMAP). The name shares its key with network play.
  */
 import type { Showcase } from './progress/cosmetics';
+import { notifyChanged } from './progress/changes';
 export interface Profile {
   name: string;
   /** index into the player colours */
@@ -32,6 +33,7 @@ export function saveProfile(p: Profile) {
   } catch {
     // private mode: kept for this visit only
   }
+  notifyChanged();
 }
 
 /** Showcase choices and claimed Voyage levels (progress/cosmetics.ts), kept apart from the name and colour. */
@@ -58,4 +60,5 @@ export function saveShowcase(s: ShowcaseSave) {
   } catch {
     // private mode: kept for this visit only
   }
+  notifyChanged();
 }

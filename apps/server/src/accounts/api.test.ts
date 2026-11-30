@@ -1,0 +1,137 @@
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AccountApi, COOKIE } from './api';
+import { AccountStore, newAccountId } from './store';
+
+let server: Server;
+let base = '';
+let store: AccountStore;
+
+beforeAll(async () => {
+  store = new AccountStore(':memory:');
+  const api = new AccountApi();
+  server = createServer((req, res) => {
+    void api
+      .handle(req, res, { store, ip: req.socket.remoteAddress ?? 'x', trustProxy: false, publicOrigin: null })
+      .then((ok) => !ok && res.writeHead(404).end());
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+afterAll(() => {
+  server.close();
+  store.close();
+});
+
+async function post(path: string, body: unknown, opts: { origin?: string; cookie?: string } = {}) {
+  const r = await fetch(base + path, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: opts.origin ?? base,
+      ...(opts.cookie ? { cookie: opts.cookie } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  const setCookie = r.headers.get('set-cookie') ?? '';
+  return { status: r.status, body: (await r.json()) as Record<string, unknown>, setCookie };
+}
+const sid = (setCookie: string) => `${COOKIE}=${/webtan_sid=([^;]*)/.exec(setCookie)![1]}`;
+
+function signedUp(name = 'Sam') {
+  const id = newAccountId();
+  const { recoveryCode } = store.create(id, name, {
+    id: `key-${id}`,
+    publicKey: new Uint8Array([1]),
+    counter: 0,
+    transports: [],
+  });
+  return { id, recoveryCode, cookie: `${COOKIE}=${store.startSession(id)}` };
+}
+
+describe('account endpoints are safe (owner: very safe, secure)', () => {
+  it('nobody signed in: /api/me says so', async () => {
+    const r = await fetch(`${base}/api/me`);
+    expect(await r.json()).toEqual({ account: null });
+  });
+
+  it('refuses requests from other sites and non-JSON bodies', async () => {
+    expect((await post('/api/auth/login/options', {}, { origin: 'https://evil.example' })).status).toBe(403);
+    const r = await fetch(`${base}/api/auth/login/options`, {
+      method: 'POST',
+      headers: { origin: base, 'content-type': 'text/plain' },
+      body: '{}',
+    });
+    expect(r.status).toBe(415);
+  });
+
+  it('signing up needs the 13+ tick and a friendly name; then gives passkey options', async () => {
+    expect((await post('/api/auth/register/options', { name: 'Sam' })).status).toBe(400);
+    const rude = await post('/api/auth/register/options', { name: 'sh1tlord', adult: true });
+    expect(rude.status).toBe(400);
+    const ok = await post('/api/auth/register/options', { name: 'Sam', adult: true });
+    expect(ok.status).toBe(200);
+    expect(ok.body.flowId).toBeTypeOf('string');
+    expect((ok.body.options as { rp: { id: string } }).rp.id).toBe('127.0.0.1');
+  });
+
+  it('a made-up passkey answer is refused', async () => {
+    const o = await post('/api/auth/login/options', {});
+    const r = await post('/api/auth/login/verify', { flowId: o.body.flowId, response: { id: 'nope' } });
+    expect(r.status).toBe(400);
+    // and the flow can't be reused
+    expect((await post('/api/auth/login/verify', { flowId: o.body.flowId, response: {} })).status).toBe(400);
+  });
+
+  it('recovery signs you in, sets an HttpOnly cookie, ends old sessions and gives a fresh code', async () => {
+    const a = signedUp();
+    const r = await post('/api/auth/recover', { code: a.recoveryCode });
+    expect(r.status).toBe(200);
+    expect(r.setCookie).toMatch(/HttpOnly/);
+    expect(r.setCookie).toMatch(/SameSite=Lax/);
+    expect(r.body.recoveryCode).not.toBe(a.recoveryCode);
+    const me = await fetch(`${base}/api/me`, { headers: { cookie: a.cookie } });
+    expect(((await me.json()) as { account: unknown }).account).toBeNull();
+    const fresh = await fetch(`${base}/api/me`, { headers: { cookie: sid(r.setCookie) } });
+    expect(((await fresh.json()) as { account: { name: string } }).account.name).toBe('Sam');
+  });
+
+  it('renaming and saving a profile need you signed in, and are checked', async () => {
+    const a = signedUp('Ann');
+    expect((await post('/api/account/name', { name: 'Bea' })).status).toBe(401);
+    expect((await post('/api/account/name', { name: 'Admin' }, { cookie: a.cookie })).status).toBe(400);
+    expect(
+      (await post('/api/account/name', { name: 'Bea' }, { cookie: a.cookie })).body.account,
+    ).toMatchObject({
+      name: 'Bea',
+    });
+    expect((await post('/api/profile', { profile: [] }, { cookie: a.cookie })).status).toBe(400);
+    const big = { x: 'y'.repeat(20_000) };
+    expect((await post('/api/profile', { profile: big }, { cookie: a.cookie })).status).toBe(400);
+    expect((await post('/api/profile', { profile: { level: 3 } }, { cookie: a.cookie })).status).toBe(200);
+    expect(store.get(a.id)!.profile).toEqual({ level: 3 });
+  });
+
+  it('deleting needs DELETE typed, then removes the account and signs you out', async () => {
+    const a = signedUp('Cat');
+    expect((await post('/api/account/delete', {}, { cookie: a.cookie })).status).toBe(400);
+    const r = await post('/api/account/delete', { confirm: 'DELETE' }, { cookie: a.cookie });
+    expect(r.status).toBe(200);
+    expect(r.setCookie).toMatch(/Max-Age=0/);
+    expect(store.get(a.id)).toBeNull();
+  });
+
+  it('sign out everywhere ends every session', async () => {
+    const a = signedUp('Dee');
+    const other = `${COOKIE}=${store.startSession(a.id)}`;
+    await post('/api/auth/logout', { everywhere: true }, { cookie: a.cookie });
+    expect(store.session(other.split('=')[1])).toBeNull();
+  });
+
+  it('recovery attempts are limited per address', async () => {
+    let last = 0;
+    for (let i = 0; i < 8; i++) last = (await post('/api/auth/recover', { code: 'AAAA-BBBB' })).status;
+    expect(last).toBe(429);
+  });
+});

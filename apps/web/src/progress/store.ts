@@ -14,6 +14,8 @@ import {
   type RecentGame,
 } from './progress';
 
+import { notifyChanged } from './changes';
+
 const PROGRESS_KEY = 'webtan.progress.v1';
 const RECENT_KEY = 'webtan.recent.v1';
 
@@ -37,6 +39,11 @@ export function loadRecent(): RecentGame[] {
   } catch {
     return [];
   }
+}
+
+/** Replace progress wholesale (an account brought it from another device). */
+export function replaceProgress(p: Progress) {
+  save(PROGRESS_KEY, p);
 }
 
 function save(key: string, value: unknown): boolean {
@@ -78,5 +85,6 @@ export function recordGame(
   let recent = [entry, ...loadRecent().filter((g) => g.key !== entry.key)].slice(0, RECENT_LIMIT);
   // if storage is nearly full, keep fewer replays rather than none
   while (recent.length && !save(RECENT_KEY, recent)) recent = recent.slice(0, -1);
+  notifyChanged();
   return { result, progress };
 }

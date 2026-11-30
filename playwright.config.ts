@@ -11,11 +11,22 @@ export default defineConfig({
     viewport: { width: 1280, height: 800 },
     channel: process.env.PW_CHANNEL ?? 'chrome',
   },
-  webServer: {
-    command:
-      'pnpm --filter @webtan/web build && pnpm --filter @webtan/web exec vite preview --port 4179 --strictPort',
-    url: 'http://localhost:4179',
-    reuseExistingServer: false,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      // the game server, for accounts and online tables, with a throwaway database for each run
+      command: 'pnpm --filter @webtan/server start',
+      url: 'http://localhost:8797/healthz',
+      env: { PORT: '8797', DATA_DIR: 'e2e-data', LOG_DIR: 'e2e-data/logs', E2E_FRESH: '1' },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command:
+        'pnpm --filter @webtan/web build && pnpm --filter @webtan/web exec vite preview --port 4179 --strictPort',
+      url: 'http://localhost:4179',
+      env: { WEBTAN_SERVER_PORT: '8797' },
+      reuseExistingServer: false,
+      timeout: 180_000,
+    },
+  ],
 });

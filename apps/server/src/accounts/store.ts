@@ -1,0 +1,243 @@
+/**
+ * Accounts on the server (owner 2026-12-01: "allow for an account, ensure that this is very safe, secure").
+ * SQLite built into Node, one file in DATA_DIR. What is stored, and only this (About > Privacy says the same):
+ * - accounts: id, display name, friend code, profile JSON, created date, a SHA-256 fingerprint of the recovery code;
+ * - passkeys: public key, counter, transports (a public key cannot sign anyone in by itself);
+ * - sessions: a SHA-256 fingerprint of each sign-in token, with its expiry. The token itself only lives in the
+ *   player's cookie, so a copy of this database cannot be used to sign in as anyone.
+ * No passwords, emails, addresses or payment details, ever.
+ */
+import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+
+export const SESSION_DAYS = 90;
+const DAY = 86_400_000;
+
+export interface Account {
+  id: string;
+  name: string;
+  friendCode: string;
+  created: number;
+  profile: unknown;
+}
+
+export interface Passkey {
+  id: string;
+  accountId: string;
+  publicKey: Uint8Array<ArrayBuffer>;
+  counter: number;
+  transports: string[];
+}
+
+export const sha = (s: string) => createHash('sha256').update(s).digest('hex');
+const token = (bytes = 32) => randomBytes(bytes).toString('base64url');
+
+/** Friend codes and recovery codes avoid look-alike letters (no 0/O, 1/I/L). */
+const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const code = (n: number) => Array.from({ length: n }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
+
+/** Five groups of four: about 99 bits, shown once at sign-up. */
+export function newRecoveryCode(): string {
+  return Array.from({ length: 5 }, () => code(4)).join('-');
+}
+/** Case, spaces and dashes don't matter when typing it back. */
+export const normaliseRecovery = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+export class AccountStore {
+  private db: DatabaseSync;
+
+  constructor(
+    file: string,
+    private now: () => number = Date.now,
+  ) {
+    this.db = new DatabaseSync(file);
+    this.db.exec(`
+      PRAGMA journal_mode = WAL;
+      PRAGMA foreign_keys = ON;
+      CREATE TABLE IF NOT EXISTS accounts (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        friend_code TEXT NOT NULL UNIQUE,
+        created INTEGER NOT NULL,
+        profile TEXT NOT NULL DEFAULT '{}',
+        recovery_hash TEXT NOT NULL UNIQUE
+      );
+      CREATE TABLE IF NOT EXISTS passkeys (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        public_key BLOB NOT NULL,
+        counter INTEGER NOT NULL,
+        transports TEXT NOT NULL DEFAULT '[]',
+        created INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS sessions (
+        token_hash TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        expires INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS passkeys_account ON passkeys(account_id);
+      CREATE INDEX IF NOT EXISTS sessions_account ON sessions(account_id);
+    `);
+  }
+
+  close() {
+    this.db.close();
+  }
+
+  // ---------- accounts
+
+  /** A new account with its first passkey. Returns the account and its recovery code (shown once). */
+  create(
+    id: string,
+    name: string,
+    key: Omit<Passkey, 'accountId'>,
+  ): { account: Account; recoveryCode: string } {
+    const recoveryCode = newRecoveryCode();
+    let friendCode = code(8);
+    while (this.db.prepare('SELECT 1 FROM accounts WHERE friend_code = ?').get(friendCode))
+      friendCode = code(8);
+    const created = this.now();
+    this.db
+      .prepare('INSERT INTO accounts (id, name, friend_code, created, recovery_hash) VALUES (?, ?, ?, ?, ?)')
+      .run(id, name, friendCode, created, sha(normaliseRecovery(recoveryCode)));
+    this.addPasskey({ ...key, accountId: id });
+    return { account: { id, name, friendCode, created, profile: {} }, recoveryCode };
+  }
+
+  get(id: string): Account | null {
+    const r = this.db.prepare('SELECT * FROM accounts WHERE id = ?').get(id) as Row | undefined;
+    return r ? toAccount(r) : null;
+  }
+
+  byFriendCode(friendCode: string): Account | null {
+    const r = this.db
+      .prepare('SELECT * FROM accounts WHERE friend_code = ?')
+      .get(friendCode.toUpperCase()) as Row | undefined;
+    return r ? toAccount(r) : null;
+  }
+
+  setName(id: string, name: string) {
+    this.db.prepare('UPDATE accounts SET name = ? WHERE id = ?').run(name, id);
+  }
+
+  setProfile(id: string, profile: unknown) {
+    this.db.prepare('UPDATE accounts SET profile = ? WHERE id = ?').run(JSON.stringify(profile), id);
+  }
+
+  /** Everything about the account goes: passkeys, sessions (and later friends and comments) cascade. */
+  delete(id: string) {
+    this.db.prepare('DELETE FROM accounts WHERE id = ?').run(id);
+  }
+
+  /** A recovery code signs you in once; a fresh code replaces it, so a leaked old code is useless. */
+  recover(recoveryCode: string): { account: Account; recoveryCode: string } | null {
+    const r = this.db
+      .prepare('SELECT * FROM accounts WHERE recovery_hash = ?')
+      .get(sha(normaliseRecovery(recoveryCode))) as Row | undefined;
+    if (!r) return null;
+    const fresh = newRecoveryCode();
+    this.db
+      .prepare('UPDATE accounts SET recovery_hash = ? WHERE id = ?')
+      .run(sha(normaliseRecovery(fresh)), r.id);
+    return { account: toAccount(r), recoveryCode: fresh };
+  }
+
+  // ---------- passkeys
+
+  addPasskey(k: Passkey) {
+    this.db
+      .prepare(
+        'INSERT INTO passkeys (id, account_id, public_key, counter, transports, created) VALUES (?, ?, ?, ?, ?, ?)',
+      )
+      .run(k.id, k.accountId, k.publicKey, k.counter, JSON.stringify(k.transports), this.now());
+  }
+
+  passkey(id: string): Passkey | null {
+    const r = this.db.prepare('SELECT * FROM passkeys WHERE id = ?').get(id) as KeyRow | undefined;
+    return r ? toPasskey(r) : null;
+  }
+
+  passkeysOf(accountId: string): Passkey[] {
+    return (
+      this.db.prepare('SELECT * FROM passkeys WHERE account_id = ?').all(accountId) as unknown as KeyRow[]
+    ).map(toPasskey);
+  }
+
+  setCounter(id: string, counter: number) {
+    this.db.prepare('UPDATE passkeys SET counter = ? WHERE id = ?').run(counter, id);
+  }
+
+  // ---------- sessions
+
+  /** A new sign-in: returns the token for the cookie; only its fingerprint is stored. */
+  startSession(accountId: string): string {
+    const t = token();
+    this.db
+      .prepare('INSERT INTO sessions (token_hash, account_id, expires) VALUES (?, ?, ?)')
+      .run(sha(t), accountId, this.now() + SESSION_DAYS * DAY);
+    return t;
+  }
+
+  /** The account behind a cookie token, if the session is still good. */
+  session(t: string | undefined): Account | null {
+    if (!t || t.length > 100) return null;
+    const r = this.db.prepare('SELECT account_id, expires FROM sessions WHERE token_hash = ?').get(sha(t)) as
+      { account_id: string; expires: number } | undefined;
+    if (!r) return null;
+    if (r.expires < this.now()) {
+      this.endSession(t);
+      return null;
+    }
+    return this.get(r.account_id);
+  }
+
+  endSession(t: string) {
+    this.db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha(t));
+  }
+
+  /** "Sign out everywhere", and after a recovery. */
+  endAllSessions(accountId: string) {
+    this.db.prepare('DELETE FROM sessions WHERE account_id = ?').run(accountId);
+  }
+
+  sweep() {
+    this.db.prepare('DELETE FROM sessions WHERE expires < ?').run(this.now());
+  }
+}
+
+interface Row {
+  id: string;
+  name: string;
+  friend_code: string;
+  created: number;
+  profile: string;
+}
+interface KeyRow {
+  id: string;
+  account_id: string;
+  public_key: Uint8Array;
+  counter: number;
+  transports: string;
+}
+
+function toAccount(r: Row): Account {
+  let profile: unknown = {};
+  try {
+    profile = JSON.parse(r.profile);
+  } catch {
+    // keep {}
+  }
+  return { id: r.id, name: r.name, friendCode: r.friend_code, created: r.created, profile };
+}
+
+function toPasskey(r: KeyRow): Passkey {
+  return {
+    id: r.id,
+    accountId: r.account_id,
+    publicKey: new Uint8Array(r.public_key),
+    counter: r.counter,
+    transports: JSON.parse(r.transports) as string[],
+  };
+}
+
+export const newAccountId = () => token(16);

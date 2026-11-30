@@ -1,0 +1,326 @@
+/**
+ * The account endpoints under /api (store.ts says what is kept). Safety rules, all enforced here:
+ * - sign-in is by passkey only (no passwords to steal), verified with @simplewebauthn/server;
+ * - every POST must come from our own page (Origin check) with a JSON body, so other sites can't act for you;
+ * - the sign-in cookie is HttpOnly (page scripts can't read it), SameSite=Lax, Secure on HTTPS;
+ * - per-address limits on sign-in and recovery attempts;
+ * - names pass the same filter as everywhere else.
+ */
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { randomBytes } from 'node:crypto';
+import {
+  generateAuthenticationOptions,
+  generateRegistrationOptions,
+  verifyAuthenticationResponse,
+  verifyRegistrationResponse,
+  type AuthenticationResponseJSON,
+  type RegistrationResponseJSON,
+} from '@simplewebauthn/server';
+import { cleanDisplayName } from '@webtan/protocol';
+import { PerKeyLimit } from '../rateLimit';
+import { SESSION_DAYS, newAccountId, type Account, type AccountStore } from './store';
+
+export const COOKIE = 'webtan_sid';
+type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+const FLOW_MS = 5 * 60_000;
+const MAX_BODY = 32 * 1024;
+const MAX_PROFILE = 16 * 1024;
+
+type Flow =
+  | { kind: 'register'; challenge: string; userId: string; name: string; expires: number }
+  | { kind: 'addKey'; challenge: string; accountId: string; expires: number }
+  | { kind: 'login'; challenge: string; expires: number };
+
+export interface ApiContext {
+  store: AccountStore;
+  ip: string;
+  trustProxy: boolean;
+  /** Set in production (e.g. https://webtan.fly.dev); otherwise taken from the request. */
+  publicOrigin: string | null;
+}
+
+/** The site's own origin and passkey "relying party" id, which must match what the browser shows. */
+export function siteOf(req: IncomingMessage, trustProxy: boolean, publicOrigin: string | null) {
+  if (publicOrigin) return { origin: publicOrigin, rpID: new URL(publicOrigin).hostname };
+  const fwd = trustProxy
+    ? String(req.headers['x-forwarded-proto'] ?? '')
+        .split(',')[0]
+        ?.trim()
+    : '';
+  const proto = fwd || ('encrypted' in req.socket && req.socket.encrypted ? 'https' : 'http');
+  const host = String(req.headers.host ?? 'localhost');
+  return { origin: `${proto}://${host}`, rpID: host.replace(/:\d+$/, '').replace(/^\[|\]$/g, '') };
+}
+
+export function readCookie(req: IncomingMessage, name: string): string | undefined {
+  for (const part of String(req.headers.cookie ?? '').split(';')) {
+    const [k, ...v] = part.trim().split('=');
+    if (k === name) return decodeURIComponent(v.join('='));
+  }
+  return undefined;
+}
+
+/** What the player's own app gets back about their account. */
+export const ownView = (a: Account) => ({
+  name: a.name,
+  friendCode: a.friendCode,
+  created: a.created,
+  profile: a.profile,
+});
+
+export class AccountApi {
+  private flows = new Map<string, Flow>();
+  private authLimit = new PerKeyLimit(30, 10 * 60_000);
+  private recoverLimit = new PerKeyLimit(5, 60 * 60_000);
+  private writeLimit = new PerKeyLimit(60, 60_000);
+
+  constructor(private now: () => number = Date.now) {}
+
+  /** Handles /api/... requests; false when the path isn't ours. */
+  async handle(req: IncomingMessage, res: ServerResponse, ctx: ApiContext): Promise<boolean> {
+    const url = new URL(req.url ?? '/', 'http://x');
+    if (!url.pathname.startsWith('/api/')) return false;
+    const site = siteOf(req, ctx.trustProxy, ctx.publicOrigin);
+    const secure = site.origin.startsWith('https:');
+    const send = (status: number, body: unknown, cookie?: string) => {
+      const h: Record<string, string> = { 'content-type': 'application/json', 'cache-control': 'no-store' };
+      if (cookie !== undefined) h['set-cookie'] = cookie;
+      res.writeHead(status, h);
+      res.end(JSON.stringify(body));
+    };
+    const fail = (status: number, message: string) => send(status, { error: message });
+    const cookie = (token: string | null) =>
+      `${COOKIE}=${token ?? ''}; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}; Max-Age=${
+        token ? SESSION_DAYS * 86_400 : 0
+      }`;
+    const token = readCookie(req, COOKIE);
+    const me = ctx.store.session(token);
+
+    try {
+      if (req.method === 'GET' && url.pathname === '/api/me')
+        return (void send(200, { account: me && ownView(me) }), true);
+      if (req.method !== 'POST') return (void fail(405, 'Not allowed.'), true);
+      // only our own page may change anything (stops other sites acting for you)
+      if (req.headers.origin !== site.origin) return (void fail(403, 'Wrong origin.'), true);
+      if (!String(req.headers['content-type'] ?? '').startsWith('application/json'))
+        return (void fail(415, 'JSON only.'), true);
+      const body = await readJson(req);
+      if (body === null) return (void fail(400, 'Bad request.'), true);
+      this.sweep();
+
+      switch (url.pathname) {
+        case '/api/auth/register/options': {
+          if (!this.authLimit.take(ctx.ip))
+            return (void fail(429, 'Too many tries. Wait a few minutes.'), true);
+          if (body.adult !== true)
+            return (void fail(400, 'Accounts are for players aged 13 and over.'), true);
+          const n = cleanDisplayName(String(body.name ?? ''));
+          if ('error' in n) return (void fail(400, n.error), true);
+          const userId = newAccountId();
+          const options = await generateRegistrationOptions({
+            rpName: 'Webtan',
+            rpID: site.rpID,
+            userName: n.name,
+            userID: new TextEncoder().encode(userId),
+            attestationType: 'none',
+            authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
+          });
+          return (
+            void send(200, {
+              flowId: this.flow({ kind: 'register', challenge: options.challenge, userId, name: n.name }),
+              options,
+            }),
+            true
+          );
+        }
+        case '/api/auth/passkey/options': {
+          if (!me) return (void fail(401, 'Sign in first.'), true);
+          const options = await generateRegistrationOptions({
+            rpName: 'Webtan',
+            rpID: site.rpID,
+            userName: me.name,
+            userID: new TextEncoder().encode(me.id),
+            attestationType: 'none',
+            excludeCredentials: ctx.store
+              .passkeysOf(me.id)
+              .map((k) => ({ id: k.id, transports: k.transports })),
+            authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
+          });
+          return (
+            void send(200, {
+              flowId: this.flow({ kind: 'addKey', challenge: options.challenge, accountId: me.id }),
+              options,
+            }),
+            true
+          );
+        }
+        case '/api/auth/register/verify':
+        case '/api/auth/passkey/verify': {
+          const f = this.take(body.flowId);
+          if (!f || f.kind === 'login')
+            return (void fail(400, 'That took too long. Please try again.'), true);
+          if (f.kind === 'addKey' && f.accountId !== me?.id) return (void fail(401, 'Sign in first.'), true);
+          const v = await verifyRegistrationResponse({
+            response: body.response as RegistrationResponseJSON,
+            expectedChallenge: f.challenge,
+            expectedOrigin: site.origin,
+            expectedRPID: site.rpID,
+            requireUserVerification: false,
+          });
+          if (!v.verified) return (void fail(400, 'The passkey could not be checked.'), true);
+          const c = v.registrationInfo.credential;
+          if (ctx.store.passkey(c.id)) return (void fail(400, 'That passkey is already in use.'), true);
+          const key = {
+            id: c.id,
+            publicKey: c.publicKey,
+            counter: c.counter,
+            transports: c.transports ?? [],
+          };
+          if (f.kind === 'addKey') {
+            ctx.store.addPasskey({ ...key, accountId: f.accountId });
+            return (void send(200, { ok: true }), true);
+          }
+          const { account, recoveryCode } = ctx.store.create(f.userId, f.name, key);
+          return (
+            void send(
+              200,
+              { account: ownView(account), recoveryCode },
+              cookie(ctx.store.startSession(account.id)),
+            ),
+            true
+          );
+        }
+        case '/api/auth/login/options': {
+          if (!this.authLimit.take(ctx.ip))
+            return (void fail(429, 'Too many tries. Wait a few minutes.'), true);
+          const options = await generateAuthenticationOptions({
+            rpID: site.rpID,
+            userVerification: 'preferred',
+          });
+          return (
+            void send(200, { flowId: this.flow({ kind: 'login', challenge: options.challenge }), options }),
+            true
+          );
+        }
+        case '/api/auth/login/verify': {
+          const f = this.take(body.flowId);
+          if (!f || f.kind !== 'login')
+            return (void fail(400, 'That took too long. Please try again.'), true);
+          const response = body.response as AuthenticationResponseJSON;
+          const key = typeof response?.id === 'string' ? ctx.store.passkey(response.id) : null;
+          if (!key) return (void fail(400, "That passkey isn't linked to an account here."), true);
+          const v = await verifyAuthenticationResponse({
+            response,
+            expectedChallenge: f.challenge,
+            expectedOrigin: site.origin,
+            expectedRPID: site.rpID,
+            credential: {
+              id: key.id,
+              publicKey: key.publicKey,
+              counter: key.counter,
+              transports: key.transports,
+            },
+            requireUserVerification: false,
+          });
+          if (!v.verified) return (void fail(400, 'The passkey could not be checked.'), true);
+          ctx.store.setCounter(key.id, v.authenticationInfo.newCounter);
+          const account = ctx.store.get(key.accountId)!;
+          return (
+            void send(200, { account: ownView(account) }, cookie(ctx.store.startSession(account.id))),
+            true
+          );
+        }
+        case '/api/auth/recover': {
+          if (!this.recoverLimit.take(ctx.ip)) return (void fail(429, 'Too many tries. Wait an hour.'), true);
+          const r = ctx.store.recover(String(body.code ?? '').slice(0, 64));
+          if (!r) return (void fail(400, "That recovery code doesn't match an account."), true);
+          ctx.store.endAllSessions(r.account.id); // whoever had the old sessions is signed out
+          return (
+            void send(
+              200,
+              { account: ownView(r.account), recoveryCode: r.recoveryCode },
+              cookie(ctx.store.startSession(r.account.id)),
+            ),
+            true
+          );
+        }
+        case '/api/auth/logout': {
+          if (me && body.everywhere === true) ctx.store.endAllSessions(me.id);
+          else if (token) ctx.store.endSession(token);
+          return (void send(200, { ok: true }, cookie(null)), true);
+        }
+        case '/api/account/delete': {
+          if (!me) return (void fail(401, 'Sign in first.'), true);
+          if (body.confirm !== 'DELETE') return (void fail(400, 'Type DELETE to confirm.'), true);
+          ctx.store.delete(me.id);
+          return (void send(200, { ok: true }, cookie(null)), true);
+        }
+        case '/api/account/name': {
+          if (!me) return (void fail(401, 'Sign in first.'), true);
+          if (!this.writeLimit.take(ctx.ip)) return (void fail(429, 'Slow down a little.'), true);
+          const n = cleanDisplayName(String(body.name ?? ''));
+          if ('error' in n) return (void fail(400, n.error), true);
+          ctx.store.setName(me.id, n.name);
+          return (void send(200, { account: ownView(ctx.store.get(me.id)!) }), true);
+        }
+        case '/api/profile': {
+          if (!me) return (void fail(401, 'Sign in first.'), true);
+          if (!this.writeLimit.take(ctx.ip)) return (void fail(429, 'Slow down a little.'), true);
+          const p = body.profile;
+          if (!p || typeof p !== 'object' || Array.isArray(p) || JSON.stringify(p).length > MAX_PROFILE)
+            return (void fail(400, 'Bad profile.'), true);
+          ctx.store.setProfile(me.id, p);
+          return (void send(200, { ok: true }), true);
+        }
+        default:
+          return (void fail(404, 'Not found.'), true);
+      }
+    } catch (e) {
+      console.error('account api:', e instanceof Error ? e.message : e);
+      return (void fail(400, 'Something went wrong. Please try again.'), true);
+    }
+  }
+
+  private flow(f: DistOmit<Flow, 'expires'>): string {
+    if (this.flows.size > 10_000) this.flows.clear(); // a flood can't grow memory without limit
+    const id = randomBytes(16).toString('base64url');
+    this.flows.set(id, { ...f, expires: this.now() + FLOW_MS } as Flow);
+    return id;
+  }
+
+  /** A flow is used once. */
+  private take(id: unknown): Flow | null {
+    if (typeof id !== 'string') return null;
+    const f = this.flows.get(id);
+    this.flows.delete(id);
+    return f && f.expires > this.now() ? f : null;
+  }
+
+  private sweep() {
+    const t = this.now();
+    for (const [id, f] of this.flows) if (f.expires <= t) this.flows.delete(id);
+  }
+}
+
+function readJson(req: IncomingMessage): Promise<Record<string, unknown> | null> {
+  return new Promise((resolve) => {
+    let size = 0;
+    const chunks: Buffer[] = [];
+    req.on('data', (c: Buffer) => {
+      size += c.length;
+      if (size > MAX_BODY) {
+        resolve(null);
+        req.destroy();
+      } else chunks.push(c);
+    });
+    req.on('end', () => {
+      try {
+        const v = JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
+        resolve(v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+      } catch {
+        resolve(null);
+      }
+    });
+    req.on('error', () => resolve(null));
+  });
+}

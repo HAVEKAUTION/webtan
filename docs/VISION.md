@@ -42,7 +42,7 @@ the snappiness of the best web clients. Plus a beginner mode that gently shows y
 
 ### Out
 - Anything using the original trademark, art or rulebook text
-- Accounts/payments
+- Payments of any kind (accounts are in since D119: passkeys only)
 
 ## Naming
 
