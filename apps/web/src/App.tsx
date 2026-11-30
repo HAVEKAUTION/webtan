@@ -111,7 +111,7 @@ class CrashOverlay extends Component<
     this.props.session
       ?.getLog()
       .then((l) => this.setState({ log: JSON.stringify(l) }))
-      .catch(() => {});
+      .catch(() => {}); // best effort: the error text alone is still shown
   }
   override render() {
     if (!this.state.error) return this.props.children;

@@ -528,20 +528,22 @@ export function TheatreOpener({ onOpen }: { onOpen: (s: ReplaySession) => void }
 
 /** The join code, big and easy to read out, with a copy button (friends type it on the Online screen). */
 function TableCode({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'no' | 'copied' | 'failed'>('no');
   return (
     <div className="table-code">
       <span>Table code</span>
       <b>{code}</b>
       <button
         onClick={() => {
-          void navigator.clipboard
-            ?.writeText(code)
-            .then(() => setCopied(true))
-            .catch(() => {});
+          // the clipboard is missing on plain-http LAN addresses, and may be refused: say so
+          if (!navigator.clipboard) return setCopied('failed');
+          navigator.clipboard.writeText(code).then(
+            () => setCopied('copied'),
+            () => setCopied('failed'),
+          );
         }}
       >
-        {copied ? 'Copied' : 'Copy'}
+        {copied === 'copied' ? 'Copied' : copied === 'failed' ? 'Copy blocked: read it out' : 'Copy'}
       </button>
       <small>Friends open Online, choose Join with code, and type this.</small>
     </div>
