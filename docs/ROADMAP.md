@@ -150,7 +150,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Deploy: one HTTPS host serving client + WebSocket; health check; logs per room
 - [ ] Reconnect by player identity (not just browser id); stand-in bot already covers drops (D57)
 - [x] Guard every localStorage use (iframes may block it)
-- [ ] Turn clock for online rooms (research backlog item) and server action rate limits
+- [x] Turn clock for online rooms (research backlog item) and server action rate limits (D87 flood guard, D98 per-address limits, D101-D102 time bank and idle stand-in)
 
 **Owner test:** play a game with a friend on another network using an invite link.
 
@@ -208,8 +208,8 @@ screen because it comes from the game state) is fine and may be added in the sou
 ## Later — Online
 - [ ] **Custom maps**: pick island size with a slider, merged with the biome/world generator (owner 2026-11-30)
 - [ ] **Ranked AFK penalties**: leaving or idling in ranked games costs a large rating drop and escalating temporary bans (owner 2026-11-30)
-- [ ] Anti-stall and anti-dupe hardening before public play: turn clock, server-side action rate limits; resources are already checked by engine invariants and fuzzing (owner 2026-11-30)
-- [ ] `apps/server`: multiple rooms, invite codes, internet hosting (the LAN single-room server exists since M3, D39)
+- [x] Anti-stall and anti-dupe hardening before public play: turn clock, server-side action rate limits; resources are already checked by engine invariants and fuzzing (owner 2026-11-30); `pnpm cheat-smoke` tries 19 cheats
+- [ ] `apps/server`: multiple rooms, invite codes (done, D86), internet hosting (still to do; the LAN single-room server exists since M3, D39)
 - [ ] Optimistic UI for deterministic actions
 - [ ] Hosting + static client (itch.io or similar for the client)
 - [x] **Private rooms with friends** (top online priority for the owner): invite link/code, mix of humans and bots
