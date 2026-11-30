@@ -634,7 +634,7 @@ export function Game({
                   ))}
               </ul>
               <GameStory session={session} names={names} />
-              {session instanceof NetSession && <FairDice session={session} />}
+              {session instanceof NetSession && <FairDice session={session} rolls={view.stats.rolls} />}
               <ProgressGain
                 session={session}
                 me={youAre(session, snap.mySeat, seats)}
@@ -1169,7 +1169,7 @@ function TipBubble({ text, onHide }: { text: string | null; onHide: () => void }
  * Provable fairness (D96): once an online game is over, the server reveals the secret it committed to before the
  * game. We check the commitment, that our own random string was mixed in, and that the log used that seed.
  */
-function FairDice({ session }: { session: NetSession }) {
+function FairDice({ session, rolls }: { session: NetSession; rolls: number[] }) {
   const lobby = useSyncExternalStore(session.subscribe, () => session.lobby);
   const proof = lobby?.fairness.last ?? null;
   const [result, setResult] = useState<{ ok: boolean; reason: string } | null>(null);
@@ -1178,11 +1178,24 @@ function FairDice({ session }: { session: NetSession }) {
     let live = true;
     session
       .getLog()
-      .then((log) => live && setResult(verifyFairness(proof, log.seed, session.myEntropy(proof.commit))))
+      .then((log) => {
+        if (!live) return;
+        const r = verifyFairness(proof, log.seed, session.myEntropy(proof.commit));
+        // and the dice we watched are the ones that seed produces
+        const re = replay(log);
+        const same = !re.error && JSON.stringify(re.state.stats.rolls) === JSON.stringify(rolls);
+        setResult(
+          r.ok && !same
+            ? { ok: false, reason: 'Replaying the game gives different dice from the ones shown.' }
+            : r,
+        );
+      })
       .catch(() => {});
     return () => {
       live = false;
     };
+    // rolls are final once the game is over
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, proof, lobby?.gameId]);
   if (!result) return null;
   return (
