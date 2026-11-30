@@ -32,6 +32,10 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 | D26 | (2026-11-30) Longest Road holder keeps the award only while still ≥ 5 *and* tied for longest | §10.1 "nobody ≥ 5 → nobody holds it" applies to the holder too |
 | D27 | (2026-11-30) Proposing a trade requires holding the offered cards; accepting requires holding the requested cards; confirm re-checks both | Avoids offers that can never complete |
 | D28 | (2026-11-30) Victory Point cards bought this turn count immediately toward winning | RULES §11.2 "counting hidden VP cards"; VP cards are never "played" |
+| D29 | (2026-11-30) Bots, the bot-game runner and `checkInvariants` live in the engine package | Pure code reused by fuzzing, tests and (M3) the web app's bot seats |
+| D30 | (2026-11-30) When several players may act (discards, trade replies), the runner asks discarders first, then trade recipients, then the active player | Deterministic order for logs; the engine itself accepts discards in any order (§6.1) |
+| D31 | (2026-11-30) Fuzz safety nets: 1,500 turns per game and 400 actions per turn; hitting either is a failure | Catches stalls and bot loops; real games are ~80–230 turns |
+| D32 | (2026-11-30) `randomBot` makes its bank trades goal-directed 75% of the time | Fuzz found a purely random game that couldn't finish in 1,500 turns (bug-reports/fuzz-fuzz-1836.json) |
 
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?

@@ -3,7 +3,7 @@
 A free, browser-based hex-island trading and building game in the tradition of the classic
 "settle the island" board game. Same traditional mechanics, our own name, art and wording.
 
-**Status:** pre-development. The docs in `docs/` are the plan; Claude Code builds from them.
+**Status:** rules engine complete (M0–M2): full base-game rules, bots, and a 10,000-game fuzz run passing. Next: a playable 2D board (M3).
 
 ## Goals (short version)
 

@@ -1,7 +1,7 @@
 # Roadmap
 
 Each milestone ends with something the owner can run and try. Tick boxes as items land.
-**Current milestone: M2**
+**Current milestone: M3**
 
 ---
 
@@ -29,15 +29,15 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 **Done when:** unit tests cover every RULES section listed above.
 
 ## M2 — Full rules + bots + fuzzing (engine)
-- [ ] Robber: discard, move, steal (§6)
-- [ ] Dev cards: buy, timing, all five types (§9)
-- [ ] Longest Road + Largest Army incl. break/tie cases (§10)
-- [ ] Player trading offer/accept/confirm (§7.3)
-- [ ] Scoring + win (§11)
-- [ ] `randomBot`, `heuristicBot`
-- [ ] `pnpm fuzz`: N bot games, all invariants (TESTING.md) checked after every action; failing games saved to
+- [x] Robber: discard, move, steal (§6)
+- [x] Dev cards: buy, timing, all five types (§9)
+- [x] Longest Road + Largest Army incl. break/tie cases (§10)
+- [x] Player trading offer/accept/confirm (§7.3)
+- [x] Scoring + win (§11)
+- [x] `randomBot`, `heuristicBot`
+- [x] `pnpm fuzz`: N bot games, all invariants (TESTING.md) checked after every action; failing games saved to
       `bug-reports/fuzz-*.json` automatically
-- [ ] 10,000 fuzz games pass
+- [x] 10,000 fuzz games pass (2026-11-30: 10,000/10,000 with a winner, ~59 games/s; plus 3,000 on a second seed)
 
 **Done when:** fuzz is clean at 10k games and bot games finish (no stalls) 100% of the time.
 
