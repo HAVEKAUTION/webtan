@@ -62,3 +62,28 @@ test('a 6-bot game on the large island plays to the end', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /wins!/ })).toBeVisible({ timeout: 200_000 });
   expect(errors).toEqual([]);
 });
+
+test('a damaged save is set aside with a message, not a crash', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'webtan.save.v1',
+      JSON.stringify({
+        log: { seed: 'x', config: {}, map: {}, actions: [{ type: 'nonsense' }] },
+        seats: [],
+        botDelayMs: 0,
+      }),
+    ),
+  );
+  await page.reload();
+  await page.getByRole('button', { name: /^Solo/ }).click();
+  await page.getByRole('button', { name: /^Continue/ }).click();
+  await expect(page.getByRole('alert')).toContainText('could not be opened');
+  await expect(page.getByRole('button', { name: 'Download it' })).toBeVisible();
+  await page.getByRole('button', { name: 'OK' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('webtan.save.v1'))).toBeNull();
+  expect(errors).toEqual([]);
+});

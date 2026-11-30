@@ -41,6 +41,30 @@ export function hasSave(): boolean {
   }
 }
 
+const BROKEN_KEY = 'webtan.save.broken';
+
+/** Thrown by LocalSession.load when the save exists but can't be replayed. */
+export class BrokenSaveError extends Error {}
+
+function setSaveAside() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) localStorage.setItem(BROKEN_KEY, raw);
+    localStorage.removeItem(SAVE_KEY);
+  } catch {
+    // storage blocked: nothing to move
+  }
+}
+
+/** The save that couldn't be opened, as text for a bug report (null if none). */
+export function brokenSave(): string | null {
+  try {
+    return localStorage.getItem(BROKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function clearSave() {
   try {
     localStorage.removeItem(SAVE_KEY);
@@ -126,13 +150,19 @@ export class LocalSession extends Emitter implements Session {
     } catch {
       return null; // storage blocked or the save is not JSON: start fresh
     }
-    return new LocalSession(
-      save.log,
-      save.seats,
-      save.botDelayMs,
-      save.botLevel ?? 'normal',
-      save.turnSeconds ?? 0,
-    );
+    try {
+      return new LocalSession(
+        save.log,
+        save.seats,
+        save.botDelayMs,
+        save.botLevel ?? 'normal',
+        save.turnSeconds ?? 0,
+      );
+    } catch (e) {
+      // A damaged save, or one an older version can't replay: set it aside (for a bug report) and say so.
+      setSaveAside();
+      throw new BrokenSaveError(e instanceof Error ? e.message : String(e));
+    }
   }
 
   getSnapshot = () => this.snapshot;

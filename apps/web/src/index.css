@@ -555,3 +555,21 @@ code {
   border-radius: 3px;
   border: 1px solid #3a2a1c;
 }
+
+.home-notice {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  max-width: 460px;
+  padding: 14px 18px;
+  background: #f4ead2;
+  color: #3a2a1c;
+  border: 2px solid #b4533a;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.home-notice p {
+  margin: 0 0 10px;
+}

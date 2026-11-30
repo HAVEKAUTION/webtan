@@ -8,7 +8,7 @@ import { ProgressView } from './ProgressView';
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { PLAYER_COLOR_NAMES } from '@webtan/protocol';
-import { hasSave } from '../session/local';
+import { brokenSave, hasSave } from '../session/local';
 import type { ReplaySession } from '../session/replay';
 import { sound, type SoundSettings } from '../audio/sound';
 import { loadProfile, saveProfile, type Profile } from '../profile';
@@ -26,7 +26,12 @@ export function MainMenu({
   onNet,
   onContinue,
   onTheatre,
+  notice = null,
+  onDismissNotice = () => {},
 }: {
+  /** A one-off message for the player (e.g. a save that couldn't be opened). */
+  notice?: string | null;
+  onDismissNotice?: () => void;
   onLocal: () => void;
   /** room: 'new' (create a table), a join code, or 'LAN' (the local-network table) */
   onNet: (name: string, room: string) => void;
@@ -72,6 +77,7 @@ export function MainMenu({
         <span>{profile.name.trim() || 'Set your name'}</span>
       </button>
 
+      {notice && <Notice text={notice} onDismiss={onDismissNotice} />}
       <nav className="home-nav">
         <Wordmark size={84} />
         <p className="home-tag">Settle the island. Trade. Build. Win.</p>
@@ -324,5 +330,30 @@ function TipsSwitch() {
       />{' '}
       Beginner tips during games
     </label>
+  );
+}
+
+function Notice({ text, onDismiss }: { text: string; onDismiss: () => void }) {
+  const raw = brokenSave();
+  return (
+    <div className="home-notice" role="alert">
+      <p>{text}</p>
+      <div className="pick-row">
+        {raw && (
+          <button
+            onClick={() => {
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+              a.download = `webtan-broken-save-${Date.now()}.json`;
+              a.click();
+              URL.revokeObjectURL(a.href);
+            }}
+          >
+            Download it
+          </button>
+        )}
+        <button onClick={onDismiss}>OK</button>
+      </div>
+    </div>
   );
 }

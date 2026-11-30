@@ -1,5 +1,5 @@
 import { Component, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { LocalSession } from './session/local';
+import { BrokenSaveError, LocalSession } from './session/local';
 import { NetSession, savedName, wasAtTable } from './session/net';
 import type { ReplaySession } from './session/replay';
 import type { Session } from './session/types';
@@ -15,6 +15,7 @@ type Screen =
   | { kind: 'theatre'; session: ReplaySession };
 
 export default function App() {
+  const [notice, setNotice] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>(() => {
     const table = wasAtTable();
     return table ? { kind: 'net', session: new NetSession(savedName(), table) } : { kind: 'menu' };
@@ -35,9 +36,19 @@ export default function App() {
           onLocal={() => setScreen({ kind: 'newLocal' })}
           onNet={(name, room) => setScreen({ kind: 'net', session: new NetSession(name, room) })}
           onTheatre={(session) => setScreen({ kind: 'theatre', session })}
+          notice={notice}
+          onDismissNotice={() => setNotice(null)}
           onContinue={() => {
-            const s = LocalSession.load();
-            setScreen(s ? { kind: 'local', session: s } : { kind: 'newLocal' });
+            try {
+              const s = LocalSession.load();
+              setScreen(s ? { kind: 'local', session: s } : { kind: 'newLocal' });
+            } catch (e) {
+              setNotice(
+                e instanceof BrokenSaveError
+                  ? 'Your saved game could not be opened (it may be from an older version), so it was set aside. You can download it for a bug report.'
+                  : 'Your saved game could not be opened.',
+              );
+            }
           }}
         />
       )}
