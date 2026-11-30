@@ -87,6 +87,12 @@ export interface BoardTargets {
   victimVertices?: number[];
 }
 
+/** A piece the player has picked but not yet confirmed (owner: confirm every build). */
+export interface Ghost {
+  kind: 'road' | 'settlement' | 'city';
+  id: number;
+}
+
 interface Props {
   view: PlayerView;
   targets: BoardTargets;
@@ -95,6 +101,7 @@ interface Props {
   onEdge?: (e: number) => void;
   onHex?: (h: number) => void;
   onVictim?: (p: number) => void;
+  ghost?: Ghost | null;
 }
 
 /** Static layers (sea, beach, tiles, tokens, ports): only re-rendered when the board itself changes. */
@@ -371,7 +378,7 @@ function Robber({ x, y }: { x: number; y: number }) {
   );
 }
 
-export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onVictim }: Props) {
+export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onVictim, ghost }: Props) {
   const g = useMemo(() => geometry(view.board), [view.board]);
   const victims = new Set(targets.victimVertices ?? []);
   const lastRoll = view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null;
@@ -410,7 +417,7 @@ export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onV
         const x2 = s.x2 - (s.x2 - s.x1) * k;
         const y2 = s.y2 - (s.y2 - s.y1) * k;
         return (
-          <g key={`road${e}`}>
+          <g key={`road${e}`} className="drop-in">
             <line
               x1={x1 + 1.5}
               y1={y1 + 3}
@@ -492,8 +499,8 @@ export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onV
         const marked = victims.has(v);
         return (
           <g
-            key={`b${v}`}
-            className={marked ? 'target' : undefined}
+            key={`b${v}${b.kind}`}
+            className={marked ? 'target drop-in' : 'drop-in'}
             onClick={marked ? () => onVictim?.(b.owner) : undefined}
           >
             {marked && (
@@ -527,6 +534,32 @@ export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onV
           </g>
         );
       })}
+
+      {ghost && (
+        <g className="ghost" pointerEvents="none">
+          {ghost.kind === 'road' ? (
+            (() => {
+              const s = g.edge[ghost.id]!;
+              const k = 0.17;
+              return (
+                <line
+                  x1={s.x1 + (s.x2 - s.x1) * k}
+                  y1={s.y1 + (s.y2 - s.y1) * k}
+                  x2={s.x2 - (s.x2 - s.x1) * k}
+                  y2={s.y2 - (s.y2 - s.y1) * k}
+                  stroke={activeColor}
+                  strokeWidth={9}
+                  strokeLinecap="round"
+                />
+              );
+            })()
+          ) : ghost.kind === 'settlement' ? (
+            <Settlement x={g.vertex[ghost.id]!.x} y={g.vertex[ghost.id]!.y} color={activeColor} />
+          ) : (
+            <City x={g.vertex[ghost.id]!.x} y={g.vertex[ghost.id]!.y} color={activeColor} />
+          )}
+        </g>
+      )}
     </svg>
   );
 }

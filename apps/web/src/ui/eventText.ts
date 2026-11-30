@@ -76,13 +76,18 @@ export function eventText(e: GameEvent, name: (p: number) => string): string | n
 }
 
 /** Events worth a short toast while you wait (others' actions; production goes in the log only). */
+/** Key moments worth a line under a player's banner: trades, points, robberies, awards, cards played. */
 export function isToastWorthy(e: GameEvent): boolean {
-  return ![
-    'TurnEnded',
-    'ResourcesProduced',
-    'SetupResources',
-    'ProductionBlocked',
-    'TradeResponded',
+  return [
+    'TradeCompleted',
+    'BankTraded',
+    'CardStolen',
+    'SettlementBuilt',
+    'CityBuilt',
+    'DevCardPlayed',
+    'MonopolyTaken',
+    'AwardChanged',
+    'GameWon',
   ].includes(e.type);
 }
 

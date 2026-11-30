@@ -11,12 +11,14 @@ import {
 import { ReplaySession } from '../session/replay';
 import type { Session, Snapshot } from '../session/types';
 import { TheatreBar } from './Theatre';
-import { Board, type BoardTargets } from './Board';
+import { Board, type BoardTargets, type Ghost } from './Board';
 import { Camera } from './Camera';
 import { BankDialog, DiscardDialog, OfferPanel, PickDialog, TradeDialog } from './dialogs';
-import { ActivityToasts, CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
+import { CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
   BankIcon,
+  CheckIcon,
+  CrossIcon,
   BlockTradeIcon,
   BookIcon,
   ChartIcon,
@@ -86,6 +88,10 @@ export function Game({
   const buildKey = snap ? `${snap.view.turn.active}:${snap.view.phase.kind}:${snap.view.actionCount}` : '';
   const build: BuildMode = buildSel.key === buildKey ? buildSel.mode : null;
   const setBuild = (mode: BuildMode) => setBuildSel({ mode, key: buildKey });
+  // Every build waits for a confirm click (owner request); like build mode, it lapses when anything happens.
+  const [pendingSel, setPendingSel] = useState<{ ghost: Ghost; key: string } | null>(null);
+  const pending = pendingSel && pendingSel.key === buildKey ? pendingSel.ghost : null;
+  const propose = (ghost: Ghost | null) => setPendingSel(ghost ? { ghost, key: buildKey } : null);
 
   if (!snap) return <div className="center-msg">Waiting for the game…</div>;
   const { view, seats } = snap;
@@ -119,11 +125,18 @@ export function Game({
   }
   const onVertex = (v: number) => {
     if (seat === null) return;
-    if (phase.kind === 'setup' || build === 'settlement')
-      act({ type: 'buildSettlement', player: seat, vertex: v });
-    else if (build === 'city') act({ type: 'buildCity', player: seat, vertex: v });
+    if (phase.kind === 'setup' || build === 'settlement') propose({ kind: 'settlement', id: v });
+    else if (build === 'city') propose({ kind: 'city', id: v });
   };
-  const onEdge = (e: number) => seat !== null && act({ type: 'buildRoad', player: seat, edge: e });
+  const onEdge = (e: number) => seat !== null && propose({ kind: 'road', id: e });
+  const confirmBuild = () => {
+    if (seat === null || !pending) return;
+    if (pending.kind === 'road') act({ type: 'buildRoad', player: seat, edge: pending.id });
+    else if (pending.kind === 'settlement')
+      act({ type: 'buildSettlement', player: seat, vertex: pending.id });
+    else act({ type: 'buildCity', player: seat, vertex: pending.id });
+    propose(null);
+  };
 
   return (
     <div className="table">
@@ -136,12 +149,12 @@ export function Game({
           onEdge={onEdge}
           onHex={(h) => seat !== null && act({ type: 'moveRobber', player: seat, hex: h })}
           onVictim={(p) => seat !== null && act({ type: 'steal', player: seat, victim: p })}
+          ghost={pending}
         />
       </Camera>
 
-      <PlayerBanners view={view} seats={seats} mySeat={seat} />
+      <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
       <div className="status">{statusLine(view, legal, names, seat, session.mode === 'local')}</div>
-      <ActivityToasts feed={snap.feed} names={names} />
       {toast && <div className="error-toast">{toast}</div>}
 
       <nav className="rail">
@@ -191,6 +204,24 @@ export function Game({
       )}
 
       <CostsCard />
+
+      {pending && (
+        <div className="confirm-build" role="dialog" aria-label="Confirm build">
+          <span>
+            {pending.kind === 'road'
+              ? 'Build a road here?'
+              : pending.kind === 'settlement'
+                ? 'Build a settlement here?'
+                : 'Upgrade to a city here?'}
+          </span>
+          <button className="icon-btn" title="Cancel (Esc)" onClick={() => propose(null)}>
+            <CrossIcon size={28} />
+          </button>
+          <button className="icon-btn confirm" title="Build (Enter)" onClick={confirmBuild} autoFocus>
+            <CheckIcon size={28} />
+          </button>
+        </div>
+      )}
 
       {me && seat !== null && (
         <HandBar

@@ -21,6 +21,7 @@ import {
   StarIcon,
 } from './icons';
 import { RichText } from './RichText';
+import { eventDeltas, sumDeltas } from './deltas';
 import { DEV_HELP, DEV_NAME, RESOURCE_COLOR, RESOURCE_NAME, playerColor, playerInk } from './theme';
 
 export function nameFn(seats: SeatInfo[]) {
@@ -45,16 +46,38 @@ function StatIcon({ stat }: { stat: Stat }) {
   return <KnightIcon size={20} />;
 }
 
+const MOMENT_MS = 4500;
+const DELTA_MS = 3200;
+
 export function PlayerBanners({
   view,
   seats,
   mySeat,
+  feed,
+  names,
 }: {
   view: PlayerView;
   seats: SeatInfo[];
   mySeat: number | null;
+  feed: FeedItem[];
+  names: (p: number) => string;
 }) {
   const [stat, setStat] = useState<Stat>('cards');
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 400);
+    return () => clearInterval(t);
+  }, []);
+  // Recent activity, shown under the banner of the player it is about.
+  const fresh = feed.filter((f) => f.at > now - MOMENT_MS);
+  const deltas = sumDeltas(fresh.filter((f) => f.at > now - DELTA_MS).flatMap((f) => eventDeltas(f.event)));
+  const moments = new Map<number, { id: number; text: string }>();
+  for (const f of fresh) {
+    if (!isToastWorthy(f.event)) continue;
+    const p = eventPlayer(f.event);
+    const text = eventText(f.event, names);
+    if (p !== null && text) moments.set(p, { id: f.id, text });
+  }
   const next = () => setStat(STATS[(STATS.indexOf(stat) + 1) % STATS.length]!);
   return (
     <div className="banners">
@@ -108,6 +131,28 @@ export function PlayerBanners({
                   </span>
                 )}
               </div>
+            </div>
+            <div className="banner-feed">
+              {deltas.get(id) && (
+                <div className="deltas" key={`d${fresh.length}`}>
+                  {deltas.get(id)!.map((d) => (
+                    <span key={d.key} className={`delta ${d.n > 0 ? 'plus' : 'minus'}`}>
+                      {d.n > 0 ? '+' : '−'}
+                      {Math.abs(d.n)}
+                      {d.key === 'card' ? (
+                        <CardBackIcon size={16} />
+                      ) : (
+                        <ResourceIcon resource={d.key} size={16} />
+                      )}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {moments.get(id) && (
+                <div className="moment" key={moments.get(id)!.id}>
+                  <RichText text={moments.get(id)!.text} size={16} />
+                </div>
+              )}
             </div>
           </div>
         );
@@ -318,7 +363,8 @@ const COST_ROWS: { name: string; icon: ReactElement; cost: Partial<ResourceCount
 ];
 
 export function CostsCard() {
-  const [small, setSmall] = useState(false);
+  // Phones start with the card folded into a small tab (tap to open), so it never covers the hand.
+  const [small, setSmall] = useState(() => matchMedia('(max-width: 700px), (max-height: 520px)').matches);
   return (
     <div
       className={`costs-card ${small ? 'small' : ''}`}
