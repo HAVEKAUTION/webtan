@@ -215,9 +215,11 @@ html.calm .toast {
 }
 
 /* status line, toasts, errors */
+/* Under the banners: their notes ("+1 Wool", "Orange built a settlement") take up to two lines, then the status
+   line, then the tip; each has its own band (layout audit, e2e/layout.spec.ts "while bots play"). */
 .status {
   position: absolute;
-  top: 84px;
+  top: 128px;
   background: #2a1d12b0;
   padding: 0.15rem 0.9rem;
   border-radius: 999px;
@@ -1993,7 +1995,7 @@ html.calm .roll-show .roll-caption {
 /* Beginner tip bubble (under the status line) */
 .tip-bubble {
   position: absolute;
-  top: 118px;
+  top: 162px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
@@ -2135,9 +2137,22 @@ html.calm .roll-show .roll-caption {
 }
 
 /* Phones: what a player just did shows as two short lines under their banner, not a tall box over the HUD. */
+/* Phones: no room for a sentence under each banner; the status line says what is happening and the log has the
+   rest. The small "+1 Wool" counts stay. */
+@media (max-width: 700px), (max-height: 520px) {
+  .banner-feed .moment {
+    display: none !important;
+  }
+  /* the counts pop up over the bottom of their player's banner instead of hanging below it */
+  .banner-feed {
+    top: auto;
+    bottom: 2px;
+    z-index: 3;
+  }
+}
 @media (max-width: 560px) {
   .banners {
-    z-index: 6; /* the few-second moments draw over the Building costs tab */
+    z-index: 6;
   }
   .banner-feed .moment {
     font-size: 0.68rem;

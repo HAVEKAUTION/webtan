@@ -4,7 +4,7 @@
  * drawn on top of the HUD is fine; anything showing through underneath is not.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { midgameSave } from './support/midgame';
+import { botTurnSave, midgameSave } from './support/midgame';
 
 const SIZES = [
   { name: 'laptop', width: 1280, height: 800 },
@@ -125,6 +125,31 @@ for (const s of SIZES) {
     await page.locator('.banners .banner').first().click();
     await page.waitForTimeout(400);
     await report('explain');
+    await ctx.close();
+  });
+}
+
+for (const s of SIZES) {
+  test(`nothing overlaps while bots play: ${s.name}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: s.width, height: s.height },
+      hasTouch: !!s.touch,
+      isMobile: s.name.startsWith('phone'),
+    });
+    const page = await ctx.newPage();
+    await page.addInitScript(
+      (sv) => localStorage.setItem('webtan.save.v1', JSON.stringify(sv)),
+      botTurnSave(),
+    );
+    await page.goto('/');
+    await page.getByRole('button', { name: /^Solo/ }).click();
+    await page.getByRole('button', { name: /^Continue/ }).click();
+    await page.locator('.banner-feed > *').first().waitFor({ state: 'attached', timeout: 15000 });
+    // notes come and go within seconds: look often
+    for (let i = 0; i < 24; i++) {
+      expect(await overlaps(page), `${s.name} bots ${i}`).toEqual([]);
+      await page.waitForTimeout(120);
+    }
     await ctx.close();
   });
 }

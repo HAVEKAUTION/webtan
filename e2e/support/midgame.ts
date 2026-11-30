@@ -38,6 +38,16 @@ export function setupSave(seed = 'setup-1') {
   );
 }
 
+/** Setup with a bot to move: bots play on as soon as the game opens, so their notes and the status line show. */
+export function botTurnSave(seed = 'setup-2') {
+  return botsUntil(
+    seed,
+    // three settlements down, a bot to move: with this seed the next three placements are all bots'
+    (state) =>
+      state.phase.kind === 'setup' && state.turn.active !== 0 && state.vertices.filter(Boolean).length === 3,
+  );
+}
+
 function botsUntil(seed: string, ready: (s: GameState) => boolean) {
   const config = { ...DEFAULT_CONFIG };
   const map = generateMap('randomConstrained', seed, { biome: 'standard', size: mapSizeFor(4) });
