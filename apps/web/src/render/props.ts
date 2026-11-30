@@ -247,9 +247,9 @@ export function buildProps(
     case 'hills': {
       // The quarry pit is painted at layout.fx/fy; boulders and cut blocks sit on its rim, a crane leans over it.
       const qa = Math.atan2(layout.fy, layout.fx);
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 4; i++) {
         const a = r() * 6.28;
-        const b = ground(layout.fx + Math.cos(a) * 0.36, layout.fy + Math.sin(a) * 0.31, r() * 6.28, 0.05);
+        const b = ground(layout.fx + Math.cos(a) * 0.25, layout.fy + Math.sin(a) * 0.21, r() * 6.28, 0.05);
         const sz = 0.03 + r() * 0.03;
         kit.add(
           roughen(DODECA, 0.35, r),

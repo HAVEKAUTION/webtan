@@ -192,24 +192,24 @@ function hills(c: Ctx, r: () => number, L: GroundLayout) {
   speckle(c, r, 600, ['#8a4424', '#d08858', '#9c5530'], 0.008, 0.022);
   // a terraced quarry pit: each step darker, with a lit lip
   const { fx, fy } = L;
-  const steps = ['#a3502b', '#8e4322', '#76361a', '#5f2a14'];
+  const steps = ['#ad5a31', '#9a4c28']; // a shallow dig, not a deep hole (owner: toned down)
   steps.forEach((fill, i) => {
-    const rad = 0.34 - i * 0.075;
+    const rad = 0.22 - i * 0.07;
     const ox = fx + i * 0.015 * Math.cos(L.dir);
     const oy = fy + i * 0.015 * Math.sin(L.dir);
     wobble(c, r, ox, oy, rad, 0.18, 1.15);
     c.fillStyle = fill;
     c.fill();
     c.strokeStyle = '#e09a68';
-    c.lineWidth = 0.012;
+    c.lineWidth = 0.008;
     c.stroke();
   });
   // a ramp down into the pit
   c.strokeStyle = '#c98656';
-  c.lineWidth = 0.045;
+  c.lineWidth = 0.035;
   c.beginPath();
   c.moveTo(fx * 0.25, fy * 0.25);
-  c.lineTo(fx * 0.85, fy * 0.85);
+  c.lineTo(fx * 0.7, fy * 0.7);
   c.stroke();
 }
 

@@ -303,7 +303,7 @@ export function TerrainArt({
     case 'forest':
       return <g>{spots(seed, 11, r, 0.42, 0.82).map((p, i) => pine(p.x, p.y, p.s * 1.05, i))}</g>;
     case 'hills': {
-      const ps = spots(seed, 8, r, 0.48, 0.78).filter(clear(0.42));
+      const ps = spots(seed, 8, r, 0.48, 0.78).filter(clear(0.3));
       return (
         <g>
           {ps[0] && brickPallet(ps[0].x, ps[0].y, 1.15, 2)}
