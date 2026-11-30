@@ -125,6 +125,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D96 | (2026-12-01) Provable fairness (commit-reveal). The lobby always shows sha256(secret) for the next game; each client sends its own random string (any time, for the next game); at start the seed = sha256(secret + sorted player strings) and a new commitment is published; when the game is over the lobby reveals the old secret and strings. The win screen checks: the secret matches the commitment, your own string was included, and the log used that seed. The server can't choose the seed (committed before seeing players' strings) and no player can (the secret is unknown to them). SHA-256 is pure TS in protocol (browsers on http LAN addresses have no crypto.subtle), tested against node:crypto. `pnpm lan-smoke` verifies it end to end | Roadmap; owner's anti-cheat interest |
 
+| D97 | (2026-12-01) 5–6 players (RULES §1.8): a 30-tile island in rows 3-4-5-6-5-4-3 (the radius-3 hexagon minus each row's east end), standard mix scaled up by largest remainder (biomes scale the same way), 28 numbers, 11 harbours spread evenly round the coast, bank 24, deck 34. Pieces per player unchanged. No fixed layout or spiral for the large island. No extra "build between turns" phase yet: big tables just take longer; we'll add it if the owner finds 6-player games slow. Both views now keep the top band (banners, status) clear of the island, which also helps the 4-player board | Owner wishlist |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

@@ -79,3 +79,18 @@ describe('provable fairness (D96)', () => {
     room.dispose();
   });
 });
+
+describe('RULES §1.8 online tables for 5–6 players', () => {
+  it('the host can set 6 players; the game starts on the large island with a 24-card bank', () => {
+    const room = new Room(() => {});
+    join(room, 'ann');
+    expect(room.setOptions('ann', { playerCount: 6 })).toBeNull();
+    expect(room.seats).toHaveLength(6);
+    expect(new Set(room.seats.map((s) => s.color)).size).toBe(6);
+    expect(room.start('ann')).toBeNull();
+    expect(room.game!.state.board.hexes).toHaveLength(30);
+    expect(room.game!.state.bank.ore).toBe(24);
+    expect(room.setOptions('ann', { playerCount: 7 as 6 })).not.toBeNull();
+    room.dispose();
+  });
+});

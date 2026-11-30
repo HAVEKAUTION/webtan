@@ -182,7 +182,7 @@ Ordered by the report's priorities. Done items are ticked.
 **Game variants (engine work, each behind a setting, tested like the base rules):**
 - [x] Owner's house robber: whoever places the robber also collects that tile's resource on its rolls until someone moves it
 - [ ] Split tiles: one tile, three resources, by which corner you build on (2 corners each)
-- [ ] 5-6 players (bigger island)
+- [x] 5-6 players (bigger island): RULES §1.8, local and online; a "special building phase" between turns could come later if big tables feel slow
 - [ ] Expansion-style modes in our own words and art: sea exploration and ships, city improvements and knights, barbarians/traders, pirates/explorers, all mixable into a hybrid
 - [ ] Less luck, more control options (balanced dice is already planned); smarter negotiation tools
 

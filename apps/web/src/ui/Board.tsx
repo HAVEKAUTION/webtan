@@ -76,7 +76,13 @@ export function geometry(board: BoardData): Geometry {
     edge,
     port,
     waves,
-    box: { x: minX, y: minY, w: Math.max(...xs) + pad - minX, h: Math.max(...ys) + pad - minY },
+    // extra room on top: the banners and status line sit over the top of the board
+    box: {
+      x: minX,
+      y: minY - (Math.max(...ys) + pad - minY) * 0.12,
+      w: Math.max(...xs) + pad - minX,
+      h: (Math.max(...ys) + pad - minY) * 1.12,
+    },
   };
 }
 

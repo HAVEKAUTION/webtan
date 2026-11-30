@@ -45,3 +45,20 @@ test('pass-and-play covers the screen between two humans', async ({ page }) => {
   await curtain.getByRole('button').click();
   await expect(curtain).toHaveCount(0);
 });
+
+test('a 6-bot game on the large island plays to the end', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Solo/ }).click();
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByLabel(/^Players/).selectOption('6');
+  const kinds = page.locator('.seat-row select');
+  await expect(kinds).toHaveCount(6);
+  for (let i = 0; i < 6; i++) await kinds.nth(i).selectOption('bot');
+  await page.getByLabel(/Bot speed/).selectOption('30');
+  await page.getByLabel(/Seed/).fill('e2e-six-1');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByRole('heading', { name: /wins!/ })).toBeVisible({ timeout: 200_000 });
+  expect(errors).toEqual([]);
+});

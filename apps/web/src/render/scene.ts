@@ -495,7 +495,9 @@ export class BoardScene {
     this.yaw = 0;
     this.pitch = 0.62;
     const fov = (this.camera.fov * Math.PI) / 180;
-    const fitV = this.radius / Math.tan(fov / 2);
+    const h = this.container.clientHeight || 1;
+    const free = this.attract ? 1 : (h - hudTop(h)) / h;
+    const fitV = this.radius / Math.tan(fov / 2) / free;
     const fitH = this.radius / (Math.tan(fov / 2) * this.camera.aspect);
     this.dist = Math.max(fitV, fitH) * 1.02;
     this.placeCamera();
@@ -729,7 +731,10 @@ export class BoardScene {
     this.camera.aspect = w / h;
     // Main menu: draw the island right of centre, clear of the menu on wide screens.
     if (this.attract && w > 820) this.camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
-    else this.camera.clearViewOffset();
+    else if (!this.attract) {
+      // In a game the top band holds the player banners and status line: centre the island in the rest.
+      this.camera.setViewOffset(w, h, 0, -hudTop(h) / 2, w, h);
+    } else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.placeCamera();
   }
@@ -819,4 +824,9 @@ export class BoardScene {
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
+}
+
+/** Screen pixels at the top of the game screen taken by the banners and status line (kept clear of the island). */
+export function hudTop(h: number): number {
+  return Math.min(130, h * 0.17);
 }

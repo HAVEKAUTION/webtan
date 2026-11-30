@@ -10,6 +10,7 @@ import {
   createGame,
   eventFor,
   generateMap,
+  mapSizeFor,
   BOT_LEVELS,
   isBotLevel,
   isBiomeId,
@@ -58,7 +59,7 @@ export class Room {
   options: RoomOptions = { ...DEFAULT_ROOM_OPTIONS };
   seats: LobbySeat[] = [];
   /** Colour id per seat (owner: pick your own colour). Defaults to the seat number. */
-  colors: number[] = [0, 1, 2, 3];
+  colors: number[] = [0, 1, 2, 3, 4, 5];
   gameId = 0;
   game: { state: GameState; log: GameLog; events: GameEvent[] } | null = null;
   private botTimer: ReturnType<typeof setTimeout> | null = null;
@@ -240,7 +241,7 @@ export class Room {
     if (clientId !== this.hostId) return 'Only the host can change options.';
     if (this.game) return 'The game has already started.';
     const next = { ...this.options, ...o };
-    if (next.playerCount !== 3 && next.playerCount !== 4) return 'Player count must be 3 or 4.';
+    if (![3, 4, 5, 6].includes(next.playerCount)) return 'Player count must be 3 to 6.';
     if (!Number.isInteger(next.victoryPoints) || next.victoryPoints < 3 || next.victoryPoints > 20) {
       return 'Points to win must be between 3 and 20.';
     }
@@ -292,7 +293,10 @@ export class Room {
       numberPlacement:
         this.options.mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : this.options.mapKind,
     };
-    const map = generateMap(this.options.mapKind, seed, { biome: this.options.biome });
+    const map = generateMap(this.options.mapKind, seed, {
+      biome: this.options.biome,
+      size: mapSizeFor(this.options.playerCount),
+    });
     this.gameId++;
     this.awaySince.clear();
     this.game = { state: createGame(config, map, seed), log: newLog(config, map, seed), events: [] };

@@ -20,7 +20,8 @@ export const PLAYER_COLOR_NAMES = ['Red', 'Blue', 'Orange', 'White', 'Purple', '
 export const PLAYER_COLOR_COUNT = PLAYER_COLOR_NAMES.length;
 
 export interface RoomOptions {
-  playerCount: 3 | 4;
+  /** 5–6 players play on the large island (RULES §1.8). */
+  playerCount: 3 | 4 | 5 | 6;
   mapKind: MapKind;
   /** Tile mix for the island (owner request: biomes). */
   biome: BiomeId;

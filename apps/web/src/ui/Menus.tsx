@@ -6,6 +6,7 @@ import {
   BIOME_IDS,
   DEFAULT_CONFIG,
   generateMap,
+  mapSizeFor,
   type BiomeId,
   type BotLevel,
   type MapKind,
@@ -61,13 +62,13 @@ export function NewLocalGame({
   onStart: (s: LocalSession) => void;
   onBack: () => void;
 }) {
-  const [count, setCount] = useState<3 | 4>(4);
-  const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot']);
+  const [count, setCount] = useState<3 | 4 | 5 | 6>(4);
+  const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot', 'bot', 'bot']);
   const [curtain, setCurtain] = useState(curtainOn);
   // Seat 1 starts as you: your profile name and colour (the other seats take the next free colours).
   const [colors, setColors] = useState(() => {
     const mine = loadProfile().color % COLOR_NAMES.length;
-    return [mine, ...[...COLOR_NAMES.keys()].filter((c) => c !== mine)].slice(0, 4);
+    return [mine, ...[...COLOR_NAMES.keys()].filter((c) => c !== mine)].slice(0, 6);
   });
   const [names, setNames] = useState(() => [
     loadProfile().name || COLOR_NAMES[colors[0]!]!,
@@ -122,7 +123,7 @@ export function NewLocalGame({
       onStart(
         LocalSession.create(
           config,
-          generateMap(mapKind, s, { biome }),
+          generateMap(mapKind, s, { biome, size: mapSizeFor(count) }),
           s,
           seats,
           delay,
@@ -141,9 +142,11 @@ export function NewLocalGame({
       <div className="menu-card form">
         <label>
           Players{' '}
-          <select value={count} onChange={(e) => setCount(Number(e.target.value) as 3 | 4)}>
+          <select value={count} onChange={(e) => setCount(Number(e.target.value) as 3 | 4 | 5 | 6)}>
             <option value={3}>3</option>
             <option value={4}>4</option>
+            <option value={5}>5 (large island)</option>
+            <option value={6}>6 (large island)</option>
           </select>
         </label>
         {Array.from({ length: count }, (_, i) => (
@@ -352,10 +355,12 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               Players{' '}
               <select
                 value={o.playerCount}
-                onChange={(e) => session.setOptions({ playerCount: Number(e.target.value) as 3 | 4 })}
+                onChange={(e) => session.setOptions({ playerCount: Number(e.target.value) as 3 | 4 | 5 | 6 })}
               >
                 <option value={3}>3</option>
                 <option value={4}>4</option>
+                <option value={5}>5 (large island)</option>
+                <option value={6}>6 (large island)</option>
               </select>
             </label>
             <label>
