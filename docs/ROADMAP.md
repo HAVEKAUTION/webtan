@@ -167,6 +167,8 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Proper main menu (online-first like the big web clients: Play online / Create table / Join code / Play vs bots, profile name + colour, settings), local options folded into it
 - [ ] Explain mode: while on, everything clickable (tiles, ports, roads, settlements, cities, buttons) glows/pulses
 - [ ] Ships: sails that fill and flap with the wind, heel and wake, so they move like sailing boats
+- [ ] Fisherman fishes: twitching line, occasional cast, rare catch into his bucket (D75)
+- [ ] "Soul" pass after the main menu: sound + music, living island, big moments, personality (docs/NEXT_SESSION.md)
 
 ## Parked ideas (owner 2026-11-30, see docs/STRATEGY.md §6)
 - [ ] Off-turn fun: poke sheep, harbour bell, emotes thrown at banners; never slows a turn

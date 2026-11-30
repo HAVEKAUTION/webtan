@@ -622,7 +622,10 @@ export class BoardScene {
       },
       { passive: false },
     );
-    el.addEventListener('dblclick', () => this.resetView());
+    // Double-click recentres, except on the fisherman: people click him quickly on purpose (owner).
+    el.addEventListener('dblclick', (e) => {
+      if (!this.onFisher({ x: e.clientX, y: e.clientY })) this.resetView();
+    });
   }
 
   private pick(p: Pt): THREE.Object3D | null {
@@ -640,15 +643,18 @@ export class BoardScene {
   /** Clicks on the fisherman (seascape.ts); every fifth one, he says it. */
   private fisherClicks = 0;
 
-  private click(p: Pt) {
+  private onFisher(p: Pt): boolean {
     const fisher = this.sea?.fisherPick;
-    if (fisher) {
-      const ray = new THREE.Raycaster();
-      ray.setFromCamera(this.ndc(p), this.camera);
-      if (ray.intersectObject(fisher, false).length) {
-        if (++this.fisherClicks % 5 === 0) this.sea!.fisherSays('egg');
-        return;
-      }
+    if (!fisher) return false;
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(this.ndc(p), this.camera);
+    return ray.intersectObject(fisher, false).length > 0;
+  }
+
+  private click(p: Pt) {
+    if (this.onFisher(p)) {
+      if (++this.fisherClicks % 5 === 0) this.sea!.fisherSays('egg');
+      return;
     }
     const o = this.pick(p);
     if (!o) {
