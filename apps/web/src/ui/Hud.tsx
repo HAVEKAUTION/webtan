@@ -22,7 +22,7 @@ import {
   StarIcon,
 } from './icons';
 import { RichText } from './RichText';
-import { eventDeltas, sumDeltas } from './deltas';
+import { deltaBursts } from './deltas';
 import { DEV_HELP, DEV_NAME, RESOURCE_COLOR, RESOURCE_NAME, playerColor, playerInk } from './theme';
 
 export function nameFn(seats: SeatInfo[]) {
@@ -71,7 +71,7 @@ export function PlayerBanners({
   }, []);
   // Recent activity, shown under the banner of the player it is about.
   const fresh = feed.filter((f) => f.at > now - MOMENT_MS);
-  const deltas = sumDeltas(fresh.filter((f) => f.at > now - DELTA_MS).flatMap((f) => eventDeltas(f.event)));
+  const deltas = deltaBursts(fresh, now, DELTA_MS);
   const moments = new Map<number, { id: number; text: string }>();
   for (const f of fresh) {
     if (!isToastWorthy(f.event)) continue;
@@ -136,8 +136,8 @@ export function PlayerBanners({
             </div>
             <div className="banner-feed">
               {deltas.get(id) && (
-                <div className="deltas" key={`d${fresh.length}`}>
-                  {deltas.get(id)!.map((d) => (
+                <div className="deltas" key={`d${deltas.get(id)!.id}`}>
+                  {deltas.get(id)!.items.map((d) => (
                     <span key={d.key} className={`delta ${d.n > 0 ? 'plus' : 'minus'}`}>
                       {d.n > 0 ? '+' : '−'}
                       {Math.abs(d.n)}

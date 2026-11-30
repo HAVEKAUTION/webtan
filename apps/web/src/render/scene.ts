@@ -637,7 +637,19 @@ export class BoardScene {
     this.renderer.domElement.style.cursor = this.pick(p) ? 'pointer' : 'grab';
   }
 
+  /** Clicks on the fisherman (seascape.ts); every fifth one, he says it. */
+  private fisherClicks = 0;
+
   private click(p: Pt) {
+    const fisher = this.sea?.fisherPick;
+    if (fisher) {
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(this.ndc(p), this.camera);
+      if (ray.intersectObject(fisher, false).length) {
+        if (++this.fisherClicks % 5 === 0) this.sea!.fisherSays('egg');
+        return;
+      }
+    }
     const o = this.pick(p);
     if (!o) {
       if (this.handlers.onTile) {

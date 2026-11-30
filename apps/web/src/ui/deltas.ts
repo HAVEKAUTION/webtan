@@ -79,3 +79,36 @@ export function sumDeltas(ds: Delta[]): Map<number, { key: DeltaKey; n: number }
   }
   return out;
 }
+
+/**
+ * The chips to show under each banner right now. Each player's changes are grouped into one burst (events within
+ * `burstMs` of their newest one) that stays fixed until it expires, so the numbers never shift while on screen
+ * and the pop-in plays once per burst (bug: chips re-animated every tick and totals drifted). `id` is the newest
+ * event's id, used as the React key.
+ */
+export function deltaBursts(
+  feed: { id: number; at: number; event: GameEvent }[],
+  now: number,
+  showMs: number,
+  burstMs = 1500,
+): Map<number, { id: number; items: { key: DeltaKey; n: number }[] }> {
+  const newest = new Map<number, { id: number; at: number }>();
+  for (const f of feed) {
+    if (f.at <= now - showMs) continue;
+    for (const d of eventDeltas(f.event)) {
+      const cur = newest.get(d.player);
+      if (!cur || f.at > cur.at || (f.at === cur.at && f.id > cur.id))
+        newest.set(d.player, { id: f.id, at: f.at });
+    }
+  }
+  const out = new Map<number, { id: number; items: { key: DeltaKey; n: number }[] }>();
+  for (const [p, n] of newest) {
+    const ds = feed
+      .filter((f) => f.at >= n.at - burstMs && f.at <= n.at)
+      .flatMap((f) => eventDeltas(f.event))
+      .filter((d) => d.player === p);
+    const items = sumDeltas(ds).get(p);
+    if (items?.length) out.set(p, { id: n.id, items });
+  }
+  return out;
+}

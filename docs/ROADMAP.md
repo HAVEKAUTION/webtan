@@ -109,6 +109,8 @@ Recommended order:
 - [x] Rob a player from a window with public stats, or leave it to chance (D67)
 - [x] Hand cards spotlight on hover (D69)
 - [x] Counter-offers in player trades (D72)
+- [x] Fix: banner +/- chips flashing (D74)
+- [x] Memorial fisherman on the fishing-paradise islet, every game (D75)
 - [x] Turn timer with ring, safe timeout step, host setting (D73)
 - [x] Action area and hand redesign: round tokens, Trade menu, free-floating fanned cards (D62)
 - [ ] Colour-blind palette, keyboard shortcuts, settings persistence
@@ -160,6 +162,11 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Owner: create the Discord application (team), URL mappings, client secret in the server environment
 
 **Owner test:** launch Webtan from a voice channel with a friend on the team and play.
+
+## Next up (owner 2026-11-30, not started)
+- [ ] Proper main menu (online-first like the big web clients: Play online / Create table / Join code / Play vs bots, profile name + colour, settings), local options folded into it
+- [ ] Explain mode: while on, everything clickable (tiles, ports, roads, settlements, cities, buttons) glows/pulses
+- [ ] Ships: sails that fill and flap with the wind, heel and wake, so they move like sailing boats
 
 ## Parked ideas (owner 2026-11-30, see docs/STRATEGY.md §6)
 - [ ] Off-turn fun: poke sheep, harbour bell, emotes thrown at banners; never slows a turn

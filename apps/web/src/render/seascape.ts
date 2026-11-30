@@ -10,6 +10,7 @@ const CYL = new THREE.CylinderGeometry(1, 1, 1, 7);
 const CONE = new THREE.ConeGeometry(1, 1, 7);
 const HEMI = new THREE.SphereGeometry(1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2);
 const DODECA = new THREE.DodecahedronGeometry(1, 0);
+const SPHERE = new THREE.SphereGeometry(1, 8, 6);
 
 function hullGeom(): THREE.BufferGeometry {
   // A boat outline seen from above, extruded downwards: pointed bow (+x), square stern.
@@ -43,7 +44,82 @@ function ship(color: string, seed: number, material: THREE.Material): THREE.Grou
   return g;
 }
 
-type Variant = 'palms' | 'lighthouse' | 'fishers' | 'wreck';
+type Variant = 'palms' | 'lighthouse' | 'fishers' | 'wreck' | 'paradise';
+
+/**
+ * In memory of a good friend of the owner who loved fishing: in every game he sits at the end of the jetty on
+ * the fishing-paradise islet, rod out, always with the boys. Click him five times. (Owner request, 2026-11-30.)
+ */
+function fisherman(material: THREE.Material): THREE.Group {
+  const k = new Kit();
+  const skin = '#e0b08a';
+  // sitting on the jetty edge, legs over the water, facing +x
+  k.add(BOX, '#3b5a7a', mat(0, 0.035, 0, 0, 0, 0, 0.05, 0.03, 0.06)); // shorts
+  for (const z of [-0.016, 0.016]) {
+    k.add(BOX, '#3b5a7a', mat(0.035, 0.03, z, 0, 0, 0, 0.04, 0.022, 0.022));
+    k.add(BOX, skin, mat(0.058, -0.005, z, 0, 0, 0, 0.018, 0.06, 0.018));
+  }
+  k.add(BOX, '#c8553d', mat(-0.004, 0.085, 0, 0, 0, -0.12, 0.04, 0.07, 0.065)); // shirt
+  k.add(SPHERE, skin, mat(0.002, 0.14, 0, 0, 0, 0, 0.024));
+  k.add(CYL, '#d9c58a', mat(0.002, 0.162, 0, 0, 0, 0, 0.04, 0.008, 0.04)); // hat brim
+  k.add(CYL, '#d9c58a', mat(0.002, 0.172, 0, 0, 0, 0, 0.022, 0.02, 0.022));
+  k.add(BOX, skin, mat(0.03, 0.09, 0.025, 0, 0, -0.9, 0.05, 0.014, 0.014)); // arm to the rod
+  // rod and line
+  k.add(CYL, '#5a3a22', mat(0.13, 0.15, 0.03, 0, 0, -0.95, 0.004, 0.26, 0.004));
+  k.add(CYL, '#e8e8e8', mat(0.23, 0.11, 0.03, 0, 0, 0, 0.0012, 0.16, 0.0012));
+  // tackle box and a bucket with the catch
+  k.add(BOX, '#2f6b3a', mat(-0.06, 0.02, 0.06, 0, 0.3, 0, 0.05, 0.03, 0.035));
+  k.add(CYL, '#8a8f96', mat(-0.05, 0.025, -0.06, 0, 0, 0, 0.022, 0.045, 0.022));
+  k.add(BOX, '#9fb8c8', mat(-0.05, 0.052, -0.06, 0.4, 0, 0.3, 0.03, 0.008, 0.01));
+  const g = new THREE.Group();
+  const m = k.build(material);
+  if (m) g.add(m);
+  const bobber = new THREE.Mesh(
+    new THREE.SphereGeometry(0.012, 8, 6),
+    new THREE.MeshStandardMaterial({ color: '#e0452f' }),
+  );
+  bobber.position.set(0.23, 0.03, 0.03);
+  g.add(bobber);
+  g.userData.bobber = bobber;
+  // an invisible, generous click target (he is small)
+  const pick = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 8, 6),
+    new THREE.MeshBasicMaterial({ visible: false }),
+  );
+  pick.position.set(0.03, 0.09, 0);
+  g.add(pick);
+  g.userData.pick = pick;
+  return g;
+}
+
+/** A little speech bubble sprite. */
+function bubble(text: string): THREE.Sprite {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const x = c.getContext('2d')!;
+  x.fillStyle = '#fffaf0';
+  x.strokeStyle = '#3a2a1c';
+  x.lineWidth = 6;
+  x.beginPath();
+  x.roundRect(8, 8, 240, 84, 30);
+  x.moveTo(110, 92);
+  x.lineTo(128, 122);
+  x.lineTo(146, 92);
+  x.fill();
+  x.stroke();
+  x.fillStyle = '#3a2a1c';
+  x.font = 'bold 56px Georgia, serif';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText(text, 128, 52);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false }));
+  sp.scale.set(0.5, 0.25, 1);
+  sp.renderOrder = 10;
+  return sp;
+}
 
 function palm(k: Kit, r: () => number, x: number, z: number, y = 0) {
   const lean = 0.25 + r() * 0.2;
@@ -101,6 +177,30 @@ function islet(seed: number, variant: Variant, material: THREE.Material, glow: T
   } else {
     k.add(HEMI, '#e2cf98', mat(0, -0.06, 0, 0, 0, 0, w, 0.16, w * 0.8), 0.05, r);
     k.add(HEMI, '#7fae4a', mat(0.04, 0.02, 0, 0, 0, 0, w * 0.55, 0.08, w * 0.45), 0.08, r);
+  }
+  if (variant === 'paradise') {
+    // a sandy cove, a long jetty out over the water, palms, and fish jumping in the bay
+    palm(k, r, -w * 0.3, -w * 0.15);
+    palm(k, r, -w * 0.05, w * 0.3);
+    const jx = w * 0.55;
+    for (let i = 0; i < 6; i++)
+      k.add(BOX, i % 2 ? '#8a6a44' : '#9a7650', mat(jx + i * 0.06, 0.06, 0, 0, 0, 0, 0.058, 0.012, 0.11));
+    for (let i = 0; i < 4; i++)
+      for (const z of [-0.05, 0.05])
+        k.add(CYL, '#5a3a22', mat(jx + i * 0.11, 0.02, z, 0, 0, 0, 0.01, 0.12, 0.01));
+    const f = fisherman(material);
+    f.position.set(jx + 0.3, 0.066, 0);
+    g.add(f);
+    g.userData.fisher = f;
+    // a fish that jumps in the bay now and then
+    const fish = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 7, 5),
+      new THREE.MeshStandardMaterial({ color: '#9fb8c8', metalness: 0.4, roughness: 0.4 }),
+    );
+    fish.scale.set(0.03, 0.012, 0.012);
+    fish.position.set(jx + 0.45, -0.05, 0.18);
+    g.add(fish);
+    g.userData.fish = fish;
   }
   if (variant === 'fishers') {
     // a hut on stilts over the water, a jetty, a rowing boat and drying nets
@@ -165,6 +265,10 @@ function islet(seed: number, variant: Variant, material: THREE.Material, glow: T
 export interface Seascape {
   group: THREE.Group;
   tick(t: number): void;
+  /** The fisherman's click target (see fisherman()). */
+  fisherPick: THREE.Object3D | null;
+  /** Show a speech bubble over the fisherman for a moment. */
+  fisherSays(text: string): void;
 }
 
 /** Ships circle at radius between `inner` and `outer` around `centre`; islets sit further out. */
@@ -192,16 +296,44 @@ export function createSeascape(centre: THREE.Vector3, inner: number, seed: numbe
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * 6.28 + r() * 0.9;
     const d = inner + 5.2 + r() * 2.2;
-    const g = islet(seed + 100 + i, variants[(i + seed) % 4]!, material, glow);
+    const g = islet(seed + 100 + i, i === 0 ? 'paradise' : variants[(i + seed) % 4]!, material, glow);
     g.scale.setScalar(1.8);
     g.position.set(centre.x + Math.cos(a) * d, 0, centre.z + Math.sin(a) * d);
     g.rotation.y = r() * 6.28;
     group.add(g);
     islets.push(g);
   }
+  const fisher = islets.map((g) => g.userData.fisher as THREE.Group | undefined).find(Boolean) ?? null;
+  let speech: { sprite: THREE.Sprite; until: number } | null = null;
+  let clock = 0;
   return {
     group,
+    fisherPick: (fisher?.userData.pick as THREE.Object3D | undefined) ?? null,
+    fisherSays(text: string) {
+      if (!fisher) return;
+      if (speech) fisher.remove(speech.sprite);
+      const sprite = bubble(text);
+      sprite.position.set(0.02, 0.36, 0);
+      fisher.add(sprite);
+      speech = { sprite, until: clock + 2.5 };
+    },
     tick(t: number) {
+      clock = t;
+      if (fisher) {
+        const b = fisher.userData.bobber as THREE.Mesh;
+        b.position.y = 0.03 + Math.sin(t * 2.2) * 0.008 - (Math.sin(t * 0.37) > 0.97 ? 0.02 : 0);
+      }
+      const fish = islets[0]?.userData.fish as THREE.Mesh | undefined;
+      if (fish) {
+        const k = (t % 7) / 0.9; // a short arc every 7 seconds
+        fish.visible = k < 1;
+        fish.position.y = -0.02 + Math.sin(Math.min(1, k) * Math.PI) * 0.12;
+        fish.rotation.z = (0.5 - Math.min(1, k)) * 2;
+      }
+      if (speech && t > speech.until) {
+        fisher?.remove(speech.sprite);
+        speech = null;
+      }
       for (const { s, orbit, speed, phase } of ships) {
         const a = phase + t * speed;
         s.position.set(
