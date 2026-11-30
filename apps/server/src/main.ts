@@ -1,5 +1,6 @@
 /**
- * Webtan local-network server. Serves the built web client and hosts one game room over WebSockets.
+ * Webtan server. Serves the built web client and hosts game tables over WebSockets: the local-network table
+ * (code "LAN") and any number of tables with join codes (rooms.ts).
  *
  *   pnpm host            (builds the web app, then starts this on port 8787)
  *   PORT=9000 pnpm host  (another port)
@@ -13,8 +14,11 @@ import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { GameLog } from '@webtan/engine';
-import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@webtan/protocol';
-import { Room } from './room';
+import { PROTOCOL_VERSION, type ServerMessage } from '@webtan/protocol';
+import type { Room } from './room';
+import { LAN_CODE, Rooms, normaliseCode, publicId } from './rooms';
+import { RateLimit } from './rateLimit';
+import { parseClientMessage } from './validate';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..', '..');
@@ -56,8 +60,8 @@ mkdirSync(logDir, { recursive: true });
 const runStamp = new Date().toISOString().replace(/[:.]/g, '-');
 let pending: { log: GameLog; file: string } | null = null;
 let writing = false;
-function saveLog(log: GameLog, gameId: number) {
-  pending = { log, file: join(logDir, `lan-${runStamp}-game${gameId}.json`) };
+function saveLog(code: string, log: GameLog, gameId: number) {
+  pending = { log, file: join(logDir, `${code.toLowerCase()}-${runStamp}-game${gameId}.json`) };
   flush();
 }
 function flush() {
@@ -71,11 +75,15 @@ function flush() {
   });
 }
 
-const room = new Room(saveLog);
-const wss = new WebSocketServer({ server, path: '/ws' });
+const rooms = new Rooms(saveLog);
+// 64 KB is far more than any real message; anything bigger is junk or an attack.
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
 
 wss.on('connection', (ws: WebSocket) => {
   let clientId: string | null = null;
+  let room: Room | null = null;
+  // Flood guard: a person clicks a few times a second; a script sending hundreds gets dropped, then cut off.
+  const limit = new RateLimit(20, 40);
   const send = (m: ServerMessage) => {
     if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(m));
   };
@@ -84,6 +92,13 @@ wss.on('connection', (ws: WebSocket) => {
   };
 
   ws.on('message', (data) => {
+    const verdict = limit.take();
+    if (verdict === 'drop') return;
+    if (verdict === 'kick') {
+      fail('Too many messages: disconnected.');
+      ws.close(1008, 'flood');
+      return;
+    }
     try {
       handle(data);
     } catch (e) {
@@ -94,21 +109,41 @@ wss.on('connection', (ws: WebSocket) => {
   });
 
   const handle = (data: unknown) => {
-    let m: ClientMessage;
-    try {
-      m = JSON.parse(String(data)) as ClientMessage;
-    } catch {
-      return fail('Bad message.');
-    }
+    const m = parseClientMessage(String(data));
+    if (!m) return fail('Bad message.');
     if (m.t === 'hello') {
       if (m.protocol !== PROTOCOL_VERSION) return fail('Version mismatch: refresh the page.');
-      clientId = String(m.clientId).slice(0, 64);
+      if (room) return fail('Already at a table.');
+      let target: Room | null;
+      if (m.room === undefined || m.room === null) target = rooms.lan();
+      else if (m.room === 'new') {
+        const made = rooms.create();
+        if (!made) {
+          send({ t: 'noRoom', message: 'The server is full right now. Try again in a little while.' });
+          return ws.close();
+        }
+        target = made.room;
+      } else {
+        const code = normaliseCode(m.room);
+        target = code === null ? null : code === LAN_CODE ? rooms.lan() : rooms.get(code);
+        if (!target) {
+          send({ t: 'noRoom', message: 'No table with that code. Check the code, or create a new table.' });
+          return ws.close();
+        }
+      }
+      room = target;
+      // The client's id is a secret reconnect token. Everyone else only ever sees a one-way fingerprint of it, so
+      // nobody can copy another player's id from the lobby and reconnect as them (security pass 2026-12-01).
+      const token = String(m.clientId ?? '');
+      if (token.length < 8) return fail('Bad hello.');
+      clientId = publicId(token);
       const name = String(m.name || 'Player').slice(0, 20);
       room.join({ id: clientId, name, connected: true, send, eventCursor: 0 });
-      console.log(`${name} joined`);
+      rooms.touch(room.code);
+      console.log(`${name} joined table ${room.code}`);
       return;
     }
-    if (!clientId) return fail('Say hello first.');
+    if (!clientId || !room) return fail('Say hello first.');
     switch (m.t) {
       case 'sit':
         return fail(room.sit(clientId, m.seat));
@@ -133,7 +168,10 @@ wss.on('connection', (ws: WebSocket) => {
   };
 
   ws.on('close', () => {
-    if (clientId) room.leave(clientId);
+    if (clientId && room) {
+      room.leave(clientId);
+      rooms.touch(room.code);
+    }
   });
 });
 

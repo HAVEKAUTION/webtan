@@ -1,0 +1,49 @@
+/**
+ * Shape checks for messages from clients (security pass 2026-12-01). The room and the engine check the rules;
+ * this only makes sure every field has the type it claims, so "0", 1.5 or null never reach them.
+ */
+import type { ClientMessage } from '@webtan/protocol';
+
+const isInt = (x: unknown, lo: number, hi: number): x is number =>
+  typeof x === 'number' && Number.isInteger(x) && x >= lo && x <= hi;
+const isPlainObject = (x: unknown): x is Record<string, unknown> =>
+  typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** Returns the message if it is well formed, otherwise null. */
+export function parseClientMessage(raw: string): ClientMessage | null {
+  let m: unknown;
+  try {
+    m = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!isPlainObject(m) || typeof m.t !== 'string') return null;
+  switch (m.t) {
+    case 'hello':
+      return typeof m.clientId === 'string' &&
+        typeof m.name === 'string' &&
+        typeof m.protocol === 'number' &&
+        (m.room === undefined || typeof m.room === 'string')
+        ? (m as ClientMessage)
+        : null;
+    case 'sit':
+      return isInt(m.seat, 0, 5) ? (m as ClientMessage) : null;
+    case 'color':
+      return isInt(m.color, 0, 31) ? (m as ClientMessage) : null;
+    case 'setSeat':
+      return isInt(m.seat, 0, 5) && (m.kind === 'human' || m.kind === 'bot') ? (m as ClientMessage) : null;
+    case 'options':
+      return isPlainObject(m.options) ? (m as ClientMessage) : null;
+    case 'action':
+      return isPlainObject(m.action) && typeof m.action.type === 'string' && isInt(m.action.player, 0, 5)
+        ? (m as ClientMessage)
+        : null;
+    case 'stand':
+    case 'start':
+    case 'backToLobby':
+    case 'getLog':
+      return m as ClientMessage;
+    default:
+      return null;
+  }
+}

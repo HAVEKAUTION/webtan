@@ -25,7 +25,8 @@ export function MainMenu({
   onTheatre,
 }: {
   onLocal: () => void;
-  onNet: (name: string) => void;
+  /** room: 'new' (create a table), a join code, or 'LAN' (the local-network table) */
+  onNet: (name: string, room: string) => void;
   onContinue: () => void;
   onTheatre: (s: ReplaySession) => void;
 }) {
@@ -147,9 +148,14 @@ function OnlinePanel({
   onProfile,
 }: {
   profile: Profile;
-  onNet: (name: string) => void;
+  onNet: (name: string, room: string) => void;
   onProfile: () => void;
 }) {
+  const [code, setCode] = useState('');
+  const clean = code
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 5);
   const served = location.port !== '5173'; // the Vite dev server has no game server behind it
   const name = profile.name.trim();
   return (
@@ -158,14 +164,34 @@ function OnlinePanel({
       {!served ? (
         <p className="hint">
           Online play needs the game server. Start it with <code>pnpm host</code> and open the address it
-          prints. Public tables with a join code are coming.
+          prints; there you can create a table and share its code.
         </p>
       ) : name ? (
         <>
-          <p className="hint">Joining as {name}.</p>
-          <button className="primary" onClick={() => onNet(name)}>
-            Join the table
+          <p className="hint">Playing as {name}.</p>
+          <button className="primary" onClick={() => onNet(name, 'new')}>
+            Create a table
           </button>
+          <form
+            className="join-code"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (clean.length === 5) onNet(name, clean);
+            }}
+          >
+            <input
+              value={clean}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="Table code"
+              aria-label="Table code"
+              autoCapitalize="characters"
+              spellCheck={false}
+            />
+            <button type="submit" disabled={clean.length !== 5}>
+              Join with code
+            </button>
+          </form>
+          <button onClick={() => onNet(name, 'LAN')}>Join the local network table</button>
         </>
       ) : (
         <>

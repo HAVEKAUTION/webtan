@@ -19,7 +19,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "host": "pnpm --filter @webtan/web build && pnpm --filter @webtan/server start",
     "lan-smoke": "pnpm --filter @webtan/server smoke",
-    "dice-check": "tsx tools/dice-check.ts"
+    "dice-check": "tsx tools/dice-check.ts",
+    "cheat-smoke": "pnpm --filter @webtan/server cheat-smoke"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -145,8 +145,8 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] 1v1 preset (15 VP, 9-card discard limit, friendly robber) as a starting point for Duo Mode tuning
 
 ## O1 — Online rooms + hosting (next after M4)
-- [ ] Server hosts many rooms keyed by id (invite code now, Discord instance id later); empty rooms expire
-- [ ] Invite link/code flow in the menu ("Create table" / "Join with code"); host settings as in the LAN lobby
+- [x] Server hosts many rooms keyed by id (invite code now, Discord instance id later); empty rooms expire
+- [x] Invite link/code flow in the menu ("Create table" / "Join with code"); host settings as in the LAN lobby
 - [ ] Deploy: one HTTPS host serving client + WebSocket; health check; logs per room
 - [ ] Reconnect by player identity (not just browser id); stand-in bot already covers drops (D57)
 - [ ] Guard every localStorage use (iframes may block it)
@@ -212,7 +212,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] `apps/server`: multiple rooms, invite codes, internet hosting (the LAN single-room server exists since M3, D39)
 - [ ] Optimistic UI for deterministic actions
 - [ ] Hosting + static client (itch.io or similar for the client)
-- [ ] **Private rooms with friends** (top online priority for the owner): invite link/code, mix of humans and bots
+- [x] **Private rooms with friends** (top online priority for the owner): invite link/code, mix of humans and bots
 - [ ] Accounts (simple: name + login link) and a **friends list**: add by code, see who is online, invite to a room (owner 2026-11-30, D49)
 - [ ] Larger 5–6 player island so three Duo teams can play
 - [ ] Chat + quick emotes in online games

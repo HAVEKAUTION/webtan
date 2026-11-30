@@ -13,31 +13,48 @@ const ID_KEY = 'webtan.clientId';
 const NAME_KEY = 'webtan.name';
 const AT_TABLE_KEY = 'webtan.atTable';
 
-/** True if this tab was at the network table before a reload: rejoin automatically. */
-export function wasAtTable(): boolean {
-  return sessionStorage.getItem(AT_TABLE_KEY) === '1' && !!savedName();
+/** If this tab was at a table before a reload, its code ("LAN" or a join code): rejoin automatically. */
+export function wasAtTable(): string | null {
+  try {
+    const at = sessionStorage.getItem(AT_TABLE_KEY);
+    if (!at || !savedName()) return null;
+    return at === '1' ? 'LAN' : at;
+  } catch {
+    return null;
+  }
 }
 
 /** Per-tab id (sessionStorage): reloads keep your seat; a second tab is a second player. */
 function clientId(): string {
-  let id = sessionStorage.getItem(ID_KEY);
-  if (!id) {
-    // Not crypto.randomUUID: it only exists on https/localhost, and LAN players use http://192.168.x.x
-    id = secureSeed();
-    sessionStorage.setItem(ID_KEY, id);
+  try {
+    let id = sessionStorage.getItem(ID_KEY);
+    if (!id) {
+      // Not crypto.randomUUID: it only exists on https/localhost, and LAN players use http://192.168.x.x
+      id = secureSeed();
+      sessionStorage.setItem(ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return secureSeed(); // storage blocked: a new id per page load (a reload rejoins as a new player)
   }
-  return id;
 }
 
 export function savedName(): string {
-  return localStorage.getItem(NAME_KEY) ?? '';
+  try {
+    return localStorage.getItem(NAME_KEY) ?? '';
+  } catch {
+    return '';
+  }
 }
 
 export type ConnStatus = 'connecting' | 'open' | 'closed';
 
 export class NetSession extends Emitter implements Session {
   readonly mode = 'net' as const;
+  /** Secret reconnect token: never shown to anyone (the server shows others a fingerprint). */
   readonly clientId = clientId();
+  /** Our public id at the table, as the server tells us (compare seats with this, not with clientId). */
+  me: string | null = null;
   status: ConnStatus = 'connecting';
   lobby: LobbyState | null = null;
   private snapshot: Snapshot | null = null;
@@ -50,10 +67,24 @@ export class NetSession extends Emitter implements Session {
   private logWaiters: ((l: GameLog) => void)[] = [];
   lastError: { id: number; message: string } | null = null;
 
-  constructor(private name: string) {
+  /** Set when the server says the table doesn't exist (or is full); the session stops reconnecting. */
+  noRoom: string | null = null;
+
+  /**
+   * `room`: 'LAN' for the local-network table, a join code, or 'new' to open a new table. Once joined, the real
+   * code is remembered so reconnects (and reloads) come back to the same table.
+   */
+  constructor(
+    private name: string,
+    private room: string = 'LAN',
+  ) {
     super();
-    localStorage.setItem(NAME_KEY, name);
-    sessionStorage.setItem(AT_TABLE_KEY, '1');
+    try {
+      localStorage.setItem(NAME_KEY, name);
+      if (room !== 'new') sessionStorage.setItem(AT_TABLE_KEY, room);
+    } catch {
+      // storage blocked (e.g. some iframes): no auto-rejoin after a reload
+    }
     this.connect();
   }
 
@@ -65,14 +96,20 @@ export class NetSession extends Emitter implements Session {
     this.emit();
     ws.onopen = () => {
       this.status = 'open';
-      this.send({ t: 'hello', clientId: this.clientId, name: this.name, protocol: PROTOCOL_VERSION });
+      this.send({
+        t: 'hello',
+        clientId: this.clientId,
+        name: this.name,
+        protocol: PROTOCOL_VERSION,
+        ...(this.room === 'LAN' ? {} : { room: this.room }),
+      });
       this.emit();
     };
     ws.onmessage = (ev) => this.onMessage(JSON.parse(String(ev.data)) as ServerMessage);
     ws.onclose = () => {
       this.status = 'closed';
       this.emit();
-      if (!this.closed) setTimeout(() => this.connect(), 1500); // keep trying: reconnect keeps your seat
+      if (!this.closed && !this.noRoom) setTimeout(() => this.connect(), 1500); // keep trying: reconnect keeps your seat
     };
   }
 
@@ -80,6 +117,15 @@ export class NetSession extends Emitter implements Session {
     switch (m.t) {
       case 'lobby':
         this.lobby = m.lobby;
+        this.me = m.you;
+        if (this.room !== m.lobby.code) {
+          this.room = m.lobby.code;
+          try {
+            sessionStorage.setItem(AT_TABLE_KEY, m.lobby.code);
+          } catch {
+            // no auto-rejoin
+          }
+        }
         if (!m.lobby.started) this.snapshot = null;
         break;
       case 'game': {
@@ -106,6 +152,14 @@ export class NetSession extends Emitter implements Session {
         this.error = { id: this.nextId++, message: m.message };
         this.lastError = this.error;
         if (this.snapshot) this.snapshot = { ...this.snapshot, error: this.error, version: ++this.version };
+        break;
+      case 'noRoom':
+        this.noRoom = m.message;
+        try {
+          sessionStorage.removeItem(AT_TABLE_KEY);
+        } catch {
+          // nothing stored
+        }
         break;
       case 'log':
         for (const w of this.logWaiters.splice(0)) w(m.log);
@@ -160,7 +214,11 @@ export class NetSession extends Emitter implements Session {
   }
 
   close() {
-    sessionStorage.removeItem(AT_TABLE_KEY);
+    try {
+      sessionStorage.removeItem(AT_TABLE_KEY);
+    } catch {
+      // nothing stored
+    }
     this.closed = true;
     this.ws?.close();
   }

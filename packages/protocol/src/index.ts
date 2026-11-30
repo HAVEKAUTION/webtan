@@ -13,7 +13,7 @@ import type {
   PlayerView,
 } from '@webtan/engine';
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 /** Player colours a seat can pick (index = colour id). The web theme holds the matching paint, in this order. */
 export const PLAYER_COLOR_NAMES = ['Red', 'Blue', 'Orange', 'White', 'Purple', 'Pink', 'Black'] as const;
@@ -68,6 +68,8 @@ export interface LobbyClient {
 }
 
 export interface LobbyState {
+  /** The table's join code ("LAN" for the local-network table). */
+  code: string;
   started: boolean;
   /** Increments with every new game, so clients can tell games apart. */
   gameId: number;
@@ -78,7 +80,8 @@ export interface LobbyState {
 }
 
 export type ClientMessage =
-  | { t: 'hello'; clientId: string; name: string; protocol: number }
+  /** `room`: a join code, 'new' to open a new table, or absent for the LAN table. */
+  | { t: 'hello'; clientId: string; name: string; protocol: number; room?: string }
   | { t: 'sit'; seat: number }
   | { t: 'stand' }
   /** Pick your seat's colour; if another seat has it, the two swap. */
@@ -114,6 +117,8 @@ export type ServerMessage =
       turnSeconds: number;
     }
   | { t: 'error'; message: string }
+  /** The table could not be joined (unknown code, server full): the client should stop reconnecting. */
+  | { t: 'noRoom'; message: string }
   | { t: 'log'; log: GameLog };
 
 export * from './clock';

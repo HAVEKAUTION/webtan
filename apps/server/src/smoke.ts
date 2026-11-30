@@ -7,6 +7,8 @@
  *
  * SMOKE_DROP=1 makes Bob drop out mid-game; start the server with STAND_IN_MS=1000 so a stand-in bot takes
  * his seat quickly. The game must still finish.
+ *
+ * SMOKE_ROOM=new: Alice creates a new table and Bob joins it with the code Alice sees (O1 tables).
  */
 import { WebSocket } from 'ws';
 import { Rng, heuristicBot, seedRng, type PlayerView } from '@webtan/engine';
@@ -15,7 +17,16 @@ import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@webta
 const url = process.env.SMOKE_URL ?? `ws://localhost:${process.env.PORT ?? 8787}/ws`;
 const deadline = Date.now() + Number(process.env.SMOKE_TIMEOUT_MS ?? 240_000);
 
-function client(name: string, seat: number, host: boolean, dropAfter = Infinity): Promise<PlayerView | null> {
+let gotCode: (c: string) => void = () => {};
+const tableCode = new Promise<string>((r) => (gotCode = r));
+
+function client(
+  name: string,
+  seat: number,
+  host: boolean,
+  dropAfter = Infinity,
+  room?: string,
+): Promise<PlayerView | null> {
   let seen = 0;
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url);
@@ -26,7 +37,13 @@ function client(name: string, seat: number, host: boolean, dropAfter = Infinity)
     let lastActed = -1;
     let errors = 0;
     ws.on('open', () =>
-      send({ t: 'hello', clientId: `smoke-${name}-${Date.now()}`, name, protocol: PROTOCOL_VERSION }),
+      send({
+        t: 'hello',
+        clientId: `smoke-${name}-${Date.now()}`,
+        name,
+        protocol: PROTOCOL_VERSION,
+        ...(room ? { room } : {}),
+      }),
     );
     ws.on('message', (data) => {
       if (Date.now() > deadline) reject(new Error(`${name}: timed out`));
@@ -36,7 +53,9 @@ function client(name: string, seat: number, host: boolean, dropAfter = Infinity)
         if (errors > 20) reject(new Error(`${name}: too many errors, last: ${m.message}`));
         return;
       }
+      if (m.t === 'noRoom') return reject(new Error(`${name}: ${m.message}`));
       if (m.t === 'lobby') {
+        if (host) gotCode(m.lobby.code);
         if (!sat && !m.lobby.started) {
           sat = true;
           if (host) {
@@ -79,10 +98,12 @@ function client(name: string, seat: number, host: boolean, dropAfter = Infinity)
 }
 
 // The first to join is the host, so Bob connects a moment after Alice.
-const alice = client('Alice', 0, true);
-await new Promise((r) => setTimeout(r, 500));
+const newTable = process.env.SMOKE_ROOM === 'new';
+const alice = client('Alice', 0, true, Infinity, newTable ? 'new' : undefined);
+const code = await tableCode;
+if (newTable) console.log(`Alice opened table ${code}; Bob joins with it.`);
 const drop = process.env.SMOKE_DROP ? 40 : Infinity;
-const [a] = await Promise.all([alice, client('Bob', 1, false, drop)]);
+const [a] = await Promise.all([alice, client('Bob', 1, false, drop, newTable ? code : undefined)]);
 if (!a) throw new Error('Alice never saw the end of the game');
 console.log(`Game over after ${a.actionCount} actions, turn ${a.turn.number}. Winner: seat ${a.winner}.`);
 process.exit(0);

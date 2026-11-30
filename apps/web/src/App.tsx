@@ -15,9 +15,10 @@ type Screen =
   | { kind: 'theatre'; session: ReplaySession };
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>(() =>
-    wasAtTable() ? { kind: 'net', session: new NetSession(savedName()) } : { kind: 'menu' },
-  );
+  const [screen, setScreen] = useState<Screen>(() => {
+    const table = wasAtTable();
+    return table ? { kind: 'net', session: new NetSession(savedName(), table) } : { kind: 'menu' };
+  });
   const toMenu = () => {
     if (screen.kind === 'local' || screen.kind === 'net' || screen.kind === 'theatre') screen.session.close();
     setScreen({ kind: 'menu' });
@@ -32,7 +33,7 @@ export default function App() {
       {screen.kind === 'menu' && (
         <MainMenu
           onLocal={() => setScreen({ kind: 'newLocal' })}
-          onNet={(name) => setScreen({ kind: 'net', session: new NetSession(name) })}
+          onNet={(name, room) => setScreen({ kind: 'net', session: new NetSession(name, room) })}
           onTheatre={(session) => setScreen({ kind: 'theatre', session })}
           onContinue={() => {
             const s = LocalSession.load();

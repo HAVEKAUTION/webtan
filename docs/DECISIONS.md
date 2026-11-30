@@ -104,6 +104,9 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D85 | (2026-12-01) Balanced dice (RULES §4.3) as a host setting: a hidden deck of the 36 dice pairs, drawn without replacement and refilled at 12 left (so the final rolls of a cycle can't be counted). Kept hidden from views like the dev deck; fuzzed. Answers the owner's "less luck, more control" note | Owner research |
 
+| D86 | (2026-12-01) Online tables (O1): the server holds many rooms keyed by a 5-character code (no look-alike characters); "LAN" stays the fixed local table. Online menu: Create a table / Join with code / local table; the lobby shows the code with a copy button. Empty tables expire after 15 minutes; MAX_ROOMS caps memory. The client remembers the real code so reconnects and reloads return to the same table | Owner's top online priority |
+| D87 | (2026-12-01) Security pass: (1) the client id is a secret reconnect token; everyone else sees only a SHA-256 fingerprint, so copying an id from the lobby can no longer hijack a seat (this was a real hole); (2) every client message is shape-checked (validate.ts) before the room sees it; (3) per-connection flood guard (20/s, burst 40; cut off after 100 drops in 10 s) and a 64 KB message cap. `pnpm cheat-smoke` runs 18 attack checks against a live server: all pass | Owner: smoke test cheating |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

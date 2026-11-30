@@ -1,0 +1,98 @@
+/**
+ * Many tables on one server (O1): each Room has a short join code. The LAN table keeps the fixed code "LAN" so
+ * the old "join the table" flow still works. Rooms with nobody connected expire after a while.
+ */
+import { createHash, randomInt } from 'node:crypto';
+import type { GameLog } from '@webtan/engine';
+import { Room } from './room';
+
+/** No 0/O, 1/I/L: codes are read out loud and typed on phones. */
+export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const CODE_LENGTH = 5;
+export const LAN_CODE = 'LAN';
+export const EMPTY_ROOM_TTL_MS = Number(process.env.ROOM_TTL_MS ?? 15 * 60_000);
+export const MAX_ROOMS = Number(process.env.MAX_ROOMS ?? 500);
+
+export function normaliseCode(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const c = raw.trim().toUpperCase();
+  if (c === LAN_CODE) return c;
+  if (c.length !== CODE_LENGTH) return null;
+  for (const ch of c) if (!CODE_ALPHABET.includes(ch)) return null;
+  return c;
+}
+
+/** The public id others see for a client: a one-way fingerprint of its secret reconnect token. */
+export function publicId(token: string): string {
+  return 'p' + createHash('sha256').update(token.slice(0, 128)).digest('hex').slice(0, 16);
+}
+
+export class Rooms {
+  private rooms = new Map<string, { room: Room; emptySince: number | null }>();
+  private sweeper: ReturnType<typeof setInterval>;
+
+  constructor(
+    private onLog: (code: string, log: GameLog & { names: string[] }, gameId: number) => void,
+    private now: () => number = Date.now,
+  ) {
+    this.sweeper = setInterval(() => this.sweep(), 60_000);
+    this.sweeper.unref?.();
+  }
+
+  get size() {
+    return this.rooms.size;
+  }
+
+  get(code: string): Room | null {
+    return this.rooms.get(code)?.room ?? null;
+  }
+
+  /** The LAN table always exists (created on first use). */
+  lan(): Room {
+    return this.get(LAN_CODE) ?? this.add(LAN_CODE);
+  }
+
+  /** A new table with a fresh, unused code; null if the server is full. */
+  create(): { code: string; room: Room } | null {
+    if (this.rooms.size >= MAX_ROOMS) this.sweep();
+    if (this.rooms.size >= MAX_ROOMS) return null;
+    let code: string;
+    do {
+      code = Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join(
+        '',
+      );
+    } while (this.rooms.has(code));
+    return { code, room: this.add(code) };
+  }
+
+  /** Call after anyone joins or leaves, so empty tables start (or stop) their expiry clock. */
+  touch(code: string) {
+    const r = this.rooms.get(code);
+    if (!r) return;
+    const anyone = [...r.room.clients.values()].some((c) => c.connected);
+    r.emptySince = anyone ? null : (r.emptySince ?? this.now());
+  }
+
+  sweep() {
+    const t = this.now();
+    for (const [code, r] of this.rooms) {
+      if (code === LAN_CODE) continue;
+      if (r.emptySince !== null && t - r.emptySince >= EMPTY_ROOM_TTL_MS) {
+        r.room.dispose();
+        this.rooms.delete(code);
+      }
+    }
+  }
+
+  dispose() {
+    clearInterval(this.sweeper);
+    for (const r of this.rooms.values()) r.room.dispose();
+    this.rooms.clear();
+  }
+
+  private add(code: string): Room {
+    const room = new Room((log, gameId) => this.onLog(code, log, gameId), code);
+    this.rooms.set(code, { room, emptySince: this.now() });
+    return room;
+  }
+}

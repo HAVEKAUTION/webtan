@@ -73,9 +73,22 @@ export class Room {
       );
   });
 
-  constructor(private onLog: (log: GameLog & { names: string[] }, gameId: number) => void) {
+  constructor(
+    private onLog: (log: GameLog & { names: string[] }, gameId: number) => void,
+    /** The table's join code (rooms.ts); "LAN" for the local-network table. */
+    readonly code = 'LAN',
+  ) {
     this.resetSeats();
   }
+
+  /** Stops every timer (the table is being thrown away). */
+  dispose() {
+    if (this.botTimer) clearTimeout(this.botTimer);
+    this.botTimer = null;
+    this.clock.stop();
+    this.disposed = true;
+  }
+  private disposed = false;
 
   private resetSeats() {
     const old = this.seats;
@@ -151,7 +164,7 @@ export class Room {
     if (!this.game && seat !== null) this.standUp(clientId);
     if (this.game && seat !== null) {
       this.awaySince.set(seat, Date.now());
-      setTimeout(() => this.scheduleBots(), STAND_IN_AFTER_MS + 50);
+      setTimeout(() => !this.disposed && this.scheduleBots(), STAND_IN_AFTER_MS + 50);
     }
     if (this.hostId === clientId) {
       const next = [...this.clients.values()].find((x) => x.connected);
@@ -362,6 +375,7 @@ export class Room {
 
   lobbyState(): LobbyState {
     return {
+      code: this.code,
       started: !!this.game,
       gameId: this.gameId,
       hostId: this.hostId,

@@ -254,6 +254,14 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
   useSyncExternalStore(session.subscribe, () => session.status);
   useSyncExternalStore(session.subscribe, () => session.lastError);
   const lobby = session.lobby;
+  if (session.noRoom) {
+    return (
+      <div className="menu">
+        <p>{session.noRoom}</p>
+        <button onClick={onBack}>Back</button>
+      </div>
+    );
+  }
   if (session.status !== 'open' || !lobby) {
     return (
       <div className="menu">
@@ -262,13 +270,14 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
       </div>
     );
   }
-  const me = session.clientId;
+  const me = session.me;
   const isHost = lobby.hostId === me;
   const mySeat = lobby.seats.findIndex((s) => s.kind === 'human' && s.clientId === me);
   const o = lobby.options;
   return (
     <div className="menu">
       <h2>Table</h2>
+      {lobby.code !== 'LAN' && <TableCode code={lobby.code} />}
       <div className="menu-card form">
         {lobby.seats.map((s, i) => (
           <div key={i} className="seat-row">
@@ -465,5 +474,27 @@ export function TheatreOpener({ onOpen }: { onOpen: (s: ReplaySession) => void }
       </label>
       {err && <p className="error">{err}</p>}
     </>
+  );
+}
+
+/** The join code, big and easy to read out, with a copy button (friends type it on the Online screen). */
+function TableCode({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="table-code">
+      <span>Table code</span>
+      <b>{code}</b>
+      <button
+        onClick={() => {
+          void navigator.clipboard
+            ?.writeText(code)
+            .then(() => setCopied(true))
+            .catch(() => {});
+        }}
+      >
+        {copied ? 'Copied' : 'Copy'}
+      </button>
+      <small>Friends open Online, choose Join with code, and type this.</small>
+    </div>
   );
 }

@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { parseClientMessage } from './validate';
+
+describe('client message shapes (security pass)', () => {
+  it('accepts well-formed messages', () => {
+    expect(parseClientMessage('{"t":"sit","seat":2}')).toEqual({ t: 'sit', seat: 2 });
+    expect(parseClientMessage('{"t":"action","action":{"type":"rollDice","player":0}}')).not.toBeNull();
+    expect(
+      parseClientMessage('{"t":"hello","clientId":"abcdefgh","name":"Sam","protocol":3,"room":"new"}'),
+    ).not.toBeNull();
+  });
+
+  it.each([
+    'not json',
+    'null',
+    '[]',
+    '{"t":"sit","seat":"0"}',
+    '{"t":"sit","seat":1.5}',
+    '{"t":"sit","seat":-1}',
+    '{"t":"color","color":"red"}',
+    '{"t":"setSeat","seat":1,"kind":"god"}',
+    '{"t":"options","options":"x"}',
+    '{"t":"action","action":null}',
+    '{"t":"action","action":{"type":"rollDice","player":"0"}}',
+    '{"t":"hello","clientId":5,"name":"x","protocol":3}',
+    '{"t":"__proto__"}',
+  ])('refuses %s', (raw) => {
+    expect(parseClientMessage(raw)).toBeNull();
+  });
+});
