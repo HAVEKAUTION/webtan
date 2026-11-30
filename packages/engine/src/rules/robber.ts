@@ -66,20 +66,38 @@ export const moveRobber: Handler<'moveRobber'> = (s, a, ctx) => {
   if (s.phase.kind !== 'moveRobber') return ruleError('WRONG_PHASE', "You can't move the robber right now.");
   const err = robberHexError(s, a.hex);
   if (err) return err;
-  s.robberHex = a.hex;
-  ctx.events.push({ type: 'RobberMoved', player: a.player, hex: a.hex });
-  const candidates = stealCandidates(s, a.player, a.hex);
+  placeRobber(s, ctx, a.player, a.hex, s.config.robberSteal === 'random');
+};
+
+/**
+ * Owner variant (RULES §12 "random robber", chosen in-game): instead of choosing, the player lets the engine
+ * move the robber to a random other hex and rob a random eligible player there.
+ */
+export const randomRobber: Handler<'randomRobber'> = (s, a, ctx) => {
+  const notActive = requireActive(s, a.player);
+  if (notActive) return notActive;
+  if (s.phase.kind !== 'moveRobber') return ruleError('WRONG_PHASE', "You can't move the robber right now.");
+  const hexes: number[] = [];
+  for (let h = 0; h < s.board.hexes.length; h++) if (!robberHexError(s, h)) hexes.push(h);
+  placeRobber(s, ctx, a.player, hexes[ctx.rng.int(hexes.length)]!, true);
+};
+
+function placeRobber(s: GameState, ctx: Ctx, thief: PlayerId, hex: number, randomVictim: boolean): void {
+  s.robberHex = hex;
+  ctx.events.push({ type: 'RobberMoved', player: thief, hex });
+  const candidates = stealCandidates(s, thief, hex);
+  const a = { player: thief };
   if (candidates.length === 0) {
     ctx.events.push({ type: 'NoStealPossible', player: a.player });
     s.phase = resumePhase(s);
-  } else if (s.config.robberSteal === 'random') {
+  } else if (randomVictim) {
     // Variant: the engine picks the victim at random among eligible players.
     takeRandomCard(s, ctx, a.player, candidates[ctx.rng.int(candidates.length)]!, true);
     s.phase = resumePhase(s);
   } else {
     s.phase = { kind: 'steal', candidates };
   }
-};
+}
 
 export const steal: Handler<'steal'> = (s, a, ctx) => {
   const notActive = requireActive(s, a.player);

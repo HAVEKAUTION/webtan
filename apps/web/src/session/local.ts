@@ -4,7 +4,8 @@ import {
   actorsFor,
   applyAction,
   eventFor,
-  heuristicBot,
+  BOT_LEVELS,
+  type BotLevel,
   legalActions,
   replay,
   seedRng,
@@ -25,6 +26,8 @@ interface SaveFile {
   log: GameLog;
   seats: SeatInfo[];
   botDelayMs: number;
+  /** Missing in saves from before bot levels: normal. */
+  botLevel?: BotLevel;
 }
 
 export function hasSave(): boolean {
@@ -56,6 +59,7 @@ export class LocalSession extends Emitter implements Session {
     log: GameLog,
     private seats: SeatInfo[],
     private botDelayMs: number,
+    private botLevel: BotLevel = 'normal',
   ) {
     super();
     const r = replay(log);
@@ -75,16 +79,17 @@ export class LocalSession extends Emitter implements Session {
     seed: string,
     seats: SeatInfo[],
     botDelayMs: number,
+    botLevel: BotLevel = 'normal',
   ) {
     createGame(config, map, seed); // validates config/map early
-    return new LocalSession(newLog(config, map, seed), seats, botDelayMs);
+    return new LocalSession(newLog(config, map, seed), seats, botDelayMs, botLevel);
   }
 
   static load(): LocalSession | null {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw) as SaveFile;
-    return new LocalSession(save.log, save.seats, save.botDelayMs);
+    return new LocalSession(save.log, save.seats, save.botDelayMs, save.botLevel ?? 'normal');
   }
 
   getSnapshot = () => this.snapshot;
@@ -125,7 +130,12 @@ export class LocalSession extends Emitter implements Session {
 
   private save() {
     try {
-      const save: SaveFile = { log: this.log, seats: this.seats, botDelayMs: this.botDelayMs };
+      const save: SaveFile = {
+        log: this.log,
+        seats: this.seats,
+        botDelayMs: this.botDelayMs,
+        botLevel: this.botLevel,
+      };
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     } catch {
       // Storage full or blocked: the game still works, it just won't resume.
@@ -181,7 +191,11 @@ export class LocalSession extends Emitter implements Session {
       this.timer = null;
       const who = this.botToAct();
       if (who === null) return;
-      const action = heuristicBot(viewFor(this.state, who), legalActions(this.state, who), this.botRng);
+      const action = BOT_LEVELS[this.botLevel](
+        viewFor(this.state, who),
+        legalActions(this.state, who),
+        this.botRng,
+      );
       this.dispatch(action);
     }, this.botDelayMs);
   }

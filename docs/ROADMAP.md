@@ -54,13 +54,14 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [x] Building-costs card, always on the table (click to tuck away), not a button (owner 2026-11-30, D45)
 - [x] Dice stats panel: this game's roll histogram next to the expected odds (owner 2026-11-30)
 - [x] Copy/download debug log; crash overlay
-- [ ] Import log → replay viewer (step forward/back)
+- [ ] Import log → replay viewer (step forward/back): the "theatre" to watch a finished game back, with its log (owner 2026-11-30)
 - [ ] Playwright smoke test: start game with 4 bots, it finishes
 - [x] **Pulled forward (owner, D39):** local-network play: `pnpm host` serves the game; seats, host controls, server-side bots, reconnect, per-player hidden hands, logs saved in `logs/`; `pnpm lan-smoke` plays a full 2-client game over the network
 
 **Owner test:** play a full game vs 3 bots and a hot-seat game; report anything odd with the debug log.
 
 ## M4 — 3D diorama board
+- [ ] Richer tile art for hills, fields, mountains, desert; animated water (owner 2026-11-30)
 - [ ] Three.js scene, camera, lighting, Theme object
 - [ ] Tiles + procedural props per terrain, number tokens, ocean, ports (2D versions done: terrain scenery, piers, shaded tokens)
 - [ ] Pieces with drop-in animation; robber
@@ -95,7 +96,8 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [ ] Extra visual themes for boards and pieces (later: possibly unlocked by optional donations, never pay-to-win)
 - [ ] Sound effects
 - [ ] Balanced dice + friendly robber variants
-- [ ] Better bot ("Normal" difficulty)
+- [x] Bot skill setting separate from speed: Easy / Normal (D51)
+- [ ] Hard bot
 
 ## Later — Online
 - [ ] `apps/server`: multiple rooms, invite codes, internet hosting (the LAN single-room server exists since M3, D39)

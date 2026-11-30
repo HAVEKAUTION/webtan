@@ -10,7 +10,8 @@ import {
   createGame,
   eventFor,
   generateMap,
-  heuristicBot,
+  BOT_LEVELS,
+  isBotLevel,
   isBiomeId,
   legalActions,
   newLog,
@@ -169,6 +170,7 @@ export class Room {
     if (!isBiomeId(next.biome)) return 'Unknown biome.';
     if (next.robberSteal !== 'choose' && next.robberSteal !== 'random') return 'Unknown robber option.';
     if (!Number.isFinite(next.botDelayMs)) return 'Bad bot speed.';
+    if (!isBotLevel(next.botLevel)) return 'Bad bot difficulty.';
     next.botDelayMs = Math.min(5000, Math.max(0, next.botDelayMs));
     this.options = next;
     this.resetSeats();
@@ -262,7 +264,11 @@ export class Room {
       if (who === null) return;
       let action: Action;
       try {
-        action = heuristicBot(viewFor(g.state, who), legalActions(g.state, who), this.botRng);
+        action = BOT_LEVELS[this.options.botLevel](
+          viewFor(g.state, who),
+          legalActions(g.state, who),
+          this.botRng,
+        );
       } catch (e) {
         console.error('Bot crashed:', e);
         return;

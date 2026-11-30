@@ -351,7 +351,9 @@ function statusLine(
         ? `Discard ${legal.discardCount} cards`
         : 'Waiting for players to discard…';
     case 'moveRobber':
-      return mine ? `${who}: move the robber to a glowing tile` : `${who} is moving the robber`;
+      return mine
+        ? `${who}: move the robber to a glowing tile, or let fate decide`
+        : `${who} is moving the robber`;
     case 'steal':
       return mine ? `${who}: click a glowing building to rob it` : `${who} is choosing who to rob`;
     case 'main':
@@ -392,6 +394,20 @@ function ActionBar({
           <DieFace value={5} size={34} />
           <DieFace value={2} size={34} />
           <span>Roll</span>
+        </button>
+      </div>
+    );
+  }
+  if (legal.robberHexes.length > 0) {
+    return (
+      <div className="actions">
+        <button
+          className="end-turn"
+          title="Let fate decide: the robber goes to a random tile and robs a random player there"
+          onClick={() => act({ type: 'randomRobber', player: seat })}
+        >
+          <DieFace value={6} size={30} />
+          <span>Random robber</span>
         </button>
       </div>
     );

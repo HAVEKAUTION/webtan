@@ -80,6 +80,7 @@ export function normaliseAction(s: GameState, raw: unknown): Action | RuleError 
       return { type: 'confirmTrade', player, with: a.with };
     case 'buyDevCard':
     case 'rollDice':
+    case 'randomRobber':
     case 'endTurn':
     case 'playKnight':
     case 'playRoadBuilding':

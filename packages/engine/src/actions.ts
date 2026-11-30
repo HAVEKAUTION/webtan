@@ -14,6 +14,8 @@ export type Action =
   | { type: 'discard'; player: PlayerId; resources: ResourceCounts }
   | { type: 'moveRobber'; player: PlayerId; hex: HexId }
   | { type: 'steal'; player: PlayerId; victim: PlayerId }
+  /** Owner variant (RULES §12): the engine picks the robber's hex and the victim, both at random. */
+  | { type: 'randomRobber'; player: PlayerId }
   | { type: 'bankTrade'; player: PlayerId; give: Resource; get: Resource }
   | { type: 'playKnight'; player: PlayerId }
   | { type: 'playRoadBuilding'; player: PlayerId }
@@ -37,6 +39,7 @@ export const ACTION_TYPES: readonly ActionType[] = [
   'discard',
   'moveRobber',
   'steal',
+  'randomRobber',
   'bankTrade',
   'playKnight',
   'playRoadBuilding',

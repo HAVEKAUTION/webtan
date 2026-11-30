@@ -7,6 +7,7 @@ import {
   ENGINE_VERSION,
   generateMap,
   type BiomeId,
+  type BotLevel,
   type MapKind,
 } from '@webtan/engine';
 import { LocalSession, clearSave, hasSave } from '../session/local';
@@ -88,7 +89,7 @@ export function NewLocalGame({
   const [mapKind, setMapKind] = useState<MapKind>('randomConstrained');
   const [biome, setBiome] = useState<BiomeId>('standard');
   const [seed, setSeed] = useState('');
-  const [robberSteal, setRobberSteal] = useState<'choose' | 'random'>('choose');
+  const [botLevel, setBotLevel] = useState<BotLevel>('normal');
   const [vp, setVp] = useState(10);
   const [delay, setDelay] = useState(700);
   const [err, setErr] = useState('');
@@ -100,7 +101,6 @@ export function NewLocalGame({
         ...DEFAULT_CONFIG,
         playerCount: count,
         victoryPoints: vp,
-        robberSteal,
         numberPlacement: mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : mapKind,
       };
       const seats: SeatInfo[] = Array.from({ length: count }, (_, i) => ({
@@ -109,7 +109,7 @@ export function NewLocalGame({
         connected: true,
       }));
       clearSave();
-      onStart(LocalSession.create(config, generateMap(mapKind, s, { biome }), s, seats, delay));
+      onStart(LocalSession.create(config, generateMap(mapKind, s, { biome }), s, seats, delay, botLevel));
     } catch (e) {
       setErr(String(e));
     }
@@ -163,15 +163,15 @@ export function NewLocalGame({
         </label>
         <BiomePicker value={biome} onChange={setBiome} />
         <label>
-          Robber steals from{' '}
-          <select value={robberSteal} onChange={(e) => setRobberSteal(e.target.value as 'choose' | 'random')}>
-            <option value="choose">a player you choose</option>
-            <option value="random">a random player next to the hex</option>
-          </select>
-        </label>
-        <label>
           Points to win{' '}
           <input type="number" min={3} max={20} value={vp} onChange={(e) => setVp(Number(e.target.value))} />
+        </label>
+        <label>
+          Bot skill{' '}
+          <select value={botLevel} onChange={(e) => setBotLevel(e.target.value as BotLevel)}>
+            <option value="easy">Easy</option>
+            <option value="normal">Normal</option>
+          </select>
         </label>
         <label>
           Bot speed{' '}
@@ -277,16 +277,6 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
             </label>
             <BiomePicker value={o.biome} onChange={(b) => session.setOptions({ biome: b })} />
             <label>
-              Robber steals from{' '}
-              <select
-                value={o.robberSteal}
-                onChange={(e) => session.setOptions({ robberSteal: e.target.value as 'choose' | 'random' })}
-              >
-                <option value="choose">a player you choose</option>
-                <option value="random">a random player next to the hex</option>
-              </select>
-            </label>
-            <label>
               Points to win{' '}
               <input
                 type="number"
@@ -297,6 +287,16 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               />
             </label>
             <label>
+              Bot skill{' '}
+              <select
+                value={o.botLevel}
+                onChange={(e) => session.setOptions({ botLevel: e.target.value as BotLevel })}
+              >
+                <option value="easy">Easy</option>
+                <option value="normal">Normal</option>
+              </select>
+            </label>
+            <label>
               Bot speed{' '}
               <select
                 value={o.botDelayMs}
@@ -305,6 +305,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                 <option value={1500}>Slow</option>
                 <option value={900}>Normal</option>
                 <option value={300}>Fast</option>
+                <option value={60}>Instant</option>
               </select>
             </label>
             <button className="primary" onClick={() => session.start()}>
