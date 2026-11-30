@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG, createGame, generateMap, legalActions, viewFor } from '@webtan/engine';
+import { DEFAULT_CONFIG, applyAction, createGame, generateMap, legalActions, viewFor } from '@webtan/engine';
 import { beginnerTip, missingText } from './tips';
 
 describe('beginner tips', () => {
@@ -17,5 +17,20 @@ describe('beginner tips', () => {
     expect(tip).toMatch(/settlement/i);
     const other = s.turnOrder.find((p) => p !== first)!;
     expect(beginnerTip(viewFor(s, other), legalActions(s, other), other)).toBeNull();
+  });
+
+  it('explains the crossed-out corners once a settlement blocks corners nearby (owner 2026-12-01)', () => {
+    let s = createGame(DEFAULT_CONFIG, generateMap('randomConstrained', 'tips'), 'tips');
+    const first = s.turn.active;
+    expect(beginnerTip(viewFor(s, first), legalActions(s, first), first)).not.toMatch(/Crossed-out/);
+    const v = legalActions(s, first).settlementVertices[5]!;
+    let r = applyAction(s, { type: 'buildSettlement', player: first, vertex: v });
+    if (!r.ok) throw new Error(r.error.message);
+    s = r.state;
+    r = applyAction(s, { type: 'buildRoad', player: first, edge: legalActions(s, first).roadEdges[0]! });
+    if (!r.ok) throw new Error(r.error.message);
+    s = r.state;
+    const next = s.turn.active;
+    expect(beginnerTip(viewFor(s, next), legalActions(s, next), next)).toMatch(/Crossed-out/);
   });
 });

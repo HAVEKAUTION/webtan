@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import type { Board as BoardData, PlayerView } from '@webtan/engine';
 import { geometry, HEX_R, type BoardTargets, type Ghost } from '../ui/Board';
-import { playerColor } from '../ui/theme';
+import { THEME, playerColor } from '../ui/theme';
 import { Kit } from './kit';
 import {
   HIGHLIGHT,
@@ -400,6 +400,27 @@ export class BoardScene {
       this.targetsG.add(g);
       this.pulsing.push(r);
       this.pickables.push(pick);
+    }
+    // Corners you can't build on (tips): a flat cream disc with an ink cross, not clickable (a click there still
+    // reaches the engine, which says why).
+    if (targets.blocked?.length) {
+      const disc = new THREE.CylinderGeometry(0.11, 0.11, 0.02, 24);
+      const bar = new THREE.BoxGeometry(0.16, 0.025, 0.04);
+      const cream = new THREE.MeshBasicMaterial({ color: '#f4ebd0' });
+      const red = new THREE.MeshBasicMaterial({ color: THEME.blocked });
+      for (const v of targets.blocked) {
+        const p = this.vertPos[v]!;
+        const g = new THREE.Group();
+        g.position.set(p.x, TOP + 0.02, p.z);
+        const a = new THREE.Mesh(bar, red);
+        a.rotation.y = Math.PI / 4;
+        a.position.y = 0.012;
+        const b = new THREE.Mesh(bar, red);
+        b.rotation.y = -Math.PI / 4;
+        b.position.y = 0.012;
+        g.add(new THREE.Mesh(disc, cream), a, b);
+        this.targetsG.add(g);
+      }
     }
     for (const e of targets.edges ?? []) {
       const s = this.edgeSeg[e]!;

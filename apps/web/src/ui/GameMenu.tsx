@@ -1,0 +1,84 @@
+/**
+ * The in-game menu (owner 2026-12-01: clear exits, tips on/off in the game). Opens from the rail's Menu button or
+ * Esc; leaving always says what happens to the game, so nobody quits by accident.
+ */
+import { useState } from 'react';
+import type { Session } from '../session/types';
+import { CloseButton } from './CloseButton';
+import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch } from './SettingsControls';
+
+export function GameMenu({
+  session,
+  names,
+  onResume,
+  onRules,
+  onLeave,
+}: {
+  session: Session;
+  names: string[];
+  onResume: () => void;
+  onRules: () => void;
+  onLeave: () => void;
+}) {
+  const [msg, setMsg] = useState('');
+  const leaveNote =
+    session.mode === 'local'
+      ? 'Your game is saved: Continue from the main menu.'
+      : session.mode === 'net'
+        ? 'A bot plays your seat until you come back with the table code.'
+        : 'Back to the main menu.';
+
+  const copyLog = async () => {
+    // Names ride along so the theatre can label players; replay tools ignore the extra field.
+    const text = JSON.stringify({ ...(await session.getLog()), names });
+    try {
+      await navigator.clipboard.writeText(text);
+      setMsg('Copied. Paste it into your bug report.');
+    } catch {
+      // Clipboard needs https or localhost; elsewhere download the file instead.
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      a.download = `webtan-log-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setMsg('Downloaded. Attach the file to your bug report.');
+    }
+  };
+
+  return (
+    <div className="overlay" onClick={onResume}>
+      <div
+        className="dialog game-menu"
+        role="dialog"
+        aria-label="Game menu"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <CloseButton onClose={onResume} label="Back to the game" />
+        <h3>Game menu</h3>
+        <button className="primary" onClick={onResume} autoFocus>
+          Back to the game
+        </button>
+        <section>
+          <h4>Settings</h4>
+          <SoundSliders />
+          <MotionChoice />
+          <TipsSwitch />
+          <ColorBlindSwitch />
+        </section>
+        <section className="game-menu-row">
+          <button onClick={onRules}>How to play</button>
+          <button onClick={copyLog} title="A record of this game, to send with a bug report">
+            Copy game log
+          </button>
+        </section>
+        {msg && <p className="hint">{msg}</p>}
+        <section className="game-menu-leave">
+          <button className="danger" onClick={onLeave}>
+            {session.mode === 'replay' ? 'Close the replay' : 'Leave game'}
+          </button>
+          <small>{leaveNote}</small>
+        </section>
+      </div>
+    </div>
+  );
+}

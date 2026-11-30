@@ -18,7 +18,9 @@ import {
 } from '@webtan/engine';
 import { HelpBook } from './HelpBook';
 import { CloseButton } from './CloseButton';
-import { SoundSliders } from './MainMenu';
+import { SoundSliders } from './SettingsControls';
+import { tips } from './prefs';
+import { GameMenu } from './GameMenu';
 import { NetSession } from '../session/net';
 import { verifyFairness } from '@webtan/protocol';
 import { beginnerTip } from './tips';
@@ -65,7 +67,6 @@ import {
   ChartIcon,
   HelpIcon,
   CityIcon,
-  CopyIcon,
   DieFace,
   EndTurnIcon,
   MenuIcon,
@@ -198,7 +199,7 @@ export function Game({
   const [book, setBook] = useState(false);
   /** Pass-and-play: the human who last confirmed they're at the screen (curtain hides the next player's hand). */
   const [cleared, setCleared] = useState<number | null>(null);
-  const [tips, setTips] = useState(tipsOn);
+  const tipsShown = useSyncExternalStore(tips.subscribe, () => tips.on);
   const [use3d, setUse3d] = useState(() => readPref(VIEW_KEY) !== '2d' && webglAvailable());
   const toggleView = () =>
     setUse3d((on) => {
@@ -228,6 +229,17 @@ export function Game({
     () => sound.settings.muted,
   );
   const [soundOpen, setSoundOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Esc opens the game menu when nothing else is open (open panels and dialogs close on Esc themselves).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.repeat) return;
+      if (document.querySelector('.close-x, .overlay, .explain-card, .helpbook')) return;
+      setMenuOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   if (!snap) return <div className="center-msg">Waiting for the game…</div>;
   const { view, seats } = snap;
@@ -246,9 +258,13 @@ export function Game({
     if (phase.kind === 'setup' || phase.kind === 'roadBuilding') {
       targets.vertices = legal.settlementVertices;
       targets.edges = legal.roadEdges;
+      if (tipsShown) targets.blocked = legal.blockedVertices;
     } else if (phase.kind === 'main') {
       if (build === 'road') targets.edges = legal.roadEdges;
-      if (build === 'settlement') targets.vertices = legal.settlementVertices;
+      if (build === 'settlement') {
+        targets.vertices = legal.settlementVertices;
+        if (tipsShown) targets.blocked = legal.blockedVertices;
+      }
       if (build === 'city') targets.vertices = legal.cityVertices;
     } else if (phase.kind === 'moveRobber') {
       targets.hexes = legal.robberHexes;
@@ -380,20 +396,32 @@ export function Game({
           <ClockDial clock={snap.clock} />
         </div>
         {toast && <div className="error-toast">{toast}</div>}
-        {tips && !toast && session.mode !== 'replay' && (
+        {tipsShown && !toast && session.mode !== 'replay' && (
           <TipBubble
             key={beginnerTip(view, legal, seat) ?? 'none'}
             text={beginnerTip(view, legal, seat)}
-            onHide={() => {
-              setTipsOn(false);
-              setTips(false);
-            }}
+            onHide={() => tips.set(false)}
           />
         )}
         {book && <HelpBook onClose={() => setBook(false)} />}
+        {menuOpen && !book && (
+          <GameMenu
+            session={session}
+            names={seats.map((x) => x.name)}
+            onResume={() => setMenuOpen(false)}
+            onRules={() => setBook(true)}
+            onLeave={onExit}
+          />
+        )}
 
         <nav className="rail">
-          <RailButton title="Menu" help="menu" onClick={onExit} icon={<MenuIcon size={30} />} />
+          <RailButton
+            title="Game menu (Esc)"
+            help="menu"
+            on={menuOpen}
+            onClick={() => setMenuOpen(true)}
+            icon={<MenuIcon size={30} />}
+          />
           <div className="rail-sep" />
           <RailButton
             title="Game log"
@@ -439,7 +467,6 @@ export function Game({
             onClick={() => setSoundOpen(!soundOpen)}
             icon={<SoundIcon size={30} muted={muted} />}
           />
-          <CopyLogButton session={session} names={seats.map((x) => x.name)} />
           <div className="rail-sep" />
           <RailButton
             title={
@@ -971,37 +998,6 @@ function ActionButton({
   );
 }
 
-function CopyLogButton({ session, names }: { session: Session; names: string[] }) {
-  const [msg, setMsg] = useState('');
-  return (
-    <>
-      <RailButton
-        title="Copy the game log (paste it to Claude to report a bug)"
-        help="copy"
-        icon={<CopyIcon size={30} />}
-        onClick={async () => {
-          // Names ride along so the theatre can label players; replay tools ignore the extra field.
-          const text = JSON.stringify({ ...(await session.getLog()), names });
-          try {
-            await navigator.clipboard.writeText(text);
-            setMsg('Log copied');
-          } catch {
-            // Clipboard needs https or localhost; on a LAN address download the file instead.
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-            a.download = `webtan-log-${Date.now()}.json`;
-            a.click();
-            URL.revokeObjectURL(a.href);
-            setMsg('Log downloaded');
-          }
-          setTimeout(() => setMsg(''), 2000);
-        }}
-      />
-      {msg && <div className="rail-msg">{msg}</div>}
-    </>
-  );
-}
-
 /** The story of the finished game (story.ts), worked out from the full log once the game is over. */
 function GameStory({ session, names }: { session: Session; names: (p: number) => string }) {
   const [lines, setLines] = useState<string[]>([]);
@@ -1169,15 +1165,6 @@ function PassCurtain({ name, color, onReady }: { name: string; color: string; on
       </div>
     </div>
   );
-}
-
-const TIPS_KEY = 'webtan.tips';
-/** Beginner tips preference: on until switched off (in the bubble or Settings). */
-export function tipsOn(): boolean {
-  return readPref(TIPS_KEY) !== '0';
-}
-export function setTipsOn(on: boolean) {
-  writePref(TIPS_KEY, on ? '1' : '0');
 }
 
 /** On phones the tip is one line until tapped, so it never hides the board (owner 2026-12-01). */

@@ -102,6 +102,8 @@ function hexPoints(cx: number, cy: number, r: number): string {
 
 export interface BoardTargets {
   vertices?: number[];
+  /** Corners ruled out by the distance rule, marked with a cross while tips are on (never clickable targets). */
+  blocked?: number[];
   edges?: number[];
   hexes?: number[];
   /** Buildings that can be robbed (vertex ids); clicking one picks its owner. */
@@ -593,6 +595,30 @@ export function Board({
             ) : (
               <City x={p.x} y={p.y} color={color} />
             )}
+          </g>
+        );
+      })}
+
+      {/* corners you can't build on (tips) */}
+      {(targets.blocked ?? []).map((v) => {
+        const p = g.vertex[v]!;
+        return (
+          <g key={`bl${v}`} className="blocked-mark" pointerEvents="none">
+            <circle
+              cx={p.x}
+              cy={p.y}
+              r={8}
+              fill="#f4ebd0"
+              stroke={THEME.blocked}
+              strokeWidth={2}
+              opacity={0.9}
+            />
+            <path
+              d={`M${p.x - 4} ${p.y - 4} L${p.x + 4} ${p.y + 4} M${p.x + 4} ${p.y - 4} L${p.x - 4} ${p.y + 4}`}
+              stroke={THEME.blocked}
+              strokeWidth={2.4}
+              strokeLinecap="round"
+            />
           </g>
         );
       })}

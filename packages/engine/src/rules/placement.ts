@@ -80,6 +80,22 @@ export function hasLegalRoad(s: GameState, p: PlayerId): boolean {
   return false;
 }
 
+/**
+ * RULES §2.1 explained (owner 2026-12-01: show where you cannot build, and why). Empty corners ruled out by the
+ * distance rule. In setup that is all of them; later only those on your own roads, so the board isn't flooded.
+ */
+export function distanceBlockedVertices(s: GameState, p: PlayerId, setup: boolean): VertexId[] {
+  const topo = s.board.topology;
+  const out: VertexId[] = [];
+  for (let v = 0; v < s.vertices.length; v++) {
+    if (s.vertices[v]) continue;
+    if (!topo.vertexNeighbors[v]!.some((n) => s.vertices[n])) continue;
+    if (!setup && !topo.vertexEdges[v]!.some((e) => s.edges[e] === p)) continue;
+    out.push(v);
+  }
+  return out;
+}
+
 export function legalCityVertices(s: GameState, p: PlayerId): VertexId[] {
   const out: VertexId[] = [];
   for (let v = 0; v < s.vertices.length; v++) if (!cityError(s, p, v)) out.push(v);

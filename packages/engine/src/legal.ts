@@ -4,7 +4,12 @@
  */
 import { canAfford, player, tradeRate } from './rules/common';
 import { playError } from './rules/devcards';
-import { legalCityVertices, legalRoadEdges, legalSettlementVertices } from './rules/placement';
+import {
+  distanceBlockedVertices,
+  legalCityVertices,
+  legalRoadEdges,
+  legalSettlementVertices,
+} from './rules/placement';
 import { robberHexError } from './rules/robber';
 import { hasCards } from './rules/trade';
 import type { GameState, Phase } from './state';
@@ -30,6 +35,8 @@ export interface LegalSummary {
   canEndTurn: boolean;
   /** Fully legal (placement + pieces + affordable/free) targets. */
   settlementVertices: VertexId[];
+  /** Empty corners where a settlement is ruled out by the distance rule (§2.1), for the "why not" hint. */
+  blockedVertices: VertexId[];
   roadEdges: EdgeId[];
   cityVertices: VertexId[];
   canBuyDevCard: boolean;
@@ -78,15 +85,21 @@ export function legalActions(s: GameState, p: PlayerId): LegalSummary {
   };
 
   let settlementVertices: VertexId[] = [];
+  let blockedVertices: VertexId[] = [];
   let roadEdges: EdgeId[] = [];
   let cityVertices: VertexId[] = [];
   if (active && ph.kind === 'setup') {
-    if (ph.step === 'settlement') settlementVertices = legalSettlementVertices(s, p, true);
-    else roadEdges = legalRoadEdges(s, p, ph.lastSettlement);
+    if (ph.step === 'settlement') {
+      settlementVertices = legalSettlementVertices(s, p, true);
+      blockedVertices = distanceBlockedVertices(s, p, true);
+    } else roadEdges = legalRoadEdges(s, p, ph.lastSettlement);
   } else if (active && ph.kind === 'roadBuilding') {
     if (pl.supply.roads > 0) roadEdges = legalRoadEdges(s, p);
   } else if (main) {
-    if (affordable.settlement) settlementVertices = legalSettlementVertices(s, p, false);
+    if (affordable.settlement) {
+      settlementVertices = legalSettlementVertices(s, p, false);
+      blockedVertices = distanceBlockedVertices(s, p, false);
+    }
     if (affordable.road) roadEdges = legalRoadEdges(s, p);
     if (affordable.city) cityVertices = legalCityVertices(s, p);
   }
@@ -140,6 +153,7 @@ export function legalActions(s: GameState, p: PlayerId): LegalSummary {
     canRoll: active && ph.kind === 'preRoll',
     canEndTurn: main,
     settlementVertices,
+    blockedVertices,
     roadEdges,
     cityVertices,
     canBuyDevCard: main && affordable.devCard,

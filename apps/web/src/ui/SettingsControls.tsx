@@ -1,0 +1,100 @@
+/**
+ * The settings controls, shared by the main menu's Settings, the in-game menu and the in-game sound panel, so
+ * every place shows the same choices and stays in step (each control follows a small store).
+ */
+import { useSyncExternalStore } from 'react';
+import { sound, type SoundSettings } from '../audio/sound';
+import { motion, type MotionChoice as MotionChoiceT } from './motion';
+import { tips } from './prefs';
+import { COLORBLIND_PLAYERS, colorBlind, colorById, setColorBlind } from './theme';
+import { useState } from 'react';
+
+/** Music, game sounds, sea and wind, and mute: the main menu's Settings and the in-game sound panel share it. */
+export function SoundSliders() {
+  const s = useSyncExternalStore(
+    (fn) => sound.subscribe(fn),
+    () => sound.settings,
+  );
+  const slider = (key: 'music' | 'effects' | 'ambience', label: string) => (
+    <label className="slider">
+      <span>{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={1}
+        step={0.05}
+        value={s[key]}
+        onChange={(e) => sound.set({ [key]: Number(e.target.value) } as Partial<SoundSettings>)}
+      />
+      <span className="slider-val">{Math.round(s[key] * 100)}</span>
+    </label>
+  );
+  return (
+    <>
+      {slider('music', 'Music')}
+      {slider('effects', 'Game sounds')}
+      {slider('ambience', 'Sea and wind')}
+      <label className="check">
+        <input type="checkbox" checked={s.muted} onChange={(e) => sound.set({ muted: e.target.checked })} />{' '}
+        Mute everything
+      </label>
+    </>
+  );
+}
+
+/** Sea, boats and animations: follow the device, always full, or still (ui/motion.ts). */
+export function MotionChoice() {
+  const c = useSyncExternalStore(motion.subscribe, () => motion.choice);
+  return (
+    <div className="field">
+      <label className="slider">
+        <span>Motion</span>
+        <select value={c} onChange={(e) => motion.set(e.target.value as MotionChoiceT)}>
+          <option value="auto">Follow device</option>
+          <option value="full">Full</option>
+          <option value="still">Still</option>
+        </select>
+      </label>
+      {c === 'auto' && motion.systemReduce && (
+        <p className="hint">
+          This device asks for less motion, so the sea and boats hold still. Pick Full to bring them to life.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Colour-blind friendly player colours, with a preview of the seven colours. */
+export function ColorBlindSwitch() {
+  const [on, setOn] = useState(colorBlind);
+  return (
+    <label
+      className="check"
+      title="Player colours chosen to stay distinct for red-green and blue-yellow colour blindness"
+    >
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(e) => {
+          setColorBlind(e.target.checked);
+          setOn(e.target.checked);
+        }}
+      />{' '}
+      Colour-blind friendly colours
+      <span className="cb-preview">
+        {COLORBLIND_PLAYERS.map((c, i) => (
+          <i key={i} style={{ background: on ? c : colorById(i) }} />
+        ))}
+      </span>
+    </label>
+  );
+}
+
+export function TipsSwitch() {
+  const on = useSyncExternalStore(tips.subscribe, () => tips.on);
+  return (
+    <label className="check" title="Hints about what you can do, and marks on corners where you can't build">
+      <input type="checkbox" checked={on} onChange={(e) => tips.set(e.target.checked)} /> Beginner tips
+    </label>
+  );
+}

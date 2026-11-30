@@ -3,20 +3,19 @@
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
 import { HelpBook } from './HelpBook';
-import { motion, type MotionChoice as MotionChoiceT } from './motion';
 import { CloseButton } from './CloseButton';
-import { setTipsOn, tipsOn } from './Game';
+import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch } from './SettingsControls';
 import { ProgressView } from './ProgressView';
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { PLAYER_COLOR_NAMES } from '@webtan/protocol';
 import { brokenSave, hasSave } from '../session/local';
 import type { ReplaySession } from '../session/replay';
-import { sound, type SoundSettings } from '../audio/sound';
+import { sound } from '../audio/sound';
 import { loadProfile, saveProfile, type Profile } from '../profile';
 import { Wordmark } from './Brand';
 import { ColorPicker, TheatreOpener } from './Menus';
-import { COLORBLIND_PLAYERS, colorBlind, colorById, setColorBlind } from './theme';
+import { colorById } from './theme';
 import { webglAvailable } from '../render/webgl';
 
 const MenuBackdrop = lazy(() => import('../render/MenuBackdrop'));
@@ -240,39 +239,6 @@ function SettingsPanel() {
   );
 }
 
-/** Music, game sounds, sea and wind, and mute: the main menu's Settings and the in-game sound panel share it. */
-export function SoundSliders() {
-  const s = useSyncExternalStore(
-    (fn) => sound.subscribe(fn),
-    () => sound.settings,
-  );
-  const slider = (key: 'music' | 'effects' | 'ambience', label: string) => (
-    <label className="slider">
-      <span>{label}</span>
-      <input
-        type="range"
-        min={0}
-        max={1}
-        step={0.05}
-        value={s[key]}
-        onChange={(e) => sound.set({ [key]: Number(e.target.value) } as Partial<SoundSettings>)}
-      />
-      <span className="slider-val">{Math.round(s[key] * 100)}</span>
-    </label>
-  );
-  return (
-    <>
-      {slider('music', 'Music')}
-      {slider('effects', 'Game sounds')}
-      {slider('ambience', 'Sea and wind')}
-      <label className="check">
-        <input type="checkbox" checked={s.muted} onChange={(e) => sound.set({ muted: e.target.checked })} />{' '}
-        Mute everything
-      </label>
-    </>
-  );
-}
-
 function ProfilePanel({
   profile,
   onChange,
@@ -300,71 +266,6 @@ function ProfilePanel({
       </div>
       <ProgressView onWatch={onWatch} name={profile.name} color={profile.color} />
     </>
-  );
-}
-
-/** Colour-blind friendly player colours, with a preview of the seven colours. */
-/** Sea, boats and animations: follow the device, always full, or still (ui/motion.ts). */
-function MotionChoice() {
-  const c = useSyncExternalStore(motion.subscribe, () => motion.choice);
-  return (
-    <div className="field">
-      <label className="slider">
-        <span>Motion</span>
-        <select value={c} onChange={(e) => motion.set(e.target.value as MotionChoiceT)}>
-          <option value="auto">Follow device</option>
-          <option value="full">Full</option>
-          <option value="still">Still</option>
-        </select>
-      </label>
-      {c === 'auto' && motion.systemReduce && (
-        <p className="hint">
-          This device asks for less motion, so the sea and boats hold still. Pick Full to bring them to life.
-        </p>
-      )}
-    </div>
-  );
-}
-
-function ColorBlindSwitch() {
-  const [on, setOn] = useState(colorBlind);
-  return (
-    <label
-      className="check"
-      title="Player colours chosen to stay distinct for red-green and blue-yellow colour blindness"
-    >
-      <input
-        type="checkbox"
-        checked={on}
-        onChange={(e) => {
-          setColorBlind(e.target.checked);
-          setOn(e.target.checked);
-        }}
-      />{' '}
-      Colour-blind friendly colours
-      <span className="cb-preview">
-        {COLORBLIND_PLAYERS.map((c, i) => (
-          <i key={i} style={{ background: on ? c : colorById(i) }} />
-        ))}
-      </span>
-    </label>
-  );
-}
-
-function TipsSwitch() {
-  const [on, setOn] = useState(tipsOn);
-  return (
-    <label className="check">
-      <input
-        type="checkbox"
-        checked={on}
-        onChange={(e) => {
-          setTipsOn(e.target.checked);
-          setOn(e.target.checked);
-        }}
-      />{' '}
-      Beginner tips during games
-    </label>
   );
 }
 

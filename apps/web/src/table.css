@@ -2156,3 +2156,61 @@ html.calm .roll-show .roll-caption {
     height: 12px;
   }
 }
+
+/* In-game menu (GameMenu.tsx) */
+.game-menu {
+  position: relative;
+  width: min(400px, 94vw);
+  min-width: 0;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.game-menu h3 {
+  padding-right: 44px;
+}
+.game-menu h4 {
+  margin: 0.4rem 0 0.2rem;
+}
+.game-menu section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.game-menu .slider {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 2.2rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+.game-menu .slider input {
+  min-width: 0;
+  width: 100%;
+}
+.game-menu .slider select {
+  grid-column: 2 / span 2;
+  min-width: 0;
+}
+.game-menu .slider-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.game-menu-row {
+  flex-direction: row !important;
+  gap: 0.5rem;
+}
+.game-menu-row button {
+  flex: 1;
+}
+.game-menu-leave {
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #3a2a1c33;
+}
+.game-menu-leave small {
+  opacity: 0.75;
+}
+button.danger {
+  background: #f3d9cf;
+  border: 2px solid #9a3b22;
+  color: #7a2a14;
+}

@@ -37,9 +37,12 @@ export function beginnerTip(
     return 'Someone offers you a trade. Accept, decline, or suggest a different deal.';
   if (!legal.mustAct || view.turn.active !== seat) return null;
 
+  const crosses = legal.blockedVertices.length
+    ? ' Crossed-out corners are too close to another settlement: they must be two roads apart.'
+    : '';
   if (ph.kind === 'setup')
     return ph.step === 'settlement'
-      ? 'Place a settlement on a highlighted corner. Tiles with more dots under their number roll more often.'
+      ? `Place a settlement on a highlighted corner. More dots under a number means it rolls more often.${crosses}`
       : 'Place a road touching the settlement you just built.';
   if (ph.kind === 'moveRobber')
     return 'Move the robber to another tile: it stops that tile producing, and you may steal a card from someone there.';
@@ -54,7 +57,8 @@ export function beginnerTip(
     if (view.tradeOffer)
       return 'Waiting for answers to your offer. You can take any counter-offer, or cancel.';
     if (legal.cityVertices.length) return 'You can afford a city: it doubles what that corner collects.';
-    if (legal.settlementVertices.length) return 'You can build a settlement on a highlighted corner.';
+    if (legal.settlementVertices.length)
+      return `You can build a settlement on a highlighted corner.${crosses}`;
     const port2 = RESOURCES.find((r) => legal.tradeRates[r] === 2 && hand[r] >= 2);
     if (port2)
       return `Your harbour trades 2 ${RESOURCE_NAME[port2]} for any 1 card: open the bank to use it.`;

@@ -20,6 +20,8 @@ export const THEME = {
   players: ['#D64541', '#2E6FD8', '#F08A24', '#F2F2F2', '#8E4FC4', '#E8649E', '#34302d'],
   playerInk: ['#fff', '#fff', '#fff', '#3a2a1c', '#fff', '#fff', '#fff'],
   highlight: '#fff6a8',
+  /** Corners you can't build on (beginner tips): a dark ink cross on cream, unlike any player colour. */
+  blocked: '#4a3524',
 };
 
 export const RESOURCE_NAME: Record<Resource, string> = {
