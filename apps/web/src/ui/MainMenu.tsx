@@ -298,7 +298,7 @@ function ProfilePanel({
         <span>Favourite colour ({PLAYER_COLOR_NAMES[profile.color] ?? ''})</span>
         <ColorPicker value={profile.color} taken={[]} onPick={(color) => onChange({ ...profile, color })} />
       </div>
-      <ProgressView onWatch={onWatch} />
+      <ProgressView onWatch={onWatch} name={profile.name} color={profile.color} />
     </>
   );
 }

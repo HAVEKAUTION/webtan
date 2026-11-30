@@ -4,22 +4,43 @@ import { ACHIEVEMENTS, levelOf } from '../progress/progress';
 import { loadProgress, loadRecent } from '../progress/store';
 import { ReplaySession } from '../session/replay';
 import { StarIcon } from './icons';
+import { summarise, titleFor } from '../progress/summary';
+import { colorById } from './theme';
 
 const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
 
-export function ProgressView({ onWatch }: { onWatch: (s: ReplaySession) => void }) {
+export function ProgressView({
+  onWatch,
+  name,
+  color,
+}: {
+  onWatch: (s: ReplaySession) => void;
+  /** Shown on the player card at the top. */
+  name?: string;
+  color?: number;
+}) {
   const [p] = useState(loadProgress);
   const [recent] = useState(loadRecent);
   const [err, setErr] = useState('');
   const lv = levelOf(p.xp);
   const s = p.stats;
-  const winRate = s.played ? Math.round((100 * s.wins) / s.played) : 0;
+  const sum = summarise(p, recent);
+  const shown = name?.trim() || 'Player';
   return (
     <div className="progress-view">
       <div className="pv-level">
-        <span className="pv-badge">{lv.level}</span>
+        <span className="pv-avatar" style={{ background: colorById(color ?? 0) }} aria-hidden>
+          {shown.slice(0, 1).toUpperCase()}
+          <span className="pv-badge" title={`Level ${lv.level}`}>
+            {lv.level}
+          </span>
+        </span>
         <div>
-          <b>Level {lv.level}</b>
+          <b>{shown}</b>
+          <small className="pv-title">
+            {titleFor(lv.level)} · Level {lv.level}
+            {sum.style ? ` · ${sum.style}` : ''}
+          </small>
           <div className="xp-bar" title={`${lv.into} / ${lv.need} XP to the next level`}>
             <i style={{ width: `${(100 * lv.into) / lv.need}%` }} />
           </div>
@@ -29,30 +50,74 @@ export function ProgressView({ onWatch }: { onWatch: (s: ReplaySession) => void 
         </div>
       </div>
 
-      <h4>Stats</h4>
+      <h4>Record</h4>
       {s.played === 0 ? (
         <p className="hint">Finish a game to start your record.</p>
       ) : (
-        <dl className="pv-stats">
-          <dt>Games</dt>
-          <dd>{s.played}</dd>
-          <dt>Wins</dt>
-          <dd>
-            {s.wins} ({winRate}%)
-          </dd>
-          <dt>Average points</dt>
-          <dd>{(s.pointsTotal / s.played).toFixed(1)}</dd>
-          <dt>Cities built</dt>
-          <dd>{s.cities}</dd>
-          <dt>Longest Road / Largest Army</dt>
-          <dd>
-            {s.longestRoads} / {s.largestArmies}
-          </dd>
-          <dt>Cards stolen / lost to robbers</dt>
-          <dd>
-            {s.stolen} / {s.robbed}
-          </dd>
-        </dl>
+        <>
+          <div className="pv-tiles">
+            <div>
+              <b>{s.played}</b>
+              <small>games</small>
+            </div>
+            <div>
+              <b>{s.wins}</b>
+              <small>wins</small>
+            </div>
+            <div>
+              <b>{sum.winRate}%</b>
+              <small>win rate</small>
+            </div>
+            <div>
+              <b>{sum.avgPoints.toFixed(1)}</b>
+              <small>avg points</small>
+            </div>
+          </div>
+          <div className="pv-finishes" aria-label="How your games finished">
+            {sum.finishes.map((f) => (
+              <div key={f.label} title={`${f.label}: ${f.count} games`}>
+                <span>{f.label}</span>
+                <i>
+                  <em style={{ width: `${f.pct}%` }} />
+                </i>
+                <span>{f.count}</span>
+              </div>
+            ))}
+          </div>
+          {sum.form.length > 0 && (
+            <div className="pv-form" title="Your last games, newest first">
+              <span>Recent form</span>
+              {sum.form.map((f, i) => (
+                <b key={i} className={f.placement === 1 ? 'win' : ''}>
+                  {ORDINAL[f.placement - 1] ?? f.placement}
+                </b>
+              ))}
+              {sum.bestRecent !== null && <small>best {sum.bestRecent} points</small>}
+            </div>
+          )}
+          <h4>Per game</h4>
+          <dl className="pv-stats">
+            {sum.perGame.map((x) => (
+              <div key={x.label} style={{ display: 'contents' }}>
+                <dt>{x.label}</dt>
+                <dd>{x.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <h4>All time</h4>
+          <dl className="pv-stats">
+            <dt>Cities built</dt>
+            <dd>{s.cities}</dd>
+            <dt>Longest Road / Largest Army</dt>
+            <dd>
+              {s.longestRoads} / {s.largestArmies}
+            </dd>
+            <dt>Cards stolen / lost to robbers</dt>
+            <dd>
+              {s.stolen} / {s.robbed}
+            </dd>
+          </dl>
+        </>
       )}
 
       <h4>

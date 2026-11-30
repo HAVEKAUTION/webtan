@@ -637,3 +637,104 @@ code {
   grid-column: 2 / span 2;
   min-width: 0;
 }
+
+/* Richer profile (owner 2026-12-01): player card, record tiles, finishes, recent form. */
+.home-panel:has(.progress-view) {
+  width: min(440px, 92vw);
+}
+.pv-avatar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  border: 3px solid #3a2a1c;
+  font-size: 1.7rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 1px 2px #000a;
+}
+.pv-avatar .pv-badge {
+  position: absolute;
+  right: -0.6rem;
+  bottom: -0.5rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  font-size: 0.85rem;
+  text-shadow: none;
+}
+.pv-title {
+  display: block;
+  opacity: 0.8;
+  margin-bottom: 0.2rem;
+}
+.pv-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+.pv-tiles > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.4rem 0.2rem;
+  border-radius: 10px;
+  background: #3a2a1c12;
+  border: 1px solid #3a2a1c26;
+}
+.pv-tiles b {
+  font-size: 1.25rem;
+}
+.pv-tiles small {
+  opacity: 0.75;
+}
+.pv-finishes {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.6rem;
+}
+.pv-finishes > div {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr 1.6rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.pv-finishes i {
+  height: 0.6rem;
+  border-radius: 99px;
+  background: #3a2a1c1c;
+  overflow: hidden;
+}
+.pv-finishes em {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #c98f2e, #f0cf6a);
+}
+.pv-finishes span:last-child {
+  text-align: right;
+}
+.pv-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}
+.pv-form b {
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  background: #3a2a1c1c;
+  font-size: 0.8rem;
+}
+.pv-form b.win {
+  background: #2f6b3a;
+  color: #fff;
+}
+.pv-form small {
+  margin-left: auto;
+  opacity: 0.75;
+}
