@@ -199,6 +199,8 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         return fail(room.act(clientId, m.action));
       case 'entropy':
         return void room.setEntropy(clientId, m.value);
+      case 'back':
+        return void room.back(clientId);
       case 'getLog':
         {
           const log = room.publicLog();

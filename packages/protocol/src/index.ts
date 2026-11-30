@@ -102,7 +102,9 @@ export type ClientMessage =
   | { t: 'backToLobby' }
   | { t: 'getLog' }
   /** Your own random string, mixed into the next game's seed (provable fairness). */
-  | { t: 'entropy'; value: string };
+  | { t: 'entropy'; value: string }
+  /** "I'm here": a person a bot was playing for (after timeouts) takes their seat back. */
+  | { t: 'back' };
 
 export interface SeatPublic {
   name: string;

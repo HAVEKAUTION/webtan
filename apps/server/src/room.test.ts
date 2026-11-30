@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { verifyFairness, type ServerMessage } from '@webtan/protocol';
-import { MAX_CLIENTS_PER_ROOM, Room } from './room';
+import { IDLE_STAND_IN, MAX_CLIENTS_PER_ROOM, Room } from './room';
 
 function join(room: Room, id: string) {
   const inbox: ServerMessage[] = [];
@@ -145,6 +145,30 @@ describe('time bank online (ROADMAP turn clock)', () => {
     expect(state().banking).toBe(true);
     expect(state().periodMs).toBe(60_000);
     expect(state().remainingMs).toBe(60_000);
+    room.dispose();
+  });
+});
+
+describe('idle players online (ROADMAP turn clock)', () => {
+  afterEach(() => vi.useRealTimers());
+  it(`after ${IDLE_STAND_IN} timed-out turns in a row a bot plays for you; "I'm back" takes the seat back`, () => {
+    vi.useFakeTimers({ now: 0 });
+    const room = new Room(() => {});
+    const inbox = join(room, 'ann');
+    expect(room.setOptions('ann', { turnSeconds: 60 })).toBeNull();
+    expect(room.start('ann')).toBeNull();
+    const me = room.seatOf('ann')!;
+    const last = () => inbox.filter((m) => m.t === 'game').at(-1) as Extract<ServerMessage, { t: 'game' }>;
+    // nobody touches anything: the clock (and time bank) runs out on each of my turns
+    for (let i = 0; i < 4000 && last().seats[me]!.connected; i++) vi.advanceTimersByTime(1000);
+    expect(last().seats[me]!.connected).toBe(false);
+    const turnWhenIdle = room.game!.state.turn.number;
+    // the stand-in now plays my turns without waiting for the clock
+    for (let i = 0; i < 200 && room.game!.state.turn.number < turnWhenIdle + 8; i++)
+      vi.advanceTimersByTime(1000);
+    expect(room.game!.state.turn.number).toBeGreaterThanOrEqual(turnWhenIdle + 8);
+    room.back('ann');
+    expect(last().seats[me]!.connected).toBe(true);
     room.dispose();
   });
 });

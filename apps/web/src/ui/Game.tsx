@@ -357,6 +357,17 @@ export function Game({
           seats.filter((x) => x.kind === 'human').length >= 2 && (
             <PassCurtain name={names(seat)} color={playerColor(seat)} onReady={() => setCleared(seat)} />
           )}
+        {session instanceof NetSession &&
+          seat !== null &&
+          !seats[seat]?.connected &&
+          view.winner === null && (
+            <div className="im-back" role="alert">
+              <p>You ran out of time a few turns in a row, so a bot is playing for you.</p>
+              <button className="primary" autoFocus onClick={() => session.back()}>
+                I'm back
+              </button>
+            </div>
+          )}
         <div className="status" data-help="status">
           {statusLine(view, legal, names, seat, session.mode === 'local')}
           <ClockDial clock={snap.clock} />

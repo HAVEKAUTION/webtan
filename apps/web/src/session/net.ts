@@ -199,6 +199,11 @@ export class NetSession extends Emitter implements Session {
     this.send({ t: 'action', action });
   }
 
+  /** Tell the table you are here again (a bot was playing for you after you ran out of time). */
+  back() {
+    this.send({ t: 'back' });
+  }
+
   getLog(): Promise<GameLog> {
     return new Promise((resolve) => {
       this.logWaiters.push(resolve);

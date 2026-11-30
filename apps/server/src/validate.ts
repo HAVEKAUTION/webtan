@@ -46,6 +46,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case 'start':
     case 'backToLobby':
     case 'getLog':
+    case 'back':
       return m as ClientMessage;
     default:
       return null;

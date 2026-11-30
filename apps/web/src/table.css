@@ -2049,3 +2049,25 @@ button.mini {
   color: #5aa0d8;
   letter-spacing: 0.04em;
 }
+
+/* A bot is playing for you (online, after repeated timeouts). */
+.im-back {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 18px;
+  background: #f4ead2;
+  color: #3a2a1c;
+  border: 2px solid #5aa0d8;
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+.im-back p {
+  margin: 0;
+  max-width: 320px;
+}

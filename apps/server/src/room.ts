@@ -54,6 +54,9 @@ export interface Client {
 /** Most people connected to one table at once (players plus watchers). */
 export const MAX_CLIENTS_PER_ROOM = 16;
 
+/** Timed-out turns in a row before a bot plays for a person who is still connected but not responding. */
+export const IDLE_STAND_IN = 3;
+
 export const STAND_IN_AFTER_MS = Number(process.env.STAND_IN_MS ?? 45_000);
 
 export class Room {
@@ -77,16 +80,47 @@ export class Room {
   /** Turn timer: when it runs out, the waited-on people get the timeout step (protocol/clock.ts). */
   private clock = new TurnClock(
     () => {
-      if (this.game)
-        runTimeouts(
-          () => this.game!.state,
-          (a) => void this.apply(a),
-          (p) => this.seats[p]?.kind === 'human',
-          this.botRng,
-        );
+      if (!this.game) return;
+      const timedOut = new Set<number>();
+      runTimeouts(
+        () => this.game!.state,
+        (a) => {
+          // only missed turns count (not ignored trade offers or discards)
+          if (a.player === this.game!.state.turn.active) timedOut.add(a.player);
+          void this.apply(a);
+        },
+        (p) => this.seats[p]?.kind === 'human',
+        this.botRng,
+      );
+      for (const p of timedOut) this.noteTimeout(p);
     },
     () => this.broadcast(),
   );
+  /** Timeouts in a row per seat; at IDLE_STAND_IN a bot plays for that person until they make a move. */
+  private timeouts = new Map<number, number>();
+  /** Seats a bot is playing for because the person stopped responding (while still connected). */
+  private idle = new Set<number>();
+
+  private noteTimeout(p: number) {
+    const n = (this.timeouts.get(p) ?? 0) + 1;
+    this.timeouts.set(p, n);
+    if (n < IDLE_STAND_IN || this.idle.has(p)) return;
+    this.idle.add(p);
+    this.broadcast();
+    this.scheduleBots();
+  }
+
+  /** "I'm here" from a person a bot was playing for. */
+  back(clientId: string) {
+    const seat = this.seatOf(clientId);
+    if (seat !== null) this.noteActive(seat);
+  }
+
+  /** The person made a move themselves: they are back. */
+  private noteActive(p: number) {
+    this.timeouts.delete(p);
+    if (this.idle.delete(p)) this.broadcast();
+  }
 
   constructor(
     private onLog: (log: GameLog & { names: string[] }, gameId: number) => void,
@@ -319,6 +353,8 @@ export class Room {
     });
     this.gameId++;
     this.awaySince.clear();
+    this.timeouts.clear();
+    this.idle.clear();
     this.game = { state: createGame(config, map, seed), log: newLog(config, map, seed), events: [] };
     this.lastProof = proof;
     for (const c of this.clients.values()) c.eventCursor = 0;
@@ -333,6 +369,8 @@ export class Room {
     this.botTimer = null;
     this.game = null;
     this.awaySince.clear();
+    this.timeouts.clear();
+    this.idle.clear();
     // People who left during the game free their seats.
     for (const [i, s] of this.seats.entries()) {
       if (s.kind === 'human' && s.clientId && !this.clients.get(s.clientId)?.connected) {
@@ -351,7 +389,9 @@ export class Room {
     const seat = this.seatOf(clientId);
     if (seat === null) return 'You are not sitting at this game.';
     if (!action || action.player !== seat) return 'You can only act for your own seat.';
-    return this.apply(action);
+    const err = this.apply(action);
+    if (err === null) this.noteActive(seat);
+    return err;
   }
 
   private apply(action: Action): string | null {
@@ -373,7 +413,9 @@ export class Room {
     if (!g) return this.clock.stop();
     const now = Date.now();
     const person = (p: number) =>
-      this.seats[p]?.kind === 'human' && !(now - (this.awaySince.get(p) ?? now) >= STAND_IN_AFTER_MS);
+      this.seats[p]?.kind === 'human' &&
+      !this.idle.has(p) &&
+      !(now - (this.awaySince.get(p) ?? now) >= STAND_IN_AFTER_MS);
     this.clock.update(g.state, this.options.turnSeconds, person, now);
   }
 
@@ -383,7 +425,7 @@ export class Room {
     if (!s) return null;
     const now = Date.now();
     const isBot = (p: number) => {
-      if (this.seats[p]?.kind === 'bot') return true;
+      if (this.seats[p]?.kind === 'bot' || this.idle.has(p)) return true;
       const away = this.awaySince.get(p);
       return away !== undefined && now - away >= STAND_IN_AFTER_MS; // stand-in for a dropped player
     };
@@ -481,10 +523,10 @@ export class Room {
         view: viewFor(g.state, viewer),
         legal: seat === null ? null : legalActions(g.state, seat),
         mySeat: seat,
-        seats: this.seats.map((s) => ({
+        seats: this.seats.map((s, i) => ({
           name: s.name,
           kind: s.kind,
-          connected: s.connected,
+          connected: s.connected && !this.idle.has(i),
           color: s.color,
         })),
         events: g.events.slice(from).map((e) => eventFor(e, viewer)),
