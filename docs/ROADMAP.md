@@ -194,7 +194,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 
 ## Next up (owner 2026-11-30, not started)
 - [ ] Proper main menu (online-first like the big web clients: Play online / Create table / Join code / Play vs bots, profile name + colour, settings), local options folded into it
-- [ ] Explain mode: while on, everything clickable (tiles, ports, roads, settlements, cities, buttons) glows/pulses
+- [x] Explain mode: while on, everything clickable (tiles, ports, roads, settlements, cities, buttons) glows/pulses
 - [ ] Ships: sails that fill and flap with the wind, heel and wake, so they move like sailing boats
 - [x] Fisherman fishes: twitching line, occasional cast, rare catch into his bucket (D75)
 - [ ] Sound: Web Audio-generated effects + CC0 packs; music playlists per biome (owner may bring AI-made tracks), see docs/NEXT_SESSION.md

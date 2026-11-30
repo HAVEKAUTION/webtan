@@ -1629,3 +1629,25 @@ button.mini {
   background: #2a1d12;
   color: #fdf3d8;
 }
+
+/* explain mode (owner 2026-12-01): everything you can ask about glows softly */
+.table.explaining [data-help] {
+  animation: explain-glow 1.6s ease-in-out infinite;
+}
+@keyframes explain-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 #ffd76a00;
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #ffd76acc,
+      0 0 18px 4px #ffd76a88;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .table.explaining [data-help] {
+    animation: none;
+    box-shadow: 0 0 0 3px #ffd76acc;
+  }
+}

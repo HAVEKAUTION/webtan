@@ -112,6 +112,8 @@ export function Game({
       if (!t?.closest || t.closest('.explain-card, [data-help="explain"]')) return;
       // The 3D board explains through its own picking (see boardProps below).
       if (t.closest('.board3d canvas')) return;
+      // The flat board's highlighted pieces and spots explain themselves through their own handlers too.
+      if (t.closest('svg.board .target, svg.board .miss-spots')) return;
       e.preventDefault();
       e.stopPropagation();
       const tagged = t.closest('[data-help]');
@@ -270,16 +272,26 @@ export function Game({
     propose(null);
   };
 
+  // Explain mode (owner 2026-12-01): everything you can ask about pulses: tiles, buildings, roads, harbours.
+  const explainTargets: BoardTargets = explaining
+    ? {
+        hexes: view.board.hexes.map((_, h) => h),
+        vertices: view.vertices.flatMap((b, v) => (b || view.board.vertexPort[v] ? [v] : [])),
+        edges: view.edges.flatMap((o, e) => (o === null || o === undefined ? [] : [e])),
+      }
+    : {};
   const boardProps = explaining
     ? {
         view,
-        targets,
+        targets: explainTargets,
         activeColor: playerColor(seat ?? view.turn.active),
         onVertex: (v: number) => show((c) => explainVertex(c, v)),
         onEdge: (e: number) => show((c) => explainEdge(c, e)),
         onHex: (h: number) => show((c) => explainHex(c, h)),
         onVictim: (p: number) => show((c) => explain(c, `player:${p}`)),
         onTile: (h: number) => show((c) => explainHex(c, h)),
+        onMiss: (spot: { kind: 'vertex' | 'edge'; id: number }) =>
+          show((c) => (spot.kind === 'vertex' ? explainVertex(c, spot.id) : explainEdge(c, spot.id))),
         ghost: pending,
       }
     : {

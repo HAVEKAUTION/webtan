@@ -234,12 +234,22 @@ export function explainVertex(ctx: ExplainContext, v: number): Explanation {
     'A corner where up to three tiles meet. Buildings here collect from every touching tile.',
     `Touching: ${tiles.map((t) => `${TERRAIN_NAME[t.terrain]}${t.number ? ` (${t.number})` : ''}`).join(', ') || 'only sea'}.`,
   ];
+  const port = ctx.view.board.vertexPort[v];
+  if (port)
+    lines.push(
+      port === 'any'
+        ? 'A 3:1 harbour: a building here lets you trade any 3 matching cards for 1 with the bank.'
+        : `A 2:1 ${RESOURCE_NAME[port]} harbour: a building here trades 2 ${RESOURCE_NAME[port]} for any 1 card.`,
+    );
   if (b) lines.push(`${ctx.names(b.owner)} has a ${b.kind} here.`);
   else
     lines.push(
       'Settlements need every neighbouring corner empty (the distance rule) and, after setup, one of your roads.',
     );
-  return { title: b ? (b.kind === 'city' ? 'City' : 'Settlement') : 'Corner', lines };
+  return {
+    title: b ? (b.kind === 'city' ? 'City' : 'Settlement') : port ? 'Harbour corner' : 'Corner',
+    lines,
+  };
 }
 
 export function explainEdge(ctx: ExplainContext, e: number): Explanation {

@@ -698,7 +698,10 @@ export class BoardScene {
     if (!o) {
       if (this.handlers.onMiss) {
         const spot = this.nearestSpot(p);
-        if (spot) this.handlers.onMiss(spot);
+        if (spot) {
+          this.handlers.onMiss(spot);
+          return;
+        }
       }
       if (this.handlers.onTile) {
         const ray = new THREE.Raycaster();

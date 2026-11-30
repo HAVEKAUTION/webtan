@@ -92,6 +92,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D79 | (2026-12-01) Main menu: Solo / Online / Settings + a profile button (name + favourite colour, stored on this device; seat 1 of a new game starts as you). Behind it a freshly generated island turns slowly (BoardScene attract mode, drawn right of centre), ships and Jimbob included; a quiet footer dedication to Jimbob. The wordmark is "Webtan." with a hexagon tile as the full stop, also on the loading screen. Stats, achievements and match history wait for online accounts | Owner request |
 
+| D80 | (2026-12-01) Explain mode lights up everything you can ask about with the same pulse as build spots: every tile, building, road and harbour corner on both boards, plus a soft glow on buttons and panels (steady under reduced-motion). Empty corners and edges still explain when clicked; harbour corners say what they trade | Owner request |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?
