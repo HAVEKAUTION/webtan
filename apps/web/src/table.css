@@ -871,3 +871,55 @@ button.mini {
   color: #7d3a1d;
   cursor: pointer;
 }
+
+/* living water (owner request): slow foam drift, bobbing crests, a gentle swell; off for reduced motion */
+@keyframes foam-drift {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+@keyframes wave-bob {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-3px, 1px);
+  }
+  50% {
+    opacity: 0.75;
+    transform: translate(3px, -1px);
+  }
+}
+@keyframes swell {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes sails {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.foam {
+  animation: foam-drift 7s linear infinite;
+}
+.wave {
+  animation: wave-bob 6s ease-in-out infinite;
+}
+.sea-swell {
+  animation: swell 8s ease-in-out infinite;
+}
+.mill-sails {
+  animation: sails 9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .foam,
+  .wave,
+  .sea-swell,
+  .mill-sails {
+    animation: none;
+  }
+}

@@ -14,6 +14,8 @@ interface Geometry {
   vertex: { x: number; y: number }[];
   edge: { x1: number; y1: number; x2: number; y2: number; mx: number; my: number }[];
   port: { x: number; y: number; type: PortType; v: { x: number; y: number }[] }[];
+  /** Open-water spots for animated wave crests. */
+  waves: { x: number; y: number }[];
   box: { x: number; y: number; w: number; h: number };
 }
 
@@ -42,6 +44,19 @@ function geometry(board: BoardData): Geometry {
       v: p.vertices.map((v) => vertex[v]!),
     };
   });
+  // Open-water spots for animated wave crests: around each tile, far enough from all land.
+  const waves: { x: number; y: number }[] = [];
+  const seen = new Set<string>();
+  for (const c of hex) {
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 3) * i + 0.35;
+      const w = { x: c.x + Math.cos(ang) * R * 1.75, y: c.y + Math.sin(ang) * R * 1.75 };
+      const k = Math.round(w.x / 20) + ',' + Math.round(w.y / 20);
+      if (seen.has(k) || hex.some((o) => Math.hypot(o.x - w.x, o.y - w.y) < R * 1.5)) continue;
+      seen.add(k);
+      waves.push(w);
+    }
+  }
   const xs = hex.map((h) => h.x);
   const ys = hex.map((h) => h.y);
   const pad = R * 2.15;
@@ -52,6 +67,7 @@ function geometry(board: BoardData): Geometry {
     vertex,
     edge,
     port,
+    waves,
     box: { x: minX, y: minY, w: Math.max(...xs) + pad - minX, h: Math.max(...ys) + pad - minY },
   };
 }
@@ -123,8 +139,38 @@ const Island = memo(function Island({ board, g }: { board: BoardData; g: Geometr
       {g.hex.map((p, h) => (
         <circle key={`deep2${h}`} cx={p.x} cy={p.y} r={R * 2.02} fill={THEME.oceanDeep} />
       ))}
+      <g className="sea-swell">
+        {g.hex.map((p, h) => (
+          <circle key={`sh${h}`} cx={p.x} cy={p.y} r={R * 1.6} fill={THEME.oceanShallow} opacity={0.55} />
+        ))}
+      </g>
+      {/* moving foam around the coast and little wave crests in open water (CSS animated, see table.css) */}
       {g.hex.map((p, h) => (
-        <circle key={`sh${h}`} cx={p.x} cy={p.y} r={R * 1.6} fill={THEME.oceanShallow} opacity={0.55} />
+        <circle
+          key={`foam${h}`}
+          className="foam"
+          cx={p.x}
+          cy={p.y}
+          r={R * 1.3}
+          fill="none"
+          stroke="#e8f6f4"
+          strokeWidth={2}
+          strokeDasharray="5 13"
+          opacity={0.45}
+          style={{ animationDelay: `${-(h % 7) * 0.9}s` }}
+        />
+      ))}
+      {g.waves.map((w, i) => (
+        <path
+          key={`wave${i}`}
+          className="wave"
+          d={`M ${w.x - 8} ${w.y} q 4 -4 8 0 t 8 0`}
+          fill="none"
+          stroke="#cfeeea"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          style={{ animationDelay: `${-((i * 1.7) % 6)}s` }}
+        />
       ))}
       {g.hex.map((p, h) => (
         <polygon

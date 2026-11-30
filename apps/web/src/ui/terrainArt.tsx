@@ -48,15 +48,6 @@ function pine(x: number, y: number, s: number, k: number) {
   );
 }
 
-function clayHill(x: number, y: number, s: number, k: number) {
-  return (
-    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M -13 6 Q -6 -10 2 -6 Q 9 -12 14 6 Z" fill="#b25a35" stroke={INK} strokeWidth={0.9} />
-      <path d="M -6 -3 Q -2 -8 2 -5" fill="none" stroke="#d98a62" strokeWidth={1.6} strokeLinecap="round" />
-    </g>
-  );
-}
-
 function brickStack(x: number, y: number, k: number) {
   return (
     <g key={k} transform={`translate(${x} ${y})`}>
@@ -90,61 +81,6 @@ function tuft(x: number, y: number, k: number) {
   );
 }
 
-function peak(x: number, y: number, s: number, k: number) {
-  return (
-    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
-      <path
-        d="M -14 8 L -2 -14 L 12 8 Z"
-        fill="#7d838c"
-        stroke={INK}
-        strokeWidth={0.9}
-        strokeLinejoin="round"
-      />
-      <path d="M -2 -14 L 12 8 H 2 Z" fill="#62676f" />
-      <path
-        d="M -2 -14 L -6.5 -6 L -3 -7.5 L 0 -5 L 2.5 -8 Z"
-        fill="#f4f6f8"
-        stroke={INK}
-        strokeWidth={0.6}
-        strokeLinejoin="round"
-      />
-    </g>
-  );
-}
-
-function wheatRow(y: number, w: number, k: number) {
-  const n = Math.max(3, Math.floor(w / 7));
-  return (
-    <g key={k}>
-      <path d={`M ${-w / 2} ${y} H ${w / 2}`} stroke="#c99a2e" strokeWidth={2.4} strokeLinecap="round" />
-      {Array.from({ length: n }, (_, i) => {
-        const x = -w / 2 + (i + 0.5) * (w / n);
-        return (
-          <path
-            key={i}
-            d={`M ${x} ${y} l -1.5 -5 M ${x} ${y} l 1.5 -5 M ${x} ${y} v -6`}
-            stroke="#f0cf6a"
-            strokeWidth={1.2}
-            strokeLinecap="round"
-          />
-        );
-      })}
-    </g>
-  );
-}
-
-function dune(x: number, y: number, s: number, k: number) {
-  return (
-    <path
-      key={k}
-      d={`M ${x - 14 * s} ${y} Q ${x - 3 * s} ${y - 9 * s} ${x + 14 * s} ${y}`}
-      fill="#d8c48f"
-      stroke="#b9a46c"
-      strokeWidth={1}
-    />
-  );
-}
-
 function cactus(x: number, y: number, k: number) {
   return (
     <g key={k} transform={`translate(${x} ${y})`}>
@@ -156,6 +92,236 @@ function cactus(x: number, y: number, k: number) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </g>
+  );
+}
+
+// ---------------------------------------------------------------- richer motifs (owner feedback round 2)
+
+/** Speckles of grit/grass so flat ground has texture. */
+function speckles(seed: number, r: number, n: number, color: string, k: string) {
+  const rnd = rand(seed + 31);
+  return (
+    <g key={k} opacity={0.5}>
+      {Array.from({ length: n }, (_, i) => {
+        const a = rnd() * Math.PI * 2;
+        const d = r * Math.sqrt(rnd()) * 0.85;
+        return (
+          <circle key={i} cx={Math.cos(a) * d} cy={Math.sin(a) * d} r={0.6 + rnd() * 0.9} fill={color} />
+        );
+      })}
+    </g>
+  );
+}
+
+/** A rounded clay mound with exposed strata and a cut face. */
+function claymound(x: number, y: number, s: number, k: number) {
+  return (
+    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={0} cy={7} rx={14} ry={2.6} fill="#0003" />
+      <path d="M -15 7 Q -12 -9 0 -10 Q 12 -9 15 7 Z" fill="#b8603a" stroke={INK} strokeWidth={0.9} />
+      <path d="M -2 -10 Q 10 -8 15 7 H 3 Q 6 -2 -2 -10 Z" fill="#9a4b2b" />
+      <path
+        d="M -12 0 Q 0 -4 12 0 M -13 4 Q 0 0 13 4"
+        fill="none"
+        stroke="#e09a70"
+        strokeWidth={1}
+        opacity={0.8}
+      />
+      <path d="M -8 -6 Q -3 -9 2 -8" fill="none" stroke="#f0b48a" strokeWidth={1.4} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** A little brick kiln with a chimney and a wisp of smoke. */
+function kiln(x: number, y: number, k: number) {
+  return (
+    <g key={k} transform={`translate(${x} ${y})`}>
+      <ellipse cx={0} cy={7} rx={10} ry={2.2} fill="#0003" />
+      <path d="M -8 7 V -1 Q 0 -9 8 -1 V 7 Z" fill="#c4683f" stroke={INK} strokeWidth={0.9} />
+      <path d="M -3 7 V 3 a 3 3 0 0 1 6 0 V 7 Z" fill="#3a1d10" />
+      <path d="M -2 1 h 4 M -6 2 h 2 M 4 2 h 2 M -5 -2 h 3 M 2 -2 h 3" stroke="#8e3f22" strokeWidth={0.7} />
+      <rect x={3} y={-11} width={3.4} height={8} fill="#a8482a" stroke={INK} strokeWidth={0.8} />
+      <path
+        d="M 4.7 -12 q -3 -3 0 -6 q 3 -3 0 -6"
+        fill="none"
+        stroke="#f4ebd0"
+        strokeWidth={1.6}
+        strokeLinecap="round"
+        opacity={0.7}
+      />
+    </g>
+  );
+}
+
+/** A patchwork plot of grain, light or dark, with furrows. */
+function plot(cx: number, cy: number, w: number, h: number, tone: 0 | 1, k: number) {
+  const fill = tone ? '#e8c35a' : '#d4a73c';
+  const rows = Math.max(3, Math.round(h / 3.4));
+  return (
+    <g key={k} transform={`translate(${cx} ${cy}) skewX(-18)`}>
+      <rect
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        rx={2}
+        fill={fill}
+        stroke="#9c7a26"
+        strokeWidth={0.8}
+      />
+      {Array.from({ length: rows }, (_, i) => (
+        <path
+          key={i}
+          d={`M ${-w / 2 + 1.5} ${-h / 2 + (i + 0.5) * (h / rows)} H ${w / 2 - 1.5}`}
+          stroke={tone ? '#c99a2e' : '#b8892a'}
+          strokeWidth={0.9}
+        />
+      ))}
+    </g>
+  );
+}
+
+/** A bound wheat sheaf. */
+function sheaf(x: number, y: number, s: number, k: number) {
+  return (
+    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={0} cy={7} rx={5.5} ry={1.6} fill="#0003" />
+      <path
+        d="M -4 7 L -1 -1 L -5 -9 M 4 7 L 1 -1 L 5 -9 M 0 7 V -10 M -2 7 L 0 -1 L -2.5 -10 M 2 7 L 0 -1 L 2.5 -10"
+        stroke="#c99a2e"
+        strokeWidth={1.3}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M -5 -9 l -0.5 -3 M 5 -9 l 0.5 -3 M 0 -10 v -3 M -2.5 -10 l -1 -3 M 2.5 -10 l 1 -3"
+        stroke="#f2d77e"
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+      <path d="M -2.4 0.5 h 4.8" stroke="#7d321b" strokeWidth={1.6} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** A small windmill. */
+function windmill(x: number, y: number, k: number) {
+  return (
+    <g key={k} transform={`translate(${x} ${y})`}>
+      <ellipse cx={0} cy={9} rx={8} ry={2} fill="#0003" />
+      <path d="M -5 9 L -3.5 -6 H 3.5 L 5 9 Z" fill="#f1e6c8" stroke={INK} strokeWidth={0.9} />
+      <path
+        d="M -4.5 -6 L 0 -11 L 4.5 -6 Z"
+        fill="#a8482a"
+        stroke={INK}
+        strokeWidth={0.9}
+        strokeLinejoin="round"
+      />
+      <path d="M -1.2 9 V 5 a 1.2 1.2 0 0 1 2.4 0 V 9 Z" fill="#5a3a22" />
+      <g className="mill-sails" style={{ transformOrigin: '0px -6px' }}>
+        <path d="M 0 -6 L -9 -15 M 0 -6 L 9 -15 M 0 -6 L 9 3 M 0 -6 L -9 3" stroke={INK} strokeWidth={1} />
+        <path
+          d="M -2 -8 L -9 -15 L -6.5 -16 Z M 2 -8 L 9 -15 L 10 -12.5 Z M 2 -4 L 9 3 L 6.5 4 Z M -2 -4 L -9 3 L -10 0.5 Z"
+          fill="#f4ebd0"
+          stroke={INK}
+          strokeWidth={0.6}
+        />
+        <circle cx={0} cy={-6} r={1.2} fill={INK} />
+      </g>
+    </g>
+  );
+}
+
+/** A craggy peak: lit face, shadow face, rock seams, snow cap. */
+function crag(x: number, y: number, s: number, k: number, snow: boolean) {
+  return (
+    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={0} cy={9} rx={15} ry={2.5} fill="#0003" />
+      <path
+        d="M -16 9 L -6 -6 L -2 -14 L 4 -5 L 8 -9 L 15 9 Z"
+        fill="#8b9199"
+        stroke={INK}
+        strokeWidth={0.9}
+        strokeLinejoin="round"
+      />
+      <path d="M -2 -14 L 4 -5 L 8 -9 L 15 9 H 1 L 3 0 Z" fill="#5f646c" />
+      <path
+        d="M -6 -6 L -9 3 M -3 -1 L -5 7 M 6 -2 L 9 6"
+        stroke="#4b4f56"
+        strokeWidth={0.8}
+        strokeLinecap="round"
+      />
+      {snow && (
+        <path
+          d="M -2 -14 L -5.5 -7 L -3 -8 L -1 -6 L 1.5 -8.5 L 4 -5 Z"
+          fill="#f4f6f8"
+          stroke={INK}
+          strokeWidth={0.5}
+          strokeLinejoin="round"
+        />
+      )}
+    </g>
+  );
+}
+
+/** A mine entrance with a timber frame and an ore cart. */
+function mine(x: number, y: number, k: number) {
+  return (
+    <g key={k} transform={`translate(${x} ${y})`}>
+      <path d="M -10 6 Q -9 -7 0 -8 Q 9 -7 10 6 Z" fill="#6f747c" stroke={INK} strokeWidth={0.8} />
+      <path
+        d="M -4.5 6 V -2 H 4.5 V 6"
+        fill="#1e1611"
+        stroke="#7a5230"
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+      />
+      <path d="M -5.5 -2.5 H 5.5" stroke="#7a5230" strokeWidth={1.8} strokeLinecap="round" />
+      <path d="M 6 8 H 15" stroke="#4b3a2a" strokeWidth={0.9} />
+      <path d="M 7 4 H 14 L 13 7.5 H 8 Z" fill="#7a5230" stroke={INK} strokeWidth={0.7} />
+      <circle cx={9} cy={8} r={1.1} fill={INK} />
+      <circle cx={12.5} cy={8} r={1.1} fill={INK} />
+      <path d="M 8 4 l 1.5 -2 l 1.5 1.5 l 1.5 -2 l 1.5 2.5" fill="#9fb3c4" stroke={INK} strokeWidth={0.5} />
+    </g>
+  );
+}
+
+/** Wind ripples across sand. */
+function ripples(x: number, y: number, s: number, k: number) {
+  return (
+    <g
+      key={k}
+      transform={`translate(${x} ${y}) scale(${s})`}
+      fill="none"
+      stroke="#c4ae74"
+      strokeWidth={0.9}
+      strokeLinecap="round"
+    >
+      <path d="M -12 0 q 3 -2 6 0 t 6 0 t 6 0 t 6 0" />
+      <path d="M -9 4 q 3 -2 6 0 t 6 0 t 6 0" />
+    </g>
+  );
+}
+
+/** A tall sand dune with a lit ridge and a shadowed lee side. */
+function bigDune(x: number, y: number, s: number, k: number) {
+  return (
+    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M -18 6 Q -6 -10 4 -9 Q 12 -6 18 6 Z" fill="#e0cb92" />
+      <path d="M 4 -9 Q 12 -6 18 6 H 2 Q 6 -2 4 -9 Z" fill="#c7b075" />
+      <path d="M -18 6 Q -6 -10 4 -9" fill="none" stroke="#f6ebc8" strokeWidth={1.2} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Sun-bleached rocks. */
+function rocks(x: number, y: number, k: number) {
+  return (
+    <g key={k} transform={`translate(${x} ${y})`}>
+      <ellipse cx={0} cy={4} rx={8} ry={1.8} fill="#0002" />
+      <path d="M -7 4 Q -7 -3 -2 -3 Q 2 -4 3 4 Z" fill="#b9a98a" stroke={INK} strokeWidth={0.7} />
+      <path d="M 1 4 Q 2 -1 5 -1 Q 8 0 8 4 Z" fill="#a8977a" stroke={INK} strokeWidth={0.7} />
     </g>
   );
 }
@@ -182,13 +348,17 @@ export function TerrainArt({
   switch (terrain) {
     case 'forest':
       return <g>{spots(seed, 9, r, 0.4, 0.8).map((p, i) => pine(p.x, p.y, p.s * 1.05, i))}</g>;
-    case 'hills':
+    case 'hills': {
+      const ps = spots(seed, 5, r, 0.48, 0.76);
       return (
         <g>
-          {spots(seed, 5, r, 0.45, 0.75).map((p, i) => clayHill(p.x, p.y, p.s, i))}
-          {brickStack(r * 0.5, r * 0.45, 99)}
+          {speckles(seed, r, 26, '#8e4526', 'sp')}
+          {ps.slice(0, 4).map((p, i) => claymound(p.x, p.y, p.s * 0.95, i))}
+          {kiln(ps[4]!.x, ps[4]!.y, 98)}
+          {brickStack(-r * 0.12, r * 0.62, 99)}
         </g>
       );
+    }
     case 'pasture': {
       const rnd = rand(seed + 7);
       return (
@@ -202,24 +372,43 @@ export function TerrainArt({
         </g>
       );
     }
-    case 'fields':
+    case 'fields': {
+      const rnd = rand(seed + 3);
+      const flip = rnd() < 0.5 ? 1 : -1;
       return (
         <g>
-          {[-0.62, -0.42, 0.42, 0.62].map((f, i) => wheatRow(r * f, r * (1.35 - Math.abs(f) * 0.9), i))}
-          {[-0.22, 0.22].map((f, i) => (
-            <g key={`s${i}`}>{wheatRow(r * f, r * 0.32, 10 + i)}</g>
-          ))}
+          {plot(-r * 0.36, -r * 0.5, r * 0.5, r * 0.28, 1, 0)}
+          {plot(r * 0.3, -r * 0.52, r * 0.44, r * 0.26, 0, 1)}
+          {plot(-r * 0.55, r * 0.1, r * 0.3, r * 0.5, 0, 2)}
+          {plot(r * 0.56, r * 0.12, r * 0.3, r * 0.48, 1, 3)}
+          {plot(-r * 0.18, r * 0.58, r * 0.46, r * 0.24, 0, 4)}
+          {windmill(flip * r * 0.4, r * 0.55, 5)}
+          {sheaf(-flip * r * 0.66, -r * 0.12, 1, 6)}
+          {sheaf(-flip * r * 0.52, r * 0.42, 0.9, 7)}
         </g>
       );
-    case 'mountains':
-      return <g>{spots(seed, 5, r, 0.45, 0.72).map((p, i) => peak(p.x, p.y, p.s, i))}</g>;
-    case 'desert':
+    }
+    case 'mountains': {
+      const ps = spots(seed, 6, r, 0.46, 0.76);
       return (
         <g>
-          {spots(seed, 6, r, 0.3, 0.78).map((p, i) => dune(p.x, p.y, p.s, i))}
-          {cactus(-r * 0.45, -r * 0.2, 50)}
-          {cactus(r * 0.4, r * 0.35, 51)}
+          {speckles(seed, r, 30, '#5f646c', 'sp')}
+          {ps.slice(0, 5).map((p, i) => crag(p.x, p.y, p.s * 1.05, i, i % 2 === 0))}
+          {mine(ps[5]!.x, ps[5]!.y, 9)}
         </g>
       );
+    }
+    case 'desert': {
+      const ps = spots(seed, 5, r, 0.5, 0.78);
+      return (
+        <g>
+          {spots(seed + 1, 6, r, 0.2, 0.8).map((p, i) => ripples(p.x, p.y, p.s * 0.8, 20 + i))}
+          {ps.slice(0, 3).map((p, i) => bigDune(p.x, p.y, p.s, i))}
+          {rocks(ps[3]!.x, ps[3]!.y, 40)}
+          {cactus(ps[4]!.x, ps[4]!.y, 50)}
+          {cactus(-r * 0.62, r * 0.18, 51)}
+        </g>
+      );
+    }
   }
 }
