@@ -137,7 +137,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Trade blocking per player / all (D52); Accept disabled for offers you can't pay (D57)
 - [x] Turn clock: per-player time bank (D101, no increment for now); short timers for discards and robbing; after 3 missed turns in a row a bot stands in online until "I'm back" (D102). Off by default (timer setting "none")
 - [ ] Every resource transfer visible: bank/harbour trades and steals animate cards between banner and bank
-- [ ] Trade panel 2.0: counter-offers, others can join a counter, "1 for anything" offers, harbour rates printed on your cards, cap on open offers
+- [ ] Trade panel 2.0: counter-offers (done), harbour rates printed on your cards (done, D105); still to do: "1 for anything" offers, others joining a counter (one offer at a time already caps open offers)
 - [x] Dice modes for the host: Random (default) / Balanced (36-card deck, reshuffle at 12, fewer repeats) — engine variant with tests
 - [x] Provable fairness: every client adds a seed; server reveals its seed after the game; the win screen re-checks it
 - [ ] Lobby info settings: optional card tracker, hide bank card counts

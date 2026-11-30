@@ -141,6 +141,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D104 | (2026-12-01) Island size is its own setting (Automatic / Standard 19 / Large 30), local and online. Automatic keeps D97 (large for 5–6). Bank, deck and pieces follow the player count, not the island, so a 3-player large island is roomier, not richer. A free-size slider waits for more island shapes | Owner wishlist: custom maps |
 
+| D105 | (2026-12-01) Trade panel 2.0, first part: each resource card in your hand shows your harbour rate (3:1 or 2:1) when it beats 4:1, worked out from the public board so it shows on every turn (tested against the engine). Counter-offers already existed (RULES §7.3). Still to do: "any 1 card" offers (needs a rule change) | Roadmap trade panel 2.0 |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

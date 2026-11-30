@@ -20,6 +20,7 @@ import { HelpBook } from './HelpBook';
 import { NetSession } from '../session/net';
 import { verifyFairness } from '@webtan/protocol';
 import { beginnerTip } from './tips';
+import { myRates } from './rates';
 import { levelOf } from '../progress/progress';
 import { recordGame } from '../progress/store';
 import { loadProfile } from '../profile';
@@ -510,6 +511,7 @@ export function Game({
 
         {me && seat !== null && (
           <HandBar
+            rates={myRates(view, seat)}
             hand={hand}
             cards={me.devCards ?? []}
             fresh={me.newDevCards ?? []}

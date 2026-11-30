@@ -2071,3 +2071,18 @@ button.mini {
   margin: 0;
   max-width: 320px;
 }
+
+/* Your harbour rate for this resource (3:1 or 2:1), along the bottom of the card. */
+.pcard-rate {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #f4ead2;
+  background: #1e5f74;
+  border: 1px solid #f4d58a;
+  border-radius: 4px;
+  padding: 0 4px;
+}

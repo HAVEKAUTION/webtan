@@ -171,7 +171,10 @@ export function HandBar({
   fresh,
   playable,
   onPlay,
+  rates,
 }: {
+  /** Your bank rate per resource (harbours); cards show 3:1 or 2:1 when better than 4:1. */
+  rates?: Partial<Record<(typeof RESOURCES)[number], number>>;
   hand: ResourceCounts;
   cards: DevCard[];
   fresh: DevCard[];
@@ -209,10 +212,15 @@ export function HandBar({
               className={`pcard res ${stack(it.n)}`}
               data-help={`res:${it.r}`}
               style={{ ...fan(i), ['--rc' as string]: RESOURCE_COLOR[it.r] }}
-              title={`${RESOURCE_NAME[it.r]} × ${it.n}`}
+              title={
+                (rates?.[it.r] ?? 4) < 4
+                  ? `${RESOURCE_NAME[it.r]} × ${it.n}: your harbour trades ${rates![it.r]} of these for any 1 card`
+                  : `${RESOURCE_NAME[it.r]} × ${it.n}`
+              }
             >
               <span className="pcard-name">{RESOURCE_NAME[it.r]}</span>
               <ResourceIcon resource={it.r} size={46} />
+              {(rates?.[it.r] ?? 4) < 4 && <span className="pcard-rate">{rates![it.r]}:1</span>}
               {it.n > 1 && <span className="rcount">{it.n}</span>}
             </div>
           );
