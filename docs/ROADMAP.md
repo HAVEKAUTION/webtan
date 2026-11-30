@@ -99,6 +99,20 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [x] Bot skill setting separate from speed: Easy / Normal (D51)
 - [ ] Hard bot
 
+## Research backlog (from reports/Online Catan clients best practices.md, 2026-11-30)
+Ordered by the report's priorities. Done items are ticked.
+- [x] Stand-in bot when a player drops out (45 s grace, reclaim on return) (D57)
+- [x] Replay theatre with scrubber (D54); live per-player dice stats (D53); dice chart at game end (D57)
+- [x] Trade blocking per player / all (D52); Accept disabled for offers you can't pay (D57)
+- [ ] Turn clock: per-player time bank + increment + cap; short timers for discards and trade replies; after 2–3 timeouts a bot stands in (host setting, off by default for friends)
+- [ ] Every resource transfer visible: bank/harbour trades and steals animate cards between banner and bank
+- [ ] Trade panel 2.0: counter-offers, others can join a counter, "1 for anything" offers, harbour rates printed on your cards, cap on open offers
+- [ ] Dice modes for the host: Random (default) / Balanced (36-card deck, reshuffle at 12, fewer repeats) — engine variant with tests
+- [ ] Provable fairness: every client adds a seed; server reveals its seed after the game; theatre/replay re-checks it
+- [ ] Lobby info settings: optional card tracker, hide bank card counts
+- [ ] Bots: answer trades instantly, never feed the leader; Hard level
+- [ ] 1v1 preset (15 VP, 9-card discard limit, friendly robber) as a starting point for Duo Mode tuning
+
 ## Later — Online
 - [ ] `apps/server`: multiple rooms, invite codes, internet hosting (the LAN single-room server exists since M3, D39)
 - [ ] Optimistic UI for deterministic actions
