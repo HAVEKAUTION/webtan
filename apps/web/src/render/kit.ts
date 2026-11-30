@@ -162,7 +162,7 @@ export function edgeReach(x: number, z: number): number {
 }
 
 /** Inner limit for scenery: an object of radius `rad` centred here never reaches a road or a building. */
-export const SCENERY_LIMIT = 0.64;
+export const SCENERY_LIMIT = 0.78;
 
 /** Pulls a point toward the tile centre until an object of radius `rad` there stays clear of roads. */
 export function keepIn(x: number, z: number, rad = 0.1): [number, number] {

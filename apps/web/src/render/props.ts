@@ -1,10 +1,12 @@
 /**
  * Procedural low-poly scenery per terrain (ART_DIRECTION.md "Tiles"). Everything static goes into the shared Kit
  * (merged into one mesh); moving parts (windmill sails) are returned as separate objects to animate.
- * Props keep clear of the centre (number token) and the corners (where settlements stand).
+ * Props keep clear of the centre (number token), the corners (settlements) and the edges (roads), and sit on the
+ * painted ground from ui/groundPaint.ts: `layout` says where its feature (pond, quarry, mine) was painted.
  */
 import * as THREE from 'three';
 import type { Terrain } from '@webtan/engine';
+import type { GroundLayout } from '../ui/groundPaint';
 import { Kit, mat, rng, roughen, ringSpots, edgeReach, keepIn, SCENERY_LIMIT } from './kit';
 
 // Shared unit geometries (centred on the origin, size 1).
@@ -25,16 +27,6 @@ function at(base: THREE.Matrix4, ...a: Parameters<typeof mat>) {
   return base.clone().multiply(mat(...a));
 }
 
-/** The tile-top colour for each terrain (a little darker than the props so they stand out). */
-export const TILE_TOP: Record<Terrain, string> = {
-  forest: '#3d6e35',
-  pasture: '#86b94e',
-  fields: '#b8913c',
-  hills: '#b0673f',
-  mountains: '#7f848b',
-  desert: '#e1cf9a',
-};
-
 export interface PropsOut {
   /** Objects that move every frame (e.g. windmill sails): rotate around their local Z. */
   spinners: THREE.Object3D[];
@@ -46,6 +38,7 @@ export function buildProps(
   gems: Kit,
   terrain: Terrain,
   seed: number,
+  layout: GroundLayout,
   cx: number,
   top: number,
   cz: number,
@@ -62,7 +55,7 @@ export function buildProps(
 
   switch (terrain) {
     case 'forest': {
-      const spots = ringSpots(r, 11, 0.36, 0.8);
+      const spots = ringSpots(r, 16, 0.5, 0.84);
       spots.forEach((p, i) => {
         const b = ground(p.x, p.z, r() * 6.28);
         if (i % 5 === 4) {
@@ -94,7 +87,24 @@ export function buildProps(
           );
         }
       });
-      // a stump and some undergrowth
+      // a woodcutter's pile of logs and a chopping stump
+      {
+        const lb = ground(layout.fx, layout.fy, layout.dir, 0.14);
+        for (const [y, n] of [
+          [0.025, 3],
+          [0.065, 2],
+          [0.105, 1],
+        ] as const)
+          for (let i = 0; i < n; i++)
+            kit.add(
+              CYL7,
+              i % 2 ? '#8a5a33' : '#7a4e2a',
+              at(lb, (i - (n - 1) / 2) * 0.05, y, 0, Math.PI / 2, 0, 0, 0.024, 0.2, 0.024),
+              0.08,
+              r,
+            );
+        kit.add(CYL7, '#9a7046', at(lb, 0.15, 0.025, 0.06, 0, 0, 0, 0.04, 0.05, 0.04));
+      }
       const st = ringSpots(r, 3, 0.3, 0.6);
       st.forEach((p) =>
         kit.add(ICO1, '#3f7a3d', at(ground(p.x, p.z), 0, 0.02, 0, 0, 0, 0, 0.05, 0.035, 0.05), 0.15, r),
@@ -104,9 +114,11 @@ export function buildProps(
 
     case 'pasture': {
       // grass tufts and a few flowers
-      for (let i = 0; i < 26; i++) {
+      const nearPond = (x: number, z: number) => Math.hypot(x - layout.fx, z - layout.fy) < 0.3;
+      for (let i = 0; i < 16; i++) {
         const a = r() * 6.28;
         const d = 0.35 + r() * 0.5;
+        if (nearPond(Math.cos(a) * d, Math.sin(a) * d)) continue;
         const b = ground(Math.cos(a) * d, Math.sin(a) * d, r() * 6.28);
         kit.add(
           CONE5,
@@ -119,20 +131,33 @@ export function buildProps(
           kit.add(SPHERE, r() < 0.5 ? '#fff8e0' : '#f2d34a', at(b, 0.03, 0.012, 0, 0, 0, 0, 0.012));
       }
       // sheep
-      ringSpots(r, 4, 0.42, 0.72).forEach((p) => {
-        const b = ground(p.x, p.z, r() * 6.28);
-        const s = p.s * 0.95;
-        kit.add(ICO1, '#f4efe2', at(b, 0, 0.085 * s, 0, 0, 0, 0, 0.09 * s, 0.065 * s, 0.065 * s), 0.07, r);
-        kit.add(BOX, '#3d332b', at(b, 0.09 * s, 0.1 * s, 0, 0, 0, 0.2, 0.05 * s, 0.05 * s, 0.045 * s));
-        for (const [lx, lz] of [
-          [0.05, 0.03],
-          [0.05, -0.03],
-          [-0.05, 0.03],
-          [-0.05, -0.03],
-        ] as const) {
-          kit.add(CYL7, '#3d332b', at(b, lx * s, 0.025 * s, lz * s, 0, 0, 0, 0.011 * s, 0.05 * s, 0.011 * s));
-        }
-      });
+      // reeds round the pond
+      for (let i = 0; i < 9; i++) {
+        const a = r() * 6.28;
+        const b = ground(layout.fx + Math.cos(a) * 0.24, layout.fy + Math.sin(a) * 0.19, 0, 0.02);
+        kit.add(CYL7, '#4f7a30', at(b, 0, 0.04, 0, (r() - 0.5) * 0.3, 0, 0, 0.005, 0.08, 0.005));
+        if (i % 3 === 0) kit.add(CYL7, '#6b4a2a', at(b, 0, 0.08, 0, 0, 0, 0, 0.009, 0.025, 0.009));
+      }
+      ringSpots(r, 7, 0.4, 0.8)
+        .filter((p) => !nearPond(p.x, p.z))
+        .forEach((p) => {
+          const b = ground(p.x, p.z, r() * 6.28);
+          const s = p.s * 0.95;
+          kit.add(ICO1, '#f4efe2', at(b, 0, 0.085 * s, 0, 0, 0, 0, 0.09 * s, 0.065 * s, 0.065 * s), 0.07, r);
+          kit.add(BOX, '#3d332b', at(b, 0.09 * s, 0.1 * s, 0, 0, 0, 0.2, 0.05 * s, 0.05 * s, 0.045 * s));
+          for (const [lx, lz] of [
+            [0.05, 0.03],
+            [0.05, -0.03],
+            [-0.05, 0.03],
+            [-0.05, -0.03],
+          ] as const) {
+            kit.add(
+              CYL7,
+              '#3d332b',
+              at(b, lx * s, 0.025 * s, lz * s, 0, 0, 0, 0.011 * s, 0.05 * s, 0.011 * s),
+            );
+          }
+        });
       // a short fence
       const fa = r() * 6.28;
       const fb = ground(Math.cos(fa) * 0.62, Math.sin(fa) * 0.62, -fa + Math.PI / 2);
@@ -144,7 +169,7 @@ export function buildProps(
 
     case 'fields': {
       // Rows of wheat stalks with golden ears, along one of the hex's edge directions.
-      const theta = [0, Math.PI / 3, (2 * Math.PI) / 3][Math.floor(r() * 3)]!;
+      const theta = layout.dir;
       const ux = Math.cos(theta);
       const uz = Math.sin(theta);
       const vx = -uz;
@@ -156,6 +181,12 @@ export function buildProps(
           const z = uz * t + vz * off + (r() - 0.5) * 0.02;
           const d = Math.hypot(x, z);
           if (edgeReach(x, z) > SCENERY_LIMIT - 0.03 || d < 0.36) continue;
+          // which painted patch this is (same grid as groundPaint fields): leave about a third unplanted
+          const pu = x * ux + z * uz;
+          const pv = -x * uz + z * ux;
+          const gy = Math.round(pv / 0.42);
+          const gx = Math.round((pu - (gy % 2 ? 0.31 : 0)) / 0.62);
+          if ((((gx * 7 + gy * 13 + seed) % 3) + 3) % 3 === 0) continue;
           let corner = false;
           for (let k = 0; k < 6; k++) {
             const ca = ((-30 + 60 * k) * Math.PI) / 180;
@@ -214,14 +245,28 @@ export function buildProps(
     }
 
     case 'hills': {
-      // one low clay hill
-      const hp = ringSpots(r, 1, 0.5, 0.68)[0];
-      if (hp) {
-        const b = ground(hp.x, hp.z, r() * 6.28, 0.2);
-        kit.add(HEMI, '#a9552f', at(b, 0, 0, 0, 0, 0, 0, 0.2, 0.1, 0.16), 0.1, r);
-        kit.add(HEMI, '#c26a3f', at(b, 0.02, 0.05, 0, 0, 0, 0, 0.12, 0.08, 0.1), 0.1, r);
+      // The quarry pit is painted at layout.fx/fy; boulders and cut blocks sit on its rim, a crane leans over it.
+      const qa = Math.atan2(layout.fy, layout.fx);
+      for (let i = 0; i < 7; i++) {
+        const a = r() * 6.28;
+        const b = ground(layout.fx + Math.cos(a) * 0.36, layout.fy + Math.sin(a) * 0.31, r() * 6.28, 0.05);
+        const sz = 0.03 + r() * 0.03;
+        kit.add(
+          roughen(DODECA, 0.35, r),
+          ['#9a4b2b', '#b5562d', '#7d3a20'][i % 3]!,
+          at(b, 0, sz * 0.5, 0, r(), r(), r(), sz),
+          0.1,
+          r,
+        );
       }
-      const base = r() * 6.28;
+      {
+        const cb = ground(layout.fx * 0.75, layout.fy * 0.75, qa, 0.1);
+        kit.add(BOX, '#6b4426', at(cb, 0, 0.11, 0, 0, 0, 0, 0.02, 0.22, 0.02));
+        kit.add(BOX, '#6b4426', at(cb, 0.08, 0.21, 0, 0, 0, -0.35, 0.2, 0.016, 0.016));
+        kit.add(CYL7, '#d8cfb8', at(cb, 0.17, 0.15, 0, 0, 0, 0, 0.003, 0.12, 0.003));
+        kit.add(BOX, '#c25432', at(cb, 0.17, 0.085, 0, 0, 0, 0, 0.05, 0.03, 0.04));
+      }
+      const base = qa + Math.PI;
       // a running-bond brick wall: separate bricks with pale mortar showing between them
       {
         const wa = base;
@@ -261,16 +306,6 @@ export function buildProps(
           }
         }
       }
-      // a dug clay pit with a spade in the spoil heap
-      {
-        const ca = base + Math.PI * (1.25 + r() * 0.2);
-        const cb = ground(Math.cos(ca) * 0.55, Math.sin(ca) * 0.55, r() * 6.28, 0.22);
-        kit.add(CYL7, '#7a3519', at(cb, 0, 0.004, 0, 0, 0, 0, 0.15, 0.008, 0.11));
-        kit.add(CYL7, '#56230f', at(cb, 0, 0.006, 0, 0, 0, 0, 0.11, 0.008, 0.075));
-        kit.add(HEMI, '#b8603a', at(cb, 0.17, 0, 0, 0, 0, 0, 0.07, 0.05, 0.06), 0.1, r);
-        kit.add(BOX, '#7a5230', at(cb, 0.17, 0.1, 0, 0, 0, 0.25, 0.012, 0.13, 0.012));
-        kit.add(BOX, '#9aa0a8', at(cb, 0.155, 0.035, 0, 0, 0, 0.25, 0.035, 0.045, 0.006));
-      }
       // a kiln with a chimney
       {
         const ka = base + Math.PI * (1.75 + r() * 0.15);
@@ -285,25 +320,27 @@ export function buildProps(
 
     case 'mountains': {
       // two jagged stone peaks with snow
-      ringSpots(r, 2, 0.46, 0.6).forEach((p, i) => {
-        const w = (0.17 + r() * 0.04) * p.s;
-        const b = ground(p.x, p.z, r() * 6.28, w);
-        const h = (0.4 + r() * 0.16) * p.s;
-        kit.add(
-          roughen(PEAK, 0.22, r),
-          i % 2 ? '#7d838c' : '#6f747c',
-          at(b, 0, h / 2, 0, 0, 0, 0, w, h, w * 0.9),
-          0.16,
-          r,
-        );
-        kit.add(
-          roughen(PEAK, 0.15, r),
-          '#f2f4f6',
-          at(b, 0, h * 0.82, 0, 0, 0, 0, w * 0.38, h * 0.36, w * 0.35),
-          0.04,
-          r,
-        );
-      });
+      ringSpots(r, 4, 0.54, 0.74)
+        .filter((p) => Math.hypot(p.x - layout.fx, p.z - layout.fy) > 0.32)
+        .forEach((p, i) => {
+          const w = (0.16 + r() * 0.06) * p.s;
+          const b = ground(p.x, p.z, r() * 6.28, w);
+          const h = (0.4 + r() * 0.16) * p.s;
+          kit.add(
+            roughen(PEAK, 0.22, r),
+            i % 2 ? '#7d838c' : '#6f747c',
+            at(b, 0, h / 2, 0, 0, 0, 0, w, h, w * 0.9),
+            0.16,
+            r,
+          );
+          kit.add(
+            roughen(PEAK, 0.15, r),
+            '#f2f4f6',
+            at(b, 0, h * 0.82, 0, 0, 0, 0, w * 0.38, h * 0.36, w * 0.35),
+            0.04,
+            r,
+          );
+        });
       // ore outcrops: dark rock studded with bright crystals
       const crystalCluster = (b: THREE.Matrix4, n: number, scale: number) => {
         for (let k = 0; k < n; k++) {
@@ -354,8 +391,8 @@ export function buildProps(
         );
       }
       // a mine mouth, rails and a cart full of ore
-      const ma = r() * 6.28;
-      const mb = ground(Math.cos(ma) * 0.42, Math.sin(ma) * 0.42, -ma - Math.PI / 2);
+      const ma = Math.atan2(layout.fy, layout.fx);
+      const mb = ground(layout.fx, layout.fy, -ma - Math.PI / 2, 0.14);
       kit.add(HEMI, '#6f747c', at(mb, 0, 0, -0.03, 0, 0, 0, 0.13, 0.13, 0.09), 0.12, r);
       kit.add(BOX, '#1e1611', at(mb, 0, 0.045, 0.05, 0, 0, 0, 0.07, 0.09, 0.02));
       kit.add(BOX, '#7a5230', at(mb, -0.042, 0.05, 0.06, 0, 0, 0, 0.016, 0.1, 0.022));
@@ -379,8 +416,8 @@ export function buildProps(
 
     case 'desert': {
       // dunes with a lit crest
-      ringSpots(r, 3, 0.45, 0.72).forEach((p) => {
-        const b = ground(p.x, p.z, r() * 6.28);
+      ringSpots(r, 3, 0.42, 0.74).forEach((p) => {
+        const b = ground(p.x, p.z, layout.dir, 0.2);
         kit.add(HEMI, '#e3cd94', at(b, 0, 0, 0, 0, 0, 0, 0.26 * p.s, 0.07 * p.s, 0.13 * p.s), 0.04, r);
         kit.add(
           HEMI,
@@ -390,33 +427,26 @@ export function buildProps(
           r,
         );
       });
-      // wind ripples
-      for (let i = 0; i < 10; i++) {
+      // a dry bush and a couple of sun-bleached stones, nothing else: it's a desert
+      {
+        const b = ground(-layout.fx, -layout.fy, r() * 6.28);
+        for (let k = 0; k < 5; k++)
+          kit.add(
+            CYL7,
+            '#7a6040',
+            at(b, 0, 0.04, 0, (r() - 0.5) * 1.2, r() * 6.28, (r() - 0.5) * 1.2, 0.004, 0.09, 0.004),
+          );
+      }
+      for (let i = 0; i < 2; i++) {
         const a = r() * 6.28;
-        const d = 0.3 + r() * 0.5;
         kit.add(
-          BOX,
-          '#cdb57a',
-          at(ground(Math.cos(a) * d, Math.sin(a) * d, 0.4), 0, 0.003, 0, 0, 0, 0, 0.14, 0.006, 0.01),
+          roughen(DODECA, 0.3, r),
+          '#c8b089',
+          at(ground(Math.cos(a) * 0.6, Math.sin(a) * 0.6), 0, 0.01, 0, r(), r(), r(), 0.035),
+          0.08,
+          r,
         );
       }
-      // cacti
-      ringSpots(r, 2, 0.4, 0.7).forEach((p) => {
-        const b = ground(p.x, p.z, r() * 6.28);
-        const h = 0.16 * p.s;
-        kit.add(CYL7, '#3f7a3d', at(b, 0, h / 2, 0, 0, 0, 0, 0.022, h, 0.022), 0.08, r);
-        kit.add(CYL7, '#3f7a3d', at(b, 0.035, h * 0.55, 0, 0, 0, 0, 0.014, h * 0.35, 0.014), 0.08, r);
-        kit.add(CYL7, '#3f7a3d', at(b, 0.02, h * 0.4, 0, 0, 0, Math.PI / 2, 0.014, 0.04, 0.014), 0.08, r);
-      });
-      // a bleached rock arch
-      const aa = r() * 6.28;
-      kit.add(
-        new THREE.TorusGeometry(0.08, 0.028, 5, 9, Math.PI),
-        '#c8a77a',
-        at(ground(Math.cos(aa) * 0.62, Math.sin(aa) * 0.62, r() * 6.28), 0, 0, 0),
-        0.1,
-        r,
-      );
       break;
     }
   }

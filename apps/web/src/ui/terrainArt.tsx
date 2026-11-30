@@ -69,50 +69,7 @@ function sheep(x: number, y: number, s: number, k: number) {
   );
 }
 
-function tuft(x: number, y: number, k: number) {
-  return (
-    <path
-      key={k}
-      d={`M ${x - 3} ${y} q 1 -4 2 0 q 1 -5 2 0 q 1 -4 2 0`}
-      fill="none"
-      stroke="#5f9a3a"
-      strokeWidth={1.1}
-    />
-  );
-}
-
-function cactus(x: number, y: number, k: number) {
-  return (
-    <g key={k} transform={`translate(${x} ${y})`}>
-      <path
-        d="M 0 6 V -8 M 0 -1 h -4 v -4 M 0 1 h 4 v -5"
-        fill="none"
-        stroke="#3f7a3d"
-        strokeWidth={3}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </g>
-  );
-}
-
 // ---------------------------------------------------------------- richer motifs (owner feedback round 2)
-
-/** Speckles of grit/grass so flat ground has texture. */
-function speckles(seed: number, r: number, n: number, color: string, k: string) {
-  const rnd = rand(seed + 31);
-  return (
-    <g key={k} opacity={0.5}>
-      {Array.from({ length: n }, (_, i) => {
-        const a = rnd() * Math.PI * 2;
-        const d = r * Math.sqrt(rnd()) * 0.85;
-        return (
-          <circle key={i} cx={Math.cos(a) * d} cy={Math.sin(a) * d} r={0.6 + rnd() * 0.9} fill={color} />
-        );
-      })}
-    </g>
-  );
-}
 
 /** A rounded clay mound with exposed strata and a cut face. */
 /** One small brick in three-quarter view (front, top, end), as on the Brick card. */
@@ -139,20 +96,6 @@ function brickPallet(x: number, y: number, s: number, k: number) {
       {brick(-7.5, -3.2, '#cf6640', 'd')}
       {brick(-0.5, -3.2, '#c45a35', 'e')}
       {brick(-4, -6.8, '#b9502e', 'f')}
-    </g>
-  );
-}
-
-/** A dug clay pit with a spade stuck in the spoil heap. */
-function clayPit(x: number, y: number, s: number, k: number) {
-  return (
-    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
-      <ellipse cx={0} cy={2} rx={13} ry={6} fill="#8e4526" stroke={INK} strokeWidth={0.8} />
-      <ellipse cx={0.5} cy={3} rx={10} ry={4} fill="#6b2f17" />
-      <path d="M -6 3 Q 0 1 6 3" fill="none" stroke="#a8583a" strokeWidth={0.8} />
-      <path d="M 10 -1 Q 14 -6 18 -1 Z" fill="#b8603a" stroke={INK} strokeWidth={0.6} />
-      <path d="M 14 -3 L 16 -12" stroke="#7a5230" strokeWidth={1.2} strokeLinecap="round" />
-      <path d="M 12.6 -2 l 1 -3 l 3 1 l -1 3 z" fill="#9aa0a8" stroke={INK} strokeWidth={0.5} />
     </g>
   );
 }
@@ -193,24 +136,6 @@ function oreHeap(x: number, y: number, s: number, k: number) {
   );
 }
 
-function claymound(x: number, y: number, s: number, k: number) {
-  return (
-    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
-      <ellipse cx={0} cy={7} rx={14} ry={2.6} fill="#0003" />
-      <path d="M -15 7 Q -12 -9 0 -10 Q 12 -9 15 7 Z" fill="#b8603a" stroke={INK} strokeWidth={0.9} />
-      <path d="M -2 -10 Q 10 -8 15 7 H 3 Q 6 -2 -2 -10 Z" fill="#9a4b2b" />
-      <path
-        d="M -12 0 Q 0 -4 12 0 M -13 4 Q 0 0 13 4"
-        fill="none"
-        stroke="#e09a70"
-        strokeWidth={1}
-        opacity={0.8}
-      />
-      <path d="M -8 -6 Q -3 -9 2 -8" fill="none" stroke="#f0b48a" strokeWidth={1.4} strokeLinecap="round" />
-    </g>
-  );
-}
-
 /** A little brick kiln with a chimney and a wisp of smoke. */
 function kiln(x: number, y: number, k: number) {
   return (
@@ -228,34 +153,6 @@ function kiln(x: number, y: number, k: number) {
         strokeLinecap="round"
         opacity={0.7}
       />
-    </g>
-  );
-}
-
-/** A patchwork plot of grain, light or dark, with furrows. */
-function plot(cx: number, cy: number, w: number, h: number, tone: 0 | 1, k: number) {
-  const fill = tone ? '#e8c35a' : '#d4a73c';
-  const rows = Math.max(3, Math.round(h / 3.4));
-  return (
-    <g key={k} transform={`translate(${cx} ${cy}) skewX(-18)`}>
-      <rect
-        x={-w / 2}
-        y={-h / 2}
-        width={w}
-        height={h}
-        rx={2}
-        fill={fill}
-        stroke="#9c7a26"
-        strokeWidth={0.8}
-      />
-      {Array.from({ length: rows }, (_, i) => (
-        <path
-          key={i}
-          d={`M ${-w / 2 + 1.5} ${-h / 2 + (i + 0.5) * (h / rows)} H ${w / 2 - 1.5}`}
-          stroke={tone ? '#c99a2e' : '#b8892a'}
-          strokeWidth={0.9}
-        />
-      ))}
     </g>
   );
 }
@@ -374,45 +271,6 @@ function mine(x: number, y: number, k: number) {
   );
 }
 
-/** Wind ripples across sand. */
-function ripples(x: number, y: number, s: number, k: number) {
-  return (
-    <g
-      key={k}
-      transform={`translate(${x} ${y}) scale(${s})`}
-      fill="none"
-      stroke="#c4ae74"
-      strokeWidth={0.9}
-      strokeLinecap="round"
-    >
-      <path d="M -12 0 q 3 -2 6 0 t 6 0 t 6 0 t 6 0" />
-      <path d="M -9 4 q 3 -2 6 0 t 6 0 t 6 0" />
-    </g>
-  );
-}
-
-/** A tall sand dune with a lit ridge and a shadowed lee side. */
-function bigDune(x: number, y: number, s: number, k: number) {
-  return (
-    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M -18 6 Q -6 -10 4 -9 Q 12 -6 18 6 Z" fill="#e0cb92" />
-      <path d="M 4 -9 Q 12 -6 18 6 H 2 Q 6 -2 4 -9 Z" fill="#c7b075" />
-      <path d="M -18 6 Q -6 -10 4 -9" fill="none" stroke="#f6ebc8" strokeWidth={1.2} strokeLinecap="round" />
-    </g>
-  );
-}
-
-/** Sun-bleached rocks. */
-function rocks(x: number, y: number, k: number) {
-  return (
-    <g key={k} transform={`translate(${x} ${y})`}>
-      <ellipse cx={0} cy={4} rx={8} ry={1.8} fill="#0002" />
-      <path d="M -7 4 Q -7 -3 -2 -3 Q 2 -4 3 4 Z" fill="#b9a98a" stroke={INK} strokeWidth={0.7} />
-      <path d="M 1 4 Q 2 -1 5 -1 Q 8 0 8 4 Z" fill="#a8977a" stroke={INK} strokeWidth={0.7} />
-    </g>
-  );
-}
-
 /** Ground colours: [base, light rim, dark rim]. */
 export const GROUND: Record<Terrain, [string, string, string]> = {
   forest: ['#3f7d45', '#5a9a5c', '#2a5a30'],
@@ -423,55 +281,51 @@ export const GROUND: Record<Terrain, [string, string, string]> = {
   desert: ['#e6d6a4', '#f3e8c4', '#c9b57c'],
 };
 
+/**
+ * Objects drawn over the painted ground (groundPaint.ts), which already provides grass, fields, the quarry pit,
+ * ridges, the pond and dunes. `feature` is where that painting put its pond / pit / mine (px, tile-centred), so
+ * objects keep away from it.
+ */
 export function TerrainArt({
   terrain,
   seed,
   r,
+  feature,
 }: {
   terrain: Terrain;
   seed: number;
   r: number;
+  feature: { x: number; y: number };
 }): ReactElement {
+  const clear = (min: number) => (p: { x: number; y: number }) =>
+    Math.hypot(p.x - feature.x, p.y - feature.y) > r * min;
   switch (terrain) {
     case 'forest':
-      return <g>{spots(seed, 9, r, 0.4, 0.8).map((p, i) => pine(p.x, p.y, p.s * 1.05, i))}</g>;
+      return <g>{spots(seed, 11, r, 0.42, 0.82).map((p, i) => pine(p.x, p.y, p.s * 1.05, i))}</g>;
     case 'hills': {
-      const ps = spots(seed, 5, r, 0.48, 0.76);
+      const ps = spots(seed, 8, r, 0.48, 0.78).filter(clear(0.42));
       return (
         <g>
-          {speckles(seed, r, 26, '#8e4526', 'sp')}
-          {claymound(ps[0]!.x, ps[0]!.y, ps[0]!.s * 0.9, 0)}
-          {clayPit(ps[1]!.x, ps[1]!.y, ps[1]!.s * 0.9, 1)}
-          {brickPallet(ps[2]!.x, ps[2]!.y, 1.15, 2)}
-          {brickPallet(ps[3]!.x, ps[3]!.y, 1.05, 3)}
-          {kiln(ps[4]!.x, ps[4]!.y, 98)}
-          {brickStack(-r * 0.12, r * 0.62, 99)}
+          {ps[0] && brickPallet(ps[0].x, ps[0].y, 1.15, 2)}
+          {ps[1] && brickPallet(ps[1].x, ps[1].y, 1.05, 3)}
+          {ps[2] && kiln(ps[2].x, ps[2].y, 98)}
+          {ps[3] && brickStack(ps[3].x, ps[3].y, 99)}
         </g>
       );
     }
-    case 'pasture': {
-      const rnd = rand(seed + 7);
+    case 'pasture':
       return (
         <g>
-          {Array.from({ length: 10 }, (_, i) => {
-            const a = rnd() * Math.PI * 2;
-            const d = r * (0.35 + rnd() * 0.45);
-            return tuft(Math.cos(a) * d, Math.sin(a) * d, i);
-          })}
-          {spots(seed, 4, r, 0.45, 0.72).map((p, i) => sheep(p.x, p.y, p.s, 100 + i))}
+          {spots(seed, 7, r, 0.42, 0.78)
+            .filter(clear(0.3))
+            .map((p, i) => sheep(p.x, p.y, p.s, 100 + i))}
         </g>
       );
-    }
     case 'fields': {
       const rnd = rand(seed + 3);
       const flip = rnd() < 0.5 ? 1 : -1;
       return (
         <g>
-          {plot(-r * 0.36, -r * 0.5, r * 0.5, r * 0.28, 1, 0)}
-          {plot(r * 0.3, -r * 0.52, r * 0.44, r * 0.26, 0, 1)}
-          {plot(-r * 0.55, r * 0.1, r * 0.3, r * 0.5, 0, 2)}
-          {plot(r * 0.56, r * 0.12, r * 0.3, r * 0.48, 1, 3)}
-          {plot(-r * 0.18, r * 0.58, r * 0.46, r * 0.24, 0, 4)}
           {windmill(flip * r * 0.4, r * 0.55, 5)}
           {sheaf(-flip * r * 0.66, -r * 0.12, 1, 6)}
           {sheaf(-flip * r * 0.52, r * 0.42, 0.9, 7)}
@@ -479,27 +333,17 @@ export function TerrainArt({
       );
     }
     case 'mountains': {
-      const ps = spots(seed, 6, r, 0.46, 0.76);
+      const ps = spots(seed, 7, r, 0.5, 0.78).filter(clear(0.36));
       return (
         <g>
-          {speckles(seed, r, 30, '#5f646c', 'sp')}
-          {ps.slice(0, 4).map((p, i) => crag(p.x, p.y, p.s * 1.05, i, i % 2 === 0))}
-          {oreHeap(ps[4]!.x, ps[4]!.y, 1.2, 8)}
-          {mine(ps[5]!.x, ps[5]!.y, 9)}
+          {ps.slice(0, 3).map((p, i) => crag(p.x, p.y, p.s, i, i % 2 === 0))}
+          {ps[3] && oreHeap(ps[3].x, ps[3].y, 1.1, 8)}
+          {mine(feature.x, feature.y, 9)}
         </g>
       );
     }
-    case 'desert': {
-      const ps = spots(seed, 5, r, 0.5, 0.78);
-      return (
-        <g>
-          {spots(seed + 1, 6, r, 0.2, 0.8).map((p, i) => ripples(p.x, p.y, p.s * 0.8, 20 + i))}
-          {ps.slice(0, 3).map((p, i) => bigDune(p.x, p.y, p.s, i))}
-          {rocks(ps[3]!.x, ps[3]!.y, 40)}
-          {cactus(ps[4]!.x, ps[4]!.y, 50)}
-          {cactus(-r * 0.62, r * 0.18, 51)}
-        </g>
-      );
-    }
+    case 'desert':
+      // the painted dunes are the whole picture (owner: "just sand dunes")
+      return <g />;
   }
 }

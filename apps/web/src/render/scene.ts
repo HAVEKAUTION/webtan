@@ -20,7 +20,8 @@ import {
   settlementMesh,
   tokenMesh,
 } from './pieces';
-import { TILE_TOP, buildProps } from './props';
+import { buildProps } from './props';
+import { groundLayout, paintGround } from '../ui/groundPaint';
 import { createWater } from './water';
 import { createSeascape, type Seascape } from './seascape';
 
@@ -181,8 +182,16 @@ export class BoardScene {
 
       const jitter = (((h * 7919) % 13) / 13 - 0.5) * 0.012;
       const top = TOP + jitter;
+      // The painted landscape covers the whole top (owner: tiles like painted board tiles). The cap's UVs are
+      // tile units [-1, 1], so the texture is mapped onto that square.
+      const ground = new THREE.CanvasTexture(paintGround(hex.terrain, h, 512));
+      ground.colorSpace = THREE.SRGBColorSpace;
+      ground.anisotropy = 4;
+      ground.repeat.set(0.5, 0.5);
+      ground.offset.set(0.5, 0.5);
       const topMat = new THREE.MeshStandardMaterial({
-        color: TILE_TOP[hex.terrain],
+        map: ground,
+        color: '#ffffff',
         flatShading: true,
         roughness: 0.92,
         emissive: '#000000',
@@ -196,7 +205,8 @@ export class BoardScene {
       this.tiles.push(tile);
       this.world.add(tile);
 
-      const out = buildProps(kit, gems, hex.terrain, h + 1, p.x, top, p.z, propMat, this.world);
+      const layout = groundLayout(hex.terrain, h);
+      const out = buildProps(kit, gems, hex.terrain, h + 1, layout, p.x, top, p.z, propMat, this.world);
       this.spinners.push(...out.spinners);
 
       if (hex.number !== undefined && hex.number !== null) {

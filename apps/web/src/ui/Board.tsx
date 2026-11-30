@@ -1,8 +1,16 @@
 /** The board (SVG). Reads only the PlayerView; clickable spots come from the engine's LegalSummary. */
 import { memo, useMemo } from 'react';
-import { hexToPixel, pips, type Board as BoardData, type PlayerView, type PortType } from '@webtan/engine';
+import {
+  hexToPixel,
+  pips,
+  type Board as BoardData,
+  type PlayerView,
+  type PortType,
+  type Terrain,
+} from '@webtan/engine';
 import { ResourceIcon } from './icons';
 import { GROUND, TerrainArt } from './terrainArt';
+import { groundLayout, groundUrl } from './groundPaint';
 import { THEME, playerColor } from './theme';
 
 export const HEX_R = 60;
@@ -70,6 +78,12 @@ export function geometry(board: BoardData): Geometry {
     waves,
     box: { x: minX, y: minY, w: Math.max(...xs) + pad - minX, h: Math.max(...ys) + pad - minY },
   };
+}
+
+/** Where the painted ground put its feature, in px from the tile centre. */
+function featureAt(terrain: Terrain, h: number, r: number) {
+  const l = groundLayout(terrain, h);
+  return { x: l.fx * r, y: l.fy * r };
 }
 
 function hexPoints(cx: number, cy: number, r: number): string {
@@ -259,8 +273,15 @@ const Island = memo(function Island({ board, g }: { board: BoardData; g: Geometr
           <g key={`hex${h}`} data-hex={h}>
             <polygon points={hexPoints(p.x, p.y, R * 0.97)} fill={`url(#ground-${hex.terrain})`} />
             <g clipPath={`url(#hexclip-${h})`}>
+              {/* the same painted landscape as the 3D board (groundPaint.ts) */}
+              <image href={groundUrl(hex.terrain, h)} x={p.x - R} y={p.y - R} width={2 * R} height={2 * R} />
               <g transform={`translate(${p.x} ${p.y})`}>
-                <TerrainArt terrain={hex.terrain} seed={h * 31 + 7} r={R} />
+                <TerrainArt
+                  terrain={hex.terrain}
+                  seed={h * 31 + 7}
+                  r={R}
+                  feature={featureAt(hex.terrain, h, R)}
+                />
               </g>
             </g>
             <polygon

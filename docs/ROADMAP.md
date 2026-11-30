@@ -90,6 +90,7 @@ Recommended order:
 - [ ] Graphics quality setting; render-on-demand (phones already get fewer pixels and smaller shadows)
 - [x] Round 2 from owner feedback: lower relief, waves washing over beach and piers, tight tile joins, bigger pieces, ships and islets, fewer on-screen buttons (D63)
 - [x] Brick and Ore art redone in 2D and 3D (D64)
+- [x] Painted edge-to-edge tile landscapes on both boards (D71)
 - [ ] Theme object for the 3D colours (currently in render/ modules)
 - [x] Round 3: raised, zoom-scaled number tokens; signs readable; scenery kept off roads; bigger ships and story islets (D68, D69)
 - [x] 2D view remains available via `D` or the 2D/3D button
