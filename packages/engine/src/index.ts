@@ -18,3 +18,5 @@ export { viewFor, eventFor, type PlayerView, type PublicPlayer, type Viewer } fr
 export { replay, newLog, type GameLog, type ReplayResult } from './log';
 export { publicPoints, totalPoints, tradeRate } from './rules/common';
 export { longestRoadLength } from './rules/awards';
+export * from './bots';
+export { checkInvariants } from './invariants';
