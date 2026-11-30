@@ -27,6 +27,8 @@ export interface RoomOptions {
   robberSteal: 'choose' | 'random';
   /** House rule (RULES §6.7): the robber's owner collects its tile's resource. */
   robberToll: boolean;
+  /** RULES §6.8: players with 2 points or fewer can't be robbed. */
+  friendlyRobber: boolean;
   /** RULES §4.3: random or balanced dice. */
   dice: 'random' | 'balanced';
   victoryPoints: number;
@@ -43,6 +45,7 @@ export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   biome: 'standard',
   robberSteal: 'choose',
   robberToll: false,
+  friendlyRobber: false,
   dice: 'random',
   victoryPoints: 10,
   botDelayMs: 900,

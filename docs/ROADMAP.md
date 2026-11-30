@@ -114,7 +114,7 @@ Recommended order:
 - [x] Turn timer with ring, safe timeout step, host setting (D73)
 - [x] Action area and hand redesign: round tokens, Trade menu, free-floating fanned cards (D62)
 - [ ] Colour-blind palette, keyboard shortcuts, settings persistence
-- [ ] Help book: rules in our own words, costs, odds, glossary (owner 2026-11-30)
+- [x] Help book: rules in our own words, costs, odds, glossary (owner 2026-11-30)
 - [ ] Visual direction: warm and traditional (tabletop), never harsh/brutalist (owner 2026-11-30)
 
 ## M6 — Stretch (local)
@@ -126,7 +126,7 @@ Recommended order:
 - [ ] Map/seed generator (`pnpm maps` + in-app custom-game screen): choose tile counts per terrain, board size/shape, number rules, port count; batch-generate boards (owner 2026-11-30). The engine already accepts any custom map JSON.
 - [ ] Extra visual themes for boards and pieces (later: possibly unlocked by optional donations, never pay-to-win)
 - [x] Sound effects
-- [ ] Balanced dice + friendly robber variants
+- [x] Balanced dice + friendly robber variants
 - [x] Bot skill setting separate from speed: Easy / Normal (D51)
 - [ ] Hard bot
 

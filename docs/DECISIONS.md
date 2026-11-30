@@ -109,6 +109,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D88 | (2026-12-01) Help book ("How to play"): 14 short chapters following RULES.md, in our own words, with small SVG diagrams of the distance rule and road connection, a cost table using our resource icons, and a dice-odds table. Opens from the main menu and the game rail. Kept in one component (HelpBook.tsx); text, not images, so it stays easy to keep in step with RULES.md | Owner wishlist: encyclopedia |
 
+| D89 | (2026-12-01) Friendly robber (RULES §6.8), shown as "Protect beginners": the robber can't go on a tile touching an opponent with 2 or fewer public points; your own buildings never block you; if every tile would be blocked the protection lifts for that move (no dead end). Public points only, so a hidden Victory Point card never leaks through what's allowed | Roadmap variant; common online house rule |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

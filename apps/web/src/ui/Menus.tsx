@@ -93,6 +93,7 @@ export function NewLocalGame({
   const [turnSeconds, setTurnSeconds] = useState(0);
   const [vp, setVp] = useState(10);
   const [robberToll, setRobberToll] = useState(false);
+  const [friendlyRobber, setFriendlyRobber] = useState(false);
   const [dice, setDice] = useState<'random' | 'balanced'>('random');
   const [delay, setDelay] = useState(700);
   const [err, setErr] = useState('');
@@ -105,6 +106,7 @@ export function NewLocalGame({
         playerCount: count,
         victoryPoints: vp,
         robberToll,
+        friendlyRobber,
         dice,
         numberPlacement: mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : mapKind,
       };
@@ -201,6 +203,16 @@ export function NewLocalGame({
           >
             <option value="block">Blocks its tile (standard)</option>
             <option value="toll">Collects a toll (house rule)</option>
+          </select>
+        </label>
+        <label title="Friendly robber: the robber can't be moved next to anyone with 2 points or fewer, so new players get a fair start">
+          Protect beginners{' '}
+          <select
+            value={friendlyRobber ? 'yes' : 'no'}
+            onChange={(e) => setFriendlyRobber(e.target.value === 'yes')}
+          >
+            <option value="no">No</option>
+            <option value="yes">Yes: no robbing players on 2 points or fewer</option>
           </select>
         </label>
         <label>
@@ -375,6 +387,18 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               >
                 <option value="block">Blocks its tile (standard)</option>
                 <option value="toll">Collects a toll (house rule)</option>
+              </select>
+            </label>
+            <label title="Friendly robber: the robber can't be moved next to anyone with 2 points or fewer, so new players get a fair start">
+              Protect beginners{' '}
+              <select
+                value={o.friendlyRobber ? 'yes' : 'no'}
+                onChange={(e) =>
+                  ((t: boolean) => session.setOptions({ friendlyRobber: t }))(e.target.value === 'yes')
+                }
+              >
+                <option value="no">No</option>
+                <option value="yes">Yes: no robbing players on 2 points or fewer</option>
               </select>
             </label>
             <label>

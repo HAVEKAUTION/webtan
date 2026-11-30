@@ -2,7 +2,7 @@
 import { ruleError } from '../errors';
 import type { GameState } from '../state';
 import { RESOURCES, totalCards, type HexId, type PlayerId, type Resource } from '../types';
-import { player, requireActive, resumePhase, type Ctx, type Handler } from './common';
+import { player, publicPoints, requireActive, resumePhase, type Ctx, type Handler } from './common';
 
 export const discard: Handler<'discard'> = (s, a, ctx) => {
   if (s.phase.kind !== 'discard') return ruleError('WRONG_PHASE', 'Nobody needs to discard right now.');
@@ -35,11 +35,31 @@ export function stealCandidates(s: GameState, p: PlayerId, hex: HexId): PlayerId
   return [...out].sort((x, y) => x - y);
 }
 
-export function robberHexError(s: GameState, hex: unknown) {
+/** Friendly robber limit (RULES §6.8): opponents at or below this many public points are protected. */
+export const FRIENDLY_ROBBER_MAX_VP = 2;
+
+/** True if a protected opponent of `p` has a building on `hex` (friendly robber variant). */
+function shelters(s: GameState, p: PlayerId, hex: HexId): boolean {
+  return s.board.topology.hexVertices[hex]!.some((v) => {
+    const b = s.vertices[v];
+    return !!b && b.owner !== p && publicPoints(s, b.owner) <= FRIENDLY_ROBBER_MAX_VP;
+  });
+}
+
+export function robberHexError(s: GameState, hex: unknown, p?: PlayerId) {
   if (typeof hex !== 'number' || !Number.isInteger(hex) || hex < 0 || hex >= s.board.hexes.length) {
     return ruleError('INVALID_ACTION', 'No such hex.');
   }
   if (hex === s.robberHex) return ruleError('ROBBER_SAME_HEX', 'The robber has to move to a different hex.');
+  if (s.config.friendlyRobber && p !== undefined && shelters(s, p, hex)) {
+    // The protection lifts only if it would leave the robber nowhere to go.
+    const anyOpen = s.board.hexes.some((_, h) => h !== s.robberHex && !shelters(s, p, h));
+    if (anyOpen)
+      return ruleError(
+        'ROBBER_FRIENDLY',
+        `Friendly robber: players with ${FRIENDLY_ROBBER_MAX_VP} points or fewer can't be robbed.`,
+      );
+  }
   return null;
 }
 
@@ -64,7 +84,7 @@ export const moveRobber: Handler<'moveRobber'> = (s, a, ctx) => {
   const notActive = requireActive(s, a.player);
   if (notActive) return notActive;
   if (s.phase.kind !== 'moveRobber') return ruleError('WRONG_PHASE', "You can't move the robber right now.");
-  const err = robberHexError(s, a.hex);
+  const err = robberHexError(s, a.hex, a.player);
   if (err) return err;
   placeRobber(s, ctx, a.player, a.hex, s.config.robberSteal === 'random');
 };
@@ -78,7 +98,7 @@ export const randomRobber: Handler<'randomRobber'> = (s, a, ctx) => {
   if (notActive) return notActive;
   if (s.phase.kind !== 'moveRobber') return ruleError('WRONG_PHASE', "You can't move the robber right now.");
   const hexes: number[] = [];
-  for (let h = 0; h < s.board.hexes.length; h++) if (!robberHexError(s, h)) hexes.push(h);
+  for (let h = 0; h < s.board.hexes.length; h++) if (!robberHexError(s, h, a.player)) hexes.push(h);
   placeRobber(s, ctx, a.player, hexes[ctx.rng.int(hexes.length)]!, true);
 };
 

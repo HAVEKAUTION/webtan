@@ -105,7 +105,7 @@ export function legalActions(s: GameState, p: PlayerId): LegalSummary {
 
   const robberHexes: HexId[] = [];
   if (active && ph.kind === 'moveRobber') {
-    for (let h = 0; h < s.board.hexes.length; h++) if (!robberHexError(s, h)) robberHexes.push(h);
+    for (let h = 0; h < s.board.hexes.length; h++) if (!robberHexError(s, h, p)) robberHexes.push(h);
   }
 
   const offer = s.tradeOffer;

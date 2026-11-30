@@ -465,6 +465,10 @@ export const CHAPTERS: Chapter[] = [
           that tile's number is rolled, until someone moves the robber again.
         </li>
         <li>
+          <b>Protect beginners</b> (friendly robber): the robber can't be moved next to anyone with 2 points
+          or fewer. If every tile is protected, the rule lifts for that move.
+        </li>
+        <li>
           <b>Turn timer:</b> when it runs out, the game takes a sensible action for you so nobody waits
           forever.
         </li>

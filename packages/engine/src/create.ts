@@ -56,6 +56,7 @@ export function normaliseConfig(config: Partial<GameConfig>): GameConfig {
     throw new Error("robberSteal must be 'choose' or 'random'");
   if (c.dice !== 'random' && c.dice !== 'balanced') throw new Error("dice must be 'random' or 'balanced'");
   if (typeof c.robberToll !== 'boolean') throw new Error('robberToll must be true or false');
+  if (typeof c.friendlyRobber !== 'boolean') throw new Error('friendlyRobber must be true or false');
   return c;
 }
 

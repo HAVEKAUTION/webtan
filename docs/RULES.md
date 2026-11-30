@@ -136,6 +136,11 @@ on it, but the robber's owner receives 1 of that hex's resource from the bank. T
 with that roll's production, so the bank-shortage rule (§5.3) applies to it too. It lasts until someone moves the
 robber, which makes them the owner. The desert pays nothing.
 
+### 6.8 Variant: friendly robber (off by default)
+When enabled (`friendlyRobber`), the robber may not be moved (by a 7 or a Knight) to a hex with a building of an
+opponent who has 2 or fewer public points. Your own buildings never stop you. If that would leave no hex at all,
+the protection lifts for that move.
+
 ## 7. Trading (only by the active player, only in Main phase)
 
 ### 7.1 Bank trade
@@ -224,7 +229,7 @@ the first check in their next turn (start of their turn).
 |---|---|---|
 | `victoryPoints` | 10 | Points to win |
 | `discardLimit` | 7 | Hand size above which you discard on a 7 |
-| `friendlyRobber` | false | (later) Robber can't target players with ≤ 2 VP |
+| `friendlyRobber` | false | §6.8: the robber can't go on a tile touching an opponent with ≤ 2 public points |
 | `dice` | `"random"` | (later) `"balanced"` = draw from a shuffled deck of 36 outcomes |
 | `numberPlacement` | `"randomConstrained"` | `"classicSpiral"`, `"randomConstrained"`, `"fullyRandom"` |
 | `players` | 4 | 3–4 now; 5–6 needs the extension board (later) |

@@ -241,6 +241,7 @@ export class Room {
     if (!isBiomeId(next.biome)) return 'Unknown biome.';
     if (next.robberSteal !== 'choose' && next.robberSteal !== 'random') return 'Unknown robber option.';
     if (typeof next.robberToll !== 'boolean') return 'Unknown robber option.';
+    if (typeof next.friendlyRobber !== 'boolean') return 'Unknown robber option.';
     if (next.dice !== 'random' && next.dice !== 'balanced') return 'Unknown dice option.';
     if (!Number.isFinite(next.botDelayMs)) return 'Bad bot speed.';
     if (!isBotLevel(next.botLevel)) return 'Bad bot difficulty.';
@@ -265,6 +266,7 @@ export class Room {
       victoryPoints: this.options.victoryPoints,
       robberSteal: this.options.robberSteal,
       robberToll: this.options.robberToll,
+      friendlyRobber: this.options.friendlyRobber,
       dice: this.options.dice,
       numberPlacement:
         this.options.mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : this.options.mapKind,

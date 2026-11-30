@@ -77,6 +77,7 @@ for (let i = 0; i < games && failures < maxFailures; i++) {
       playerCount,
       robberSteal: i % 7 === 6 ? 'random' : 'choose',
       robberToll: i % 3 === 1,
+      friendlyRobber: i % 5 === 3,
       dice: i % 4 === 2 ? 'balanced' : 'random',
     },
     bots: mix.bots,
