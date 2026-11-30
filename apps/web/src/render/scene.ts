@@ -62,7 +62,7 @@ export class BoardScene {
   readonly renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
-  private clock = new THREE.Clock();
+  private clock = new THREE.Timer();
   private raf = 0;
   private boardRef: BoardData | null = null;
   private world = new THREE.Group(); // static island
@@ -109,7 +109,7 @@ export class BoardScene {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoftShadowMap was removed from three; this is what it fell back to
     container.appendChild(this.renderer.domElement);
     this.renderer.domElement.style.touchAction = 'none';
 
@@ -742,7 +742,8 @@ export class BoardScene {
   private loop = () => {
     this.raf = requestAnimationFrame(this.loop);
     if (document.hidden) return;
-    const t = this.clock.getElapsedTime();
+    this.clock.update();
+    const t = this.clock.getElapsed();
     const now = performance.now();
     this.water?.tick(t);
     this.sea?.tick(t);
