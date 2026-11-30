@@ -15,6 +15,7 @@ interface Props {
   onVictim?: (p: number) => void;
   /** Explain mode: any tile clicked, legal or not. */
   onTile?: (h: number) => void;
+  onMiss?: (spot: { kind: 'vertex' | 'edge'; id: number }) => void;
   ghost?: Ghost | null;
   /** Extra buttons under the camera controls (the 2D/3D switch). */
   extra?: ReactNode;
@@ -29,6 +30,7 @@ export default function Board3D({
   onHex,
   onVictim,
   onTile,
+  onMiss,
   ghost,
   extra,
 }: Props) {
@@ -49,8 +51,8 @@ export default function Board3D({
   }, []);
 
   useEffect(() => {
-    scene.current?.setHandlers({ onVertex, onEdge, onHex, onVictim, onTile });
-  }, [onVertex, onEdge, onHex, onVictim, onTile]);
+    scene.current?.setHandlers({ onVertex, onEdge, onHex, onVictim, onTile, onMiss });
+  }, [onVertex, onEdge, onHex, onVictim, onTile, onMiss]);
 
   useEffect(() => {
     scene.current?.update(view, targets, ghost ?? null, activeColor);

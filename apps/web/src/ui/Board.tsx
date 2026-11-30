@@ -115,6 +115,8 @@ interface Props {
   onEdge?: (e: number) => void;
   onHex?: (h: number) => void;
   onVictim?: (p: number) => void;
+  /** A click on a corner or edge that is not a target, so the game can say why (build feedback). */
+  onMiss?: (spot: { kind: 'vertex' | 'edge'; id: number }) => void;
   ghost?: Ghost | null;
 }
 
@@ -399,7 +401,17 @@ function Robber({ x, y }: { x: number; y: number }) {
   );
 }
 
-export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onVictim, ghost }: Props) {
+export function Board({
+  view,
+  targets,
+  activeColor,
+  onVertex,
+  onEdge,
+  onHex,
+  onVictim,
+  onMiss,
+  ghost,
+}: Props) {
   const g = useMemo(() => geometry(view.board), [view.board]);
   const victims = new Set(targets.victimVertices ?? []);
   const lastRoll = view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null;
@@ -487,6 +499,34 @@ export function Board({ view, targets, activeColor, onVertex, onEdge, onHex, onV
           onClick={() => onHex?.(h)}
         />
       ))}
+
+      {/* invisible spots under the targets: clicking one that is not a target asks the game why */}
+      {onMiss && (
+        <g className="miss-spots">
+          {g.edge.map((s, e) => (
+            <line
+              key={`me${e}`}
+              x1={s.x1}
+              y1={s.y1}
+              x2={s.x2}
+              y2={s.y2}
+              stroke="transparent"
+              strokeWidth={16}
+              onClick={() => onMiss({ kind: 'edge', id: e })}
+            />
+          ))}
+          {g.vertex.map((p, v) => (
+            <circle
+              key={`mv${v}`}
+              cx={p.x}
+              cy={p.y}
+              r={14}
+              fill="transparent"
+              onClick={() => onMiss({ kind: 'vertex', id: v })}
+            />
+          ))}
+        </g>
+      )}
 
       {/* edge targets */}
       {(targets.edges ?? []).map((e) => {

@@ -39,6 +39,8 @@ export interface Handlers {
   onVictim?: (p: number) => void;
   /** Any tile clicked where nothing else was (explain mode). */
   onTile?: (h: number) => void;
+  /** A click near a corner or edge that is not a target, so the game can say why (build feedback). */
+  onMiss?: (spot: { kind: 'vertex' | 'edge'; id: number }) => void;
 }
 
 interface Pt {
@@ -651,6 +653,28 @@ export class BoardScene {
     return ray.intersectObject(fisher, false).length > 0;
   }
 
+  /** The corner or edge nearest a click on the board, if the click was close to one. */
+  private nearestSpot(p: Pt): { kind: 'vertex' | 'edge'; id: number } | null {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(this.ndc(p), this.camera);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TOP);
+    const at = ray.ray.intersectPlane(plane, new THREE.Vector3());
+    if (!at) return null;
+    let best: { kind: 'vertex' | 'edge'; id: number } | null = null;
+    let bestD = 0.35;
+    this.vertPos.forEach((v, id) => {
+      const d = Math.hypot(v.x - at.x, v.z - at.z);
+      if (d < bestD) [best, bestD] = [{ kind: 'vertex', id }, d];
+    });
+    if (best) return best;
+    bestD = 0.4;
+    this.edgeSeg.forEach((s, id) => {
+      const d = Math.hypot(s.mid.x - at.x, s.mid.z - at.z);
+      if (d < bestD) [best, bestD] = [{ kind: 'edge', id }, d];
+    });
+    return best;
+  }
+
   private click(p: Pt) {
     if (this.onFisher(p)) {
       if (++this.fisherClicks % 5 === 0) this.sea!.fisherSays('egg');
@@ -658,6 +682,10 @@ export class BoardScene {
     }
     const o = this.pick(p);
     if (!o) {
+      if (this.handlers.onMiss) {
+        const spot = this.nearestSpot(p);
+        if (spot) this.handlers.onMiss(spot);
+      }
       if (this.handlers.onTile) {
         const ray = new THREE.Raycaster();
         ray.setFromCamera(this.ndc(p), this.camera);

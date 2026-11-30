@@ -170,7 +170,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Loading screen: "Webtan." wordmark with a letter or the full stop built from hexagons
 - [x] Music (owner's "Seaside Hymn" for the isles) + generated ambience (waves, wind gusts, distant seagull) + effects (building, dice, cards)
 - [x] Jimbob (the memorial fisherman, D75) modelled as the owner remembers him: 3-day stubble, black track pants with white side stripes, brown-ish t-shirt, a small cigarette pack beside him; he casts now and then and rarely catches a fish
-- [ ] Build feedback: clicking a spot you can't build on says why ("too close to another settlement", "needs one of your roads"...)
+- [x] Build feedback: clicking a spot you can't build on says why ("too close to another settlement", "needs one of your roads"...)
 
 **Profiles and progression (needs accounts, after O1):**
 - [ ] Profile with customisation (name, colour, avatar/banner, cosmetic island extras); stats; last 3-5 games playable in the Theatre

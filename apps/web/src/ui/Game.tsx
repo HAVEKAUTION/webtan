@@ -231,6 +231,32 @@ export function Game({
     else if (build === 'city') propose({ kind: 'city', id: v });
   };
   const onEdge = (e: number) => seat !== null && propose({ kind: 'road', id: e });
+  // Build feedback (owner 2026-12-01): clicking a spot you can't build on asks the engine, whose error
+  // ("Too close: settlements must be at least two roads apart.") shows in the toast. The engine decides.
+  const placing: 'road' | 'settlement' | 'city' | null =
+    phase.kind === 'setup'
+      ? legal?.settlementVertices.length
+        ? 'settlement'
+        : 'road'
+      : phase.kind === 'roadBuilding'
+        ? 'road'
+        : phase.kind === 'main'
+          ? build
+          : null;
+  const onMiss =
+    seat === null || placing === null
+      ? undefined
+      : (spot: { kind: 'vertex' | 'edge'; id: number }) => {
+          if (placing === 'road' && spot.kind === 'edge') {
+            if (targets.edges?.includes(spot.id)) propose({ kind: 'road', id: spot.id });
+            else act({ type: 'buildRoad', player: seat, edge: spot.id });
+          } else if (placing !== 'road' && spot.kind === 'vertex') {
+            if (targets.vertices?.includes(spot.id)) propose({ kind: placing, id: spot.id });
+            else if (placing === 'settlement')
+              act({ type: 'buildSettlement', player: seat, vertex: spot.id });
+            else act({ type: 'buildCity', player: seat, vertex: spot.id });
+          }
+        };
   const onHexClick = (h: number) => seat !== null && act({ type: 'moveRobber', player: seat, hex: h });
   const onVictimClick = (p: number) => seat !== null && act({ type: 'steal', player: seat, victim: p });
 
@@ -263,6 +289,7 @@ export function Game({
         onEdge,
         onHex: onHexClick,
         onVictim: onVictimClick,
+        onMiss,
         ghost: pending,
       };
   const viewSwitch = (

@@ -88,6 +88,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 | D76 | (2026-12-01) Sound: all effects and the ambience (waves, foam, wind gusts, a distant seagull) are generated with Web Audio in code: free, no licences, no files. Music is the owner's own track (Seaside Hymn) at 35% by default, off by default on phones; playlists are keyed by biome so each island type can get its own mood. One sound per kind per event batch; a loaded game stays quiet | Owner: no money spent on sound |
 | D77 | (2026-12-01) Jimbob (D75) modelled as the owner remembers him: 3-day growth, black track pants with white side stripes, brown t-shirt, a plain cigarette pack beside him (no brand). He casts every 26 s and lands a fish about one cast in four. The smoke/anti-cheat handshake idea is declined: the server already decides everything; a cosmetic smoke that thickens with game time may come in the soul pass | Owner dedication |
 
+| D78 | (2026-12-01) Build feedback: while placing, a click on a corner/edge that is not highlighted is sent to the engine as the real action; its rule error ("Too close: settlements must be at least two roads apart.") is shown in the toast. The UI never works out the reason itself, so it can never disagree with the rules | Owner: visual learning |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?
