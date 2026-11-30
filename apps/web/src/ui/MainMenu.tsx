@@ -2,6 +2,7 @@
  * The main menu (owner 2026-12-01): Solo / Online / Settings and a profile button, over a living island
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
+import { HelpBook } from './HelpBook';
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { PLAYER_COLOR_NAMES } from '@webtan/protocol';
@@ -31,6 +32,7 @@ export function MainMenu({
   onTheatre: (s: ReplaySession) => void;
 }) {
   const [panel, setPanel] = useState<Panel>(null);
+  const [book, setBook] = useState(false);
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
   useEffect(() => {
@@ -89,7 +91,14 @@ export function MainMenu({
           label="Settings"
           sub="Sound and music"
         />
+        <HomeButton
+          on={book}
+          onClick={() => setBook(true)}
+          label="How to play"
+          sub="The rules, with pictures"
+        />
       </nav>
+      {book && <HelpBook onClose={() => setBook(false)} />}
 
       {panel && (
         <section className="home-panel" key={panel}>

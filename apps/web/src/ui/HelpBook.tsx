@@ -1,0 +1,530 @@
+/**
+ * The help book (owner 2026-12-01: an encyclopedia of the rules with pictures). Every rule in our own words,
+ * following docs/RULES.md section by section, with small diagrams of where pieces may go. Opens from the main
+ * menu ("How to play") and from the game's side rail.
+ */
+import { useState, type ReactNode } from 'react';
+import { CityIcon, DevCardIcon, DieFace, ResourceIcon, RoadIcon, SettlementIcon, StarIcon } from './icons';
+import { RESOURCE_NAME } from './theme';
+
+interface Chapter {
+  id: string;
+  title: string;
+  body: ReactNode;
+}
+
+/** A tiny board: three hexes meeting at a corner, with marked corners and edges. */
+function Diagram({
+  ok = [],
+  bad = [],
+  built = [],
+  roads = [],
+  caption,
+}: {
+  ok?: number[];
+  bad?: number[];
+  built?: number[];
+  roads?: [number, number][];
+  caption: string;
+}) {
+  // corners of a three-hex cluster, numbered for the chapters below
+  const hex = (cx: number, cy: number) =>
+    Array.from({ length: 6 }, (_, i) => {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      return `${cx + Math.cos(a) * 40},${cy + Math.sin(a) * 40}`;
+    }).join(' ');
+  const P: [number, number][] = [
+    [80, 40],
+    [115, 60],
+    [115, 100],
+    [80, 120],
+    [45, 100],
+    [45, 60],
+    [150, 120],
+    [150, 160],
+    [115, 180],
+    [80, 160],
+    [185, 100],
+    [185, 60],
+    [150, 40],
+  ];
+  return (
+    <figure className="hb-fig">
+      <svg viewBox="0 0 230 210" width={230} height={210} aria-label={caption}>
+        <polygon points={hex(80, 80)} fill="#7fae4a" stroke="#3a2a1c" strokeWidth={2} />
+        <polygon points={hex(115, 140)} fill="#d98a35" stroke="#3a2a1c" strokeWidth={2} />
+        <polygon points={hex(150, 80)} fill="#d9c25a" stroke="#3a2a1c" strokeWidth={2} />
+        {roads.map(([a, b], i) => (
+          <line
+            key={i}
+            x1={P[a]![0]}
+            y1={P[a]![1]}
+            x2={P[b]![0]}
+            y2={P[b]![1]}
+            stroke="#2e6fd8"
+            strokeWidth={7}
+            strokeLinecap="round"
+          />
+        ))}
+        {built.map((v) => (
+          <rect
+            key={`b${v}`}
+            x={P[v]![0] - 8}
+            y={P[v]![1] - 8}
+            width={16}
+            height={16}
+            fill="#2e6fd8"
+            stroke="#3a2a1c"
+            strokeWidth={2}
+          />
+        ))}
+        {ok.map((v) => (
+          <circle
+            key={`o${v}`}
+            cx={P[v]![0]}
+            cy={P[v]![1]}
+            r={8}
+            fill="#7cc46a"
+            stroke="#1d4a1a"
+            strokeWidth={2}
+          />
+        ))}
+        {bad.map((v) => (
+          <g key={`x${v}`} stroke="#c23b2a" strokeWidth={4} strokeLinecap="round">
+            <line x1={P[v]![0] - 6} y1={P[v]![1] - 6} x2={P[v]![0] + 6} y2={P[v]![1] + 6} />
+            <line x1={P[v]![0] + 6} y1={P[v]![1] - 6} x2={P[v]![0] - 6} y2={P[v]![1] + 6} />
+          </g>
+        ))}
+      </svg>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}
+
+const Cost = ({ items }: { items: [Parameters<typeof ResourceIcon>[0]['resource'], number][] }) => (
+  <span className="hb-cost">
+    {items.map(([r, n]) => (
+      <span key={r} title={RESOURCE_NAME[r]}>
+        {Array.from({ length: n }, (_, i) => (
+          <ResourceIcon key={i} resource={r} size={22} />
+        ))}
+      </span>
+    ))}
+  </span>
+);
+
+const PIPS: [number, number][] = [
+  [2, 1],
+  [3, 2],
+  [4, 3],
+  [5, 4],
+  [6, 5],
+  [8, 5],
+  [9, 4],
+  [10, 3],
+  [11, 2],
+  [12, 1],
+];
+
+export const CHAPTERS: Chapter[] = [
+  {
+    id: 'goal',
+    title: 'The goal',
+    body: (
+      <>
+        <p>
+          You are settling a new island. Build roads, settlements and cities, trade for what you lack, and be
+          the first to reach the target score (usually 10 points) <b>on your own turn</b>.
+        </p>
+        <ul>
+          <li>Settlement: 1 point. City: 2 points.</li>
+          <li>Longest Road and Largest Army: 2 points each while you hold them.</li>
+          <li>Victory Point development cards: 1 point each (kept secret until you win).</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: 'land',
+    title: 'The island and its resources',
+    body: (
+      <>
+        <p>Each land tile gives one resource when its number is rolled. The desert gives nothing.</p>
+        <ul className="hb-res">
+          <li>
+            <ResourceIcon resource="lumber" size={26} /> Forest gives <b>Lumber</b>
+          </li>
+          <li>
+            <ResourceIcon resource="brick" size={26} /> Hills give <b>Brick</b>
+          </li>
+          <li>
+            <ResourceIcon resource="wool" size={26} /> Pasture gives <b>Wool</b>
+          </li>
+          <li>
+            <ResourceIcon resource="grain" size={26} /> Fields give <b>Grain</b>
+          </li>
+          <li>
+            <ResourceIcon resource="ore" size={26} /> Mountains give <b>Ore</b>
+          </li>
+        </ul>
+        <p>
+          Buildings sit on the corners where tiles meet, so one settlement can collect from up to three tiles.
+          Harbours on the coast give better trading rates to whoever builds next to them.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'setup',
+    title: 'Setting up',
+    body: (
+      <>
+        <p>
+          Everyone places a settlement and a road next to it, in turn order; then everyone places a second
+          pair in <b>reverse</b> order, so the last player places twice in a row. Your second settlement gives
+          you one of each resource from the tiles around it, so you start with a few cards.
+        </p>
+        <p>The distance rule (next chapter) applies from the very first settlement.</p>
+      </>
+    ),
+  },
+  {
+    id: 'placing',
+    title: 'Where you may build',
+    body: (
+      <>
+        <p>
+          <b>The distance rule:</b> a settlement needs every neighbouring corner to be empty. In other words,
+          two buildings are always at least two road lengths apart, whoever owns them.
+        </p>
+        <Diagram
+          built={[1]}
+          bad={[0, 2, 12]}
+          ok={[4, 6]}
+          caption="Blue has a settlement. The red corners are too close."
+        />
+        <p>
+          <b>After setup</b>, a new settlement must also touch one of your own roads. A road must join one of
+          your roads, settlements or cities, and roads can't pass through another player's building.
+        </p>
+        <Diagram
+          built={[1]}
+          roads={[
+            [1, 2],
+            [2, 6],
+          ]}
+          ok={[6]}
+          bad={[2, 3]}
+          caption="Blue's road reaches a corner two steps away: a settlement may go there."
+        />
+        <p>
+          <b>Cities</b> replace one of your own settlements (the settlement piece comes back to you), so they
+          never break the distance rule.
+        </p>
+        <p className="hb-tip">
+          Tip: in a game, click a corner you can't build on and the game tells you why.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'turn',
+    title: 'Your turn',
+    body: (
+      <ol>
+        <li>
+          <b>Roll the dice.</b> Every tile showing the total produces for the buildings around it (one card
+          per settlement, two per city). You may play one development card before rolling, usually a Knight.
+        </li>
+        <li>
+          <b>Trade and build</b> in any order, as often as you can afford.
+        </li>
+        <li>
+          <b>End your turn.</b>
+        </li>
+      </ol>
+    ),
+  },
+  {
+    id: 'odds',
+    title: 'Numbers and odds',
+    body: (
+      <>
+        <p>
+          Two dice make some totals far more likely than others. The dots under each number on a tile show how
+          many of the 36 dice combinations roll it: more dots, more often.
+        </p>
+        <table className="hb-odds">
+          <tbody>
+            <tr>
+              <th>Total</th>
+              {PIPS.map(([n]) => (
+                <td key={n} className={n === 6 || n === 8 ? 'hot' : ''}>
+                  {n}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th>Ways out of 36</th>
+              {PIPS.map(([n, w]) => (
+                <td key={n}>{w}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          7 can be rolled 6 ways, the most of all, but no tile has a 7: it wakes the robber instead. 6 and 8
+          are printed in red because they are the busiest tiles.
+        </p>
+        <div className="hb-dice">
+          <DieFace value={3} size={36} />
+          <DieFace value={4} size={36} />
+          <span>= 7, the robber</span>
+        </div>
+      </>
+    ),
+  },
+  {
+    id: 'robber',
+    title: 'The robber',
+    body: (
+      <>
+        <p>When a 7 is rolled:</p>
+        <ol>
+          <li>Everyone holding more than 7 cards discards half of them (rounded down), choosing which.</li>
+          <li>
+            The roller moves the robber to any other tile. While it sits there, that tile produces nothing.
+          </li>
+          <li>
+            The roller steals one random card from a player with a building on that tile (if anyone there has
+            cards). You can pick who, or leave it to chance.
+          </li>
+        </ol>
+        <p>Playing a Knight card does steps 2 and 3, with no discarding.</p>
+      </>
+    ),
+  },
+  {
+    id: 'build',
+    title: 'Building costs',
+    body: (
+      <table className="hb-costs">
+        <tbody>
+          <tr>
+            <th>
+              <RoadIcon size={28} /> Road
+            </th>
+            <td>
+              <Cost
+                items={[
+                  ['lumber', 1],
+                  ['brick', 1],
+                ]}
+              />
+            </td>
+            <td>Extends your reach; counts toward Longest Road</td>
+          </tr>
+          <tr>
+            <th>
+              <SettlementIcon size={28} /> Settlement
+            </th>
+            <td>
+              <Cost
+                items={[
+                  ['lumber', 1],
+                  ['brick', 1],
+                  ['wool', 1],
+                  ['grain', 1],
+                ]}
+              />
+            </td>
+            <td>1 point</td>
+          </tr>
+          <tr>
+            <th>
+              <CityIcon size={28} /> City
+            </th>
+            <td>
+              <Cost
+                items={[
+                  ['grain', 2],
+                  ['ore', 3],
+                ]}
+              />
+            </td>
+            <td>2 points, double production</td>
+          </tr>
+          <tr>
+            <th>
+              <DevCardIcon card="knight" size={28} /> Development card
+            </th>
+            <td>
+              <Cost
+                items={[
+                  ['wool', 1],
+                  ['grain', 1],
+                  ['ore', 1],
+                ]}
+              />
+            </td>
+            <td>A surprise from the deck</td>
+          </tr>
+        </tbody>
+      </table>
+    ),
+  },
+  {
+    id: 'trade',
+    title: 'Trading',
+    body: (
+      <>
+        <p>Only the player whose turn it is can trade, after rolling.</p>
+        <ul>
+          <li>
+            <b>With other players:</b> offer any cards for any cards. Others accept, decline or make a
+            counter-offer; you pick who to trade with.
+          </li>
+          <li>
+            <b>With the bank:</b> 4 of one resource for 1 of any other.
+          </li>
+          <li>
+            <b>At a harbour</b> you have built on: 3:1 harbours trade any 3 matching cards for 1; a 2:1
+            harbour trades 2 of its own resource for 1.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: 'dev',
+    title: 'Development cards',
+    body: (
+      <>
+        <p>You may play one per turn, but not on the turn you bought it (Victory Points are never played).</p>
+        <ul className="hb-res">
+          <li>
+            <DevCardIcon card="knight" size={26} /> <b>Knight:</b> move the robber and steal. Three or more
+            played Knights can earn Largest Army.
+          </li>
+          <li>
+            <DevCardIcon card="roadBuilding" size={26} /> <b>Road Building:</b> place two roads for free.
+          </li>
+          <li>
+            <DevCardIcon card="yearOfPlenty" size={26} /> <b>Year of Plenty:</b> take any two cards from the
+            bank.
+          </li>
+          <li>
+            <DevCardIcon card="monopoly" size={26} /> <b>Monopoly:</b> name a resource; everyone hands you all
+            of theirs.
+          </li>
+          <li>
+            <DevCardIcon card="victoryPoint" size={26} /> <b>Victory Point:</b> 1 hidden point.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: 'awards',
+    title: 'Longest Road and Largest Army',
+    body: (
+      <>
+        <p>
+          <b>Longest Road</b> (2 points) goes to the first player with an unbroken road of 5 or more segments.
+          Someone else takes it only by building a strictly longer one. A road is broken by another player's
+          building on one of its corners.
+        </p>
+        <p>
+          <b>Largest Army</b> (2 points) goes to the first player to play 3 Knights, and moves to anyone who
+          plays more.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'win',
+    title: 'Winning',
+    body: (
+      <p>
+        <StarIcon size={24} /> The moment you reach the target score on your own turn, counting hidden Victory
+        Point cards, you win. The game shows everyone the story of the match.
+      </p>
+    ),
+  },
+  {
+    id: 'house',
+    title: 'House rules and settings',
+    body: (
+      <ul>
+        <li>
+          <b>Balanced dice:</b> rolls come from a hidden deck of all 36 dice pairs, so totals follow their
+          true odds closely and long droughts are rare.
+        </li>
+        <li>
+          <b>Robber's toll:</b> whoever last moved the robber collects one of its tile's resource every time
+          that tile's number is rolled, until someone moves the robber again.
+        </li>
+        <li>
+          <b>Turn timer:</b> when it runs out, the game takes a sensible action for you so nobody waits
+          forever.
+        </li>
+        <li>
+          <b>Leave it to chance:</b> when robbing, you may let the game pick the victim at random.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    id: 'words',
+    title: 'Words used in the game',
+    body: (
+      <dl className="hb-words">
+        <dt>Corner</dt>
+        <dd>A point where tiles meet; settlements and cities go here.</dd>
+        <dt>Edge</dt>
+        <dd>The side between two corners; roads go here.</dd>
+        <dt>Production</dt>
+        <dd>Cards handed out when a tile's number is rolled.</dd>
+        <dt>Harbour</dt>
+        <dd>A coastal spot with a better trade rate for whoever builds there.</dd>
+        <dt>Pips</dt>
+        <dd>The dots under a number: how many dice combinations roll it.</dd>
+        <dt>Bank</dt>
+        <dd>All cards not in anyone's hand. If it runs short, production of that resource may be cut.</dd>
+      </dl>
+    ),
+  },
+];
+
+export function HelpBook({ onClose, start = 'goal' }: { onClose: () => void; start?: string }) {
+  const [at, setAt] = useState(start);
+  const ch = CHAPTERS.find((c) => c.id === at) ?? CHAPTERS[0]!;
+  const i = CHAPTERS.indexOf(ch);
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="helpbook" role="dialog" aria-label="How to play" onClick={(e) => e.stopPropagation()}>
+        <nav className="hb-nav">
+          <h2>How to play</h2>
+          {CHAPTERS.map((c) => (
+            <button key={c.id} className={c.id === at ? 'on' : ''} onClick={() => setAt(c.id)}>
+              {c.title}
+            </button>
+          ))}
+        </nav>
+        <article className="hb-page">
+          <h3>{ch.title}</h3>
+          {ch.body}
+          <div className="hb-turn">
+            <button disabled={i === 0} onClick={() => setAt(CHAPTERS[i - 1]!.id)}>
+              Previous
+            </button>
+            <button onClick={onClose}>Close</button>
+            <button disabled={i === CHAPTERS.length - 1} onClick={() => setAt(CHAPTERS[i + 1]!.id)}>
+              Next
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  );
+}

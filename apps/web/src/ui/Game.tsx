@@ -16,6 +16,7 @@ import {
   type LegalSummary,
   type PlayerView,
 } from '@webtan/engine';
+import { HelpBook } from './HelpBook';
 import { ReplaySession } from '../session/replay';
 import { LocalSession } from '../session/local';
 import { replay } from '@webtan/engine';
@@ -184,6 +185,7 @@ export function Game({
   const propose = (ghost: Ghost | null) => setPendingSel(ghost ? { ghost, key: buildKey } : null);
 
   // 3D board by default when the device can draw it; the flat board stays one click (or the D key) away.
+  const [book, setBook] = useState(false);
   const [use3d, setUse3d] = useState(() => readPref(VIEW_KEY) !== '2d' && webglAvailable());
   const toggleView = () =>
     setUse3d((on) => {
@@ -343,6 +345,7 @@ export function Game({
           <ClockDial clock={snap.clock} />
         </div>
         {toast && <div className="error-toast">{toast}</div>}
+        {book && <HelpBook onClose={() => setBook(false)} />}
 
         <nav className="rail">
           <RailButton title="Menu" help="menu" onClick={onExit} icon={<MenuIcon size={30} />} />
@@ -360,6 +363,13 @@ export function Game({
             on={panel === 'stats'}
             onClick={() => setPanel(panel === 'stats' ? null : 'stats')}
             icon={<ChartIcon size={30} />}
+          />
+          <RailButton
+            title="How to play"
+            help="rules"
+            on={book}
+            onClick={() => setBook(true)}
+            icon={<ScrollIcon size={30} />}
           />
           <div className="rail-sep" />
           <RailButton

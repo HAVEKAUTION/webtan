@@ -107,6 +107,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 | D86 | (2026-12-01) Online tables (O1): the server holds many rooms keyed by a 5-character code (no look-alike characters); "LAN" stays the fixed local table. Online menu: Create a table / Join with code / local table; the lobby shows the code with a copy button. Empty tables expire after 15 minutes; MAX_ROOMS caps memory. The client remembers the real code so reconnects and reloads return to the same table | Owner's top online priority |
 | D87 | (2026-12-01) Security pass: (1) the client id is a secret reconnect token; everyone else sees only a SHA-256 fingerprint, so copying an id from the lobby can no longer hijack a seat (this was a real hole); (2) every client message is shape-checked (validate.ts) before the room sees it; (3) per-connection flood guard (20/s, burst 40; cut off after 100 drops in 10 s) and a 64 KB message cap. `pnpm cheat-smoke` runs 18 attack checks against a live server: all pass | Owner: smoke test cheating |
 
+| D88 | (2026-12-01) Help book ("How to play"): 14 short chapters following RULES.md, in our own words, with small SVG diagrams of the distance rule and road connection, a cost table using our resource icons, and a dice-odds table. Opens from the main menu and the game rail. Kept in one component (HelpBook.tsx); text, not images, so it stays easy to keep in step with RULES.md | Owner wishlist: encyclopedia |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

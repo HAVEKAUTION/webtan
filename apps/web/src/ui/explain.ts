@@ -443,6 +443,13 @@ export function explain(ctx: ExplainContext, key: string): Explanation | null {
           'Switch between the 3D island and the flat board. The D key does the same. Your choice is remembered on this device.',
         ],
       };
+    case 'rules':
+      return {
+        title: 'How to play',
+        lines: [
+          'Opens the rule book: every rule of the game in plain words, with pictures of where you may build.',
+        ],
+      };
     case 'sound':
       return {
         title: 'Sound',

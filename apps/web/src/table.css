@@ -1799,3 +1799,143 @@ button.mini {
   font-size: 0.92rem;
   line-height: 1.45;
 }
+
+/* Help book (How to play) */
+.helpbook {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  width: min(60rem, 94vw);
+  height: min(40rem, 88vh);
+  background: var(--parchment, #f3e6c8);
+  color: var(--ink, #2a1d12);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.hb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1rem 0.7rem;
+  background: rgba(58, 42, 28, 0.1);
+  overflow-y: auto;
+}
+.hb-nav h2 {
+  margin: 0 0 0.5rem 0.4rem;
+  font-size: 1.3rem;
+}
+.hb-nav button {
+  text-align: left;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.hb-nav button.on {
+  background: rgba(58, 42, 28, 0.85);
+  color: #f3e6c8;
+}
+.hb-page {
+  padding: 1.2rem 1.6rem;
+  overflow-y: auto;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+.hb-page h3 {
+  margin-top: 0;
+  font-size: 1.5rem;
+}
+.hb-turn {
+  margin-top: auto;
+  padding-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.hb-fig {
+  margin: 0.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.hb-fig figcaption {
+  font-style: italic;
+  max-width: 18rem;
+}
+.hb-res {
+  list-style: none;
+  padding: 0;
+}
+.hb-res li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.3rem 0;
+}
+.hb-cost {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+.hb-costs th {
+  text-align: left;
+  white-space: nowrap;
+  padding-right: 1rem;
+}
+.hb-costs td {
+  padding: 0.35rem 0.8rem 0.35rem 0;
+}
+.hb-odds {
+  border-collapse: collapse;
+}
+.hb-odds th,
+.hb-odds td {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid rgba(58, 42, 28, 0.25);
+  text-align: center;
+}
+.hb-odds td.hot {
+  color: #c23b2a;
+  font-weight: bold;
+}
+.hb-dice {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.hb-tip {
+  background: rgba(124, 196, 106, 0.2);
+  border-left: 4px solid #4a8a3a;
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+}
+.hb-words dt {
+  font-weight: bold;
+  margin-top: 0.5rem;
+}
+.hb-words dd {
+  margin-left: 1rem;
+}
+@media (max-width: 700px) {
+  .helpbook {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .hb-nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .hb-nav h2 {
+    display: none;
+  }
+  .hb-nav button {
+    white-space: nowrap;
+  }
+  .hb-fig {
+    flex-direction: column;
+  }
+}
