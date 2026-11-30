@@ -108,6 +108,8 @@ Recommended order:
 - [x] Pick your own player colour (D61)
 - [x] Rob a player from a window with public stats, or leave it to chance (D67)
 - [x] Hand cards spotlight on hover (D69)
+- [x] Counter-offers in player trades (D72)
+- [x] Turn timer with ring, safe timeout step, host setting (D73)
 - [x] Action area and hand redesign: round tokens, Trade menu, free-floating fanned cards (D62)
 - [ ] Colour-blind palette, keyboard shortcuts, settings persistence
 - [ ] Help book: rules in our own words, costs, odds, glossary (owner 2026-11-30)

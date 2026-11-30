@@ -95,6 +95,10 @@ export class NetSession extends Emitter implements Session {
           feed: this.feed.slice(),
           error: this.error,
           version: ++this.version,
+          clock:
+            m.remainingMs === null
+              ? null
+              : { deadline: Date.now() + m.remainingMs, ms: m.turnSeconds * 1000 },
         };
         break;
       }

@@ -1572,3 +1572,68 @@ button.mini {
     font-size: 0.85rem;
   }
 }
+
+/* Counter-offers (D72) */
+.counter-btn {
+  margin-top: 6px;
+  width: 100%;
+}
+.counter-terms {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.reply-state.countered {
+  color: #f3c76a;
+}
+
+/* Turn timer (D73) */
+.clock-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.clock-ring {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  pointer-events: none;
+  overflow: visible;
+}
+.clock-ring rect {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition:
+    stroke-dasharray 0.2s linear,
+    stroke 0.4s;
+}
+.clock-wrap.urgent {
+  animation: clock-pulse 1s ease-in-out infinite;
+}
+@keyframes clock-pulse {
+  50% {
+    transform: scale(1.04);
+  }
+}
+.clock-dial {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 8px;
+  vertical-align: middle;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+.clock-dial span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #2a1d12;
+  color: #fdf3d8;
+}

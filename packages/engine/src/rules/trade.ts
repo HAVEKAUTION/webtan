@@ -104,6 +104,45 @@ export const confirmTrade: Handler<'confirmTrade'> = (s, a, ctx) => {
   ctx.events.push({ type: 'TradeCompleted', from: a.player, with: a.with, give: offer.give, get: offer.get });
 };
 
+/** RULES §7.3 counter-offers: an addressee answers with their own terms; they must hold what they'd give. */
+export const counterTrade: Handler<'counterTrade'> = (s, a, ctx) => {
+  const offer = s.tradeOffer;
+  if (s.phase.kind !== 'main' || !offer) return ruleError('NO_TRADE_OFFER', 'There is no open trade offer.');
+  if (!offer.to.includes(a.player)) return ruleError('NOT_OFFERED_TO_YOU', 'That offer is not for you.');
+  const err = offerError(s, a.player, a.give, a.get, [offer.from]);
+  if (err) return err;
+  offer.responses[a.player] = 'countered';
+  offer.counters = { ...offer.counters, [a.player]: { give: { ...a.give }, get: { ...a.get } } };
+  ctx.events.push({ type: 'TradeCountered', player: a.player, give: { ...a.give }, get: { ...a.get } });
+};
+
+export const acceptCounter: Handler<'acceptCounter'> = (s, a, ctx) => {
+  const e = requireMain(s, a.player, 'trade');
+  if (e) return e;
+  const counter = s.tradeOffer?.counters?.[a.with];
+  if (!s.tradeOffer || s.tradeOffer.responses[a.with] !== 'countered' || !counter) {
+    return ruleError('NO_COUNTER_OFFER', "That player hasn't made a counter-offer.");
+  }
+  const me = player(s, a.player);
+  const them = player(s, a.with);
+  // The counter is in their terms: they give counter.give and get counter.get.
+  if (!hasCards(me.resources, counter.get) || !hasCards(them.resources, counter.give)) {
+    return ruleError('NOT_ENOUGH_CARDS', 'One of you no longer has the cards for this trade.');
+  }
+  for (const r of RESOURCES) {
+    me.resources[r] += counter.give[r] - counter.get[r];
+    them.resources[r] += counter.get[r] - counter.give[r];
+  }
+  s.tradeOffer = null;
+  ctx.events.push({
+    type: 'TradeCompleted',
+    from: a.player,
+    with: a.with,
+    give: counter.get,
+    get: counter.give,
+  });
+};
+
 export const cancelTrade: Handler<'cancelTrade'> = (s, a, ctx) => {
   const e = requireMain(s, a.player, 'cancel a trade');
   if (e) return e;

@@ -88,7 +88,9 @@ export interface TradeOffer {
   give: ResourceCounts;
   get: ResourceCounts;
   to: PlayerId[];
-  responses: Partial<Record<PlayerId, 'pending' | 'accepted' | 'declined'>>;
+  responses: Partial<Record<PlayerId, 'pending' | 'accepted' | 'declined' | 'countered'>>;
+  /** Counter-offers (RULES §7.3), in the counter-offerer's terms: what *they* give and get. */
+  counters?: Partial<Record<PlayerId, { give: ResourceCounts; get: ResourceCounts }>>;
 }
 
 export type Phase =

@@ -43,6 +43,8 @@ export interface LegalSummary {
   robberHexes: HexId[];
   stealCandidates: PlayerId[];
   canRespondToTrade: boolean;
+  /** Players whose counter-offer you (the offerer) can take right now. */
+  canAcceptCounterFrom: PlayerId[];
   canConfirmTradeWith: PlayerId[];
   canCancelTrade: boolean;
 }
@@ -109,6 +111,18 @@ export function legalActions(s: GameState, p: PlayerId): LegalSummary {
   const offer = s.tradeOffer;
   const canRespondToTrade =
     ph.kind === 'main' && !!offer && offer.to.includes(p) && offer.responses[p] === 'pending';
+  const canAcceptCounterFrom =
+    main && offer?.counters
+      ? offer.to.filter((q) => {
+          const c = offer.counters![q];
+          return (
+            offer.responses[q] === 'countered' &&
+            !!c &&
+            hasCards(pl.resources, c.get) &&
+            hasCards(player(s, q).resources, c.give)
+          );
+        })
+      : [];
   const canConfirmTradeWith =
     main && offer
       ? offer.to.filter(
@@ -137,6 +151,7 @@ export function legalActions(s: GameState, p: PlayerId): LegalSummary {
     robberHexes,
     stealCandidates: active && ph.kind === 'steal' ? ph.candidates.slice() : [],
     canRespondToTrade,
+    canAcceptCounterFrom,
     canConfirmTradeWith,
     canCancelTrade: main && !!offer,
   };

@@ -30,7 +30,15 @@ import { cloneState, totalPoints, type Ctx, type Handler } from './rules/common'
 import { playKnight, playMonopoly, playRoadBuilding, playYearOfPlenty } from './rules/devcards';
 import { discard, moveRobber, randomRobber, steal, stealRandom } from './rules/robber';
 import { endTurn, rollDice } from './rules/roll';
-import { bankTrade, cancelTrade, confirmTrade, proposeTrade, respondTrade } from './rules/trade';
+import {
+  bankTrade,
+  cancelTrade,
+  confirmTrade,
+  proposeTrade,
+  respondTrade,
+  acceptCounter,
+  counterTrade,
+} from './rules/trade';
 import type { GameState } from './state';
 import { normaliseAction } from './validateAction';
 
@@ -54,6 +62,8 @@ const HANDLERS: { [T in ActionType]: Handler<T> } = {
   proposeTrade,
   respondTrade,
   confirmTrade,
+  counterTrade,
+  acceptCounter,
   cancelTrade,
 };
 

@@ -26,6 +26,7 @@ import { webglAvailable } from '../render/webgl';
 const Board3D = lazy(() => import('../render/Board3D'));
 const VIEW_KEY = 'webtan.boardView';
 import { BankDialog, DiscardDialog, OfferPanel, PickDialog, StealDialog, TradeDialog } from './dialogs';
+import { ClockDial, ClockRing } from './TurnTimer';
 import { CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
   ExplainingContext,
@@ -285,6 +286,7 @@ export function Game({
         <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
         <div className="status" data-help="status">
           {statusLine(view, legal, names, seat, session.mode === 'local')}
+          <ClockDial clock={snap.clock} />
         </div>
         {toast && <div className="error-toast">{toast}</div>}
 
@@ -425,6 +427,7 @@ export function Game({
               setBuild={setBuild}
               openDialog={setDialog}
               act={act}
+              clock={snap.clock}
             />
           )}
         </div>
@@ -602,7 +605,7 @@ function statusLine(
         ? `${who}: move the robber to a glowing tile, or let fate decide`
         : `${who} is moving the robber`;
     case 'steal':
-      return mine ? `${who}: click a glowing building to rob it` : `${who} is choosing who to rob`;
+      return mine ? `${who}: choose who to rob` : `${who} is choosing who to rob`;
     case 'main':
       return mine ? `${who}: build, trade, or end your turn` : `${who}'s turn`;
     case 'roadBuilding':
@@ -622,7 +625,9 @@ function ActionBar({
   setBuild,
   openDialog,
   act,
+  clock,
 }: {
+  clock: Snapshot['clock'];
   legal: LegalSummary;
   view: PlayerView;
   seat: number;
@@ -637,11 +642,13 @@ function ActionBar({
   if (legal.canRoll) {
     return (
       <div className="actions">
-        <button className="roll" data-help="roll" onClick={() => act({ type: 'rollDice', player: seat })}>
-          <DieFace value={5} size={34} />
-          <DieFace value={2} size={34} />
-          <span>Roll</span>
-        </button>
+        <ClockRing clock={clock}>
+          <button className="roll" data-help="roll" onClick={() => act({ type: 'rollDice', player: seat })}>
+            <DieFace value={5} size={34} />
+            <DieFace value={2} size={34} />
+            <span>Roll</span>
+          </button>
+        </ClockRing>
       </div>
     );
   }
@@ -711,15 +718,17 @@ function ActionBar({
         </>
       )}
       {legal.canEndTurn && (
-        <button
-          className="end-turn"
-          data-help="end-turn"
-          title="End your turn"
-          onClick={() => act({ type: 'endTurn', player: seat })}
-        >
-          <EndTurnIcon size={30} />
-          <span>End turn</span>
-        </button>
+        <ClockRing clock={clock}>
+          <button
+            className="end-turn"
+            data-help="end-turn"
+            title="End your turn"
+            onClick={() => act({ type: 'endTurn', player: seat })}
+          >
+            <EndTurnIcon size={30} />
+            <span>End turn</span>
+          </button>
+        </ClockRing>
       )}
     </div>
   );

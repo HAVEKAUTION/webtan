@@ -137,6 +137,10 @@ decline; the active player then confirms with exactly one accepting opponent.
 - Both sides must give at least one card (no gifts).
 - A trade can't swap a resource for the same resource.
 - Opponents cannot trade with each other.
+- Counter-offers (owner, 2026-11-30): an addressee may answer with their own terms instead of accepting or declining
+  (they must hold the cards they would give; same shape rules). The offerer may take any counter-offer as it
+  stands while both still hold the cards; doing so completes the trade and closes the offer. Countering again
+  replaces your previous counter.
 - Offers are cancelled when the active player builds, plays a card, proposes a new offer, or ends the turn.
 - Both sides must still hold the cards at confirmation time.
 

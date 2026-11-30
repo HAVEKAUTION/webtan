@@ -14,7 +14,7 @@ import { LocalSession, clearSave, hasSave } from '../session/local';
 import { ReplaySession } from '../session/replay';
 import { savedName, type NetSession } from '../session/net';
 import { secureSeed, type SeatInfo } from '../session/types';
-import { PLAYER_COLOR_NAMES } from '@webtan/protocol';
+import { PLAYER_COLOR_NAMES, TURN_SECONDS_CHOICES } from '@webtan/protocol';
 import { BotIcon } from './icons';
 import { colorById } from './theme';
 
@@ -140,6 +140,7 @@ export function NewLocalGame({
   const [biome, setBiome] = useState<BiomeId>('standard');
   const [seed, setSeed] = useState('');
   const [botLevel, setBotLevel] = useState<BotLevel>('normal');
+  const [turnSeconds, setTurnSeconds] = useState(0);
   const [vp, setVp] = useState(10);
   const [delay, setDelay] = useState(700);
   const [err, setErr] = useState('');
@@ -160,7 +161,17 @@ export function NewLocalGame({
         color: colors[i]!,
       }));
       clearSave();
-      onStart(LocalSession.create(config, generateMap(mapKind, s, { biome }), s, seats, delay, botLevel));
+      onStart(
+        LocalSession.create(
+          config,
+          generateMap(mapKind, s, { biome }),
+          s,
+          seats,
+          delay,
+          botLevel,
+          turnSeconds,
+        ),
+      );
     } catch (e) {
       setErr(String(e));
     }
@@ -220,6 +231,16 @@ export function NewLocalGame({
         <label>
           Points to win{' '}
           <input type="number" min={3} max={20} value={vp} onChange={(e) => setVp(Number(e.target.value))} />
+        </label>
+        <label>
+          Turn timer{' '}
+          <select value={turnSeconds} onChange={(e) => setTurnSeconds(Number(e.target.value))}>
+            {TURN_SECONDS_CHOICES.map((t) => (
+              <option key={t} value={t}>
+                {t === 0 ? 'Off' : `${t} seconds`}
+              </option>
+            ))}
+          </select>
         </label>
         <label>
           Bot skill{' '}
@@ -349,6 +370,19 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                 value={o.victoryPoints}
                 onChange={(e) => session.setOptions({ victoryPoints: Number(e.target.value) })}
               />
+            </label>
+            <label>
+              Turn timer{' '}
+              <select
+                value={o.turnSeconds}
+                onChange={(e) => session.setOptions({ turnSeconds: Number(e.target.value) })}
+              >
+                {TURN_SECONDS_CHOICES.map((t) => (
+                  <option key={t} value={t}>
+                    {t === 0 ? 'Off' : `${t} seconds`}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               Bot skill{' '}

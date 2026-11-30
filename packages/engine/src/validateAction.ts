@@ -65,6 +65,15 @@ export function normaliseAction(s: GameState, raw: unknown): Action | RuleError 
     case 'playMonopoly':
       if (!isResource(a.resource)) return bad('resource');
       return { type: 'playMonopoly', player, resource: a.resource };
+    case 'counterTrade': {
+      const give = parseCounts(a.give);
+      const get = parseCounts(a.get);
+      if (!give || !get) return bad('trade counts');
+      return { type: 'counterTrade', player, give, get };
+    }
+    case 'acceptCounter':
+      if (!isIndex(a.with, nPlayers)) return bad('with');
+      return { type: 'acceptCounter', player, with: a.with };
     case 'proposeTrade': {
       const give = parseCounts(a.give);
       const get = parseCounts(a.get);

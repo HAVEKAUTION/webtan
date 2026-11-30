@@ -18,6 +18,7 @@ import {
   type GameState,
   type ResolvedMapDef,
 } from '@webtan/engine';
+import { TurnClock, clockMs, runTimeouts } from '@webtan/protocol';
 import { Emitter, type FeedItem, type SeatInfo, type Session, type Snapshot } from './types';
 
 const SAVE_KEY = 'webtan.save.v1';
@@ -28,6 +29,8 @@ interface SaveFile {
   botDelayMs: number;
   /** Missing in saves from before bot levels: normal. */
   botLevel?: BotLevel;
+  /** Turn timer seconds; missing/0 = off. */
+  turnSeconds?: number;
 }
 
 export function hasSave(): boolean {
@@ -54,12 +57,21 @@ export class LocalSession extends Emitter implements Session {
   private botRng: Rng;
   private nextId = 0;
   private focus = 0;
+  private clock = new TurnClock(() =>
+    runTimeouts(
+      () => this.state,
+      (a) => this.dispatch(a),
+      (p) => this.seats[p]?.kind === 'human',
+      this.botRng,
+    ),
+  );
 
   constructor(
     log: GameLog,
     private seats: SeatInfo[],
     private botDelayMs: number,
     private botLevel: BotLevel = 'normal',
+    private turnSeconds = 0,
   ) {
     super();
     const r = replay(log);
@@ -80,16 +92,23 @@ export class LocalSession extends Emitter implements Session {
     seats: SeatInfo[],
     botDelayMs: number,
     botLevel: BotLevel = 'normal',
+    turnSeconds = 0,
   ) {
     createGame(config, map, seed); // validates config/map early
-    return new LocalSession(newLog(config, map, seed), seats, botDelayMs, botLevel);
+    return new LocalSession(newLog(config, map, seed), seats, botDelayMs, botLevel, turnSeconds);
   }
 
   static load(): LocalSession | null {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw) as SaveFile;
-    return new LocalSession(save.log, save.seats, save.botDelayMs, save.botLevel ?? 'normal');
+    return new LocalSession(
+      save.log,
+      save.seats,
+      save.botDelayMs,
+      save.botLevel ?? 'normal',
+      save.turnSeconds ?? 0,
+    );
   }
 
   getSnapshot = () => this.snapshot;
@@ -122,6 +141,7 @@ export class LocalSession extends Emitter implements Session {
   close() {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+    this.clock.stop();
   }
 
   setBotDelay(ms: number) {
@@ -135,6 +155,7 @@ export class LocalSession extends Emitter implements Session {
         seats: this.seats,
         botDelayMs: this.botDelayMs,
         botLevel: this.botLevel,
+        turnSeconds: this.turnSeconds,
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     } catch {
@@ -159,6 +180,9 @@ export class LocalSession extends Emitter implements Session {
 
   private refresh() {
     const s = this.state;
+    const person = (p: number) => this.seats[p]?.kind === 'human';
+    this.clock.update(s, this.turnSeconds, actorsFor(s).some(person));
+    const deadline = this.clock.deadline;
     const allBots = this.seats.every((x) => x.kind === 'bot');
     const focus = this.focusSeat();
     const viewer = allBots ? 'spectator' : focus;
@@ -170,6 +194,7 @@ export class LocalSession extends Emitter implements Session {
       feed: this.feed.map((f) => ({ ...f, event: eventFor(f.event, viewer) })),
       error: this.error,
       version: ++this.version,
+      clock: deadline === null ? null : { deadline, ms: clockMs(s, this.turnSeconds) },
     };
     this.emit();
   }

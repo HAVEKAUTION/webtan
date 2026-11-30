@@ -33,6 +33,12 @@ export function cloneState(s: GameState): GameState {
           get: { ...s.tradeOffer.get },
           to: s.tradeOffer.to.slice(),
           responses: { ...s.tradeOffer.responses },
+          counters: Object.fromEntries(
+            Object.entries(s.tradeOffer.counters ?? {}).map(([k, c]) => [
+              k,
+              { give: { ...c!.give }, get: { ...c!.get } },
+            ]),
+          ),
         }
       : null,
     rng: [s.rng[0], s.rng[1], s.rng[2], s.rng[3]],

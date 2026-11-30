@@ -146,3 +146,56 @@ describe('RULES §7.3 player trade', () => {
     expectError(s, { type: 'cancelTrade', player: 0 }, 'NO_TRADE_OFFER');
   });
 });
+
+describe('RULES §7.3 counter-offers (owner request)', () => {
+  const cGive = { ...none, ore: 1 };
+  const cGet = { ...none, wool: 1, brick: 1 };
+
+  it('an addressee counters; the offerer takes it and the counter terms are what trade', () => {
+    let s = offered();
+    const r = actEvents(s, { type: 'counterTrade', player: 1, give: cGive, get: cGet });
+    s = r.state;
+    expect(r.events).toContainEqual({ type: 'TradeCountered', player: 1, give: cGive, get: cGet });
+    expect(s.tradeOffer!.responses[1]).toBe('countered');
+    expect(legalActions(s, 0).canAcceptCounterFrom).toEqual([1]);
+    const { state, events } = actEvents(s, { type: 'acceptCounter', player: 0, with: 1 });
+    expect(state.players[0]!.resources).toMatchObject({ wool: 2, brick: 0, ore: 1 });
+    expect(state.players[1]!.resources).toMatchObject({ ore: 1, wool: 1, brick: 1 });
+    expect(state.tradeOffer).toBeNull();
+    expect(events).toContainEqual({ type: 'TradeCompleted', from: 0, with: 1, give: cGet, get: cGive });
+  });
+
+  it('countering needs the cards you would give, a valid shape, and an offer addressed to you', () => {
+    expectError(offered(), { type: 'counterTrade', player: 3, give: cGive, get: cGet }, 'NOT_ENOUGH_CARDS');
+    expectError(offered(), { type: 'counterTrade', player: 1, give: cGive, get: none }, 'BAD_TRADE');
+    expectError(
+      offered([2]),
+      { type: 'counterTrade', player: 1, give: cGive, get: cGet },
+      'NOT_OFFERED_TO_YOU',
+    );
+    expectError(offered(), { type: 'counterTrade', player: 0, give: cGive, get: cGet }, 'NOT_OFFERED_TO_YOU');
+  });
+
+  it('only a standing counter can be accepted, only by the offerer, only if both still hold the cards', () => {
+    const s = offered();
+    expectError(s, { type: 'acceptCounter', player: 0, with: 1 }, 'NO_COUNTER_OFFER');
+    const c = act(s, { type: 'counterTrade', player: 2, give: cGive, get: { ...none, lumber: 1 } });
+    expect(legalActions(c, 1).canAcceptCounterFrom).toEqual([]);
+    expectError(c, { type: 'acceptCounter', player: 1, with: 2 }, 'NOT_YOUR_TURN');
+    // the offerer spends the lumber the counter asks for → no longer acceptable
+    const poorer = {
+      ...c,
+      players: c.players.map((p, i) => (i === 0 ? { ...p, resources: { ...p.resources, lumber: 0 } } : p)),
+    };
+    expect(legalActions(poorer, 0).canAcceptCounterFrom).toEqual([]);
+    expectError(poorer, { type: 'acceptCounter', player: 0, with: 2 }, 'NOT_ENOUGH_CARDS');
+  });
+
+  it('countering again replaces your counter; a new offer clears all counters', () => {
+    let s = act(offered(), { type: 'counterTrade', player: 1, give: cGive, get: cGet });
+    s = act(s, { type: 'counterTrade', player: 1, give: { ...none, ore: 2 }, get: cGet });
+    expect(s.tradeOffer!.counters![1]!.give.ore).toBe(2);
+    s = act(s, { type: 'proposeTrade', player: 0, give, get, to: [1] });
+    expect(s.tradeOffer!.counters ?? {}).toEqual({});
+  });
+});

@@ -29,6 +29,8 @@ export interface Snapshot {
   feed: FeedItem[];
   error: { id: number; message: string } | null;
   version: number;
+  /** Turn timer: when it runs out (ms, this machine's clock) and its full length; null when none is running. */
+  clock: { deadline: number; ms: number } | null;
 }
 
 export interface Session {

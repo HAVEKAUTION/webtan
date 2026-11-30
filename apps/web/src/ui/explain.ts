@@ -427,6 +427,15 @@ export function explain(ctx: ExplainContext, key: string): Explanation | null {
           'Switch between the 3D island and the flat board. The D key does the same. Your choice is remembered on this device.',
         ],
       };
+    case 'timer':
+      return {
+        title: 'Turn timer',
+        lines: [
+          'The host chose a time limit for each turn; the ring around Roll / End turn shows what is left.',
+          'Discarding and moving the robber get a shorter limit (a third, at least 20 seconds).',
+          'When it runs out the game takes the smallest step for you: it rolls, ends your turn, declines a trade, discards your largest piles, or lets chance move the robber. It never spends your cards.',
+        ],
+      };
     case 'explain':
       return {
         title: 'Explain mode',

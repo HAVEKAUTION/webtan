@@ -32,6 +32,9 @@ import {
   type LobbyState,
   type RoomOptions,
   type ServerMessage,
+  TURN_SECONDS_CHOICES,
+  TurnClock,
+  runTimeouts,
 } from '@webtan/protocol';
 
 export interface Client {
@@ -59,6 +62,16 @@ export class Room {
   /** Seat -> when its human player disconnected (only while a game runs). */
   private awaySince = new Map<number, number>();
   private botRng = new Rng(seedRng(randomBytes(16).toString('hex')));
+  /** Turn timer: when it runs out, the waited-on people get the timeout step (protocol/clock.ts). */
+  private clock = new TurnClock(() => {
+    if (this.game)
+      runTimeouts(
+        () => this.game!.state,
+        (a) => void this.apply(a),
+        (p) => this.seats[p]?.kind === 'human',
+        this.botRng,
+      );
+  });
 
   constructor(private onLog: (log: GameLog & { names: string[] }, gameId: number) => void) {
     this.resetSeats();
@@ -216,6 +229,7 @@ export class Room {
     if (next.robberSteal !== 'choose' && next.robberSteal !== 'random') return 'Unknown robber option.';
     if (!Number.isFinite(next.botDelayMs)) return 'Bad bot speed.';
     if (!isBotLevel(next.botLevel)) return 'Bad bot difficulty.';
+    if (!(TURN_SECONDS_CHOICES as readonly number[]).includes(next.turnSeconds)) return 'Bad turn timer.';
     next.botDelayMs = Math.min(5000, Math.max(0, next.botDelayMs));
     this.options = next;
     this.resetSeats();
@@ -288,6 +302,16 @@ export class Room {
     return null;
   }
 
+  /** Runs the turn clock only while a person (not a bot or a stand-in) is being waited on. */
+  private syncClock() {
+    const g = this.game;
+    if (!g) return this.clock.stop();
+    const now = Date.now();
+    const person = (p: number) =>
+      this.seats[p]?.kind === 'human' && !(now - (this.awaySince.get(p) ?? now) >= STAND_IN_AFTER_MS);
+    this.clock.update(g.state, this.options.turnSeconds, actorsFor(g.state).some(person), now);
+  }
+
   /** The next bot that should act now, if any (discards and trade replies can happen in parallel). */
   private botToAct(): PlayerId | null {
     const s = this.game?.state;
@@ -349,6 +373,7 @@ export class Room {
   }
 
   broadcast() {
+    this.syncClock();
     const lobby = this.lobbyState();
     for (const c of this.clients.values()) {
       if (!c.connected) continue;
@@ -371,6 +396,8 @@ export class Room {
         })),
         events: g.events.slice(from).map((e) => eventFor(e, viewer)),
         from,
+        remainingMs: this.clock.deadline === null ? null : Math.max(0, this.clock.deadline - Date.now()),
+        turnSeconds: this.options.turnSeconds,
       });
       c.eventCursor = g.events.length;
     }

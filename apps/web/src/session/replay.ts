@@ -154,6 +154,7 @@ export class ReplaySession extends Emitter implements Session {
       feed,
       error: null,
       version: ++this.version,
+      clock: null,
     };
     this.emit();
   }

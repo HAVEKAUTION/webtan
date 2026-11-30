@@ -26,6 +26,10 @@ export type Action =
   | { type: 'proposeTrade'; player: PlayerId; give: ResourceCounts; get: ResourceCounts; to: PlayerId[] }
   | { type: 'respondTrade'; player: PlayerId; accept: boolean }
   | { type: 'confirmTrade'; player: PlayerId; with: PlayerId }
+  /** Answer an offer with your own terms (what you give / what you get). */
+  | { type: 'counterTrade'; player: PlayerId; give: ResourceCounts; get: ResourceCounts }
+  /** The offerer takes a counter-offer as it stands. */
+  | { type: 'acceptCounter'; player: PlayerId; with: PlayerId }
   | { type: 'cancelTrade'; player: PlayerId };
 
 export type ActionType = Action['type'];
@@ -51,5 +55,7 @@ export const ACTION_TYPES: readonly ActionType[] = [
   'proposeTrade',
   'respondTrade',
   'confirmTrade',
+  'counterTrade',
+  'acceptCounter',
   'cancelTrade',
 ];

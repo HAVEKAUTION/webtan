@@ -30,6 +30,7 @@ export type RuleErrorCode =
   | 'NO_TRADE_OFFER'
   | 'NOT_OFFERED_TO_YOU'
   | 'TRADE_NOT_ACCEPTED'
+  | 'NO_COUNTER_OFFER'
   | 'INTERNAL_ERROR';
 
 export interface RuleError {

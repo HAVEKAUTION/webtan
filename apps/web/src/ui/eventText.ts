@@ -60,6 +60,8 @@ export function eventText(e: GameEvent, name: (p: number) => string): string | n
       return `${name(e.player)} offers ${cardsText(e.give)} for ${cardsText(e.get)}`;
     case 'TradeResponded':
       return `${name(e.player)} ${e.accept ? 'accepted' : 'declined'}`;
+    case 'TradeCountered':
+      return `${name(e.player)} counter-offers ${cardsText(e.give)} for ${cardsText(e.get)}`;
     case 'TradeCompleted':
       return `${name(e.from)} gave ${cardsText(e.give)} to ${name(e.with)} for ${cardsText(e.get)}`;
     case 'TradeCancelled':

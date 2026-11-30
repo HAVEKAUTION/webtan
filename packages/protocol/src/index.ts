@@ -29,6 +29,8 @@ export interface RoomOptions {
   /** Pause before each bot action, so humans can follow. */
   botDelayMs: number;
   botLevel: BotLevel;
+  /** Turn timer in seconds (TURN_SECONDS_CHOICES); 0 = off. */
+  turnSeconds: number;
 }
 
 export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
@@ -39,6 +41,7 @@ export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   victoryPoints: 10,
   botDelayMs: 900,
   botLevel: 'normal',
+  turnSeconds: 90,
 };
 
 export interface LobbySeat {
@@ -100,6 +103,11 @@ export type ServerMessage =
       /** Redacted events starting at index `from` of the game's event list. */
       events: GameEvent[];
       from: number;
+      /** Time left on the turn clock in ms (null = no clock running). */
+      remainingMs: number | null;
+      turnSeconds: number;
     }
   | { t: 'error'; message: string }
   | { t: 'log'; log: GameLog };
+
+export * from './clock';

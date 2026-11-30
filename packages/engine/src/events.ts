@@ -28,6 +28,7 @@ export type GameEvent =
   | { type: 'BankTraded'; player: PlayerId; give: Resource; giveCount: number; get: Resource }
   | { type: 'TradeProposed'; player: PlayerId; give: ResourceCounts; get: ResourceCounts; to: PlayerId[] }
   | { type: 'TradeResponded'; player: PlayerId; accept: boolean }
+  | { type: 'TradeCountered'; player: PlayerId; give: ResourceCounts; get: ResourceCounts }
   | { type: 'TradeCompleted'; from: PlayerId; with: PlayerId; give: ResourceCounts; get: ResourceCounts }
   | { type: 'TradeCancelled'; reason: 'cancelled' | 'replaced' | 'built' | 'cardPlayed' | 'turnEnded' }
   | {

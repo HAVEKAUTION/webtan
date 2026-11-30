@@ -179,6 +179,19 @@ export const heuristicBot: Bot = (view, legal, rng) => {
   if (view.tradeOffer) {
     if (legal.canConfirmTradeWith.length)
       return { type: 'confirmTrade', player: p, with: legal.canConfirmTradeWith[0]! };
+    // Counter-offers: take one that brings a card we need, costs no more than we offered, and keeps our goal.
+    const offer = view.tradeOffer;
+    const goal = chooseGoal(view, p);
+    const need = missing(hand, GOAL_COST[goal]);
+    const good = legal.canAcceptCounterFrom.find((q) => {
+      const c = offer.counters?.[q];
+      if (!c) return false;
+      const helps = RESOURCES.some((r) => c.give[r] > 0 && need[r] > 0);
+      const cheap = totalCards(c.get) <= totalCards(offer.give);
+      const spare = RESOURCES.every((r) => c.get[r] === 0 || hand[r] - c.get[r] >= (GOAL_COST[goal][r] ?? 0));
+      return helps && cheap && spare;
+    });
+    if (good !== undefined) return { type: 'acceptCounter', player: p, with: good };
     return { type: 'cancelTrade', player: p };
   }
 
