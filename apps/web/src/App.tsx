@@ -1,13 +1,107 @@
-import { ENGINE_VERSION } from '@webtan/engine';
+import { Component, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { LocalSession } from './session/local';
+import { NetSession, savedName, wasAtTable } from './session/net';
+import type { Session } from './session/types';
+import { Game } from './ui/Game';
+import { Lobby, MainMenu, NewLocalGame } from './ui/Menus';
 
-export function App() {
-  return (
-    <main className="placeholder">
-      <h1>Webtan</h1>
-      <p>The island is still being built.</p>
-      <p className="version">
-        Engine version <code>{ENGINE_VERSION}</code>
-      </p>
-    </main>
+type Screen =
+  | { kind: 'menu' }
+  | { kind: 'newLocal' }
+  | { kind: 'local'; session: LocalSession }
+  | { kind: 'net'; session: NetSession };
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>(() =>
+    wasAtTable() ? { kind: 'net', session: new NetSession(savedName()) } : { kind: 'menu' },
   );
+  const toMenu = () => {
+    if (screen.kind === 'local' || screen.kind === 'net') screen.session.close();
+    setScreen({ kind: 'menu' });
+  };
+  return (
+    <CrashOverlay
+      session={screen.kind === 'local' || screen.kind === 'net' ? screen.session : null}
+      onReset={toMenu}
+    >
+      {screen.kind === 'menu' && (
+        <MainMenu
+          onLocal={() => setScreen({ kind: 'newLocal' })}
+          onNet={(name) => setScreen({ kind: 'net', session: new NetSession(name) })}
+          onContinue={() => {
+            const s = LocalSession.load();
+            setScreen(s ? { kind: 'local', session: s } : { kind: 'newLocal' });
+          }}
+        />
+      )}
+      {screen.kind === 'newLocal' && (
+        <NewLocalGame onStart={(session) => setScreen({ kind: 'local', session })} onBack={toMenu} />
+      )}
+      {screen.kind === 'local' && <Game session={screen.session} onExit={toMenu} />}
+      {screen.kind === 'net' && <NetScreen session={screen.session} onExit={toMenu} />}
+    </CrashOverlay>
+  );
+}
+
+function NetScreen({ session, onExit }: { session: NetSession; onExit: () => void }) {
+  const snap = useSyncExternalStore(session.subscribe, session.getSnapshot);
+  const lobby = useSyncExternalStore(session.subscribe, () => session.lobby);
+  // The lobby is shown over a running game only for the game it was opened from.
+  const [lobbyFor, setLobbyFor] = useState<number | null>(null);
+  const showLobby = lobby !== null && lobbyFor === lobby.gameId;
+  if (!snap || !lobby?.started || showLobby) {
+    return (
+      <>
+        <Lobby session={session} onBack={onExit} />
+        {snap && lobby?.started && (
+          <div className="menu">
+            <button className="primary" onClick={() => setLobbyFor(null)}>
+              Back to the game
+            </button>
+          </div>
+        )}
+      </>
+    );
+  }
+  return <Game session={session as Session} onExit={() => setLobbyFor(lobby.gameId)} />;
+}
+
+/** Any render crash shows the log so the owner can paste it (TESTING.md bug loop). */
+class CrashOverlay extends Component<
+  { children: ReactNode; session: Session | null; onReset: () => void },
+  { error: Error | null; log: string }
+> {
+  override state = { error: null as Error | null, log: '' };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  override componentDidCatch() {
+    this.props.session
+      ?.getLog()
+      .then((l) => this.setState({ log: JSON.stringify(l) }))
+      .catch(() => {});
+  }
+  override render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="menu">
+        <h2>Something broke 😬</h2>
+        <p>Please copy everything in the box below and paste it to Claude.</p>
+        <textarea
+          readOnly
+          className="crash"
+          value={`${this.state.error.stack ?? this.state.error.message}\n\nLOG:\n${this.state.log}`}
+          onFocus={(e) => e.target.select()}
+        />
+        <button
+          onClick={() => {
+            this.setState({ error: null, log: '' });
+            this.props.onReset();
+          }}
+        >
+          Back to menu
+        </button>
+      </div>
+    );
+  }
 }

@@ -1,0 +1,168 @@
+/** Local game: hot-seat humans + bots, engine in the browser, autosaved to localStorage. */
+import {
+  Rng,
+  actorsFor,
+  applyAction,
+  heuristicBot,
+  legalActions,
+  replay,
+  seedRng,
+  viewFor,
+  createGame,
+  newLog,
+  type Action,
+  type GameConfig,
+  type GameLog,
+  type GameState,
+  type ResolvedMapDef,
+} from '@webtan/engine';
+import { Emitter, type FeedItem, type SeatInfo, type Session, type Snapshot } from './types';
+
+const SAVE_KEY = 'webtan.save.v1';
+
+interface SaveFile {
+  log: GameLog;
+  seats: SeatInfo[];
+  botDelayMs: number;
+}
+
+export function hasSave(): boolean {
+  try {
+    return !!localStorage.getItem(SAVE_KEY);
+  } catch {
+    return false;
+  }
+}
+
+export function clearSave() {
+  localStorage.removeItem(SAVE_KEY);
+}
+
+export class LocalSession extends Emitter implements Session {
+  readonly mode = 'local' as const;
+  private state: GameState;
+  private log: GameLog;
+  private feed: FeedItem[] = [];
+  private error: Snapshot['error'] = null;
+  private version = 0;
+  private snapshot: Snapshot | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private botRng: Rng;
+  private nextId = 0;
+
+  constructor(
+    log: GameLog,
+    private seats: SeatInfo[],
+    private botDelayMs: number,
+  ) {
+    super();
+    const r = replay(log);
+    if (r.error) throw new Error(`Saved game failed at action ${r.error.index}: ${r.error.error.message}`);
+    this.state = r.state;
+    this.log = { ...log, actions: log.actions.slice(0, r.state.actionCount) };
+    this.botRng = new Rng(seedRng(`${log.seed}#ui-bots#${log.actions.length}`));
+    // Old events go into the log without toasts.
+    for (const e of r.events) this.feed.push({ id: this.nextId++, event: e, at: 0 });
+    this.refresh();
+    this.scheduleBots();
+  }
+
+  static create(
+    config: GameConfig,
+    map: ResolvedMapDef,
+    seed: string,
+    seats: SeatInfo[],
+    botDelayMs: number,
+  ) {
+    createGame(config, map, seed); // validates config/map early
+    return new LocalSession(newLog(config, map, seed), seats, botDelayMs);
+  }
+
+  static load(): LocalSession | null {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const save = JSON.parse(raw) as SaveFile;
+    return new LocalSession(save.log, save.seats, save.botDelayMs);
+  }
+
+  getSnapshot = () => this.snapshot;
+
+  canControl(seat: number) {
+    return this.seats[seat]?.kind === 'human';
+  }
+
+  dispatch(action: Action) {
+    const r = applyAction(this.state, action);
+    if (!r.ok) {
+      this.error = { id: this.nextId++, message: r.error.message };
+      this.refresh();
+      return;
+    }
+    this.state = r.state;
+    this.log.actions.push(action);
+    const now = Date.now();
+    for (const e of r.events) this.feed.push({ id: this.nextId++, event: e, at: now });
+    this.error = null;
+    this.save();
+    this.refresh();
+    this.scheduleBots();
+  }
+
+  async getLog() {
+    return this.log;
+  }
+
+  close() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
+  setBotDelay(ms: number) {
+    this.botDelayMs = ms;
+  }
+
+  private save() {
+    try {
+      const save: SaveFile = { log: this.log, seats: this.seats, botDelayMs: this.botDelayMs };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch {
+      // Storage full or blocked: the game still works, it just won't resume.
+    }
+  }
+
+  private refresh() {
+    const s = this.state;
+    this.snapshot = {
+      view: viewFor(s, 'spectator', { revealHands: true }),
+      legal: this.seats.map((seat, i) => (seat.kind === 'human' ? legalActions(s, i) : null)),
+      seats: this.seats,
+      mySeat: null,
+      feed: this.feed,
+      error: this.error,
+      version: ++this.version,
+    };
+    this.emit();
+  }
+
+  /** The next bot that may act now (discards and trade replies happen in parallel). */
+  private botToAct(): number | null {
+    const s = this.state;
+    const isBot = (p: number) => this.seats[p]?.kind === 'bot';
+    const actors = actorsFor(s);
+    const others = actors.filter((p) => p !== s.turn.active || s.phase.kind === 'discard');
+    if (others.length > 0) return others.find(isBot) ?? null;
+    return actors.find(isBot) ?? null;
+  }
+
+  private scheduleBots() {
+    if (this.timer) return;
+    if (this.botToAct() === null) return;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      const who = this.botToAct();
+      if (who === null) return;
+      const action = heuristicBot(viewFor(this.state, who), legalActions(this.state, who), this.botRng);
+      this.dispatch(action);
+    }, this.botDelayMs);
+  }
+}

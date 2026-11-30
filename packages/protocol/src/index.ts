@@ -1,0 +1,82 @@
+/**
+ * Webtan network protocol (JSON over one WebSocket at /ws). The server owns the game log; clients send
+ * actions and receive their own redacted view + legal summary + redacted events. See ARCHITECTURE.md.
+ */
+import type { Action, GameEvent, GameLog, LegalSummary, MapKind, PlayerView } from '@webtan/engine';
+
+export const PROTOCOL_VERSION = 1;
+
+export interface RoomOptions {
+  playerCount: 3 | 4;
+  mapKind: MapKind;
+  robberSteal: 'choose' | 'random';
+  victoryPoints: number;
+  /** Pause before each bot action, so humans can follow. */
+  botDelayMs: number;
+}
+
+export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
+  playerCount: 4,
+  mapKind: 'randomConstrained',
+  robberSteal: 'choose',
+  victoryPoints: 10,
+  botDelayMs: 900,
+};
+
+export interface LobbySeat {
+  kind: 'human' | 'bot';
+  /** Client sitting here (human seats). */
+  clientId: string | null;
+  name: string;
+  connected: boolean;
+}
+
+export interface LobbyClient {
+  id: string;
+  name: string;
+  connected: boolean;
+  seat: number | null;
+}
+
+export interface LobbyState {
+  started: boolean;
+  /** Increments with every new game, so clients can tell games apart. */
+  gameId: number;
+  hostId: string | null;
+  seats: LobbySeat[];
+  clients: LobbyClient[];
+  options: RoomOptions;
+}
+
+export type ClientMessage =
+  | { t: 'hello'; clientId: string; name: string; protocol: number }
+  | { t: 'sit'; seat: number }
+  | { t: 'stand' }
+  | { t: 'setSeat'; seat: number; kind: 'human' | 'bot' }
+  | { t: 'options'; options: Partial<RoomOptions> }
+  | { t: 'start' }
+  | { t: 'action'; action: Action }
+  | { t: 'backToLobby' }
+  | { t: 'getLog' };
+
+export interface SeatPublic {
+  name: string;
+  kind: 'human' | 'bot';
+  connected: boolean;
+}
+
+export type ServerMessage =
+  | { t: 'lobby'; lobby: LobbyState; you: string }
+  | {
+      t: 'game';
+      view: PlayerView;
+      /** Legal summary for your seat (null if you are spectating). */
+      legal: LegalSummary | null;
+      mySeat: number | null;
+      seats: SeatPublic[];
+      /** Redacted events starting at index `from` of the game's event list. */
+      events: GameEvent[];
+      from: number;
+    }
+  | { t: 'error'; message: string }
+  | { t: 'log'; log: GameLog };

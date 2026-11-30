@@ -1,0 +1,61 @@
+/**
+ * A Session is where the game lives. The UI only reads snapshots and dispatches actions; it never decides
+ * legality (CLAUDE.md). LocalSession runs the engine in the browser; NetSession talks to the LAN server.
+ */
+import type { Action, GameEvent, GameLog, LegalSummary, PlayerView } from '@webtan/engine';
+
+export interface SeatInfo {
+  name: string;
+  kind: 'human' | 'bot';
+  connected: boolean;
+}
+
+export interface FeedItem {
+  id: number;
+  event: GameEvent;
+  /** Arrival time (ms), for short-lived activity toasts. */
+  at: number;
+}
+
+export interface Snapshot {
+  view: PlayerView;
+  /** Legal summaries for seats this client controls (others null). */
+  legal: (LegalSummary | null)[];
+  seats: SeatInfo[];
+  /** Online: your seat (null = spectating). Local hot-seat: null. */
+  mySeat: number | null;
+  feed: FeedItem[];
+  error: { id: number; message: string } | null;
+  version: number;
+}
+
+export interface Session {
+  readonly mode: 'local' | 'net';
+  subscribe(fn: () => void): () => void;
+  getSnapshot(): Snapshot | null;
+  dispatch(action: Action): void;
+  /** Can this client act for that seat? */
+  canControl(seat: number): boolean;
+  getLog(): Promise<GameLog>;
+  close(): void;
+}
+
+/** Tiny observable base used by both sessions. */
+export class Emitter {
+  private listeners = new Set<() => void>();
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  };
+  protected emit() {
+    for (const fn of this.listeners) fn();
+  }
+}
+
+export function secureSeed(): string {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}

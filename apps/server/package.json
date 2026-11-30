@@ -1,0 +1,20 @@
+{
+  "name": "@webtan/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-network game server: serves the web client and hosts one game room over WebSockets.",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "smoke": "tsx src/smoke.ts"
+  },
+  "dependencies": {
+    "@webtan/engine": "workspace:*",
+    "@webtan/protocol": "workspace:*",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2"
+  }
+}

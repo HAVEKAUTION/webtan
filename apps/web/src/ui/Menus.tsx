@@ -1,0 +1,318 @@
+/** Start menu, local new-game form, and the network lobby. */
+import { useState, useSyncExternalStore } from 'react';
+import { DEFAULT_CONFIG, ENGINE_VERSION, generateMap, type MapKind } from '@webtan/engine';
+import { LocalSession, clearSave, hasSave } from '../session/local';
+import { savedName, type NetSession } from '../session/net';
+import { secureSeed, type SeatInfo } from '../session/types';
+import { playerColor } from './theme';
+
+const COLOR_NAMES = ['Red', 'Blue', 'Orange', 'White'];
+const MAP_KINDS: [MapKind, string][] = [
+  ['randomConstrained', 'Random (balanced numbers)'],
+  ['fullyRandom', 'Random (anything goes)'],
+  ['classic', 'Classic layout'],
+];
+
+export function MainMenu({
+  onLocal,
+  onNet,
+  onContinue,
+}: {
+  onLocal: () => void;
+  onNet: (name: string) => void;
+  onContinue: () => void;
+}) {
+  const [name, setName] = useState(savedName());
+  const saved = hasSave();
+  const served = location.port !== '5173'; // the Vite dev server has no game server behind it
+  return (
+    <div className="menu">
+      <h1>Webtan</h1>
+      <p className="tag">Settle the island. Trade. Build. Win.</p>
+      <div className="menu-card">
+        <h3>Play on this computer</h3>
+        {saved && (
+          <button className="primary" onClick={onContinue}>
+            Continue saved game
+          </button>
+        )}
+        <button onClick={onLocal}>New game (you + bots, or pass-and-play)</button>
+      </div>
+      <div className="menu-card">
+        <h3>Play with friends on your network</h3>
+        {served ? (
+          <>
+            <label>
+              Your name{' '}
+              <input
+                value={name}
+                maxLength={20}
+                placeholder="e.g. Sam"
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <button className="primary" disabled={!name.trim()} onClick={() => onNet(name.trim())}>
+              Join the table
+            </button>
+          </>
+        ) : (
+          <p className="hint">
+            Network play needs the game server. Start it with <code>pnpm host</code> and open the address it
+            prints.
+          </p>
+        )}
+      </div>
+      <p className="hint">Engine {ENGINE_VERSION}</p>
+    </div>
+  );
+}
+
+export function NewLocalGame({
+  onStart,
+  onBack,
+}: {
+  onStart: (s: LocalSession) => void;
+  onBack: () => void;
+}) {
+  const [count, setCount] = useState<3 | 4>(4);
+  const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot']);
+  const [names, setNames] = useState(['You', 'Blue bot', 'Orange bot', 'White bot']);
+  const [mapKind, setMapKind] = useState<MapKind>('randomConstrained');
+  const [seed, setSeed] = useState('');
+  const [robberSteal, setRobberSteal] = useState<'choose' | 'random'>('choose');
+  const [vp, setVp] = useState(10);
+  const [delay, setDelay] = useState(700);
+  const [err, setErr] = useState('');
+
+  const start = () => {
+    try {
+      const s = seed.trim() || secureSeed();
+      const config = {
+        ...DEFAULT_CONFIG,
+        playerCount: count,
+        victoryPoints: vp,
+        robberSteal,
+        numberPlacement: mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : mapKind,
+      };
+      const seats: SeatInfo[] = Array.from({ length: count }, (_, i) => ({
+        name: names[i]!.trim() || `${COLOR_NAMES[i]}`,
+        kind: kinds[i]!,
+        connected: true,
+      }));
+      clearSave();
+      onStart(LocalSession.create(config, generateMap(mapKind, s), s, seats, delay));
+    } catch (e) {
+      setErr(String(e));
+    }
+  };
+
+  return (
+    <div className="menu">
+      <h2>New game</h2>
+      <div className="menu-card form">
+        <label>
+          Players{' '}
+          <select value={count} onChange={(e) => setCount(Number(e.target.value) as 3 | 4)}>
+            <option value={3}>3</option>
+            <option value={4}>4</option>
+          </select>
+        </label>
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="seat-row">
+            <span className="swatch" style={{ background: playerColor(i) }} />
+            <input
+              value={names[i]}
+              maxLength={20}
+              onChange={(e) => setNames(names.map((n, j) => (j === i ? e.target.value : n)))}
+            />
+            <select
+              value={kinds[i]}
+              onChange={(e) => {
+                const k = e.target.value as 'human' | 'bot';
+                setKinds(kinds.map((x, j) => (j === i ? k : x)));
+                setNames(
+                  names.map((n, j) =>
+                    j === i ? (k === 'bot' ? `${COLOR_NAMES[i]} bot` : `${COLOR_NAMES[i]}`) : n,
+                  ),
+                );
+              }}
+            >
+              <option value="human">Human</option>
+              <option value="bot">Bot</option>
+            </select>
+          </div>
+        ))}
+        <label>
+          Map{' '}
+          <select value={mapKind} onChange={(e) => setMapKind(e.target.value as MapKind)}>
+            {MAP_KINDS.map(([k, l]) => (
+              <option key={k} value={k}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Robber steals from{' '}
+          <select value={robberSteal} onChange={(e) => setRobberSteal(e.target.value as 'choose' | 'random')}>
+            <option value="choose">a player you choose</option>
+            <option value="random">a random player next to the hex</option>
+          </select>
+        </label>
+        <label>
+          Points to win{' '}
+          <input type="number" min={3} max={20} value={vp} onChange={(e) => setVp(Number(e.target.value))} />
+        </label>
+        <label>
+          Bot speed{' '}
+          <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
+            <option value={1500}>Slow</option>
+            <option value={700}>Normal</option>
+            <option value={250}>Fast</option>
+            <option value={30}>Instant</option>
+          </select>
+        </label>
+        <label>
+          Seed (optional){' '}
+          <input
+            value={seed}
+            placeholder="leave blank for a fresh random game"
+            onChange={(e) => setSeed(e.target.value)}
+          />
+        </label>
+        {err && <p className="error">{err}</p>}
+        <div className="pick-row">
+          <button className="primary" onClick={start}>
+            Start
+          </button>
+          <button onClick={onBack}>Back</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Lobby({ session, onBack }: { session: NetSession; onBack: () => void }) {
+  useSyncExternalStore(session.subscribe, () => session.lobby);
+  useSyncExternalStore(session.subscribe, () => session.status);
+  useSyncExternalStore(session.subscribe, () => session.lastError);
+  const lobby = session.lobby;
+  if (session.status !== 'open' || !lobby) {
+    return (
+      <div className="menu">
+        <p>{session.status === 'closed' ? 'Lost connection to the server, retrying…' : 'Connecting…'}</p>
+        <button onClick={onBack}>Back</button>
+      </div>
+    );
+  }
+  const me = session.clientId;
+  const isHost = lobby.hostId === me;
+  const mySeat = lobby.seats.findIndex((s) => s.kind === 'human' && s.clientId === me);
+  const o = lobby.options;
+  return (
+    <div className="menu">
+      <h2>Table</h2>
+      <div className="menu-card form">
+        {lobby.seats.map((s, i) => (
+          <div key={i} className="seat-row">
+            <span className="swatch" style={{ background: playerColor(i) }} />
+            <span className="seat-name">
+              {s.kind === 'bot' ? `🤖 ${s.name}` : s.clientId ? s.name : 'Open seat'}
+              {s.clientId === me && ' (you)'}
+              {s.kind === 'human' && s.clientId && !s.connected && ' (offline)'}
+            </span>
+            {mySeat !== i && (!s.clientId || (lobby.started && !s.connected)) && (
+              <button onClick={() => session.sit(i)}>Sit here</button>
+            )}
+            {mySeat === i && !lobby.started && <button onClick={() => session.stand()}>Stand up</button>}
+            {isHost && s.kind === 'human' && s.clientId !== me && (
+              <button onClick={() => session.setSeat(i, 'bot')}>Make bot</button>
+            )}
+            {isHost && s.kind === 'bot' && !lobby.started && (
+              <button onClick={() => session.setSeat(i, 'human')}>Open for a person</button>
+            )}
+          </div>
+        ))}
+        <p className="hint">
+          {lobby.clients.filter((c) => c.connected).length} connected:{' '}
+          {lobby.clients
+            .filter((c) => c.connected)
+            .map((c) => c.name + (c.id === lobby.hostId ? ' (host)' : ''))
+            .join(', ')}
+        </p>
+        {isHost && !lobby.started ? (
+          <>
+            <label>
+              Players{' '}
+              <select
+                value={o.playerCount}
+                onChange={(e) => session.setOptions({ playerCount: Number(e.target.value) as 3 | 4 })}
+              >
+                <option value={3}>3</option>
+                <option value={4}>4</option>
+              </select>
+            </label>
+            <label>
+              Map{' '}
+              <select
+                value={o.mapKind}
+                onChange={(e) => session.setOptions({ mapKind: e.target.value as MapKind })}
+              >
+                {MAP_KINDS.map(([k, l]) => (
+                  <option key={k} value={k}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Robber steals from{' '}
+              <select
+                value={o.robberSteal}
+                onChange={(e) => session.setOptions({ robberSteal: e.target.value as 'choose' | 'random' })}
+              >
+                <option value="choose">a player you choose</option>
+                <option value="random">a random player next to the hex</option>
+              </select>
+            </label>
+            <label>
+              Points to win{' '}
+              <input
+                type="number"
+                min={3}
+                max={20}
+                value={o.victoryPoints}
+                onChange={(e) => session.setOptions({ victoryPoints: Number(e.target.value) })}
+              />
+            </label>
+            <label>
+              Bot speed{' '}
+              <select
+                value={o.botDelayMs}
+                onChange={(e) => session.setOptions({ botDelayMs: Number(e.target.value) })}
+              >
+                <option value={1500}>Slow</option>
+                <option value={900}>Normal</option>
+                <option value={300}>Fast</option>
+              </select>
+            </label>
+            <button className="primary" onClick={() => session.start()}>
+              Start game
+            </button>
+          </>
+        ) : (
+          <p>
+            {lobby.started
+              ? 'The game is running. Take a free seat to join it.'
+              : `Waiting for the host to start… (${o.playerCount} players, first to ${o.victoryPoints})`}
+          </p>
+        )}
+        {isHost && lobby.started && (
+          <button onClick={() => session.backToLobby()}>End this game and set up a new one</button>
+        )}
+        {session.lastError && <p className="error">{session.lastError.message}</p>}
+        <button onClick={onBack}>Leave</button>
+      </div>
+    </div>
+  );
+}

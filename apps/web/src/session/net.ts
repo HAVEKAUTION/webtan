@@ -1,0 +1,160 @@
+/** Online (local network) session: the server owns the game; we send actions and render our own view. */
+import type { Action, GameLog } from '@webtan/engine';
+import {
+  PROTOCOL_VERSION,
+  type ClientMessage,
+  type LobbyState,
+  type RoomOptions,
+  type ServerMessage,
+} from '@webtan/protocol';
+import { Emitter, secureSeed, type FeedItem, type Session, type Snapshot } from './types';
+
+const ID_KEY = 'webtan.clientId';
+const NAME_KEY = 'webtan.name';
+const AT_TABLE_KEY = 'webtan.atTable';
+
+/** True if this tab was at the network table before a reload: rejoin automatically. */
+export function wasAtTable(): boolean {
+  return sessionStorage.getItem(AT_TABLE_KEY) === '1' && !!savedName();
+}
+
+/** Per-tab id (sessionStorage): reloads keep your seat; a second tab is a second player. */
+function clientId(): string {
+  let id = sessionStorage.getItem(ID_KEY);
+  if (!id) {
+    // Not crypto.randomUUID: it only exists on https/localhost, and LAN players use http://192.168.x.x
+    id = secureSeed();
+    sessionStorage.setItem(ID_KEY, id);
+  }
+  return id;
+}
+
+export function savedName(): string {
+  return localStorage.getItem(NAME_KEY) ?? '';
+}
+
+export type ConnStatus = 'connecting' | 'open' | 'closed';
+
+export class NetSession extends Emitter implements Session {
+  readonly mode = 'net' as const;
+  readonly clientId = clientId();
+  status: ConnStatus = 'connecting';
+  lobby: LobbyState | null = null;
+  private snapshot: Snapshot | null = null;
+  private feed: FeedItem[] = [];
+  private error: Snapshot['error'] = null;
+  private ws: WebSocket | null = null;
+  private version = 0;
+  private nextId = 0;
+  private closed = false;
+  private logWaiters: ((l: GameLog) => void)[] = [];
+  lastError: { id: number; message: string } | null = null;
+
+  constructor(private name: string) {
+    super();
+    localStorage.setItem(NAME_KEY, name);
+    sessionStorage.setItem(AT_TABLE_KEY, '1');
+    this.connect();
+  }
+
+  private connect() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${proto}://${location.host}/ws`);
+    this.ws = ws;
+    this.status = 'connecting';
+    this.emit();
+    ws.onopen = () => {
+      this.status = 'open';
+      this.send({ t: 'hello', clientId: this.clientId, name: this.name, protocol: PROTOCOL_VERSION });
+      this.emit();
+    };
+    ws.onmessage = (ev) => this.onMessage(JSON.parse(String(ev.data)) as ServerMessage);
+    ws.onclose = () => {
+      this.status = 'closed';
+      this.emit();
+      if (!this.closed) setTimeout(() => this.connect(), 1500); // keep trying: reconnect keeps your seat
+    };
+  }
+
+  private onMessage(m: ServerMessage) {
+    switch (m.t) {
+      case 'lobby':
+        this.lobby = m.lobby;
+        if (!m.lobby.started) this.snapshot = null;
+        break;
+      case 'game': {
+        if (m.from === 0) this.feed = [];
+        const now = m.from === 0 && m.events.length > 1 ? 0 : Date.now();
+        for (const e of m.events) this.feed.push({ id: this.nextId++, event: e, at: now });
+        const legal = m.view.players.map((_, i) => (i === m.mySeat ? m.legal : null));
+        this.snapshot = {
+          view: m.view,
+          legal,
+          seats: m.seats,
+          mySeat: m.mySeat,
+          feed: this.feed.slice(),
+          error: this.error,
+          version: ++this.version,
+        };
+        break;
+      }
+      case 'error':
+        this.error = { id: this.nextId++, message: m.message };
+        this.lastError = this.error;
+        if (this.snapshot) this.snapshot = { ...this.snapshot, error: this.error, version: ++this.version };
+        break;
+      case 'log':
+        for (const w of this.logWaiters.splice(0)) w(m.log);
+        break;
+    }
+    this.emit();
+  }
+
+  send(m: ClientMessage) {
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(m));
+  }
+
+  getSnapshot = () => this.snapshot;
+
+  canControl(seat: number) {
+    return this.snapshot?.mySeat === seat;
+  }
+
+  dispatch(action: Action) {
+    this.error = null;
+    this.send({ t: 'action', action });
+  }
+
+  getLog(): Promise<GameLog> {
+    return new Promise((resolve) => {
+      this.logWaiters.push(resolve);
+      this.send({ t: 'getLog' });
+    });
+  }
+
+  // Lobby commands
+  sit(seat: number) {
+    this.send({ t: 'sit', seat });
+  }
+  stand() {
+    this.send({ t: 'stand' });
+  }
+  setSeat(seat: number, kind: 'human' | 'bot') {
+    this.send({ t: 'setSeat', seat, kind });
+  }
+  setOptions(options: Partial<RoomOptions>) {
+    this.send({ t: 'options', options });
+  }
+  start() {
+    this.send({ t: 'start' });
+  }
+  backToLobby() {
+    this.send({ t: 'backToLobby' });
+  }
+
+  close() {
+    sessionStorage.removeItem(AT_TABLE_KEY);
+    this.closed = true;
+    this.ws?.close();
+  }
+}

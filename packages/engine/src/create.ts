@@ -52,6 +52,8 @@ export function normaliseConfig(config: Partial<GameConfig>): GameConfig {
   }
   if (!Number.isInteger(c.victoryPoints) || c.victoryPoints < 3) throw new Error('victoryPoints must be ≥ 3');
   if (!Number.isInteger(c.discardLimit) || c.discardLimit < 1) throw new Error('discardLimit must be ≥ 1');
+  if (c.robberSteal !== 'choose' && c.robberSteal !== 'random')
+    throw new Error("robberSteal must be 'choose' or 'random'");
   return c;
 }
 

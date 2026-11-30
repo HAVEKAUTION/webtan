@@ -42,6 +42,11 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 | D36 | (2026-11-30, owner) Look: warm, traditional tabletop feel; movable 3D camera. Functionality first, visuals after | Owner preference |
 | D37 | (2026-11-30, owner) Platform: browser / itch.io first; Discord Activity later (the same web client, so it stays possible) | Discord adds auth/SDK work best done after online play exists |
 | D38 | (2026-11-30, owner) Online priority: private rooms with friends and partners, not just vs bots | Owner priority |
+| D39 | (2026-11-30, owner) A minimal local-network server is pulled forward from "Later — Online" into M3 (owner wants to play across two computers today) | One room per server, server-authoritative: the server applies every action with the engine and sends each player only `viewFor(their seat)`. Bots run on the server; the log is saved to `logs/` after every action. Internet hosting, invite codes and commit-reveal dice stay in "Later — Online" |
+| D40 | (2026-11-30) The server serves the built web app itself (`pnpm host` = build, then start on port 8787); no Vite on the LAN | One port, one firewall prompt, and the same address works for every computer |
+| D41 | (2026-11-30) Network identity = a random id per browser tab (sessionStorage); reconnecting with it takes your seat back. The first person to join is the host | No accounts needed on a home network; a second tab can test a second player |
+| D42 | (2026-11-30) Hot-seat games show every hand (`viewFor(..., { revealHands: true })`) until the M5 pass-device curtain exists | Simple and honest for pass-and-play; online games never reveal hands |
+| D43 | (2026-11-30) Engine 0.2.0 adds `config.robberSteal` (default `'choose'`) and `state.stats.rolls` | Variant and dice stats live in the engine so replays match exactly; old logs still replay because a missing option takes its default |
 
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?

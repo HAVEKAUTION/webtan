@@ -1,0 +1,313 @@
+/**
+ * One game room: lobby (seats, options), then a server-authoritative game. The room owns the GameLog; clients
+ * only ever receive viewFor(their seat). Bots run here with a readable delay.
+ */
+import { randomBytes } from 'node:crypto';
+import {
+  Rng,
+  actorsFor,
+  applyAction,
+  createGame,
+  eventFor,
+  generateMap,
+  heuristicBot,
+  legalActions,
+  newLog,
+  seedRng,
+  viewFor,
+  DEFAULT_CONFIG,
+  type Action,
+  type GameEvent,
+  type GameLog,
+  type GameState,
+  type PlayerId,
+} from '@webtan/engine';
+import {
+  DEFAULT_ROOM_OPTIONS,
+  type LobbySeat,
+  type LobbyState,
+  type RoomOptions,
+  type ServerMessage,
+} from '@webtan/protocol';
+
+export interface Client {
+  id: string;
+  name: string;
+  connected: boolean;
+  send: (m: ServerMessage) => void;
+  /** Index into room.events of the next event this client hasn't received. */
+  eventCursor: number;
+}
+
+const SEAT_NAMES = ['Red', 'Blue', 'Orange', 'White'];
+
+export class Room {
+  clients = new Map<string, Client>();
+  hostId: string | null = null;
+  options: RoomOptions = { ...DEFAULT_ROOM_OPTIONS };
+  seats: LobbySeat[] = [];
+  gameId = 0;
+  game: { state: GameState; log: GameLog; events: GameEvent[] } | null = null;
+  private botTimer: ReturnType<typeof setTimeout> | null = null;
+  private botRng = new Rng(seedRng(randomBytes(16).toString('hex')));
+
+  constructor(private onLog: (log: GameLog) => void) {
+    this.resetSeats();
+  }
+
+  private resetSeats() {
+    const old = this.seats;
+    this.seats = Array.from({ length: this.options.playerCount }, (_, i) => {
+      const prev = old[i];
+      return prev
+        ? { ...prev }
+        : { kind: 'bot', clientId: null, name: `${SEAT_NAMES[i]} bot`, connected: true };
+    });
+    for (const [i, s] of this.seats.entries()) if (s.kind === 'bot') s.name = `${SEAT_NAMES[i]} bot`;
+  }
+
+  seatOf(clientId: string): number | null {
+    const i = this.seats.findIndex((s) => s.kind === 'human' && s.clientId === clientId);
+    return i < 0 ? null : i;
+  }
+
+  // ---------- connection lifecycle
+
+  join(c: Client) {
+    const existing = this.clients.get(c.id);
+    if (existing) {
+      existing.send = c.send;
+      existing.name = c.name || existing.name;
+      existing.connected = true;
+      existing.eventCursor = 0; // resend the full event history on reconnect
+    } else {
+      this.clients.set(c.id, c);
+    }
+    if (!this.hostId || !this.clients.get(this.hostId)?.connected) this.hostId = c.id;
+    const seat = this.seatOf(c.id);
+    if (seat !== null) {
+      this.seats[seat]!.connected = true;
+      this.seats[seat]!.name = this.clients.get(c.id)!.name;
+    }
+    this.broadcast();
+  }
+
+  leave(clientId: string) {
+    const c = this.clients.get(clientId);
+    if (!c) return;
+    c.connected = false;
+    const seat = this.seatOf(clientId);
+    if (seat !== null) this.seats[seat]!.connected = false;
+    if (!this.game && seat !== null) this.standUp(clientId);
+    if (this.hostId === clientId) {
+      const next = [...this.clients.values()].find((x) => x.connected);
+      this.hostId = next ? next.id : null;
+    }
+    this.broadcast();
+  }
+
+  // ---------- lobby
+
+  private standUp(clientId: string) {
+    const seat = this.seatOf(clientId);
+    if (seat === null) return;
+    this.seats[seat] = { kind: 'bot', clientId: null, name: `${SEAT_NAMES[seat]} bot`, connected: true };
+  }
+
+  sit(clientId: string, seat: number): string | null {
+    if (seat < 0 || seat >= this.seats.length) return 'No such seat.';
+    const s = this.seats[seat]!;
+    if (s.kind === 'human' && s.clientId && s.clientId !== clientId)
+      return 'Someone is already sitting there.';
+    if (this.game) {
+      // Mid-game you may only take over a seat that is a bot or whose human left.
+      if (this.seatOf(clientId) !== null) return 'You already have a seat.';
+      if (s.kind === 'human' && s.connected) return 'That seat is taken.';
+    } else {
+      this.standUp(clientId);
+    }
+    const c = this.clients.get(clientId)!;
+    this.seats[seat] = { kind: 'human', clientId, name: c.name, connected: true };
+    this.broadcast();
+    this.scheduleBots();
+    return null;
+  }
+
+  stand(clientId: string): string | null {
+    if (this.game) return "You can't leave your seat during a game (the host can turn it into a bot).";
+    this.standUp(clientId);
+    this.broadcast();
+    return null;
+  }
+
+  setSeat(clientId: string, seat: number, kind: 'human' | 'bot'): string | null {
+    if (clientId !== this.hostId) return 'Only the host can change seats.';
+    const s = this.seats[seat];
+    if (!s) return 'No such seat.';
+    if (kind === 'bot') {
+      this.seats[seat] = { kind: 'bot', clientId: null, name: `${SEAT_NAMES[seat]} bot`, connected: true };
+      this.scheduleBots();
+    } else if (s.kind === 'bot') {
+      // An empty human seat waiting for someone to sit.
+      this.seats[seat] = { kind: 'human', clientId: null, name: 'Open seat', connected: false };
+    }
+    this.broadcast();
+    return null;
+  }
+
+  setOptions(clientId: string, o: Partial<RoomOptions>): string | null {
+    if (clientId !== this.hostId) return 'Only the host can change options.';
+    if (this.game) return 'The game has already started.';
+    const next = { ...this.options, ...o };
+    if (next.playerCount !== 3 && next.playerCount !== 4) return 'Player count must be 3 or 4.';
+    if (!Number.isInteger(next.victoryPoints) || next.victoryPoints < 3 || next.victoryPoints > 20) {
+      return 'Points to win must be between 3 and 20.';
+    }
+    if (!['classic', 'randomConstrained', 'classicSpiral', 'fullyRandom'].includes(next.mapKind))
+      return 'Unknown map.';
+    if (next.robberSteal !== 'choose' && next.robberSteal !== 'random') return 'Unknown robber option.';
+    if (!Number.isFinite(next.botDelayMs)) return 'Bad bot speed.';
+    next.botDelayMs = Math.min(5000, Math.max(0, next.botDelayMs));
+    this.options = next;
+    this.resetSeats();
+    this.broadcast();
+    return null;
+  }
+
+  start(clientId: string): string | null {
+    if (clientId !== this.hostId) return 'Only the host can start the game.';
+    if (this.game) return 'Already started.';
+    const empty = this.seats.findIndex((s) => s.kind === 'human' && !s.clientId);
+    if (empty >= 0) return `Seat ${empty + 1} is open: someone must sit there, or make it a bot.`;
+    // D33: the seed comes from the OS secure random source; the game RNG is seeded from it.
+    const seed = randomBytes(16).toString('hex');
+    const config = {
+      ...DEFAULT_CONFIG,
+      playerCount: this.options.playerCount,
+      victoryPoints: this.options.victoryPoints,
+      robberSteal: this.options.robberSteal,
+      numberPlacement:
+        this.options.mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : this.options.mapKind,
+    };
+    const map = generateMap(this.options.mapKind, seed);
+    this.gameId++;
+    this.game = { state: createGame(config, map, seed), log: newLog(config, map, seed), events: [] };
+    for (const c of this.clients.values()) c.eventCursor = 0;
+    this.broadcast();
+    this.scheduleBots();
+    return null;
+  }
+
+  backToLobby(clientId: string): string | null {
+    if (clientId !== this.hostId) return 'Only the host can end the game.';
+    if (this.botTimer) clearTimeout(this.botTimer);
+    this.botTimer = null;
+    this.game = null;
+    // People who left during the game free their seats.
+    for (const [i, s] of this.seats.entries()) {
+      if (s.kind === 'human' && s.clientId && !this.clients.get(s.clientId)?.connected) {
+        this.seats[i] = { kind: 'bot', clientId: null, name: `${SEAT_NAMES[i]} bot`, connected: true };
+      }
+    }
+    this.broadcast();
+    return null;
+  }
+
+  // ---------- game
+
+  act(clientId: string, action: Action): string | null {
+    const g = this.game;
+    if (!g) return 'The game has not started.';
+    const seat = this.seatOf(clientId);
+    if (seat === null) return 'You are not sitting at this game.';
+    if (!action || action.player !== seat) return 'You can only act for your own seat.';
+    return this.apply(action);
+  }
+
+  private apply(action: Action): string | null {
+    const g = this.game!;
+    const r = applyAction(g.state, action);
+    if (!r.ok) return r.error.message;
+    g.state = r.state;
+    g.log.actions.push(action);
+    g.events.push(...r.events);
+    this.onLog(g.log);
+    this.broadcast();
+    this.scheduleBots();
+    return null;
+  }
+
+  /** The next bot that should act now, if any (discards and trade replies can happen in parallel). */
+  private botToAct(): PlayerId | null {
+    const s = this.game?.state;
+    if (!s) return null;
+    const isBot = (p: number) => this.seats[p]?.kind === 'bot';
+    const actors = actorsFor(s);
+    const others = actors.filter((p) => p !== s.turn.active || s.phase.kind === 'discard');
+    if (others.length > 0) return others.find(isBot) ?? null;
+    return actors.find(isBot) ?? null;
+  }
+
+  private scheduleBots() {
+    if (this.botTimer || !this.game) return;
+    const p = this.botToAct();
+    if (p === null) return;
+    this.botTimer = setTimeout(() => {
+      this.botTimer = null;
+      const g = this.game;
+      if (!g) return;
+      const who = this.botToAct();
+      if (who === null) return;
+      let action: Action;
+      try {
+        action = heuristicBot(viewFor(g.state, who), legalActions(g.state, who), this.botRng);
+      } catch (e) {
+        console.error('Bot crashed:', e);
+        return;
+      }
+      const err = this.apply(action);
+      if (err) console.error(`Bot ${who} made an illegal move (${err}):`, JSON.stringify(action));
+    }, this.options.botDelayMs);
+  }
+
+  // ---------- sending
+
+  lobbyState(): LobbyState {
+    return {
+      started: !!this.game,
+      gameId: this.gameId,
+      hostId: this.hostId,
+      seats: this.seats.map((s) => ({ ...s })),
+      clients: [...this.clients.values()].map((c) => ({
+        id: c.id,
+        name: c.name,
+        connected: c.connected,
+        seat: this.seatOf(c.id),
+      })),
+      options: { ...this.options },
+    };
+  }
+
+  broadcast() {
+    const lobby = this.lobbyState();
+    for (const c of this.clients.values()) {
+      if (!c.connected) continue;
+      c.send({ t: 'lobby', lobby, you: c.id });
+      const g = this.game;
+      if (!g) continue;
+      const seat = this.seatOf(c.id);
+      const viewer = seat ?? 'spectator';
+      const from = c.eventCursor;
+      c.send({
+        t: 'game',
+        view: viewFor(g.state, viewer),
+        legal: seat === null ? null : legalActions(g.state, seat),
+        mySeat: seat,
+        seats: this.seats.map((s) => ({ name: s.name, kind: s.kind, connected: s.connected })),
+        events: g.events.slice(from).map((e) => eventFor(e, viewer)),
+        from,
+      });
+      c.eventCursor = g.events.length;
+    }
+  }
+}

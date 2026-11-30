@@ -42,19 +42,21 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 **Done when:** fuzz is clean at 10k games and bot games finish (no stalls) 100% of the time.
 
 ## M3 — Playable 2D (first time the owner plays!)
-- [ ] Store + dispatch + localStorage autosave/continue
-- [ ] 2D SVG board (debug view) with all pieces, numbers, ports, robber
-- [ ] Minimal HUD: players, hand, roll/end, build bar, robber/steal/discard flows, dev cards, bank/port trade,
+- [x] Store + dispatch + localStorage autosave/continue
+- [x] 2D SVG board (debug view) with all pieces, numbers, ports, robber
+- [x] Minimal HUD: players, hand, roll/end, build bar, robber/steal/discard flows, dev cards, bank/port trade,
       player trade (hot-seat), event log
-- [ ] New-game screen (seats human/bot, map type, seed)
-- [ ] Bots take turns with a short readable delay (setting)
-- [ ] Game seed drawn from the OS secure random source (`crypto.getRandomValues`) when not typed in (owner 2026-11-30)
-- [ ] Variant: robber steals from a **random** eligible player instead of the thief choosing (config switch); log says "Red robbed Blue" / "Red robbed randomly: Blue" (owner 2026-11-30)
-- [ ] Activity feed: short toasts for what others just did (rolled 8, traded 4 Wool to the bank, built a road, robbed Blue), plus the full event log (owner 2026-11-30)
-- [ ] Building-costs card, tucked in a corner, opens on click/hover (owner 2026-11-30)
-- [ ] Dice stats panel: this game's roll histogram next to the expected odds (owner 2026-11-30)
-- [ ] Copy/download debug log; crash overlay; import log → replay viewer (step forward/back)
+- [x] New-game screen (seats human/bot, map type, seed)
+- [x] Bots take turns with a short readable delay (setting)
+- [x] Game seed drawn from the OS secure random source (`crypto.getRandomValues`) when not typed in (owner 2026-11-30)
+- [x] Variant: robber steals from a **random** eligible player instead of the thief choosing (config switch); log says "Red robbed Blue" / "Red robbed randomly: Blue" (owner 2026-11-30)
+- [x] Activity feed: short toasts for what others just did (rolled 8, traded 4 Wool to the bank, built a road, robbed Blue), plus the full event log (owner 2026-11-30)
+- [x] Building-costs card, tucked in a corner, opens on click/hover (owner 2026-11-30)
+- [x] Dice stats panel: this game's roll histogram next to the expected odds (owner 2026-11-30)
+- [x] Copy/download debug log; crash overlay
+- [ ] Import log → replay viewer (step forward/back)
 - [ ] Playwright smoke test: start game with 4 bots, it finishes
+- [x] **Pulled forward (owner, D39):** local-network play: `pnpm host` serves the game; seats, host controls, server-side bots, reconnect, per-player hidden hands, logs saved in `logs/`; `pnpm lan-smoke` plays a full 2-client game over the network
 
 **Owner test:** play a full game vs 3 bots and a hot-seat game; report anything odd with the debug log.
 
@@ -90,7 +92,7 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [ ] Better bot ("Normal" difficulty)
 
 ## Later — Online
-- [ ] `apps/server`: rooms, server-authoritative log, WebSocket protocol, reconnect by sequence number
+- [ ] `apps/server`: multiple rooms, invite codes, internet hosting (the LAN single-room server exists since M3, D39)
 - [ ] Optimistic UI for deterministic actions
 - [ ] Hosting + static client (itch.io or similar for the client)
 - [ ] **Private rooms with friends** (top online priority for the owner): invite link/code, mix of humans and bots
