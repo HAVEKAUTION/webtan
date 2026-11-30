@@ -55,7 +55,7 @@ export function MainMenu({
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
   useEffect(() => {
     sound.ambience(true);
-    sound.setMusic('default');
+    sound.setMusic('menu');
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPanel(null);

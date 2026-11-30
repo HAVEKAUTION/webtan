@@ -162,6 +162,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D116 | (2026-12-01) **The server is ready for any container host, and the release is planned in three stages.** Internet mode (`PUBLIC=1`) refuses the shared LAN table (strangers could wander in); the menu offers that table only on home-network addresses. Behind a host's proxy the visitor's address comes from the last X-Forwarded-For entry (`TRUST_PROXY=1`), so rate limits stay per person. `/healthz`, cached hashed assets, game logs pruned after 14 days, clean shutdown, one Dockerfile. Release stages, scenario order and the profile-comment moderation design: docs/RELEASE_PLAN.md; steps: docs/DEPLOY.md. | Owner: "start working toward online release" |
 
+| D117 | (2026-12-01) **Menus get their own music: the owner's "The Governor's Court"; the table keeps "Seaside Hymn".** Changing track fades the old one out over 0.6 s instead of cutting it. Same volume slider and the same rules as before (off by default on phones). | Owner dropped the track in as main-menu music |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

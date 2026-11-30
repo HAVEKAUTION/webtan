@@ -2,8 +2,8 @@
  * The one place that makes noise. Browsers only allow audio after the player has clicked or tapped, so the
  * audio context starts on the first gesture. Volumes persist in localStorage (guarded: iframes may block it).
  *
- * Music: per-biome playlists (owner idea: each island type has its own mood). Only the isles track exists so
- * far; every biome falls back to it.
+ * Music: the owner's own tracks. "The Governor's Court" plays on the menus, "Seaside Hymn" at the table; per-biome
+ * playlists can follow (owner idea: each island type has its own mood), every biome falls back to the default.
  */
 import type { GameEvent } from '@webtan/engine';
 import { playSfx, startAmbience, type Sfx } from './synth';
@@ -22,6 +22,7 @@ const DEFAULTS: SoundSettings = { music: coarse ? 0 : 0.35, effects: 0.7, ambien
 
 const PLAYLISTS: Record<string, string[]> = {
   default: ['/audio/seaside-hymn.mp3'],
+  menu: ['/audio/governors-court.mp3'],
 };
 
 function load(): SoundSettings {
@@ -85,8 +86,10 @@ class SoundSystem {
     const on = s.muted ? 0 : 1;
     if (this.fx) this.fx.gain.value = s.effects * on;
     if (this.amb) this.amb.gain.value = s.ambience * 0.8 * on;
-    if (this.musicGain) this.musicGain.gain.value = Math.min(1, s.music * on);
-    else if (this.music) this.music.volume = Math.min(1, s.music * on); // no Web Audio: best effort
+    if (this.musicGain) {
+      this.musicGain.gain.cancelScheduledValues(0); // a fade cut short must not leave the music silent
+      this.musicGain.gain.value = Math.min(1, s.music * on);
+    } else if (this.music) this.music.volume = Math.min(1, s.music * on); // no Web Audio: best effort
   }
 
   subscribe(fn: () => void) {
@@ -152,7 +155,26 @@ class SoundSystem {
         this.musicGain = null; // falls back to element volume
       }
     }
-    if (!this.music.src.endsWith(src)) this.music.src = src;
+    if (!this.music.src.endsWith(src)) {
+      // a different track: fade the old one out briefly instead of cutting it off
+      const g = this.musicGain;
+      if (g && this.ctx && !this.music.paused) {
+        const t = this.ctx.currentTime;
+        g.gain.cancelScheduledValues(t);
+        g.gain.setValueAtTime(g.gain.value, t);
+        g.gain.linearRampToValueAtTime(0, t + 0.6);
+        const el = this.music;
+        setTimeout(() => {
+          if (this.wantMusic !== src) return;
+          g.gain.cancelScheduledValues(0);
+          el.src = src;
+          this.apply();
+          if (this.settings.music > 0 && !this.settings.muted) void el.play().catch(() => {});
+        }, 620);
+        return;
+      }
+      this.music.src = src;
+    }
     this.apply();
     if (this.settings.music > 0 && !this.settings.muted) void this.music.play().catch(() => {});
   }
