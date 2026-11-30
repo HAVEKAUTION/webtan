@@ -1,0 +1,215 @@
+# Rules specification (source of truth)
+
+Written in our own words as an engine spec. Section numbers are referenced by tests (`RULES §x.y`).
+Variant switches are listed in §12; everything else is the traditional base game.
+
+## 1. Components
+
+### 1.1 Terrain and production
+| Terrain | Count (classic) | Produces |
+|---|---|---|
+| Forest | 4 | Lumber |
+| Pasture | 4 | Wool |
+| Fields | 4 | Grain |
+| Hills | 3 | Brick |
+| Mountains | 3 | Ore |
+| Desert | 1 | nothing |
+
+### 1.2 Number tokens (18)
+`2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12`. One per non-desert land hex.
+"Pips" = number of dice combinations that roll it: 2/12→1, 3/11→2, 4/10→3, 5/9→4, 6/8→5.
+
+### 1.3 Harbours (ports), 9 in the classic layout
+- 4 × generic 3:1
+- 5 × specific 2:1, one each for Lumber, Brick, Wool, Grain, Ore
+A port sits on a coastal edge; both vertices of that edge grant access.
+
+### 1.4 Bank
+19 cards of each resource. Resources are finite (see §5.3).
+
+### 1.5 Development deck (25 cards)
+14 Knight, 5 Victory Point, 2 Road Building, 2 Year of Plenty, 2 Monopoly. Shuffled with the game RNG.
+
+### 1.6 Pieces per player
+15 roads, 5 settlements, 4 cities. A city replaces a settlement, which returns to the player's supply.
+
+### 1.7 Costs
+| Build | Cost |
+|---|---|
+| Road | 1 Brick + 1 Lumber |
+| Settlement | 1 Brick + 1 Lumber + 1 Wool + 1 Grain |
+| City (upgrade) | 3 Ore + 2 Grain |
+| Development card | 1 Ore + 1 Wool + 1 Grain |
+
+## 2. Board placement rules
+
+### 2.1 Distance rule
+A settlement may not be placed on a vertex adjacent to (one edge away from) any settlement or city, of any
+player. Placement is only on vertices touching at least one land hex.
+
+### 2.2 Road placement
+A road goes on an empty edge touching at least one land hex. Outside setup it must connect to the player's own
+road, settlement or city. A road may **not** connect *through* a vertex occupied by an opponent's building:
+an opponent building at vertex V breaks your connectivity at V.
+
+### 2.3 Settlement placement (outside setup)
+Must satisfy §2.1 and touch at least one of the player's own roads.
+
+### 2.4 City placement
+Only on the player's own settlement.
+
+## 3. Setup
+
+### 3.1 Player order
+Seat order is chosen by the game config (default: random via RNG). Player 0 starts.
+
+### 3.2 Snake placement
+Round 1 in order P0..Pn: each places 1 settlement (only §2.1 applies) then 1 road touching *that* settlement.
+Round 2 in reverse Pn..P0: same again.
+
+### 3.3 Starting resources
+After placing the round-2 settlement, the player receives 1 resource for each adjacent land hex that produces
+(desert gives nothing). Bank limits apply.
+
+### 3.4 Robber start
+The robber starts on the desert. If a map has no desert, it starts off-board (no hex blocked) until the first 7.
+
+## 4. Turn structure
+
+### 4.1 Phases
+1. **Pre-roll:** the player may play one development card (typically a Knight) before rolling.
+2. **Roll:** two six-sided dice from the RNG. Sum triggers production (§5) or the robber (§6).
+3. **Main:** trade (§7) and build (§8) in any order, any number of times. May play one dev card if none played yet this turn.
+4. **End turn:** passes to the next player in seat order.
+
+### 4.2 Must roll
+The turn cannot end, and no trading/building can happen, until the dice are rolled.
+
+## 5. Production
+
+### 5.1 Basic
+On a roll of R ≠ 7, every land hex with number R that does **not** hold the robber produces:
+1 resource to each adjacent settlement's owner, 2 to each adjacent city's owner.
+
+### 5.2 Order
+Production is computed for all players simultaneously, per resource type.
+
+### 5.3 Bank shortage
+For each resource type: if the bank cannot pay the total owed of that type,
+- if exactly one player is owed that type, they receive whatever the bank has left;
+- if two or more players are owed that type, nobody receives that type this roll.
+
+## 6. The robber (a roll of 7)
+
+### 6.1 Discard
+Every player holding more than 7 resource cards discards `floor(handSize / 2)` of their choice. All discards must
+complete before the robber moves. (Order of resolving discards doesn't matter; the engine accepts them in any order.)
+
+### 6.2 Move
+The active player moves the robber to a different land hex (desert allowed, same hex not allowed).
+
+### 6.3 Steal
+The active player may steal 1 random resource from one opponent who has a building adjacent to the new robber hex
+and at least 1 resource card. If there's exactly one eligible victim, the engine still requires the choice action
+(the UI may auto-select). If none, stealing is skipped.
+
+### 6.4 Blocking
+While on a hex, the robber prevents that hex from producing.
+
+### 6.5 Knight
+Playing a Knight performs §6.2 and §6.3 (no discard step).
+
+## 7. Trading (only by the active player, only in Main phase)
+
+### 7.1 Bank trade
+4 identical resources → 1 resource of a different type from the bank.
+
+### 7.2 Port trade
+A player with a building on a port vertex may use that port's rate: 3:1 (any identical resource) or 2:1
+(the specific resource). The engine always lets the player use their best available rate.
+
+### 7.3 Player trade
+The active player proposes an offer (give X, receive Y) to one, several, or all opponents. Opponents may accept or
+decline; the active player then confirms with exactly one accepting opponent.
+- Both sides must give at least one card (no gifts).
+- A trade can't swap a resource for the same resource.
+- Opponents cannot trade with each other.
+- Offers are cancelled when the active player builds, plays a card, proposes a new offer, or ends the turn.
+- Both sides must still hold the cards at confirmation time.
+
+### 7.4 Bank availability
+A bank or port trade fails if the bank lacks the requested resource.
+
+## 8. Building
+
+### 8.1 Requirements
+Pay the cost (§1.7) to the bank, have the piece in supply, and satisfy placement (§2).
+
+### 8.2 Development card purchase
+Draw the top card of the dev deck. Fails if the deck is empty. The card is hidden from opponents.
+
+## 9. Development cards
+
+### 9.1 Timing
+- At most one non-Victory-Point development card may be played per turn.
+- A card can't be played on the turn it was bought (Victory Point cards are exempt since they're never "played").
+- Cards may be played in Pre-roll or Main phase.
+
+### 9.2 Knight
+See §6.5. Played Knights stay face-up in front of the player (they count toward Largest Army).
+
+### 9.3 Road Building
+Place up to 2 roads for free, following normal road rules. If the player has fewer pieces or legal spots,
+they place as many as possible. The player may choose to stop early only if no legal placement exists.
+
+### 9.4 Year of Plenty
+Take any 2 resources (same or different) from the bank. If the bank can supply only one, take one; if none, the
+card can't be played.
+
+### 9.5 Monopoly
+Name a resource. Every opponent gives the player all cards of that type.
+
+### 9.6 Victory Point cards
+Worth 1 VP each. Hidden until the game ends (or until revealing them wins the game).
+
+## 10. Special awards
+
+### 10.1 Longest Road (2 VP)
+A player's road length = the longest path along their own roads where each edge is used at most once
+(vertices may be revisited). Paths are broken at vertices holding an opponent's building.
+- First player to reach length ≥ 5 takes the award.
+- Another player takes it only by **strictly** exceeding the holder's length.
+- If the holder's road is broken (by an opponent settlement):
+  - If the holder is still tied for longest, they keep it.
+  - Otherwise, if exactly one player now has the unique longest (≥ 5), they take it.
+  - Otherwise (a tie among others, or nobody ≥ 5), nobody holds it.
+- Recompute after every road or settlement placement.
+
+### 10.2 Largest Army (2 VP)
+First player with ≥ 3 played Knights takes it; another player takes it only by strictly exceeding the holder's count.
+
+## 11. Scoring and winning
+
+### 11.1 Points
+Settlement 1, City 2, Longest Road 2, Largest Army 2, each VP card 1.
+
+### 11.2 Win
+The game ends immediately when the **active** player has ≥ 10 VP (configurable, §12) during their turn, counting
+hidden VP cards. A player reaching 10 off-turn (e.g. gaining Longest Road when someone else's road breaks) wins at
+the first check in their next turn (start of their turn).
+
+## 12. Variant switches (config, all default to traditional)
+| Key | Default | Meaning |
+|---|---|---|
+| `victoryPoints` | 10 | Points to win |
+| `discardLimit` | 7 | Hand size above which you discard on a 7 |
+| `friendlyRobber` | false | (later) Robber can't target players with ≤ 2 VP |
+| `dice` | `"random"` | (later) `"balanced"` = draw from a shuffled deck of 36 outcomes |
+| `numberPlacement` | `"randomConstrained"` | `"classicSpiral"`, `"randomConstrained"`, `"fullyRandom"` |
+| `players` | 4 | 3–4 now; 5–6 needs the extension board (later) |
+
+## 13. Information visibility
+- Public: board, buildings, robber, each player's hand **count**, dev card **count**, played knights, awards, visible VP.
+- Private to owner: exact resources (note: in a real game, perfect play could track these; the HUD may show a
+  "known cards" tracker later as a beginner aid), unplayed dev card types.
+- Engine exposes `viewFor(state, playerId)` which redacts private info. Hot-seat uses it too.

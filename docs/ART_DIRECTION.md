@@ -1,0 +1,105 @@
+# Art direction: "Procedural tabletop diorama"
+
+## The look in one sentence
+A warm, softly lit island diorama seen from a slight tilt, like a lovingly painted wooden board on a table, built
+entirely from **procedural low-poly geometry** in code. No downloaded models, no copied art.
+
+Why procedural: zero asset pipeline, zero licensing worries, tiny download, infinite variety from the seed, and
+every piece can be tuned with numbers by Claude Code. Low-poly with good lighting reads as "crafted", not "cheap".
+
+## Reference feelings (for mood, not copying)
+- Physical board game on a wooden table, under a warm lamp
+- Low-poly diorama illustration style (soft gradients, chunky shapes, flat shading with gentle AO)
+- Readability of a good strategy-game UI
+
+## Camera
+- Perspective camera, FOV ~30° (feels near-orthographic), tilted ~50° from vertical, board centred.
+- Controls: limited orbit (±25° yaw), zoom between "whole board" and "close-up", double-click to reset.
+  No full free-cam; the board always stays readable.
+- Mobile/touch: pinch zoom, two-finger rotate (later).
+
+## Lighting
+- One warm directional "sun/lamp" with soft shadows (PCF soft shadow map, shadow camera tight to board).
+- Hemisphere light: sky-blue top, warm-brown ground for fill.
+- Optional (quality setting "High"): SSAO or baked-ish AO via vertex colours, slight bloom on highlights.
+- Tone mapping ACES, sRGB output.
+
+## Tiles
+Each land hex = a slightly beveled hex prism (height ~0.25 of radius), top face coloured by terrain, side faces
+darker earth tone. Tiles sit on a sand-coloured island base that slopes into the ocean. Small random height jitter
+(±2%) per tile for a hand-made feel.
+
+Props are generated per hex from `hash(seed, hexId)` and drawn with `InstancedMesh`:
+
+| Terrain | Top colour | Props |
+|---|---|---|
+| Forest | deep green | 6–9 cone/stacked-cone pines, varied height and tint, a few stumps |
+| Pasture | bright spring green | gentle bumps, 2–4 sheep (white rounded box body + dark head), a fence segment |
+| Fields | golden wheat | parallel ridged rows (stretched prisms) with slight colour noise, a tiny haystack |
+| Hills | terracotta clay | terraced clay mounds, a small stack of bricks, a kiln |
+| Mountains | slate grey | 2–3 jagged low-poly peaks with white snowcaps, scattered rocks |
+| Desert | pale sand | dune ripples, 1–2 cacti, a bleached rock arch |
+
+Props stay **away from the centre** (number token) and **away from corners** (where settlements go). Place them in a
+ring between radius 0.35 and 0.8 of the hex, avoiding the 6 corner zones.
+
+## Number tokens
+Cream discs, slightly raised, with a dark numeral and pip dots beneath. 6 and 8 in red. Numeral size scales slightly
+with pip count (a classic readability trick). Rendered as canvas-texture sprites facing the camera's tilt (not
+billboarded, so they lie on the board but stay legible). Font: an OFL serif/slab with clear numerals.
+
+## Ocean and ports
+- Ocean: a large plane with a gentle animated vertex/normal wave shader, deep teal gradient, lighter near the island.
+  Static fallback for "Low" quality.
+- Ports: a small wooden pier extending from the coastal edge into the sea, with a flag/sign showing `3:1` or the
+  resource icon + `2:1`. Two short planks lead to the two eligible vertices so access is obvious.
+
+## Pieces (player colours: Red, Blue, Orange, White by default; colour-blind-safe alternatives in settings)
+- **Road:** beveled plank along the edge, slightly shorter than the edge so vertices stay clear.
+- **Settlement:** small house: cube + prism roof. A chimney distinguishes it at small sizes.
+- **City:** larger hall + tower with a pointed roof. Clearly bigger than a settlement from any angle.
+- **Robber:** dark hooded pawn/cone with a subtle rim light so it reads on every terrain.
+- Pieces have a thin darker outline (inverted-hull) for readability at a distance.
+- Drop-in animation: falls ~0.5 units with a small squash-bounce (150–250 ms).
+
+## Highlights (beginner mode and placement mode)
+- Legal vertices: soft pulsing ring in the active player's colour.
+- Legal edges: glowing translucent strip.
+- Robber targets: hex outline glow, and opponents' buildings on hovered hex get a small "steal" marker.
+- Producing hexes on a roll: brief bright pulse + resource icon rising from the hex to the receiving pieces.
+
+## Dice
+Two physical-looking dice (rounded cubes with pips) tumbling onto a small tray beside the board. The *result is decided
+by the engine first*; the animation just lands on the right faces (pre-computed rotation). Max 700 ms, skippable.
+
+## Palette (starting values; tune in `theme.ts`)
+| Token | Hex |
+|---|---|
+| forest | `#2F6B3A` |
+| pasture | `#8CC152` |
+| fields | `#E8C14A` |
+| hills | `#C4683F` |
+| mountains | `#8A8F98` |
+| desert | `#E3D3A3` |
+| ocean deep / shallow | `#1E5F74` / `#3E9AA8` |
+| sand | `#E9D9A6` |
+| table | `#5A3E2B` |
+| token cream / red | `#F4EBD0` / `#C0392B` |
+| players | red `#D64541`, blue `#2E6FD8`, orange `#F08A24`, white `#F2F2F2` |
+
+## Themes
+The renderer reads a `Theme` (colours, prop generators, materials). This lets us add fun styles later without
+touching game code:
+- `diorama` (default)
+- `blueprint`: wireframe/edges-only on dark blue paper, chalk-white lines (a fun niche style)
+- `paper`: flat 2D-ish cut-paper look, good for low-end devices
+- `ascii`: a novelty mode via an ASCII post-process shader
+
+## Performance budget
+- 60 fps on an integrated-GPU laptop at 1080p on "High"; "Low" disables shadows/ocean shader/AO.
+- Under ~150 draw calls (instancing everything repeated). Total JS bundle under ~1.5 MB gzipped.
+
+## UI (HUD) style
+Warm parchment cards, rounded corners, subtle drop shadows, wood-grain accents (CSS gradients, no images needed).
+Resource icons drawn as simple SVGs we make (log, brick, wool tuft, wheat sheaf, ore chunk). Clear type
+(OFL fonts, e.g. a rounded sans for UI plus a slab for numbers).
