@@ -129,6 +129,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D98 | (2026-12-01) Server audit fixes: (1) a reconnect race: on flaky networks the old connection's close could arrive after the player had reconnected and mark them offline (stand-in timer, "(offline)"): leave() now ignores closes from a superseded connection; (2) watchers who leave are forgotten and a table holds at most 16 people; (3) at most 24 connections per address and 5 new tables per address per minute, so one script can't fill the server; (4) names lose control and invisible/direction characters | Upgrade pack phase 4 audit |
 
+| D99 | (2026-12-01) The system "reduce motion" setting now also calms the 3D board: sea, boats, windmills and the menu camera hold still, highlights stop pulsing (shown slightly enlarged instead), and pieces appear in place rather than dropping. The win glow (a brightness fade) stays. A damaged or outdated save is moved aside to webtan.save.broken with a message and a download button, never silently discarded | Upgrade pack phase 8 (accessibility, failure states) |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

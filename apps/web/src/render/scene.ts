@@ -743,8 +743,10 @@ export class BoardScene {
     this.raf = requestAnimationFrame(this.loop);
     if (document.hidden) return;
     this.clock.update();
-    const t = this.clock.getElapsed();
-    const now = performance.now();
+    // "Reduce motion" (system setting): the sea, boats, windmills and camera hold still, pieces appear in place.
+    const calm = calmMotion();
+    const t = calm ? 0 : this.clock.getElapsed();
+    const now = calm ? Infinity : performance.now();
     this.water?.tick(t);
     this.sea?.tick(t);
     if (this.attract) {
@@ -768,7 +770,7 @@ export class BoardScene {
     }
     const sk = THREE.MathUtils.clamp(0.5 + this.dist * 0.07, 1, 1.9);
     for (const s of this.signs) s.scale.setScalar(sk);
-    const pulse = 1 + Math.sin(t * 5.5) * 0.12;
+    const pulse = calm ? 1.08 : 1 + Math.sin(t * 5.5) * 0.12;
     for (const p of this.pulsing) p.scale.setScalar(pulse * ((p.userData.base as number | undefined) ?? 1));
 
     this.anims = this.anims.filter((a) => {
@@ -792,7 +794,7 @@ export class BoardScene {
     });
 
     if (this.glow) {
-      const k = (now - this.glow.start) / 1800;
+      const k = (performance.now() - this.glow.start) / 1800; // a brightness fade, not motion: kept
       const v = k >= 1 ? 0 : Math.sin(k * Math.PI) * 0.55;
       for (const h of this.glow.hexes) {
         const m = this.tileTops[h];
@@ -828,6 +830,12 @@ export class BoardScene {
 }
 
 /** Screen pixels at the top of the game screen taken by the banners and status line (kept clear of the island). */
+const reduceMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+/** True while the system asks for reduced motion (read live, so changing the setting applies at once). */
+export function calmMotion(): boolean {
+  return reduceMotion?.matches ?? false;
+}
+
 export function hudTop(h: number): number {
   return Math.min(130, h * 0.17);
 }
