@@ -46,7 +46,7 @@ Fixed in this pass:
 - Every panel now closes with a button or Esc (D107). Before, you had to click another menu item to escape.
 - The in-game sound button opens real sliders (D107).
 - Music volume works on iPhones (D107).
-- Closer, finer zoom with + and − buttons and keys (D109).
+- Closer, finer zoom (wheel, pinch, + and − keys) (D109).
 
 Still to do, in order of what a player notices:
 1. **Phone HUD crowding.** On a 390px-wide phone, opponents' names truncate to "Wh…", and the log toasts under the

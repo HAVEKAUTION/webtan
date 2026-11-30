@@ -149,7 +149,7 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D108 | (2026-12-01) Phones (under 560px wide): seat colours sit on their own row above the name, the profile button shrinks to its badge, and beginner tips show as one line under the status bar (tap to read it all) so they never cover the board. Menus already scrolled; the problem was height. | Owner: mobile playtest; iPhone 13 screenshots |
 
-| D109 | (2026-12-01) Zoom: + and - buttons under the compass and + / - keys, wheel steps about 40% finer, closest view 1.5 units (was 2.2; closer put the camera inside a number disc), and once zoomed in you may pan out as far as the islets so Jimbob can be seen up close. Zoomed out, the island stays in view as before. | Owner: "finer, more detailed zoom ... such as Jimbob" |
+| D109 | (2026-12-01) Zoom: + / - keys (no on-screen buttons: the owner asked for gestures only, round 4), wheel steps about 40% finer, closest view 1.5 units (was 2.2; closer put the camera inside a number disc), and once zoomed in you may pan out as far as the islets so Jimbob can be seen up close. Zoomed out, the island stays in view as before. | Owner: "finer, more detailed zoom ... such as Jimbob" |
 
 | D110 | (2026-12-01) Motion is a setting (Follow device / Full / Still, ui/motion.ts), replacing D99's silent follow-the-system rule. The likely cause of "the ocean isn't animating on mobile" is the phone's Reduce Motion switch, which stilled the sea, boats and animations with no hint why; Settings now says so when it applies, and Full brings everything back. The still rules in CSS hang off an html.calm class. | Owner: "mobile animations of the ocean and such are not functioning" |
 

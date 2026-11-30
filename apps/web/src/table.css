@@ -2134,14 +2134,6 @@ html.calm .roll-show .roll-caption {
   }
 }
 
-/* Zoom buttons under the compass (owner 2026-12-01: finer zoom, get close to Jimbob). */
-.camera-controls .zoom-btn {
-  font-size: 22px;
-  font-weight: bold;
-  line-height: 1;
-  color: #3a2a1c;
-}
-
 /* Phones: what a player just did shows as two short lines under their banner, not a tall box over the HUD. */
 @media (max-width: 560px) {
   .banners {

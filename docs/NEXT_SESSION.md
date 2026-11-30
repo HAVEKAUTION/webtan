@@ -10,7 +10,7 @@ profile and a whole-game assessment. Done (D106-D111), all committed, check/e2e 
 - Knight is always your choice; chance only on a 7 (D106, engine 0.3.0).
 - Close button + Esc on every panel; in-game sound panel with sliders; music volume via Web Audio (D107).
 - Phone layout: seat setup, profile button, one-line tips, compact banner moments (D108).
-- Zoom: + and - buttons and keys, finer wheel, closer view, pan out to Jimbob's islet when zoomed in (D109).
+- Zoom: + and - keys, finer wheel, closer view, pan out to Jimbob's islet when zoomed in (D109).
 - Motion setting (Follow device / Full / Still): Reduce Motion on phones was freezing the sea (D110).
 - Richer profile: player card, title, play style, finishes, form, per-game averages (D111).
 - docs/upgrade/ASSESSMENT.md: scores per area, what's left, release checklist. Next, in its order: hosting,

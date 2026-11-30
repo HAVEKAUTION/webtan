@@ -84,22 +84,6 @@ export default function Board3D({
         >
           <CompassIcon size={34} />
         </button>
-        <button
-          className="zoom-btn"
-          title="Zoom in (+)"
-          aria-label="Zoom in"
-          onClick={() => s()?.zoomBy(1.35)}
-        >
-          +
-        </button>
-        <button
-          className="zoom-btn"
-          title="Zoom out (-)"
-          aria-label="Zoom out"
-          onClick={() => s()?.zoomBy(1 / 1.35)}
-        >
-          −
-        </button>
         {extra}
       </div>
     </div>
