@@ -509,6 +509,9 @@ export function Game({
               clock={snap.clock}
             />
           )}
+          {legal && seat !== null && (
+            <Shortcuts legal={legal} seat={seat} view={view} build={build} setBuild={setBuild} act={act} />
+          )}
         </div>
 
         {legal && seat !== null && view.tradeOffer && (
@@ -1049,4 +1052,47 @@ function ProgressGain({ session, me, names }: { session: Session; me: number | n
       ))}
     </div>
   );
+}
+
+/**
+ * Keyboard shortcuts for the seat you control (accessibility pass): R or Space rolls, E ends the turn, 1/2/3 pick
+ * road/settlement/city (the list is in HelpBook SHORTCUTS). Keys only suggest: every action still goes through the engine.
+ */
+function Shortcuts({
+  legal,
+  seat,
+  view,
+  build,
+  setBuild,
+  act,
+}: {
+  legal: LegalSummary;
+  seat: number;
+  view: PlayerView;
+  build: BuildMode;
+  setBuild: (b: BuildMode) => void;
+  act: (a: Action) => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target;
+      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement)
+        return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const k = e.key.toLowerCase();
+      const main = legal.phase === 'main' && view.turn.active === seat && !view.tradeOffer;
+      if ((k === 'r' || k === ' ') && legal.canRoll) {
+        e.preventDefault();
+        act({ type: 'rollDice', player: seat });
+      } else if (k === 'e' && legal.canEndTurn) {
+        act({ type: 'endTurn', player: seat });
+      } else if (main && (k === '1' || k === '2' || k === '3')) {
+        const b = (['road', 'settlement', 'city'] as const)[Number(k) - 1]!;
+        setBuild(build === b ? null : b);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [legal, seat, view, build, setBuild, act]);
+  return null;
 }

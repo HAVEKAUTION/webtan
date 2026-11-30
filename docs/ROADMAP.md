@@ -113,7 +113,7 @@ Recommended order:
 - [x] Memorial fisherman on the fishing-paradise islet, every game (D75)
 - [x] Turn timer with ring, safe timeout step, host setting (D73)
 - [x] Action area and hand redesign: round tokens, Trade menu, free-floating fanned cards (D62)
-- [ ] Colour-blind palette, keyboard shortcuts, settings persistence
+- [x] Colour-blind palette, keyboard shortcuts, settings persistence
 - [x] Help book: rules in our own words, costs, odds, glossary (owner 2026-11-30)
 - [ ] Visual direction: warm and traditional (tabletop), never harsh/brutalist (owner 2026-11-30)
 

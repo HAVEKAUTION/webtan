@@ -115,6 +115,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D91 | (2026-12-01) Hard bot = Normal plus targeted fixes: keeps goal cards when discarding, refuses and leaves out of offers anyone close to winning, robs the real leader (public points + a share of hidden cards), races for Largest Army, names the Monopoly resource others produce most, bank-trades when up to 3 cards short (only if the goal survives the trade: avoids city/settlement ping-pong), asks the table for a missing card. Sees only its own PlayerView: no cheating. Measured with `pnpm bench-bots` (one Hard vs three Normal, seat rotated): ~30-31% wins over 400 games (25% = even). Experiments that did not help: complementary starting spots, looser trade acceptance, more dev cards, city-leaning goals; leaning toward settlements hurt (23%). A stronger bot would need look-ahead; noted for later | Roadmap; owner wants a challenge |
 
+| D92 | (2026-12-01) Accessibility: (1) "Colour-blind friendly colours" in Settings swaps the player palette for Okabe-Ito hues with very different lightness (same colour names, so nothing else changes), saved on the device; (2) keyboard shortcuts R/Space roll, E end turn, 1/2/3 road/settlement/city, D board view, Esc cancel, listed in How to play. Shortcuts only dispatch actions the engine checks, like buttons | Roadmap accessibility line |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

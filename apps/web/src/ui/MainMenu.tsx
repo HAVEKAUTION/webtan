@@ -13,7 +13,7 @@ import { sound, type SoundSettings } from '../audio/sound';
 import { loadProfile, saveProfile, type Profile } from '../profile';
 import { Wordmark } from './Brand';
 import { ColorPicker, TheatreOpener } from './Menus';
-import { colorById } from './theme';
+import { COLORBLIND_PLAYERS, colorBlind, colorById, setColorBlind } from './theme';
 import { webglAvailable } from '../render/webgl';
 
 const MenuBackdrop = lazy(() => import('../render/MenuBackdrop'));
@@ -246,6 +246,8 @@ function SettingsPanel() {
         <input type="checkbox" checked={s.muted} onChange={(e) => sound.set({ muted: e.target.checked })} />{' '}
         Mute everything
       </label>
+      <ColorBlindSwitch />
+      <p className="hint">Keys in a game: R roll, E end turn, 1/2/3 build. All of them are in How to play.</p>
     </>
   );
 }
@@ -277,5 +279,31 @@ function ProfilePanel({
       </div>
       <ProgressView onWatch={onWatch} />
     </>
+  );
+}
+
+/** Colour-blind friendly player colours, with a preview of the seven colours. */
+function ColorBlindSwitch() {
+  const [on, setOn] = useState(colorBlind);
+  return (
+    <label
+      className="check"
+      title="Player colours chosen to stay distinct for red-green and blue-yellow colour blindness"
+    >
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(e) => {
+          setColorBlind(e.target.checked);
+          setOn(e.target.checked);
+        }}
+      />{' '}
+      Colour-blind friendly colours
+      <span className="cb-preview">
+        {COLORBLIND_PLAYERS.map((c, i) => (
+          <i key={i} style={{ background: on ? c : colorById(i) }} />
+        ))}
+      </span>
+    </label>
   );
 }

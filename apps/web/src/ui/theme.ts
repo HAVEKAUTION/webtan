@@ -77,3 +77,42 @@ export function playerColor(seat: number): string {
 export function colorById(id: number): string {
   return THEME.players[id % THEME.players.length]!;
 }
+
+/**
+ * Colour-blind friendly player colours (Settings). Same names, but hues from the Okabe-Ito set and very different
+ * lightness, so Red/Orange and Purple/Pink stay apart for the common kinds of colour blindness.
+ */
+const STANDARD_PLAYERS = [...THEME.players];
+const STANDARD_INK = [...THEME.playerInk];
+export const COLORBLIND_PLAYERS = [
+  '#D55E00',
+  '#0072B2',
+  '#F0C33C',
+  '#F2F2F2',
+  '#4B2C7F',
+  '#F5A3C7',
+  '#1a1a1a',
+];
+const COLORBLIND_INK = ['#fff', '#fff', '#3a2a1c', '#3a2a1c', '#fff', '#3a2a1c', '#fff'];
+const CB_KEY = 'webtan.colorblind';
+
+export function colorBlind(): boolean {
+  try {
+    return localStorage.getItem(CB_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Switches the palette for everything drawn from now on (open games redraw new pieces in the new colours). */
+export function setColorBlind(on: boolean) {
+  try {
+    localStorage.setItem(CB_KEY, on ? '1' : '0');
+  } catch {
+    // applies for this visit only
+  }
+  THEME.players.splice(0, THEME.players.length, ...(on ? COLORBLIND_PLAYERS : STANDARD_PLAYERS));
+  THEME.playerInk.splice(0, THEME.playerInk.length, ...(on ? COLORBLIND_INK : STANDARD_INK));
+}
+
+if (colorBlind()) setColorBlind(true);

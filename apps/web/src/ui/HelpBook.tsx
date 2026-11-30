@@ -3,7 +3,7 @@
  * following docs/RULES.md section by section, with small diagrams of where pieces may go. Opens from the main
  * menu ("How to play") and from the game's side rail.
  */
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { CityIcon, DevCardIcon, DieFace, ResourceIcon, RoadIcon, SettlementIcon, StarIcon } from './icons';
 import { RESOURCE_NAME } from './theme';
 
@@ -124,6 +124,14 @@ const PIPS: [number, number][] = [
   [10, 3],
   [11, 2],
   [12, 1],
+];
+
+export const SHORTCUTS: [string, string][] = [
+  ['R or Space', 'Roll the dice'],
+  ['E', 'End your turn'],
+  ['1 / 2 / 3', 'Build a road / settlement / city (press again to cancel)'],
+  ['D', 'Switch between the 3D and the flat board'],
+  ['Esc', 'Cancel what you were doing, or close a window'],
 ];
 
 export const CHAPTERS: Chapter[] = [
@@ -476,6 +484,20 @@ export const CHAPTERS: Chapter[] = [
           <b>Leave it to chance:</b> when robbing, you may let the game pick the victim at random.
         </li>
       </ul>
+    ),
+  },
+  {
+    id: 'keys',
+    title: 'Keyboard shortcuts',
+    body: (
+      <dl className="hb-words">
+        {SHORTCUTS.map(([k, what]) => (
+          <Fragment key={k}>
+            <dt>{k}</dt>
+            <dd>{what}</dd>
+          </Fragment>
+        ))}
+      </dl>
     ),
   },
   {
