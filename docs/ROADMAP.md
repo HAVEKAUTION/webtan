@@ -73,7 +73,7 @@ Recommended order:
 - [x] Dice stats panel: this game's roll histogram next to the expected odds (owner 2026-11-30)
 - [x] Copy/download debug log; crash overlay
 - [x] Import log → replay viewer (step forward/back): the "theatre" to watch a finished game back, with its log (owner 2026-11-30, D54)
-- [ ] Playwright smoke test: start game with 4 bots, it finishes
+- [x] Playwright smoke test: start game with 4 bots, it finishes (`pnpm e2e`, uses the installed Chrome)
 - [x] **Pulled forward (owner, D39):** local-network play: `pnpm host` serves the game; seats, host controls, server-side bots, reconnect, per-player hidden hands, logs saved in `logs/`; `pnpm lan-smoke` plays a full 2-client game over the network
 
 **Owner test:** play a full game vs 3 bots and a hot-seat game; report anything odd with the debug log.

@@ -28,6 +28,9 @@ pnpm dev            # web app
 pnpm test           # all unit + property tests
 pnpm fuzz           # long fuzz run (bot games + invariants), default 2,000 games, FUZZ_GAMES env to override
 pnpm replay <file>  # replay an exported game log headlessly, print final state / first error
+pnpm e2e            # browser smoke tests (builds the app; uses the installed Chrome)
+pnpm lan-smoke      # two clients play a full game against a running server (pnpm host)
+pnpm cheat-smoke    # a hostile client tries 18 cheats against a running server
 pnpm typecheck
 pnpm lint
 pnpm check          # typecheck + lint + test (run before declaring any task done)

@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test';
+
+/** ROADMAP M3: start a game with 4 bots in a real browser; it must finish with no page errors. */
+test('a 4-bot game plays to the end', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+
+  await page.goto('/');
+  await expect(page.getByText('Settle the island')).toBeVisible();
+  await page.getByRole('button', { name: /^Solo/ }).click();
+  await page.getByRole('button', { name: 'New game' }).click();
+
+  const kinds = page.locator('.seat-row select');
+  await expect(kinds).toHaveCount(4);
+  for (let i = 0; i < 4; i++) await kinds.nth(i).selectOption('bot');
+  await page.getByLabel(/Bot speed/).selectOption('30');
+  await page.getByLabel(/Seed/).fill('e2e-smoke-1');
+  await page.getByRole('button', { name: 'Start' }).click();
+
+  await expect(page.getByRole('heading', { name: /wins!/ })).toBeVisible({ timeout: 200_000 });
+  await expect(page.getByText('The story of the game')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the rule book opens from the menu', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^How to play/ }).click();
+  await page.getByRole('button', { name: 'Where you may build' }).click();
+  await expect(page.getByRole('heading', { name: 'Where you may build' })).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog', { name: 'How to play' })).toHaveCount(0);
+});

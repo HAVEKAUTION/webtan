@@ -20,10 +20,12 @@
     "host": "pnpm --filter @webtan/web build && pnpm --filter @webtan/server start",
     "lan-smoke": "pnpm --filter @webtan/server smoke",
     "dice-check": "tsx tools/dice-check.ts",
-    "cheat-smoke": "pnpm --filter @webtan/server cheat-smoke"
+    "cheat-smoke": "pnpm --filter @webtan/server cheat-smoke",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",

@@ -1,0 +1,21 @@
+import { defineConfig } from '@playwright/test';
+
+/** Browser smoke tests (pnpm e2e): builds the web app and serves the production build on its own port. */
+export default defineConfig({
+  testDir: 'e2e',
+  timeout: 240_000,
+  reporter: 'list',
+  // The installed Chrome (no browser download needed); set PW_CHANNEL= to use Playwright's own Chromium.
+  use: {
+    baseURL: 'http://localhost:4179',
+    viewport: { width: 1280, height: 800 },
+    channel: process.env.PW_CHANNEL ?? 'chrome',
+  },
+  webServer: {
+    command:
+      'pnpm --filter @webtan/web build && pnpm --filter @webtan/web exec vite preview --port 4179 --strictPort',
+    url: 'http://localhost:4179',
+    reuseExistingServer: false,
+    timeout: 180_000,
+  },
+});
