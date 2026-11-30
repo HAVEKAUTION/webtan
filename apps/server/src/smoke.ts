@@ -12,7 +12,13 @@
  */
 import { WebSocket } from 'ws';
 import { Rng, heuristicBot, seedRng, type PlayerView } from '@webtan/engine';
-import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@webtan/protocol';
+import {
+  PROTOCOL_VERSION,
+  verifyFairness,
+  type ClientMessage,
+  type LobbyState,
+  type ServerMessage,
+} from '@webtan/protocol';
 
 const url = process.env.SMOKE_URL ?? `ws://localhost:${process.env.PORT ?? 8787}/ws`;
 const deadline = Date.now() + Number(process.env.SMOKE_TIMEOUT_MS ?? 240_000);
@@ -36,6 +42,9 @@ function client(
     let started = false;
     let lastActed = -1;
     let errors = 0;
+    const entropyFor = new Map<string, string>();
+    let lobby: LobbyState | null = null;
+    let final: PlayerView | null = null;
     ws.on('open', () =>
       send({
         t: 'hello',
@@ -54,7 +63,24 @@ function client(
         return;
       }
       if (m.t === 'noRoom') return reject(new Error(`${name}: ${m.message}`));
+      if (m.t === 'log' && final) {
+        // provable fairness: the revealed secret must match the commitment and include our random string
+        const proof = lobby?.fairness.last;
+        if (!proof) return reject(new Error(`${name}: no fairness proof after the game`));
+        const r = verifyFairness(proof, m.log.seed, entropyFor.get(proof.commit) ?? null);
+        if (!r.ok) return reject(new Error(`${name}: fairness check failed: ${r.reason}`));
+        console.log(`${name}: fair dice verified (${proof.entropies.length} player strings mixed in)`);
+        ws.close();
+        resolve(final);
+        return;
+      }
       if (m.t === 'lobby') {
+        lobby = m.lobby;
+        if (!entropyFor.has(m.lobby.fairness.commit)) {
+          const value = `${name}-${Math.random().toString(36).slice(2, 12)}`;
+          entropyFor.set(m.lobby.fairness.commit, value);
+          send({ t: 'entropy', value });
+        }
         if (host) gotCode(m.lobby.code);
         if (!sat && !m.lobby.started) {
           sat = true;
@@ -79,8 +105,10 @@ function client(
           return;
         }
         if (m.view.winner !== null) {
-          ws.close();
-          resolve(m.view);
+          if (!final) {
+            final = m.view;
+            send({ t: 'getLog' });
+          }
           return;
         }
         if (m.mySeat !== seat) return reject(new Error(`${name}: expected seat ${seat}, got ${m.mySeat}`));

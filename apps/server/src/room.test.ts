@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ServerMessage } from '@webtan/protocol';
+import { verifyFairness, type ServerMessage } from '@webtan/protocol';
 import { Room } from './room';
 
 function join(room: Room, id: string) {
@@ -55,6 +55,27 @@ describe('security: hidden information over the network', () => {
     const log = room.publicLog()!;
     expect(log.seed).toBe(Room.HIDDEN_SEED);
     expect(room.game!.log.seed).not.toBe(Room.HIDDEN_SEED); // the server's own copy is complete
+    room.dispose();
+  });
+});
+
+describe('provable fairness (D96)', () => {
+  it('the seed mixes the committed secret with the players’ random strings; the secret is revealed after', () => {
+    const room = new Room(() => {});
+    join(room, 'ann');
+    const before = room.lobbyState().fairness;
+    expect(before.last).toBeNull();
+    room.setEntropy('ann', 'ann-random-1234');
+    expect(room.start('ann')).toBeNull();
+    const during = room.lobbyState().fairness;
+    expect(during.last).toBeNull(); // still secret while the game runs
+    expect(during.commit).not.toBe(before.commit); // next game has a fresh commitment
+    room.setEntropy('ann', 'ann-random-next'); // accepted for the next game, mid-game
+    const seed = room.game!.log.seed;
+    expect(room.backToLobby('ann')).toBeNull();
+    const proof = room.lobbyState().fairness.last!;
+    expect(proof.commit).toBe(before.commit);
+    expect(verifyFairness(proof, seed, 'ann-random-1234').ok).toBe(true);
     room.dispose();
   });
 });

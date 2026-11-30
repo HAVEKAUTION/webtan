@@ -2023,3 +2023,14 @@ button.mini {
   padding: 0.2rem 0.5rem;
   white-space: nowrap;
 }
+.fair {
+  font-size: 0.85rem;
+  margin: 0.3rem 0;
+}
+.fair.ok {
+  color: #2f6b3a;
+}
+.fair.bad {
+  color: #c23b2a;
+  font-weight: bold;
+}

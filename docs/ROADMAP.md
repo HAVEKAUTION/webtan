@@ -139,7 +139,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Every resource transfer visible: bank/harbour trades and steals animate cards between banner and bank
 - [ ] Trade panel 2.0: counter-offers, others can join a counter, "1 for anything" offers, harbour rates printed on your cards, cap on open offers
 - [x] Dice modes for the host: Random (default) / Balanced (36-card deck, reshuffle at 12, fewer repeats) — engine variant with tests
-- [ ] Provable fairness: every client adds a seed; server reveals its seed after the game; theatre/replay re-checks it
+- [x] Provable fairness: every client adds a seed; server reveals its seed after the game; the win screen re-checks it
 - [ ] Lobby info settings: optional card tracker, hide bank card counts
 - [ ] Bots: answer trades instantly, never feed the leader; Hard level
 - [ ] 1v1 preset (15 VP, 9-card discard limit, friendly robber) as a starting point for Duo Mode tuning

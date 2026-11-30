@@ -13,7 +13,7 @@ import type {
   PlayerView,
 } from '@webtan/engine';
 
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 /** Player colours a seat can pick (index = colour id). The web theme holds the matching paint, in this order. */
 export const PLAYER_COLOR_NAMES = ['Red', 'Blue', 'Orange', 'White', 'Purple', 'Pink', 'Black'] as const;
@@ -80,6 +80,11 @@ export interface LobbyState {
   seats: LobbySeat[];
   clients: LobbyClient[];
   options: RoomOptions;
+  /**
+   * Provable fairness (D96): `commit` = sha256 of the server's secret for the next game, published before anyone
+   * sends their random string; `last` reveals the previous game's secret once that game is over.
+   */
+  fairness: { commit: string; last: FairnessProof | null };
 }
 
 export type ClientMessage =
@@ -94,7 +99,9 @@ export type ClientMessage =
   | { t: 'start' }
   | { t: 'action'; action: Action }
   | { t: 'backToLobby' }
-  | { t: 'getLog' };
+  | { t: 'getLog' }
+  /** Your own random string, mixed into the next game's seed (provable fairness). */
+  | { t: 'entropy'; value: string };
 
 export interface SeatPublic {
   name: string;
@@ -125,3 +132,5 @@ export type ServerMessage =
   | { t: 'log'; log: GameLog };
 
 export * from './clock';
+export * from './sha256';
+import type { FairnessProof } from './sha256';

@@ -38,6 +38,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return isPlainObject(m.action) && typeof m.action.type === 'string' && isInt(m.action.player, 0, 5)
         ? (m as ClientMessage)
         : null;
+    case 'entropy':
+      return typeof m.value === 'string' && /^[0-9a-zA-Z-]{8,64}$/.test(m.value)
+        ? (m as ClientMessage)
+        : null;
     case 'stand':
     case 'start':
     case 'backToLobby':

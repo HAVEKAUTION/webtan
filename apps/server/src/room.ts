@@ -35,6 +35,9 @@ import {
   TURN_SECONDS_CHOICES,
   TurnClock,
   runTimeouts,
+  fairSeed,
+  sha256,
+  type FairnessProof,
 } from '@webtan/protocol';
 
 export interface Client {
@@ -62,6 +65,11 @@ export class Room {
   /** Seat -> when its human player disconnected (only while a game runs). */
   private awaySince = new Map<number, number>();
   private botRng = new Rng(seedRng(randomBytes(16).toString('hex')));
+  /** Provable fairness (D96): the next game's secret, its public commitment, and the players' random strings. */
+  private secret = randomBytes(16).toString('hex');
+  private commit = sha256(this.secret);
+  private entropy = new Map<string, string>();
+  private lastProof: FairnessProof | null = null;
   /** Turn timer: when it runs out, the waited-on people get the timeout step (protocol/clock.ts). */
   private clock = new TurnClock(() => {
     if (this.game)
@@ -258,8 +266,21 @@ export class Room {
     if (this.game) return 'Already started.';
     const empty = this.seats.findIndex((s) => s.kind === 'human' && !s.clientId);
     if (empty >= 0) return `Seat ${empty + 1} is open: someone must sit there, or make it a bot.`;
-    // D33: the seed comes from the OS secure random source; the game RNG is seeded from it.
-    const seed = randomBytes(16).toString('hex');
+    // D33/D96: the seed mixes the server's committed secret (OS random) with every seated player's own random
+    // string, so neither the server nor any player could have chosen it.
+    const entropies = this.seats
+      .map((s) => (s.kind === 'human' && s.clientId ? this.entropy.get(s.clientId) : undefined))
+      .filter((x): x is string => !!x);
+    const seed = fairSeed(this.secret, entropies);
+    const proof: FairnessProof = {
+      gameId: this.gameId + 1,
+      commit: this.commit,
+      secret: this.secret,
+      entropies,
+    };
+    this.secret = randomBytes(16).toString('hex');
+    this.commit = sha256(this.secret);
+    this.entropy.clear();
     const config = {
       ...DEFAULT_CONFIG,
       playerCount: this.options.playerCount,
@@ -275,6 +296,7 @@ export class Room {
     this.gameId++;
     this.awaySince.clear();
     this.game = { state: createGame(config, map, seed), log: newLog(config, map, seed), events: [] };
+    this.lastProof = proof;
     for (const c of this.clients.values()) c.eventCursor = 0;
     this.broadcast();
     this.scheduleBots();
@@ -382,6 +404,15 @@ export class Room {
    * The log as players may see it. Security pass 2026-12-01: the seed decides every future roll, steal and card,
    * so it is withheld until the game is over (the server's own copy in logs/ always has it).
    */
+  /**
+   * A player's random string for the *next* game. Accepted any time: the next game's commitment is already public,
+   * and the running game's seed was fixed at its start.
+   */
+  setEntropy(clientId: string, value: string): string | null {
+    this.entropy.set(clientId, value);
+    return null;
+  }
+
   publicLog(): GameLog | null {
     if (!this.game) return null;
     const log = this.game.log;
@@ -402,6 +433,11 @@ export class Room {
         seat: this.seatOf(c.id),
       })),
       options: { ...this.options },
+      fairness: {
+        commit: this.commit,
+        // the secret is revealed only once its game is over (or abandoned)
+        last: this.lastProof && (!this.game || this.game.state.winner !== null) ? this.lastProof : null,
+      },
     };
   }
 

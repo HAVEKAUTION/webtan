@@ -55,6 +55,13 @@ export class NetSession extends Emitter implements Session {
   readonly clientId = clientId();
   /** Our public id at the table, as the server tells us (compare seats with this, not with clientId). */
   me: string | null = null;
+  /** Our random string per server commitment (provable fairness): what we must find in the revealed proof. */
+  private entropyFor = new Map<string, string>();
+
+  /** Our contribution to the game with this commitment, if we sent one. */
+  myEntropy(commit: string): string | null {
+    return this.entropyFor.get(commit) ?? null;
+  }
   status: ConnStatus = 'connecting';
   lobby: LobbyState | null = null;
   private snapshot: Snapshot | null = null;
@@ -118,6 +125,15 @@ export class NetSession extends Emitter implements Session {
       case 'lobby':
         this.lobby = m.lobby;
         this.me = m.you;
+        {
+          // a new commitment (the next game): add our own randomness to it, once
+          const c = m.lobby.fairness.commit;
+          if (!this.entropyFor.has(c)) {
+            const value = secureSeed();
+            this.entropyFor.set(c, value);
+            this.send({ t: 'entropy', value });
+          }
+        }
         if (this.room !== m.lobby.code) {
           this.room = m.lobby.code;
           try {

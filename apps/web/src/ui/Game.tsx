@@ -17,6 +17,8 @@ import {
   type PlayerView,
 } from '@webtan/engine';
 import { HelpBook } from './HelpBook';
+import { NetSession } from '../session/net';
+import { verifyFairness } from '@webtan/protocol';
 import { beginnerTip } from './tips';
 import { levelOf } from '../progress/progress';
 import { recordGame } from '../progress/store';
@@ -632,6 +634,7 @@ export function Game({
                   ))}
               </ul>
               <GameStory session={session} names={names} />
+              {session instanceof NetSession && <FairDice session={session} />}
               <ProgressGain
                 session={session}
                 me={youAre(session, snap.mySeat, seats)}
@@ -1159,5 +1162,32 @@ function TipBubble({ text, onHide }: { text: string | null; onHide: () => void }
         Hide tips
       </button>
     </div>
+  );
+}
+
+/**
+ * Provable fairness (D96): once an online game is over, the server reveals the secret it committed to before the
+ * game. We check the commitment, that our own random string was mixed in, and that the log used that seed.
+ */
+function FairDice({ session }: { session: NetSession }) {
+  const lobby = useSyncExternalStore(session.subscribe, () => session.lobby);
+  const proof = lobby?.fairness.last ?? null;
+  const [result, setResult] = useState<{ ok: boolean; reason: string } | null>(null);
+  useEffect(() => {
+    if (!proof || proof.gameId !== lobby?.gameId) return;
+    let live = true;
+    session
+      .getLog()
+      .then((log) => live && setResult(verifyFairness(proof, log.seed, session.myEntropy(proof.commit))))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [session, proof, lobby?.gameId]);
+  if (!result) return null;
+  return (
+    <p className={result.ok ? 'fair ok' : 'fair bad'} title={result.reason}>
+      {result.ok ? 'Fair dice: checked' : 'Fair dice check failed'}: {result.reason}
+    </p>
   );
 }

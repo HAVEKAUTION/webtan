@@ -123,6 +123,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D95 | (2026-12-01) Security fix: `getLog` used to return the full log mid-game, seed included, and the seed predicts every future roll, steal and development card. The server now hides the seed until the game is over (its own copy in logs/ is always complete, so bug reports still work from the server side). `pnpm cheat-smoke` checks it (19 checks) | Found during the cheating smoke-test pass |
 
+| D96 | (2026-12-01) Provable fairness (commit-reveal). The lobby always shows sha256(secret) for the next game; each client sends its own random string (any time, for the next game); at start the seed = sha256(secret + sorted player strings) and a new commitment is published; when the game is over the lobby reveals the old secret and strings. The win screen checks: the secret matches the commitment, your own string was included, and the log used that seed. The server can't choose the seed (committed before seeing players' strings) and no player can (the secret is unknown to them). SHA-256 is pure TS in protocol (browsers on http LAN addresses have no crypto.subtle), tested against node:crypto. `pnpm lan-smoke` verifies it end to end | Roadmap; owner's anti-cheat interest |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?
