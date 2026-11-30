@@ -42,7 +42,11 @@ export function hasSave(): boolean {
 }
 
 export function clearSave() {
-  localStorage.removeItem(SAVE_KEY);
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch {
+    // storage blocked: nothing was saved
+  }
 }
 
 export class LocalSession extends Emitter implements Session {
@@ -114,9 +118,14 @@ export class LocalSession extends Emitter implements Session {
   }
 
   static load(): LocalSession | null {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return null;
-    const save = JSON.parse(raw) as SaveFile;
+    let save: SaveFile;
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      save = JSON.parse(raw) as SaveFile;
+    } catch {
+      return null; // storage blocked or the save is not JSON: start fresh
+    }
     return new LocalSession(
       save.log,
       save.seats,

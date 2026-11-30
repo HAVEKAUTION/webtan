@@ -184,11 +184,11 @@ export function Game({
   const propose = (ghost: Ghost | null) => setPendingSel(ghost ? { ghost, key: buildKey } : null);
 
   // 3D board by default when the device can draw it; the flat board stays one click (or the D key) away.
-  const [use3d, setUse3d] = useState(() => localStorage.getItem(VIEW_KEY) !== '2d' && webglAvailable());
+  const [use3d, setUse3d] = useState(() => readPref(VIEW_KEY) !== '2d' && webglAvailable());
   const toggleView = () =>
     setUse3d((on) => {
       const next = !on && webglAvailable();
-      localStorage.setItem(VIEW_KEY, next ? '3d' : '2d');
+      writePref(VIEW_KEY, next ? '3d' : '2d');
       return next;
     });
   useEffect(() => {
@@ -956,4 +956,20 @@ function GameStory({ session, names }: { session: Session; names: (p: number) =>
       </ul>
     </div>
   );
+}
+
+/** Small UI preferences; storage may be blocked (some iframes, private modes), so failures are ignored. */
+function readPref(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writePref(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // not remembered, still applied
+  }
 }

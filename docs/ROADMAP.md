@@ -149,7 +149,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Invite link/code flow in the menu ("Create table" / "Join with code"); host settings as in the LAN lobby
 - [ ] Deploy: one HTTPS host serving client + WebSocket; health check; logs per room
 - [ ] Reconnect by player identity (not just browser id); stand-in bot already covers drops (D57)
-- [ ] Guard every localStorage use (iframes may block it)
+- [x] Guard every localStorage use (iframes may block it)
 - [ ] Turn clock for online rooms (research backlog item) and server action rate limits
 
 **Owner test:** play a game with a friend on another network using an invite link.
