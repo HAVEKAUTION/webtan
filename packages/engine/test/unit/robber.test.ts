@@ -104,7 +104,13 @@ describe('RULES §6.3 stealing', () => {
     const { state, events } = actEvents(a, { type: 'steal', player: 0, victim: 1 });
     expect(state.players[0]!.resources.wool).toBe(1);
     expect(state.players[1]!.resources.wool).toBe(0);
-    expect(events).toContainEqual({ type: 'CardStolen', thief: 0, victim: 1, resource: 'wool' });
+    expect(events).toContainEqual({
+      type: 'CardStolen',
+      thief: 0,
+      victim: 1,
+      resource: 'wool',
+      random: false,
+    });
     expect(state.phase.kind).toBe('main');
   });
 

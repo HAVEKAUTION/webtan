@@ -44,7 +44,13 @@ describe('RULES §13 viewFor redaction', () => {
   });
 
   it('eventFor hides stolen resources and bought cards from others', () => {
-    const stolen = { type: 'CardStolen' as const, thief: 0, victim: 1, resource: 'ore' as const };
+    const stolen = {
+      type: 'CardStolen' as const,
+      thief: 0,
+      victim: 1,
+      resource: 'ore' as const,
+      random: false,
+    };
     expect(eventFor(stolen, 0)).toEqual(stolen);
     expect(eventFor(stolen, 1)).toEqual(stolen);
     expect(eventFor(stolen, 2)).toMatchObject({ resource: null });

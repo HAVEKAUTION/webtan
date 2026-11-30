@@ -27,6 +27,8 @@ export interface GameConfig {
   dice: 'random';
   /** Recorded for reference; the map in the log is already resolved. */
   numberPlacement: NumberPlacement;
+  /** Variant (owner request): 'random' = the engine picks the robbery victim at random. */
+  robberSteal: 'choose' | 'random';
 }
 
 export const DEFAULT_CONFIG: GameConfig = {
@@ -37,6 +39,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   friendlyRobber: false,
   dice: 'random',
   numberPlacement: 'randomConstrained',
+  robberSteal: 'choose',
 };
 
 export interface HexState {
@@ -126,6 +129,8 @@ export interface GameState {
   tradeOffer: TradeOffer | null;
   rng: RngState;
   winner: PlayerId | null;
+  /** Dice statistics: rolls[n] = how many times n was rolled (index 2..12). */
+  stats: { rolls: number[] };
   /** Number of actions applied so far (== log length). */
   actionCount: number;
 }

@@ -36,6 +36,7 @@ export function cloneState(s: GameState): GameState {
         }
       : null,
     rng: [s.rng[0], s.rng[1], s.rng[2], s.rng[3]],
+    stats: { rolls: s.stats.rolls.slice() },
   };
 }
 

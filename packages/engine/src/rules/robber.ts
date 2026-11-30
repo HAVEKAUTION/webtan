@@ -2,7 +2,7 @@
 import { ruleError } from '../errors';
 import type { GameState } from '../state';
 import { RESOURCES, totalCards, type HexId, type PlayerId, type Resource } from '../types';
-import { player, requireActive, resumePhase, type Handler } from './common';
+import { player, requireActive, resumePhase, type Ctx, type Handler } from './common';
 
 export const discard: Handler<'discard'> = (s, a, ctx) => {
   if (s.phase.kind !== 'discard') return ruleError('WRONG_PHASE', 'Nobody needs to discard right now.');
@@ -43,6 +43,23 @@ export function robberHexError(s: GameState, hex: unknown) {
   return null;
 }
 
+/** Moves one random card from the victim to the thief (RULES §6.3). */
+function takeRandomCard(s: GameState, ctx: Ctx, thief: PlayerId, victimId: PlayerId, random: boolean): void {
+  const victim = player(s, victimId);
+  let k = ctx.rng.int(totalCards(victim.resources));
+  let taken: Resource = 'lumber';
+  for (const r of RESOURCES) {
+    if (k < victim.resources[r]) {
+      taken = r;
+      break;
+    }
+    k -= victim.resources[r];
+  }
+  victim.resources[taken] -= 1;
+  player(s, thief).resources[taken] += 1;
+  ctx.events.push({ type: 'CardStolen', thief, victim: victimId, resource: taken, random });
+}
+
 export const moveRobber: Handler<'moveRobber'> = (s, a, ctx) => {
   const notActive = requireActive(s, a.player);
   if (notActive) return notActive;
@@ -54,6 +71,10 @@ export const moveRobber: Handler<'moveRobber'> = (s, a, ctx) => {
   const candidates = stealCandidates(s, a.player, a.hex);
   if (candidates.length === 0) {
     ctx.events.push({ type: 'NoStealPossible', player: a.player });
+    s.phase = resumePhase(s);
+  } else if (s.config.robberSteal === 'random') {
+    // Variant: the engine picks the victim at random among eligible players.
+    takeRandomCard(s, ctx, a.player, candidates[ctx.rng.int(candidates.length)]!, true);
     s.phase = resumePhase(s);
   } else {
     s.phase = { kind: 'steal', candidates };
@@ -67,19 +88,6 @@ export const steal: Handler<'steal'> = (s, a, ctx) => {
   if (!s.phase.candidates.includes(a.victim)) {
     return ruleError('NOT_A_STEAL_CANDIDATE', "You can't steal from that player.");
   }
-  const victim = player(s, a.victim);
-  const n = totalCards(victim.resources);
-  let k = ctx.rng.int(n);
-  let taken: Resource = 'lumber';
-  for (const r of RESOURCES) {
-    if (k < victim.resources[r]) {
-      taken = r;
-      break;
-    }
-    k -= victim.resources[r];
-  }
-  victim.resources[taken] -= 1;
-  player(s, a.player).resources[taken] += 1;
-  ctx.events.push({ type: 'CardStolen', thief: a.player, victim: a.victim, resource: taken });
+  takeRandomCard(s, ctx, a.player, a.victim, false);
   s.phase = resumePhase(s);
 };

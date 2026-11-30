@@ -38,11 +38,15 @@ export interface PlayerView {
   awards: { longestRoad: PlayerId | null; largestArmy: PlayerId | null };
   tradeOffer: TradeOffer | null;
   winner: PlayerId | null;
+  stats: { rolls: number[] };
   actionCount: number;
 }
 
-export function viewFor(s: GameState, viewer: Viewer): PlayerView {
-  const reveal = s.phase.kind === 'gameOver';
+/**
+ * `revealHands` shows every hand (hot-seat with hidden hands off, D9). Deck order and RNG are never included.
+ */
+export function viewFor(s: GameState, viewer: Viewer, opts: { revealHands?: boolean } = {}): PlayerView {
+  const reveal = s.phase.kind === 'gameOver' || !!opts.revealHands;
   return {
     viewer,
     config: s.config,
@@ -77,6 +81,7 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
     awards: { ...s.awards },
     tradeOffer: s.tradeOffer ? (JSON.parse(JSON.stringify(s.tradeOffer)) as TradeOffer) : null,
     winner: s.winner,
+    stats: { rolls: s.stats.rolls.slice() },
     actionCount: s.actionCount,
   };
 }

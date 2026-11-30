@@ -110,6 +110,7 @@ export function createGame(config: Partial<GameConfig>, map: ResolvedMapDef, see
     tradeOffer: null,
     rng: rng.state,
     winner: null,
+    stats: { rolls: Array(13).fill(0) },
     actionCount: 0,
   };
 }

@@ -69,7 +69,7 @@ for (let i = 0; i < games && failures < maxFailures; i++) {
   const r = playBotGame({
     seed,
     mapKind,
-    config: { playerCount },
+    config: { playerCount, robberSteal: i % 7 === 6 ? 'random' : 'choose' },
     bots: mix.bots,
     maxTurns: 1500,
     check: (s) => {

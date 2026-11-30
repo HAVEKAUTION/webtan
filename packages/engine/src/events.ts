@@ -19,7 +19,7 @@ export type GameEvent =
   | { type: 'RobberMoved'; player: PlayerId; hex: HexId }
   | { type: 'NoStealPossible'; player: PlayerId }
   /** `resource` is private to thief and victim. */
-  | { type: 'CardStolen'; thief: PlayerId; victim: PlayerId; resource: Resource | null }
+  | { type: 'CardStolen'; thief: PlayerId; victim: PlayerId; resource: Resource | null; random: boolean }
   /** `card` is private to the buyer. */
   | { type: 'DevCardBought'; player: PlayerId; card: DevCard | null }
   | { type: 'DevCardPlayed'; player: PlayerId; card: DevCard }

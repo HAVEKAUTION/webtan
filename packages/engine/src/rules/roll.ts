@@ -70,6 +70,7 @@ export const rollDice: Handler<'rollDice'> = (s, a, ctx) => {
   const total = dice[0] + dice[1];
   s.turn.rolled = true;
   s.turn.dice = dice;
+  s.stats.rolls[total] = (s.stats.rolls[total] ?? 0) + 1;
   ctx.events.push({ type: 'DiceRolled', player: a.player, dice, total });
 
   if (total !== 7) {
