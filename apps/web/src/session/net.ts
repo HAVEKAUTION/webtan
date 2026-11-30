@@ -221,6 +221,9 @@ export class NetSession extends Emitter implements Session {
   stand() {
     this.send({ t: 'stand' });
   }
+  remove(clientId: string) {
+    this.send({ t: 'remove', clientId });
+  }
   setSeat(seat: number, kind: 'human' | 'bot') {
     this.send({ t: 'setSeat', seat, kind });
   }

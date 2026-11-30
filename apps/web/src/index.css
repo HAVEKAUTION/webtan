@@ -768,3 +768,70 @@ code {
 .more-options > p {
   margin-top: 0.75rem;
 }
+
+/* Table lobby: who's connected, with Remove for the host. */
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  align-items: baseline;
+}
+.person {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: baseline;
+}
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #9a3b1c;
+  text-decoration: underline;
+  font-size: 0.85em;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+/* About window (About.tsx) */
+.foot-link {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.about {
+  position: relative;
+  width: min(560px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.about h3 {
+  padding-right: 44px;
+  margin-top: 0;
+}
+.about-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid #8a6a44;
+  margin-bottom: 0.6rem;
+}
+.about-tabs button {
+  border-radius: 8px 8px 0 0;
+  border-bottom: none;
+  opacity: 0.75;
+}
+.about-tabs button.on {
+  opacity: 1;
+  font-weight: bold;
+}
+.about-body h4 {
+  margin: 0.8rem 0 0.2rem;
+}
+.about-body p,
+.about-body li {
+  line-height: 1.45;
+}

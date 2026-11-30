@@ -395,13 +395,27 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
             )}
           </div>
         ))}
-        <p className="hint">
-          {lobby.clients.filter((c) => c.connected).length} connected:{' '}
+        <div className="hint people">
+          <span>{lobby.clients.filter((c) => c.connected).length} connected:</span>
           {lobby.clients
             .filter((c) => c.connected)
-            .map((c) => c.name + (c.id === lobby.hostId ? ' (host)' : ''))
-            .join(', ')}
-        </p>
+            .map((c) => (
+              <span key={c.id} className="person">
+                {c.name}
+                {c.id === lobby.hostId && ' (host)'}
+                {c.id === me && ' (you)'}
+                {isHost && c.id !== me && (
+                  <button
+                    className="link-button"
+                    title={`Remove ${c.name} from this table. They won't be able to rejoin it.`}
+                    onClick={() => session.remove(c.id)}
+                  >
+                    Remove
+                  </button>
+                )}
+              </span>
+            ))}
+        </div>
         {isHost && !lobby.started ? (
           <>
             <label>

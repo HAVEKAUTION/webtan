@@ -32,6 +32,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return isInt(m.color, 0, 31) ? (m as ClientMessage) : null;
     case 'setSeat':
       return isInt(m.seat, 0, 5) && (m.kind === 'human' || m.kind === 'bot') ? (m as ClientMessage) : null;
+    case 'remove':
+      return typeof m.clientId === 'string' && m.clientId.length <= 64 ? (m as ClientMessage) : null;
     case 'options':
       return isPlainObject(m.options) ? (m as ClientMessage) : null;
     case 'action':

@@ -48,6 +48,8 @@ export interface Client {
   send: (m: ServerMessage) => void;
   /** Index into room.events of the next event this client hasn't received. */
   eventCursor: number;
+  /** Ends this client's connection (used when the host removes them). */
+  close?: () => void;
 }
 
 /** A player who drops out mid-game gets this long to come back before a bot stands in for them (D57). */
@@ -184,8 +186,38 @@ export class Room {
 
   // ---------- connection lifecycle
 
+  /** People the host removed: they can't come back to this table. */
+  private removed = new Set<string>();
+
+  isRemoved(id: string): boolean {
+    return this.removed.has(id);
+  }
+
+  /** Host only. A seated player's seat becomes a bot (a running game carries on); a watcher just goes. */
+  remove(clientId: string, target: string): string | null {
+    if (clientId !== this.hostId) return 'Only the host can remove people.';
+    if (target === clientId) return "You can't remove yourself.";
+    const c = this.clients.get(target);
+    if (!c) return 'That person has already left.';
+    this.removed.add(target);
+    const seat = this.seatOf(target);
+    if (seat !== null) {
+      this.seats[seat] = this.botSeat(seat);
+      this.awaySince.delete(seat);
+    }
+    this.clients.delete(target);
+    if (c.connected) {
+      c.send({ t: 'noRoom', message: 'The host removed you from this table.' });
+      c.close?.();
+    }
+    this.broadcast();
+    this.scheduleBots();
+    return null;
+  }
+
   /** Is there room for this client (a returning client always fits)? */
   canJoin(id: string): boolean {
+    if (this.removed.has(id)) return false;
     if (this.clients.has(id)) return true;
     return [...this.clients.values()].filter((x) => x.connected).length < MAX_CLIENTS_PER_ROOM;
   }

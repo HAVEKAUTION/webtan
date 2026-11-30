@@ -111,7 +111,9 @@ export type ClientMessage =
   /** Your own random string, mixed into the next game's seed (provable fairness). */
   | { t: 'entropy'; value: string }
   /** "I'm here": a person a bot was playing for (after timeouts) takes their seat back. */
-  | { t: 'back' };
+  | { t: 'back' }
+  /** Host only: remove someone from the table; they can't come back to it. */
+  | { t: 'remove'; clientId: string };
 
 export interface SeatPublic {
   name: string;

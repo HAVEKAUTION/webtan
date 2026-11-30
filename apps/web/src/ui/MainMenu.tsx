@@ -16,6 +16,7 @@ import type { ReplaySession } from '../session/replay';
 import { sound } from '../audio/sound';
 import { loadProfile, loadShowcase, type Profile } from '../profile';
 import { Wordmark } from './Brand';
+import { About, type AboutTab } from './About';
 import { TheatreOpener } from './Menus';
 import { colorById } from './theme';
 import { webglAvailable } from '../render/webgl';
@@ -46,6 +47,7 @@ export function MainMenu({
 }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [book, setBook] = useState(false);
+  const [about, setAbout] = useState<AboutTab | null>(null);
   const [profile] = useState<Profile>(loadProfile);
   const [emblem] = useState(() => {
     const p = loadProgress();
@@ -137,9 +139,23 @@ export function MainMenu({
       )}
 
       <footer className="home-foot">
-        <span>Engine {ENGINE_VERSION}</span>
+        <span>
+          Engine {ENGINE_VERSION} ·{' '}
+          <button className="foot-link" onClick={() => setAbout('credits')}>
+            Credits
+          </button>{' '}
+          ·{' '}
+          <button className="foot-link" onClick={() => setAbout('privacy')}>
+            Privacy
+          </button>{' '}
+          ·{' '}
+          <button className="foot-link" onClick={() => setAbout('conduct')}>
+            Fair play
+          </button>
+        </span>
         <span className="home-dedication">For Jimbob, gone fishing. Always with the boys.</span>
       </footer>
+      {about && <About initial={about} onClose={() => setAbout(null)} />}
     </div>
   );
 }

@@ -191,11 +191,15 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
       clientId = publicId(token);
       // printable characters only, trimmed, at most 20
       const name = cleanName(String(m.name ?? ''));
+      if (target.isRemoved(clientId)) {
+        send({ t: 'noRoom', message: 'The host removed you from this table.' });
+        return ws.close();
+      }
       if (!target.canJoin(clientId)) {
         send({ t: 'noRoom', message: 'That table is full.' });
         return ws.close();
       }
-      room.join({ id: clientId, name, connected: true, send, eventCursor: 0 });
+      room.join({ id: clientId, name, connected: true, send, eventCursor: 0, close: () => ws.close() });
       rooms.touch(room.code);
       console.log(`${name} joined table ${room.code}`);
       return;
@@ -214,6 +218,8 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         return fail(room.setOptions(clientId, m.options));
       case 'start':
         return fail(room.start(clientId));
+      case 'remove':
+        return fail(room.remove(clientId, m.clientId));
       case 'backToLobby':
         return fail(room.backToLobby(clientId));
       case 'action':

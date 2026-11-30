@@ -203,3 +203,31 @@ describe('RULES §1.8 island size online', () => {
     r2.dispose();
   });
 });
+
+describe('the host can remove someone (release plan, stage 1)', () => {
+  it('only the host; never themselves; the seat becomes a bot; they cannot come back', () => {
+    const room = new Room(() => {});
+    join(room, 'host');
+    let closed = false;
+    const inbox: ServerMessage[] = [];
+    room.join({
+      id: 'troll',
+      name: 'troll',
+      connected: true,
+      send: (m) => inbox.push(m),
+      eventCursor: 0,
+      close: () => (closed = true),
+    });
+    room.sit('troll', 1);
+    expect(room.remove('troll', 'host')).not.toBeNull();
+    expect(room.remove('host', 'host')).not.toBeNull();
+    expect(room.remove('host', 'troll')).toBeNull();
+    expect(room.seats[1]!.kind).toBe('bot');
+    expect(closed).toBe(true);
+    expect(inbox.some((m) => m.t === 'noRoom')).toBe(true);
+    expect(room.isRemoved('troll')).toBe(true);
+    expect(room.canJoin('troll')).toBe(false);
+    expect(room.lobbyState().clients.some((c) => c.id === 'troll')).toBe(false);
+    expect(room.remove('host', 'nobody')).not.toBeNull();
+  });
+});
