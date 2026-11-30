@@ -52,18 +52,22 @@ const server = createServer((req, res) => {
 
 // Game logs are saved after every action, so a bug in an online game can always be replayed.
 mkdirSync(logDir, { recursive: true });
-const logFile = join(logDir, `lan-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-let pendingLog: GameLog | null = null;
+// One file per game: lan-<server start time>-game<N>.json (the theatre can open any of them).
+const runStamp = new Date().toISOString().replace(/[:.]/g, '-');
+let pending: { log: GameLog; file: string } | null = null;
 let writing = false;
-function saveLog(log: GameLog) {
-  pendingLog = log;
-  if (writing) return;
+function saveLog(log: GameLog, gameId: number) {
+  pending = { log, file: join(logDir, `lan-${runStamp}-game${gameId}.json`) };
+  flush();
+}
+function flush() {
+  if (writing || !pending) return;
   writing = true;
-  const snapshot = JSON.stringify(pendingLog);
-  pendingLog = null;
-  writeFile(logFile, snapshot, () => {
+  const { log, file } = pending;
+  pending = null;
+  writeFile(file, JSON.stringify(log), () => {
     writing = false;
-    if (pendingLog) saveLog(pendingLog);
+    flush();
   });
 }
 

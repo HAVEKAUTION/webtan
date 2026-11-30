@@ -90,7 +90,8 @@ Other computers:    http://192.168.1.105:8787   <- try this one (Wi-Fi)
 4. Each player sees only their own cards.
 5. If a page is closed or refreshed, open the address again: you get your seat back.
 6. If someone leaves for good, the host can open the table (☰ Menu) and click **Make bot** on that seat.
-7. Every online game is saved after each move in the `logs` folder on the host. If something goes wrong, the file to send Claude is the newest one there.
+7. Every online game is saved after each move in the `logs` folder on the host, one file per game. If something goes wrong, the file to send Claude is the newest one there.
+8. To watch a game back, choose **Theatre: watch a game back** on the main menu and pick a file from `logs` (or a log you saved with the copy button), or press **Watch the replay** when a game ends.
 
 Stop the server with `Ctrl+C` in its terminal.
 

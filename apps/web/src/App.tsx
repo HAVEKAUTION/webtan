@@ -1,6 +1,7 @@
 import { Component, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { LocalSession } from './session/local';
 import { NetSession, savedName, wasAtTable } from './session/net';
+import type { ReplaySession } from './session/replay';
 import type { Session } from './session/types';
 import { Game } from './ui/Game';
 import { Lobby, MainMenu, NewLocalGame } from './ui/Menus';
@@ -9,25 +10,29 @@ type Screen =
   | { kind: 'menu' }
   | { kind: 'newLocal' }
   | { kind: 'local'; session: LocalSession }
-  | { kind: 'net'; session: NetSession };
+  | { kind: 'net'; session: NetSession }
+  | { kind: 'theatre'; session: ReplaySession };
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>
     wasAtTable() ? { kind: 'net', session: new NetSession(savedName()) } : { kind: 'menu' },
   );
   const toMenu = () => {
-    if (screen.kind === 'local' || screen.kind === 'net') screen.session.close();
+    if (screen.kind === 'local' || screen.kind === 'net' || screen.kind === 'theatre') screen.session.close();
     setScreen({ kind: 'menu' });
   };
   return (
     <CrashOverlay
-      session={screen.kind === 'local' || screen.kind === 'net' ? screen.session : null}
+      session={
+        screen.kind === 'local' || screen.kind === 'net' || screen.kind === 'theatre' ? screen.session : null
+      }
       onReset={toMenu}
     >
       {screen.kind === 'menu' && (
         <MainMenu
           onLocal={() => setScreen({ kind: 'newLocal' })}
           onNet={(name) => setScreen({ kind: 'net', session: new NetSession(name) })}
+          onTheatre={(session) => setScreen({ kind: 'theatre', session })}
           onContinue={() => {
             const s = LocalSession.load();
             setScreen(s ? { kind: 'local', session: s } : { kind: 'newLocal' });
@@ -37,13 +42,37 @@ export default function App() {
       {screen.kind === 'newLocal' && (
         <NewLocalGame onStart={(session) => setScreen({ kind: 'local', session })} onBack={toMenu} />
       )}
-      {screen.kind === 'local' && <Game session={screen.session} onExit={toMenu} />}
-      {screen.kind === 'net' && <NetScreen session={screen.session} onExit={toMenu} />}
+      {screen.kind === 'local' && (
+        <Game
+          session={screen.session}
+          onExit={toMenu}
+          onWatch={(s) => setScreen({ kind: 'theatre', session: s })}
+        />
+      )}
+      {screen.kind === 'net' && (
+        <NetScreen
+          session={screen.session}
+          onExit={toMenu}
+          onWatch={(s) => {
+            screen.session.close();
+            setScreen({ kind: 'theatre', session: s });
+          }}
+        />
+      )}
+      {screen.kind === 'theatre' && <Game key="theatre" session={screen.session} onExit={toMenu} />}
     </CrashOverlay>
   );
 }
 
-function NetScreen({ session, onExit }: { session: NetSession; onExit: () => void }) {
+function NetScreen({
+  session,
+  onExit,
+  onWatch,
+}: {
+  session: NetSession;
+  onExit: () => void;
+  onWatch: (s: ReplaySession) => void;
+}) {
   const snap = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const lobby = useSyncExternalStore(session.subscribe, () => session.lobby);
   // The lobby is shown over a running game only for the game it was opened from.
@@ -63,7 +92,7 @@ function NetScreen({ session, onExit }: { session: NetSession; onExit: () => voi
       </>
     );
   }
-  return <Game session={session as Session} onExit={() => setLobbyFor(lobby.gameId)} />;
+  return <Game session={session as Session} onExit={() => setLobbyFor(lobby.gameId)} onWatch={onWatch} />;
 }
 
 /** Any render crash shows the log so the owner can paste it (TESTING.md bug loop). */

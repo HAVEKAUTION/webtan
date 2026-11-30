@@ -53,7 +53,7 @@ export class Room {
   private botTimer: ReturnType<typeof setTimeout> | null = null;
   private botRng = new Rng(seedRng(randomBytes(16).toString('hex')));
 
-  constructor(private onLog: (log: GameLog) => void) {
+  constructor(private onLog: (log: GameLog & { names: string[] }, gameId: number) => void) {
     this.resetSeats();
   }
 
@@ -235,7 +235,7 @@ export class Room {
     g.state = r.state;
     g.log.actions.push(action);
     g.events.push(...r.events);
-    this.onLog(g.log);
+    this.onLog({ ...g.log, names: this.seats.map((s) => s.name) }, this.gameId);
     this.broadcast();
     this.scheduleBots();
     return null;

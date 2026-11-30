@@ -167,3 +167,20 @@ code {
   text-align: center;
   padding: 4rem;
 }
+
+.file-btn {
+  position: relative;
+  display: block;
+  text-align: center;
+  cursor: pointer;
+  padding: 0.55rem 1rem;
+  border: 2px solid #8a6a44;
+  border-radius: 10px;
+  background: #fbf3dc;
+}
+.file-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}

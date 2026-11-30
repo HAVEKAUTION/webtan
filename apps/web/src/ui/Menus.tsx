@@ -11,6 +11,7 @@ import {
   type MapKind,
 } from '@webtan/engine';
 import { LocalSession, clearSave, hasSave } from '../session/local';
+import { ReplaySession } from '../session/replay';
 import { savedName, type NetSession } from '../session/net';
 import { secureSeed, type SeatInfo } from '../session/types';
 import { playerColor } from './theme';
@@ -26,10 +27,12 @@ export function MainMenu({
   onLocal,
   onNet,
   onContinue,
+  onTheatre,
 }: {
   onLocal: () => void;
   onNet: (name: string) => void;
   onContinue: () => void;
+  onTheatre: (s: ReplaySession) => void;
 }) {
   const [name, setName] = useState(savedName());
   const saved = hasSave();
@@ -46,6 +49,7 @@ export function MainMenu({
           </button>
         )}
         <button onClick={onLocal}>New game (you + bots, or pass-and-play)</button>
+        <TheatreOpener onOpen={onTheatre} />
       </div>
       <div className="menu-card">
         <h3>Play with friends on your network</h3>
@@ -343,6 +347,32 @@ function BiomePicker({ value, onChange }: { value: BiomeId; onChange: (b: BiomeI
         </select>
       </label>
       <p className="hint biome-blurb">{BIOMES[value].blurb}</p>
+    </>
+  );
+}
+
+/** Main-menu entry to the theatre: pick a saved game log (from "Copy log" or the server's logs folder). */
+function TheatreOpener({ onOpen }: { onOpen: (s: ReplaySession) => void }) {
+  const [err, setErr] = useState('');
+  return (
+    <>
+      <label className="file-btn">
+        Theatre: watch a game back
+        <input
+          type="file"
+          accept=".json,application/json"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+              onOpen(ReplaySession.fromJson(await file.text()));
+            } catch (x) {
+              setErr(x instanceof Error ? x.message : String(x));
+            }
+          }}
+        />
+      </label>
+      {err && <p className="error">{err}</p>}
     </>
   );
 }

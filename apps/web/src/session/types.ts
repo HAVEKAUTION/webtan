@@ -30,7 +30,7 @@ export interface Snapshot {
 }
 
 export interface Session {
-  readonly mode: 'local' | 'net';
+  readonly mode: 'local' | 'net' | 'replay';
   subscribe(fn: () => void): () => void;
   getSnapshot(): Snapshot | null;
   dispatch(action: Action): void;

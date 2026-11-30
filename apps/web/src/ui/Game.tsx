@@ -8,7 +8,9 @@ import {
   type LegalSummary,
   type PlayerView,
 } from '@webtan/engine';
+import { ReplaySession } from '../session/replay';
 import type { Session, Snapshot } from '../session/types';
+import { TheatreBar } from './Theatre';
 import { Board, type BoardTargets } from './Board';
 import { Camera } from './Camera';
 import { BankDialog, DiscardDialog, OfferPanel, PickDialog, TradeDialog } from './dialogs';
@@ -40,11 +42,20 @@ function actingSeat(snap: Snapshot): number | null {
   return snap.mySeat;
 }
 
-export function Game({ session, onExit }: { session: Session; onExit: () => void }) {
+export function Game({
+  session,
+  onExit,
+  onWatch,
+}: {
+  session: Session;
+  onExit: () => void;
+  /** Opens the theatre on this game's log (from the game-over card). */
+  onWatch?: (s: ReplaySession) => void;
+}) {
   const snap = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [buildSel, setBuildSel] = useState<{ mode: BuildMode; key: string }>({ mode: null, key: '' });
   const [dialog, setDialog] = useState<Dialog>(null);
-  const [panel, setPanel] = useState<Panel>(null);
+  const [panel, setPanel] = useState<Panel>(session.mode === 'replay' ? 'log' : null);
   const [dismissed, setDismissed] = useState<number | null>(null);
   // Trade blocking (owner request): a choice of this player, so the UI auto-declines on their behalf.
   const [blocked, setBlocked] = useState<{ all: boolean; from: number[] }>({ all: false, from: [] });
@@ -163,7 +174,7 @@ export function Game({ session, onExit }: { session: Session; onExit: () => void
           }
           icon={<BlockTradeIcon size={30} />}
         />
-        <CopyLogButton session={session} />
+        <CopyLogButton session={session} names={seats.map((x) => x.name)} />
       </nav>
       {panel && (
         <aside className="side-panel">
@@ -283,7 +294,8 @@ export function Game({ session, onExit }: { session: Session; onExit: () => void
           }}
         />
       )}
-      {view.winner !== null && (
+      {session instanceof ReplaySession && <TheatreBar session={session} />}
+      {view.winner !== null && session.mode !== 'replay' && (
         <div className="overlay">
           <div className="dialog win">
             <StarIcon size={64} />
@@ -299,9 +311,25 @@ export function Game({ session, onExit }: { session: Session; onExit: () => void
                   </li>
                 ))}
             </ul>
-            <button className="primary" onClick={onExit}>
-              {session.mode === 'net' ? 'Back to the table' : 'Back to menu'}
-            </button>
+            <div className="pick-row">
+              {onWatch && (
+                <button
+                  onClick={async () =>
+                    onWatch(
+                      new ReplaySession(
+                        await session.getLog(),
+                        seats.map((x) => x.name),
+                      ),
+                    )
+                  }
+                >
+                  Watch the replay
+                </button>
+              )}
+              <button className="primary" onClick={onExit}>
+                {session.mode === 'net' ? 'Back to the table' : 'Back to menu'}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -511,7 +539,7 @@ function ActionButton({
   );
 }
 
-function CopyLogButton({ session }: { session: Session }) {
+function CopyLogButton({ session, names }: { session: Session; names: string[] }) {
   const [msg, setMsg] = useState('');
   return (
     <>
@@ -519,7 +547,8 @@ function CopyLogButton({ session }: { session: Session }) {
         title="Copy the game log (paste it to Claude to report a bug)"
         icon={<CopyIcon size={30} />}
         onClick={async () => {
-          const text = JSON.stringify(await session.getLog());
+          // Names ride along so the theatre can label players; replay tools ignore the extra field.
+          const text = JSON.stringify({ ...(await session.getLog()), names });
           try {
             await navigator.clipboard.writeText(text);
             setMsg('Log copied');
