@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { createJimbob, type Jimbob } from './jimbob';
+import { createRig, windAt, type Rig } from './sails';
 import { Kit, mat, rng, roughen } from './kit';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -27,21 +28,22 @@ function hullGeom(): THREE.BufferGeometry {
   return g;
 }
 
-function ship(color: string, seed: number, material: THREE.Material): THREE.Group {
+function ship(color: string, seed: number, material: THREE.Material): { g: THREE.Group; rig: Rig } {
   const r = rng(seed);
   const k = new Kit();
   k.add(hullGeom(), '#6b4426', mat(0, 0, 0), 0.06, r);
   k.add(BOX, '#a8774a', mat(0, 0.052, 0, 0, 0, 0, 0.4, 0.008, 0.13));
   k.add(BOX, color, mat(-0.12, 0.07, 0, 0, 0, 0, 0.12, 0.04, 0.12));
   k.add(CYL, '#4a3220', mat(0.02, 0.24, 0, 0, 0, 0, 0.008, 0.38, 0.008));
-  // two square sails, slightly bellied, and a pennant
-  k.add(BOX, '#f4ebd0', mat(0.02, 0.3, 0, 0, 0, 0, 0.012, 0.15, 0.2), 0.05, r);
-  k.add(BOX, '#efe2c0', mat(0.02, 0.16, 0, 0, 0, 0, 0.012, 0.1, 0.24), 0.05, r);
-  k.add(CONE, color, mat(0.02, 0.43, 0.03, Math.PI / 2, 0, 0, 0.015, 0.06, 0.015));
+  // yards for the two square sails (the cloth itself is in sails.ts)
+  k.add(CYL, '#4a3220', mat(0.02, 0.375, 0, Math.PI / 2, 0, 0, 0.005, 0.22, 0.005));
+  k.add(CYL, '#4a3220', mat(0.02, 0.21, 0, Math.PI / 2, 0, 0, 0.005, 0.26, 0.005));
   const g = new THREE.Group();
   const m = k.build(material);
   if (m) g.add(m);
-  return g;
+  const rig = createRig(color, seed);
+  g.add(rig.object);
+  return { g, rig };
 }
 
 type Variant = 'palms' | 'lighthouse' | 'fishers' | 'wreck' | 'paradise';
@@ -203,14 +205,14 @@ export function createSeascape(centre: THREE.Vector3, inner: number, seed: numbe
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8 });
   const r = rng(seed + 991);
   const ships = ['#c0392b', '#2e6fd8', '#e0a030'].map((c, i) => {
-    const s = ship(c, seed + i * 31, material);
+    const { g: s, rig } = ship(c, seed + i * 31, material);
     // Ships were far too small next to the pieces (owner); now about two tiles long... well, one.
     s.scale.setScalar(2.4);
     const orbit = inner + 1.5 + i * 1.2 + r() * 0.4;
     const speed = (0.025 + r() * 0.02) * (i % 2 ? -1 : 1);
     const phase = r() * 6.28;
     group.add(s);
-    return { s, orbit, speed, phase };
+    return { s, rig, orbit, speed, phase, angle: phase };
   });
   const glow = new THREE.MeshStandardMaterial({
     color: '#ffe9a0',
@@ -229,6 +231,7 @@ export function createSeascape(centre: THREE.Vector3, inner: number, seed: numbe
     group.add(g);
     islets.push(g);
   }
+  let last = 0;
   const jim = islets.map((g) => g.userData.jimbob as Jimbob | undefined).find(Boolean) ?? null;
   return {
     group,
@@ -245,18 +248,27 @@ export function createSeascape(centre: THREE.Vector3, inner: number, seed: numbe
         fish.position.y = -0.02 + Math.sin(Math.min(1, k) * Math.PI) * 0.12;
         fish.rotation.z = (0.5 - Math.min(1, k)) * 2;
       }
-      for (const { s, orbit, speed, phase } of ships) {
-        const a = phase + t * speed;
-        s.position.set(
-          centre.x + Math.cos(a) * orbit,
-          0.02 + Math.sin(t * 1.6 + phase) * 0.018,
-          centre.z + Math.sin(a) * orbit,
+      const dt = Math.min(0.1, Math.max(0, t - last));
+      last = t;
+      const wind = windAt(t);
+      for (const sh of ships) {
+        // the ship's heading (its bow, local +x) before moving on: tangent to its circle
+        const heading = -sh.angle - (sh.speed > 0 ? Math.PI / 2 : -Math.PI / 2);
+        const push = Math.cos(wind.dir - heading);
+        // faster in the gusts and with the wind behind, slower beating into it
+        sh.angle += sh.speed * (0.55 + 0.9 * wind.strength * (0.6 + 0.4 * push)) * dt;
+        const a = sh.angle;
+        const { heel } = sh.rig.update(t, heading, sh.speed * wind.strength);
+        sh.s.position.set(
+          centre.x + Math.cos(a) * sh.orbit,
+          0.02 + Math.sin(t * 1.6 + sh.phase) * 0.018,
+          centre.z + Math.sin(a) * sh.orbit,
         );
-        // bow points along the direction of travel; a gentle roll and pitch on the swell
-        s.rotation.set(
-          Math.sin(t * 1.3 + phase) * 0.06,
-          -a - (speed > 0 ? Math.PI / 2 : -Math.PI / 2),
-          Math.sin(t * 1.1 + phase * 2) * 0.05,
+        // bow along the direction of travel; heel away from the wind plus a gentle roll and pitch on the swell
+        sh.s.rotation.set(
+          heel + Math.sin(t * 1.3 + sh.phase) * 0.05,
+          heading,
+          Math.sin(t * 1.1 + sh.phase * 2) * 0.05,
         );
       }
       for (const [i, g] of islets.entries()) {

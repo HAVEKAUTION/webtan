@@ -94,6 +94,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D80 | (2026-12-01) Explain mode lights up everything you can ask about with the same pulse as build spots: every tile, building, road and harbour corner on both boards, plus a soft glow on buttons and panels (steady under reduced-motion). Empty corners and edges still explain when clicked; harbour corners say what they trade | Owner request |
 
+| D81 | (2026-12-01) Sailing ships: one shared wind (slowly turning, gusty) blows over the sea. Sails are cloth meshes that belly with a following wind and flap when it is ahead; yards brace round to a side wind; a pennant streams downwind; hulls heel with a side wind; speed rises with gusts and a following wind; a wake grows with speed. Cosmetic only, local time, no game state | Owner request |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?
