@@ -78,20 +78,22 @@ Other computers:    http://192.168.1.105:8787   <- try this one (Wi-Fi)
 ```
 
 - The first time, Windows asks whether Node.js may use the network. Tick **Private networks** and click **Allow access**.
-- Open `http://localhost:8787` in the browser on the host, type your name, and click **Join the table**.
+- Open `http://localhost:8787` in the browser on the host, set your name (top left), click **Online**, then **Join the local network table**.
 
-**On the other computer**, open the address it printed (for example `http://192.168.1.105:8787`) in the browser, type a name, and click **Join the table**.
+**On the other computer**, open the address it printed (for example `http://192.168.1.105:8787`) in the browser, set a name, click **Online**, then **Join the local network table**.
+
+**Private tables with a code**: instead of the local network table, click **Online → Create a table**. The lobby shows a 5-letter **table code** (with a Copy button). Friends open the same address, click **Online → Join with code** and type it. One server can run many tables at once.
 
 **At the table**:
 
 1. Everyone clicks **Sit here** on a seat.
 2. The first person to join is the host. The host can click **Open for a person** to turn a bot seat into a human seat.
-3. The host clicks **Start game**. Empty seats are played by bots.
+3. The host picks the options (players 2–6, island, points, dice, turn timer...) and clicks **Start game**. Empty seats are played by bots.
 4. Each player sees only their own cards.
 5. If a page is closed or refreshed, open the address again: you get your seat back.
 6. If someone leaves for good, the host can open the table (☰ Menu) and click **Make bot** on that seat.
 7. Every online game is saved after each move in the `logs` folder on the host, one file per game. If something goes wrong, the file to send Claude is the newest one there.
-8. To watch a game back, choose **Theatre: watch a game back** on the main menu and pick a file from `logs` (or a log you saved with the copy button), or press **Watch the replay** when a game ends.
+8. To watch a game back, click **Solo → Theatre: watch a game back** on the main menu and pick a file from `logs` (or a log you saved with the copy button), or press **Watch the replay** when a game ends.
 
 Stop the server with `Ctrl+C` in its terminal.
 

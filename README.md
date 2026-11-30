@@ -3,7 +3,10 @@
 A free, browser-based hex-island trading and building game in the tradition of the classic
 "settle the island" board game. Same traditional mechanics, our own name, art and wording.
 
-**Status:** rules engine complete (M0–M2): full base-game rules, bots, and a 10,000-game fuzz run passing. Next: a playable 2D board (M3).
+**Status (2026-12-01):** fully playable in the browser: a 3D island (and a flat 2D board), 2–6 players (duel and large
+island included), bots in three levels, pass-and-play, and online tables with join codes (LAN or internet server).
+Rule book, beginner tips, XP and achievements, replay theatre, provably fair dice, time-bank turn timer. Not yet:
+public hosting, Discord, expansions. See `docs/ROADMAP.md` and `docs/NEXT_SESSION.md`.
 
 ## Goals (short version)
 
@@ -26,17 +29,27 @@ A free, browser-based hex-island trading and building game in the tradition of t
 | `docs/ROADMAP.md` | Milestones with acceptance criteria |
 | `docs/TESTING.md` | Unit, property/fuzz, replay tests, and the bug-report loop |
 | `docs/DECISIONS.md` | Defaults chosen so far, and open questions |
-| `docs/KICKOFF_PROMPT.md` | The first message to paste into Claude Code |
+| `docs/SETUP.md` | Installing, running, and hosting a table for friends |
+| `docs/STRATEGY.md` | Product strategy: online-first, friends, money rules |
+| `docs/DUO_MODE.md` | Two people sharing a seat, and 2v2 teams (planned) |
+| `docs/DISCORD.md` | Plan for running inside Discord (planned) |
+| `docs/NEXT_SESSION.md` | Where work stopped and what comes next |
+| `docs/KICKOFF_PROMPT.md` | The first message pasted into Claude Code (history) |
 
-## Quick start (once M0 is done)
+## Quick start
 
 ```bash
 pnpm install
 pnpm dev        # play in the browser at http://localhost:5173
-pnpm test       # run all tests
-pnpm fuzz       # run thousands of bot-vs-bot games checking invariants
+pnpm host       # run a table server so friends on your network (or the internet) can join
+pnpm check      # typecheck + lint + all unit tests
+pnpm fuzz       # thousands of bot-vs-bot games checking invariants
+pnpm e2e        # browser smoke tests (uses the installed Chrome)
 pnpm replay bug-reports/<file>.json   # reproduce a reported game exactly
 ```
+
+With `pnpm host` running: `pnpm lan-smoke` plays a full online game with two clients, and `pnpm cheat-smoke` tries 19
+cheats against the server.
 
 ## Legal note
 

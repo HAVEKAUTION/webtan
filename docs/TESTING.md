@@ -28,8 +28,8 @@ Must-have tricky cases:
 - Win only on own turn; off-turn 10 VP wins at start of own turn
 
 ## 2. Invariants (checked after **every** action in fuzz and in dev builds)
-- For each resource: `bank + Σ hands == 19`
-- Dev cards: `deck + Σ hands + Σ played == 25` and per-type counts conserved
+- For each resource: `bank + Σ hands == 19` (24 with 5–6 players, RULES §1.8)
+- Dev cards: `deck + Σ hands + Σ played == 25` (34 with 5–6 players) and per-type counts conserved
 - Pieces: placed + supply == 15/5/4 per player; city count never exceeds 4
 - No settlement/city violates the distance rule; every road is connected to its owner's network (except mid-setup
   rules, which are checked separately)
@@ -46,7 +46,8 @@ Must-have tricky cases:
 - Map generator constraints hold for 1,000 random seeds.
 
 ## 4. Fuzz (`pnpm fuzz`)
-Runs thousands of full bot games (mix of randomBot and heuristicBot), checking invariants after each action.
+Runs thousands of full bot games (random, normal and hard bots; every map kind and biome; 2–6 players; every
+variant switch), checking invariants after each action.
 On failure, writes `bug-reports/fuzz-<seed>.json` with the log and the failing invariant, and exits non-zero.
 Also reports: games/sec, average game length, % games ending in a win (should be 100% with a turn cap safety net;
 a cap hit is a failure to investigate).
@@ -56,9 +57,20 @@ a cap hit is a failure to investigate).
 behaviour. Never delete these.
 
 ## 6. Web tests
-- Component tests for the trickiest HUD pieces (trade panel ratios, discard modal).
-- Playwright smoke: 4-bot game runs to completion in the browser with animations off; a human setup flow by clicking.
+- Unit tests for pure UI logic next to it (`apps/web/src/**/*.test.ts`): tips, explain mode, spoken board spots,
+  harbour rates, progress/XP, colour-blind palette, the game story.
+- `pnpm e2e` (Playwright, installed Chrome, built app): a 4-bot and a 6-bot game finish with no page errors; the rule
+  book opens; the pass-and-play curtain; a damaged save is set aside with a message; the first settlement and road
+  placed with the keyboard alone.
 - Manual owner playtests at the end of each milestone.
+
+## 7. Online tests
+- `apps/server/src/*.test.ts`: rooms and codes, message validation, seat secrecy, provable fairness, time bank and
+  idle stand-in, reconnect race, per-table and per-address limits, duel and large-island tables.
+- `pnpm lan-smoke` (against a running `pnpm host`): two clients play a whole game, one drops out mid-game, and both
+  verify the fair-dice proof at the end. `SMOKE_ROOM=new` joins by table code instead of the LAN table.
+- `pnpm cheat-smoke`: a hostile client tries 19 cheats (acting for other seats, forged ids, peeking at hands or the
+  seed, malformed and flood messages); every one must be refused.
 
 ## The owner's bug-report template
 When something goes wrong, the owner pastes:

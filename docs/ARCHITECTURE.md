@@ -20,7 +20,7 @@ webtan/
         bots/          # randomBot, heuristicBot (pure functions: view -> action)
       test/
         unit/ property/ regressions/
-    (later) protocol/  # network message types
+    protocol/          # network message types, turn clock + time bank, SHA-256 and the fair-dice proof
   apps/
     web/
       src/
@@ -28,7 +28,7 @@ webtan/
         render/        # Three.js board: scene, theme, tiles, pieces, picking, animation queue
         ui/            # React HUD: hand, build bar, trade panel, dice, log, menus, settings
         debug/         # 2D SVG debug board, state inspector, log export/import
-    (later) server/
+    server/            # WebSocket tables: rooms + join codes, validation, rate limits, stand-in bots, game logs
   tools/
     replay.ts  fuzz.ts
   bug-reports/
@@ -148,7 +148,13 @@ player.
 - `heuristicBot`: scores settlement spots by pips/diversity/ports, builds when it can, trades toward needed builds,
   robs the leader. "Fun to play against", not "strong". Bot randomness uses its own seeded RNG, not the game's.
 
-## Future: networking (not now, but nothing should block it)
+## Networking (built: O1, D86–D102)
+What exists: `apps/server` runs the same engine and holds the log; every client gets its own redacted view and
+events after each accepted action (no optimistic UI yet). Clients join a table by code (or the LAN table) with a
+secret token; others only see its fingerprint. Seeds are committed before the game and mixed with each player's
+randomness (provable fairness). The turn clock, time bank and stand-in bots run on the server.
+
+The original plan, kept for the parts not done yet (optimistic UI, hosting):
 - Server-authoritative: the server runs the same engine, holds the log, and broadcasts each accepted action +
   its public events. Each client receives private events (e.g. what card *they* stole) separately.
 - Client sends `{ seq, action }`; the server replies ack/reject. Clients may optimistically show deterministic

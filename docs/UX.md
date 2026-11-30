@@ -41,7 +41,8 @@ The active player's panel is raised and outlined in their colour. The bank's rem
 - **Players:** "Offer to all" or a specific player. In hot-seat, offer recipients are shown as a list with
   Accept / Decline buttons (honour system; with hidden hands, each recipient confirms on a pass-device prompt).
   Bots answer instantly. The active player clicks an acceptor to complete.
-- **Counter-offers:** later milestone.
+- **Counter-offers:** built (RULES §7.3): an addressee answers with their own terms; the offerer can take it.
+- **Harbour rates:** each resource card in your hand shows 3:1 or 2:1 when your harbours beat 4:1 (D105).
 
 ## Beginner mode (toggle in settings and the new-game screen)
 Hints, never autopilot:
@@ -61,7 +62,7 @@ Hints, never autopilot:
 
 ## Settings
 Beginner mode · Hidden hands · Animation speed (Off/Fast/Normal) · Quick build · Graphics quality (Low/Med/High) ·
-Colour-blind palette · Camera tilt · Sound (later) · Debug view (`D`), dev undo (debug only).
+Colour-blind palette · Camera tilt · Sound and music · Beginner tips · 3D/flat board (`D`) · Keyboard shortcuts (R, E, 1/2/3, Tab + Enter on the flat board) · Follows the system "reduce motion" setting.
 
 ## Feedback and feel
 - Every click responds within one frame (hover states, press states).

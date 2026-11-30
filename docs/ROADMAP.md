@@ -1,9 +1,15 @@
 # Roadmap
 
 Each milestone ends with something the owner can run and try. Tick boxes as items land.
-**Current milestone: M4 finishing → then O1 (online rooms + hosting)**
+**Current milestone: O1 hosting (rooms and codes are done) → O2 Discord; M5 polish largely done**
 
-### Where we are and what comes next (reassessed 2026-11-30)
+### Where we are and what comes next (reassessed 2026-11-30; update 2026-12-01 below)
+
+**Update 2026-12-01:** online tables with join codes, security pass and provable fairness are done (O1 except
+hosting). M5 items done: rule book, colour-blind palette, sound, turn clock with time bank, game-over screen and
+rematch. Also done: 5–6 players, duel preset, island size, Hard bots, XP/achievements, keyboard play. Next: one
+HTTPS deployment, then Discord. The plan below is kept for history.
+
 
 Done: the full rules engine (M0–M2), the playable 2D game and LAN multiplayer (M3), and most of the 3D board (M4),
 plus a large part of M5's polish (HUD, icons, explain mode, colour choice). The owner's priorities are playing with
