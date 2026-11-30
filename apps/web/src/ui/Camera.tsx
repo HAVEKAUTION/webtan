@@ -41,7 +41,7 @@ interface Gesture {
   moved: boolean;
 }
 
-export function Camera({ children }: { children: ReactNode }) {
+export function Camera({ children, extra }: { children: ReactNode; extra?: ReactNode }) {
   const [cam, setCam] = useState<Cam>(HOME);
   const g = useRef<Gesture | null>(null);
   const suppressClick = useRef(false);
@@ -265,6 +265,7 @@ export function Camera({ children }: { children: ReactNode }) {
             />
           </svg>
         </button>
+        {extra}
       </div>
     </div>
   );

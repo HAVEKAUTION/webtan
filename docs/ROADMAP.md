@@ -62,15 +62,15 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 
 ## M4 — 3D diorama board
 - [x] Richer tile art for hills, fields, mountains, desert; animated water (owner 2026-11-30, D56)
-- [ ] Three.js scene, camera, lighting, Theme object
-- [ ] Tiles + procedural props per terrain, number tokens, ocean, ports (2D versions done: terrain scenery, piers, shaded tokens)
-- [ ] Pieces with drop-in animation; robber
-- [ ] Picking layers (vertex/edge/hex), hover + legal highlights
+- [x] Three.js scene, camera, lighting (D59, D60); Theme object for the 3D colours still to do
+- [x] Raised tiles + procedural props per terrain, number tokens, wave-shader ocean with foam on the walls, ports (D59)
+- [x] Pieces with drop-in animation; hopping robber; producing tiles glow (D59)
+- [x] Picking (vertex/edge/hex/victim), hover cursor, pulsing legal highlights, ghost + confirm (D58)
 - [x] Pan/zoom/tilt/turn camera, already working on the 2D board (CSS 3D, D47); carry the same controls into Three.js
 - [ ] Visible opponent turns: their dice tumble, bank trades and builds animate on the board, so waiting is watchable (owner 2026-11-30)
 - [ ] Animation queue driven by events (dice, production pulses, cards to hand), skippable, speed setting
-- [ ] Graphics quality setting; render-on-demand
-- [ ] 2D view remains available via `D`
+- [ ] Graphics quality setting; render-on-demand (phones already get fewer pixels and smaller shadows)
+- [x] 2D view remains available via `D` or the 2D/3D button
 
 **Owner test:** does it look and feel good? Collect feedback on colours, camera, readability.
 
@@ -114,6 +114,9 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] 1v1 preset (15 VP, 9-card discard limit, friendly robber) as a starting point for Duo Mode tuning
 
 ## Later — Online
+- [ ] **Custom maps**: pick island size with a slider, merged with the biome/world generator (owner 2026-11-30)
+- [ ] **Ranked AFK penalties**: leaving or idling in ranked games costs a large rating drop and escalating temporary bans (owner 2026-11-30)
+- [ ] Anti-stall and anti-dupe hardening before public play: turn clock, server-side action rate limits; resources are already checked by engine invariants and fuzzing (owner 2026-11-30)
 - [ ] `apps/server`: multiple rooms, invite codes, internet hosting (the LAN single-room server exists since M3, D39)
 - [ ] Optimistic UI for deterministic actions
 - [ ] Hosting + static client (itch.io or similar for the client)

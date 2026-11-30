@@ -1,0 +1,694 @@
+/**
+ * The 3D board (M4, ART_DIRECTION.md): raised hex tiles standing in an animated ocean, procedural scenery,
+ * pieces that drop in, and a camera you can pan, zoom, tilt and turn with mouse, trackpad or touch.
+ * Reads only what the UI passes in (PlayerView + highlights); clicks are reported back, never applied here.
+ */
+import * as THREE from 'three';
+import type { Board as BoardData, PlayerView } from '@webtan/engine';
+import { geometry, HEX_R, type BoardTargets, type Ghost } from '../ui/Board';
+import { playerColor } from '../ui/theme';
+import { Kit } from './kit';
+import {
+  HIGHLIGHT,
+  PICK,
+  cityMesh,
+  ghostMaterial,
+  pier,
+  portSign,
+  roadMesh,
+  robberMesh,
+  settlementMesh,
+  tokenMesh,
+} from './pieces';
+import { TILE_TOP, buildProps } from './props';
+import { createWater } from './water';
+
+const TOP = 0.3; // tile surface height above the still water line
+const BEACH_TOP = 0.07;
+const DROP_MS = 420;
+const PIECE_SCALE = 1.35;
+
+export interface Handlers {
+  onVertex?: (v: number) => void;
+  onEdge?: (e: number) => void;
+  onHex?: (h: number) => void;
+  onVictim?: (p: number) => void;
+}
+
+interface Pt {
+  x: number;
+  y: number;
+}
+
+type Anim = {
+  obj: THREE.Object3D;
+  start: number;
+  from: THREE.Vector3;
+  to: THREE.Vector3;
+  ms: number;
+  hop?: boolean;
+  base?: number;
+};
+
+export class BoardScene {
+  readonly renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+  private clock = new THREE.Clock();
+  private raf = 0;
+  private boardRef: BoardData | null = null;
+  private world = new THREE.Group(); // static island
+  private piecesG = new THREE.Group();
+  private targetsG = new THREE.Group();
+  private hexPos: THREE.Vector3[] = [];
+  private vertPos: THREE.Vector3[] = [];
+  private edgeSeg: { mid: THREE.Vector3; len: number; ang: number }[] = [];
+  private tileTops: THREE.MeshStandardMaterial[] = [];
+  private tiles: THREE.Mesh[] = [];
+  private spinners: THREE.Object3D[] = [];
+  private signs: THREE.Object3D[] = [];
+  private water: ReturnType<typeof createWater> | null = null;
+  private pieces = new Map<string, THREE.Object3D>();
+  private robber: THREE.Object3D | null = null;
+  private robberHex: number | null = null;
+  private anims: Anim[] = [];
+  private pulsing: THREE.Object3D[] = [];
+  private glow: { hexes: number[]; start: number } | null = null;
+  private lastRollKey = '';
+  private firstUpdate = true;
+  private radius = 3;
+  private centre = new THREE.Vector3();
+  private handlers: Handlers = {};
+  private pickables: THREE.Object3D[] = [];
+  private hexTargets = new Set<number>();
+
+  // camera rig
+  private target = new THREE.Vector3();
+  private dist = 10;
+  private yaw = 0;
+  private pitch = 0.62;
+
+  constructor(private container: HTMLElement) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    // Phones and tablets: fewer pixels and a smaller shadow map keep the frame rate up.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.5 : 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(this.renderer.domElement);
+    this.renderer.domElement.style.touchAction = 'none';
+
+    this.scene.background = new THREE.Color('#0d3442');
+    this.scene.add(new THREE.HemisphereLight('#d6ecff', '#6b4a2a', 1.1));
+    const sun = new THREE.DirectionalLight('#fff0d4', 2.4);
+    sun.position.set(5, 9, 4);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048);
+    sun.shadow.camera.left = -7;
+    sun.shadow.camera.right = 7;
+    sun.shadow.camera.top = 7;
+    sun.shadow.camera.bottom = -7;
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.02;
+    this.scene.add(sun);
+    this.scene.add(this.world, this.piecesG, this.targetsG);
+
+    this.bindInput();
+    this.resize();
+    this.loop();
+  }
+
+  setHandlers(h: Handlers) {
+    this.handlers = h;
+  }
+
+  // ------------------------------------------------------------ board (static)
+
+  private setBoard(board: BoardData) {
+    this.boardRef = board;
+    this.clearGroup(this.world);
+    this.clearGroup(this.piecesG);
+    this.pieces.clear();
+    this.robber = null;
+    this.spinners = [];
+    this.signs = [];
+    this.tileTops = [];
+    this.tiles = [];
+    const g = geometry(board);
+    const w = (p: { x: number; y: number }, y = TOP) => new THREE.Vector3(p.x / HEX_R, y, p.y / HEX_R);
+    this.hexPos = g.hex.map((p) => w(p));
+    this.vertPos = g.vertex.map((p) => w(p));
+    this.edgeSeg = g.edge.map((s) => {
+      const a = w({ x: s.x1, y: s.y1 });
+      const b = w({ x: s.x2, y: s.y2 });
+      return { mid: a.clone().lerp(b, 0.5), len: a.distanceTo(b), ang: Math.atan2(-(b.z - a.z), b.x - a.x) };
+    });
+    this.centre = this.hexPos
+      .reduce((acc, p) => acc.add(p), new THREE.Vector3())
+      .divideScalar(this.hexPos.length);
+    this.centre.y = 0;
+    this.radius =
+      Math.max(...this.hexPos.map((p) => Math.hypot(p.x - this.centre.x, p.z - this.centre.z))) + 1.3;
+
+    // beach plinths, then tiles
+    const beachGeom = this.hexPrism(1.13, -0.9, BEACH_TOP, 0.02);
+    const beachMat = new THREE.MeshStandardMaterial({ color: '#d8c38c', flatShading: true, roughness: 0.95 });
+    const side = new THREE.MeshStandardMaterial({ color: '#6e4b2c', flatShading: true, roughness: 0.9 });
+    const kit = new Kit();
+    const propMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      flatShading: true,
+      roughness: 0.85,
+    });
+    board.hexes.forEach((hex, h) => {
+      const p = this.hexPos[h]!;
+      const beach = new THREE.Mesh(beachGeom, beachMat);
+      beach.position.set(p.x, 0, p.z);
+      beach.receiveShadow = true;
+      this.world.add(beach);
+
+      const jitter = (((h * 7919) % 13) / 13 - 0.5) * 0.03;
+      const top = TOP + jitter;
+      const topMat = new THREE.MeshStandardMaterial({
+        color: TILE_TOP[hex.terrain],
+        flatShading: true,
+        roughness: 0.92,
+        emissive: '#000000',
+      });
+      this.tileTops.push(topMat);
+      const tile = new THREE.Mesh(this.hexPrism(0.975, -0.9, top, 0.035), [topMat, side]);
+      tile.position.set(p.x, 0, p.z);
+      tile.receiveShadow = true;
+      tile.castShadow = true;
+      tile.userData = { kind: 'hex', id: h };
+      this.tiles.push(tile);
+      this.world.add(tile);
+
+      const out = buildProps(kit, hex.terrain, h + 1, p.x, top, p.z, propMat, this.world);
+      this.spinners.push(...out.spinners);
+
+      if (hex.number !== undefined && hex.number !== null) {
+        const t = tokenMesh(hex.number);
+        t.position.set(p.x, top + 0.025, p.z);
+        this.world.add(t);
+      }
+    });
+    const props = kit.build(propMat);
+    if (props) this.world.add(props);
+
+    // harbours: a pier from the coast to a sign in the water
+    g.port.forEach((port) => {
+      const a = w(port.v[0]!, BEACH_TOP);
+      const b = w(port.v[1]!, BEACH_TOP);
+      const coast = a.clone().lerp(b, 0.5);
+      const sign = w({ x: port.x, y: port.y }, 0);
+      const out = sign.clone().sub(coast).setY(0).normalize();
+      const end = coast.clone().addScaledVector(out, 0.55);
+      end.y = BEACH_TOP;
+      this.world.add(pier(coast.clone().addScaledVector(out, -0.1), end));
+      const s = portSign(port.type);
+      s.position.set(end.x, BEACH_TOP, end.z);
+      this.world.add(s);
+      this.signs.push(s);
+    });
+
+    // ocean
+    this.water = createWater(
+      this.hexPos.map((p) => ({ x: p.x, z: p.z })),
+      1.13,
+    );
+    this.water.mesh.position.set(this.centre.x, 0, this.centre.z);
+    this.world.add(this.water.mesh);
+    this.resetView();
+  }
+
+  /** A pointy-top hex prism from y0 up to y1 (top face = group 0, sides = group 1). */
+  private hexPrism(radius: number, y0: number, y1: number, bevel: number): THREE.BufferGeometry {
+    const s = new THREE.Shape();
+    for (let k = 0; k < 6; k++) {
+      const a = ((-30 + 60 * k) * Math.PI) / 180;
+      const x = Math.cos(a) * (radius - bevel);
+      const y = -Math.sin(a) * (radius - bevel); // shape y becomes world -z
+      if (k === 0) s.moveTo(x, y);
+      else s.lineTo(x, y);
+    }
+    s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, {
+      depth: y1 - y0 - 2 * bevel,
+      bevelEnabled: bevel > 0,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 2,
+    });
+    g.rotateX(-Math.PI / 2);
+    g.computeBoundingBox();
+    g.translate(0, y1 - g.boundingBox!.max.y, 0);
+    return g;
+  }
+
+  // ------------------------------------------------------------ dynamic state
+
+  update(view: PlayerView, targets: BoardTargets, ghost: Ghost | null, activeColor: string) {
+    if (view.board !== this.boardRef) this.setBoard(view.board);
+    const now = performance.now();
+
+    // pieces: add new ones (dropping in), remove gone ones
+    const want = new Map<string, () => THREE.Object3D>();
+    view.vertices.forEach((b, v) => {
+      if (!b) return;
+      const key = `v${v}:${b.kind}:${b.owner}`;
+      want.set(key, () => {
+        const m =
+          b.kind === 'settlement' ? settlementMesh(playerColor(b.owner)) : cityMesh(playerColor(b.owner));
+        m.position.copy(this.vertPos[v]!);
+        m.rotation.y = ((v * 37) % 6) * (Math.PI / 3);
+        return m;
+      });
+    });
+    view.edges.forEach((owner, e) => {
+      if (owner === null) return;
+      want.set(`e${e}:${owner}`, () => {
+        const s = this.edgeSeg[e]!;
+        const m = roadMesh(playerColor(owner), s.len * 0.64);
+        m.position.copy(s.mid);
+        m.rotation.y = s.ang;
+        return m;
+      });
+    });
+    for (const [key, obj] of this.pieces) {
+      if (!want.has(key)) {
+        this.piecesG.remove(obj);
+        this.pieces.delete(key);
+      }
+    }
+    for (const [key, make] of want) {
+      if (this.pieces.has(key)) continue;
+      const obj = make();
+      this.piecesG.add(obj);
+      this.pieces.set(key, obj);
+      if (!this.firstUpdate) {
+        const to = obj.position.clone();
+        const from = to.clone().add(new THREE.Vector3(0, 0.9, 0));
+        obj.position.copy(from);
+        this.anims.push({ obj, start: now, from, to, ms: DROP_MS, base: obj.scale.x });
+      }
+    }
+
+    // robber: hops to its new tile
+    if (!this.robber) {
+      this.robber = robberMesh();
+      this.piecesG.add(this.robber);
+    }
+    this.robber.visible = view.robberHex !== null;
+    if (view.robberHex !== null && view.robberHex !== this.robberHex) {
+      const p = this.hexPos[view.robberHex]!;
+      const to = new THREE.Vector3(p.x + 0.42, TOP, p.z + 0.05);
+      if (this.robberHex === null || this.firstUpdate) this.robber.position.copy(to);
+      else
+        this.anims.push({
+          obj: this.robber,
+          start: now,
+          from: this.robber.position.clone(),
+          to,
+          ms: 600,
+          hop: true,
+        });
+      this.robberHex = view.robberHex;
+    }
+
+    // tiles that just produced glow briefly
+    const dice = view.turn.dice;
+    const rollKey = dice ? `${view.turn.number}:${dice[0]}:${dice[1]}` : '';
+    if (rollKey && rollKey !== this.lastRollKey && !this.firstUpdate) {
+      const total = dice![0] + dice![1];
+      this.glow = {
+        hexes: view.board.hexes.flatMap((h, i) => (h.number === total && i !== view.robberHex ? [i] : [])),
+        start: now,
+      };
+    }
+    this.lastRollKey = rollKey;
+
+    this.buildTargets(view, targets, ghost, activeColor);
+    this.firstUpdate = false;
+  }
+
+  private buildTargets(view: PlayerView, targets: BoardTargets, ghost: Ghost | null, activeColor: string) {
+    this.clearGroup(this.targetsG, false);
+    this.pickables = [];
+    this.pulsing = [];
+    this.hexTargets = new Set(targets.hexes ?? []);
+    const ring = new THREE.TorusGeometry(0.1, 0.022, 8, 28).rotateX(Math.PI / 2);
+    const dot = new THREE.CylinderGeometry(0.06, 0.06, 0.02, 20);
+    const active = new THREE.MeshStandardMaterial({
+      color: activeColor,
+      emissive: activeColor,
+      emissiveIntensity: 0.3,
+    });
+
+    for (const v of targets.vertices ?? []) {
+      const p = this.vertPos[v]!;
+      const g = new THREE.Group();
+      g.position.set(p.x, TOP + 0.03, p.z);
+      const r = new THREE.Mesh(ring, HIGHLIGHT);
+      const d = new THREE.Mesh(dot, active);
+      const pick = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), PICK);
+      pick.userData = { kind: 'vertex', id: v };
+      g.add(r, d, pick);
+      this.targetsG.add(g);
+      this.pulsing.push(r);
+      this.pickables.push(pick);
+    }
+    for (const e of targets.edges ?? []) {
+      const s = this.edgeSeg[e]!;
+      const g = new THREE.Group();
+      g.position.set(s.mid.x, TOP + 0.03, s.mid.z);
+      g.rotation.y = s.ang;
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(s.len * 0.6, 0.03, 0.09), HIGHLIGHT);
+      const inner = new THREE.Mesh(new THREE.BoxGeometry(s.len * 0.5, 0.04, 0.04), active);
+      const pick = new THREE.Mesh(new THREE.BoxGeometry(s.len * 0.8, 0.2, 0.28), PICK);
+      pick.userData = { kind: 'edge', id: e };
+      g.add(bar, inner, pick);
+      this.targetsG.add(g);
+      this.pulsing.push(bar);
+      this.pickables.push(pick);
+    }
+    for (const h of targets.hexes ?? []) {
+      const p = this.hexPos[h]!;
+      const hexRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.8, 0.93, 6, 1).rotateX(-Math.PI / 2).rotateY(Math.PI / 6),
+        HIGHLIGHT,
+      );
+      hexRing.position.set(p.x, TOP + 0.04, p.z);
+      this.targetsG.add(hexRing);
+      this.pulsing.push(hexRing);
+      this.pickables.push(this.tiles[h]!);
+    }
+    for (const v of targets.victimVertices ?? []) {
+      const b = view.vertices[v];
+      if (!b) continue;
+      const p = this.vertPos[v]!;
+      const r = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 8, 32).rotateX(Math.PI / 2), HIGHLIGHT);
+      r.position.set(p.x, TOP + 0.03, p.z);
+      const pick = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), PICK);
+      pick.position.copy(r.position);
+      pick.userData = { kind: 'victim', id: b.owner };
+      this.targetsG.add(r, pick);
+      this.pulsing.push(r);
+      this.pickables.push(pick);
+    }
+    if (ghost) {
+      const gm = ghostMaterial(activeColor);
+      let obj: THREE.Object3D;
+      if (ghost.kind === 'road') {
+        const s = this.edgeSeg[ghost.id]!;
+        obj = roadMesh(activeColor, s.len * 0.64);
+        obj.position.copy(s.mid);
+        obj.rotation.y = s.ang;
+      } else {
+        obj = ghost.kind === 'settlement' ? settlementMesh(activeColor) : cityMesh(activeColor);
+        obj.position.copy(this.vertPos[ghost.id]!);
+        obj.scale.setScalar(PIECE_SCALE);
+        obj.userData.base = PIECE_SCALE;
+      }
+      obj.traverse((o) => {
+        if (o instanceof THREE.Mesh) {
+          if (o.material instanceof THREE.MeshBasicMaterial)
+            o.visible = false; // outline
+          else o.material = gm;
+          o.castShadow = false;
+        }
+      });
+      obj.position.y += 0.02;
+      this.targetsG.add(obj);
+      this.pulsing.push(obj);
+    }
+  }
+
+  // ------------------------------------------------------------ camera
+
+  private placeCamera() {
+    const sp = Math.sin(this.pitch);
+    this.camera.position.set(
+      this.target.x + this.dist * sp * Math.sin(this.yaw),
+      this.dist * Math.cos(this.pitch),
+      this.target.z + this.dist * sp * Math.cos(this.yaw),
+    );
+    this.camera.lookAt(this.target);
+  }
+
+  resetView() {
+    this.target.copy(this.centre);
+    this.yaw = 0;
+    this.pitch = 0.62;
+    const fov = (this.camera.fov * Math.PI) / 180;
+    const fitV = this.radius / Math.tan(fov / 2);
+    const fitH = this.radius / (Math.tan(fov / 2) * this.camera.aspect);
+    this.dist = Math.max(fitV, fitH) * 1.02;
+    this.placeCamera();
+  }
+
+  get isHome() {
+    return this.yaw === 0 && this.pitch === 0.62 && this.target.equals(this.centre);
+  }
+
+  zoomBy(k: number, at?: Pt) {
+    const before = at ? this.groundAt(at) : null;
+    this.dist = THREE.MathUtils.clamp(this.dist / k, 2.5, 40);
+    this.placeCamera();
+    if (before && at) {
+      const after = this.groundAt(at);
+      if (after) this.target.add(before.sub(after));
+      this.clampTarget();
+      this.placeCamera();
+    }
+  }
+  tiltStep() {
+    this.pitch = this.pitch >= 1.15 ? 0.15 : Math.min(1.2, this.pitch + 0.3);
+    this.placeCamera();
+  }
+  turnStep() {
+    this.yaw += Math.PI / 6;
+    this.placeCamera();
+  }
+
+  private clampTarget() {
+    const d = new THREE.Vector3(this.target.x - this.centre.x, 0, this.target.z - this.centre.z);
+    if (d.length() > this.radius) d.setLength(this.radius);
+    this.target.set(this.centre.x + d.x, 0, this.centre.z + d.z);
+  }
+
+  private ndc(p: Pt) {
+    const r = this.renderer.domElement.getBoundingClientRect();
+    return new THREE.Vector2(((p.x - r.left) / r.width) * 2 - 1, -((p.y - r.top) / r.height) * 2 + 1);
+  }
+
+  /** Where a screen point hits the water plane (y = 0). */
+  private groundAt(p: Pt): THREE.Vector3 | null {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(this.ndc(p), this.camera);
+    const hit = new THREE.Vector3();
+    return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit) ? hit : null;
+  }
+
+  private pan(dx: number, dy: number) {
+    const h = this.renderer.domElement.clientHeight || 1;
+    const wpp = (2 * this.dist * Math.tan((this.camera.fov * Math.PI) / 360)) / h;
+    const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    const fwd = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+    this.target
+      .addScaledVector(right, -dx * wpp)
+      .addScaledVector(fwd, (dy * wpp) / Math.max(0.35, Math.cos(this.pitch)));
+    this.clampTarget();
+    this.placeCamera();
+  }
+
+  // ------------------------------------------------------------ input
+
+  private bindInput() {
+    const el = this.renderer.domElement;
+    const pts = new Map<number, Pt>();
+    let button = 0;
+    let moved = false;
+    let last: Pt = { x: 0, y: 0 };
+    let pinch: { dist: number; ang: number; mid: Pt } | null = null;
+    const two = () => {
+      const [a, b] = [...pts.values()] as [Pt, Pt];
+      return {
+        dist: Math.hypot(b.x - a.x, b.y - a.y) || 1,
+        ang: Math.atan2(b.y - a.y, b.x - a.x),
+        mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+      };
+    };
+
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    el.addEventListener('pointerdown', (e) => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      el.setPointerCapture(e.pointerId);
+      if (pts.size === 1) {
+        button = e.button;
+        moved = false;
+        last = { x: e.clientX, y: e.clientY };
+        pinch = null;
+      } else if (pts.size === 2) {
+        moved = true;
+        pinch = two();
+      }
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) {
+        this.hover({ x: e.clientX, y: e.clientY });
+        return;
+      }
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size >= 2 && pinch) {
+        const t = two();
+        this.pan(t.mid.x - pinch.mid.x, t.mid.y - pinch.mid.y);
+        this.zoomBy(t.dist / pinch.dist, t.mid);
+        this.yaw -= t.ang - pinch.ang;
+        this.placeCamera();
+        pinch = t;
+        return;
+      }
+      const dx = e.clientX - last.x;
+      const dy = e.clientY - last.y;
+      if (!moved && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 6) return;
+      moved = true;
+      last = { x: e.clientX, y: e.clientY };
+      if (button === 2 || e.shiftKey) {
+        this.yaw -= dx * 0.006;
+        this.pitch = THREE.MathUtils.clamp(this.pitch + dy * 0.005, 0.12, 1.25);
+        this.placeCamera();
+      } else {
+        this.pan(dx, dy);
+      }
+    });
+    const up = (e: PointerEvent) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (pts.size === 0 && !moved && e.type === 'pointerup' && e.button === 0)
+        this.click({ x: e.clientX, y: e.clientY });
+      if (pts.size === 1) {
+        const p = [...pts.values()][0]!;
+        last = { ...p };
+        pinch = null;
+      }
+    };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const k = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
+        this.zoomBy(k, { x: e.clientX, y: e.clientY });
+      },
+      { passive: false },
+    );
+    el.addEventListener('dblclick', () => this.resetView());
+  }
+
+  private pick(p: Pt): THREE.Object3D | null {
+    if (!this.pickables.length) return null;
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(this.ndc(p), this.camera);
+    const hit = ray.intersectObjects(this.pickables, false)[0];
+    return hit ? hit.object : null;
+  }
+
+  private hover(p: Pt) {
+    this.renderer.domElement.style.cursor = this.pick(p) ? 'pointer' : 'grab';
+  }
+
+  private click(p: Pt) {
+    const o = this.pick(p);
+    if (!o) return;
+    const { kind, id } = o.userData as { kind: string; id: number };
+    if (kind === 'vertex') this.handlers.onVertex?.(id);
+    else if (kind === 'edge') this.handlers.onEdge?.(id);
+    else if (kind === 'victim') this.handlers.onVictim?.(id);
+    else if (kind === 'hex' && this.hexTargets.has(id)) this.handlers.onHex?.(id);
+  }
+
+  // ------------------------------------------------------------ frame loop
+
+  resize() {
+    const w = this.container.clientWidth || 1;
+    const h = this.container.clientHeight || 1;
+    this.renderer.setSize(w, h, false);
+    this.renderer.domElement.style.width = '100%';
+    this.renderer.domElement.style.height = '100%';
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.placeCamera();
+  }
+
+  private loop = () => {
+    this.raf = requestAnimationFrame(this.loop);
+    if (document.hidden) return;
+    const t = this.clock.getElapsedTime();
+    const now = performance.now();
+    this.water?.tick(t);
+    for (const s of this.spinners) s.rotation.z = t * 1.2;
+    for (const s of this.signs)
+      s.rotation.y = Math.atan2(this.camera.position.x - s.position.x, this.camera.position.z - s.position.z);
+    const pulse = 1 + Math.sin(t * 5.5) * 0.12;
+    for (const p of this.pulsing) p.scale.setScalar(pulse * ((p.userData.base as number | undefined) ?? 1));
+
+    this.anims = this.anims.filter((a) => {
+      const k = Math.min(1, (now - a.start) / a.ms);
+      if (a.hop) {
+        a.obj.position.lerpVectors(a.from, a.to, k);
+        a.obj.position.y += Math.sin(k * Math.PI) * 0.6;
+      } else {
+        // fall with a little bounce, then a squash on landing
+        const e = k < 0.7 ? (k / 0.7) ** 2 : 1 - Math.sin(((k - 0.7) / 0.3) * Math.PI) * 0.08;
+        a.obj.position.lerpVectors(a.from, a.to, Math.min(1, e));
+        const squash = k > 0.7 ? 1 - Math.sin(((k - 0.7) / 0.3) * Math.PI) * 0.15 : 1;
+        const b = a.base ?? 1;
+        a.obj.scale.set(b / Math.sqrt(squash), b * squash, b / Math.sqrt(squash));
+      }
+      if (k >= 1) {
+        a.obj.position.copy(a.to);
+        if (!a.hop) a.obj.scale.setScalar(a.base ?? 1);
+      }
+      return k < 1;
+    });
+
+    if (this.glow) {
+      const k = (now - this.glow.start) / 1800;
+      const v = k >= 1 ? 0 : Math.sin(k * Math.PI) * 0.55;
+      for (const h of this.glow.hexes) {
+        const m = this.tileTops[h];
+        if (m) {
+          m.emissive.set('#fff2a0');
+          m.emissiveIntensity = v;
+        }
+      }
+      if (k >= 1) this.glow = null;
+    }
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  private clearGroup(g: THREE.Group, dispose = true) {
+    for (const child of [...g.children]) {
+      g.remove(child);
+      if (dispose) {
+        child.traverse((o) => {
+          if (o instanceof THREE.Mesh) o.geometry.dispose();
+        });
+      }
+    }
+  }
+
+  dispose() {
+    cancelAnimationFrame(this.raf);
+    this.clearGroup(this.world);
+    this.clearGroup(this.piecesG);
+    this.clearGroup(this.targetsG);
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+}

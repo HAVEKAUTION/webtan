@@ -1,0 +1,278 @@
+/**
+ * Player pieces, robber, number tokens and harbour signs (ART_DIRECTION.md "Pieces", "Number tokens", "Ports").
+ * Pieces get a dark inverted-hull outline so they read at a distance on any terrain.
+ */
+import * as THREE from 'three';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { PortType, Resource } from '@webtan/engine';
+import { ResourceIcon } from '../ui/icons';
+
+const OUTLINE = new THREE.MeshBasicMaterial({ color: '#1a120b', side: THREE.BackSide });
+
+function withOutline(mesh: THREE.Mesh, k = 1.07): THREE.Group {
+  const g = new THREE.Group();
+  const o = new THREE.Mesh(mesh.geometry, OUTLINE);
+  o.position.copy(mesh.position);
+  o.rotation.copy(mesh.rotation);
+  o.scale.copy(mesh.scale).multiplyScalar(k);
+  g.add(o, mesh);
+  mesh.castShadow = true;
+  return g;
+}
+
+const materials = new Map<string, THREE.MeshStandardMaterial>();
+function paint(color: string, shade = 1): THREE.MeshStandardMaterial {
+  const key = `${color}:${shade}`;
+  let m = materials.get(key);
+  if (!m) {
+    const c = new THREE.Color(color).multiplyScalar(shade);
+    m = new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: 0.55, metalness: 0.05 });
+    materials.set(key, m);
+  }
+  return m;
+}
+
+/** A triangular-prism roof: width w (across the gable), height h, length l. */
+function roofGeom(w: number, h: number, l: number): THREE.BufferGeometry {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, 0);
+  s.lineTo(w / 2, 0);
+  s.lineTo(0, h);
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: l, bevelEnabled: false });
+  g.translate(0, 0, -l / 2);
+  return g;
+}
+
+const BOX = new THREE.BoxGeometry(1, 1, 1);
+
+function part(
+  geom: THREE.BufferGeometry,
+  mat: THREE.Material,
+  x: number,
+  y: number,
+  z: number,
+  sx = 1,
+  sy = 1,
+  sz = 1,
+) {
+  const m = new THREE.Mesh(geom, mat);
+  m.position.set(x, y, z);
+  m.scale.set(sx, sy, sz);
+  return m;
+}
+
+export function settlementMesh(color: string): THREE.Group {
+  const g = new THREE.Group();
+  g.add(withOutline(part(BOX, paint(color), 0, 0.06, 0, 0.15, 0.12, 0.13)));
+  g.add(withOutline(part(roofGeom(0.19, 0.1, 0.16), paint(color, 0.72), 0, 0.12, 0)));
+  g.add(withOutline(part(BOX, paint(color, 0.6), 0.045, 0.2, 0.03, 0.03, 0.07, 0.03)));
+  return g;
+}
+
+export function cityMesh(color: string): THREE.Group {
+  const g = new THREE.Group();
+  g.add(withOutline(part(BOX, paint(color), 0.05, 0.065, 0, 0.2, 0.13, 0.15)));
+  g.add(withOutline(part(roofGeom(0.24, 0.1, 0.17), paint(color, 0.72), 0.05, 0.13, 0)));
+  g.add(withOutline(part(BOX, paint(color), -0.08, 0.13, 0, 0.1, 0.26, 0.1)));
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.12, 4), paint(color, 0.72));
+  spire.position.set(-0.08, 0.32, 0);
+  spire.rotation.y = Math.PI / 4;
+  g.add(withOutline(spire));
+  return g;
+}
+
+export function roadMesh(color: string, length: number): THREE.Group {
+  return withOutline(part(BOX, paint(color), 0, 0.03, 0, length, 0.05, 0.065), 1.12);
+}
+
+export function robberMesh(): THREE.Group {
+  const pts = [
+    [0, 0],
+    [0.11, 0],
+    [0.11, 0.03],
+    [0.07, 0.05],
+    [0.085, 0.2],
+    [0.05, 0.26],
+    [0.075, 0.3],
+    [0.07, 0.36],
+    [0.035, 0.4],
+    [0, 0.41],
+  ].map(([x, y]) => new THREE.Vector2(x, y));
+  const m = new THREE.Mesh(
+    new THREE.LatheGeometry(pts, 14),
+    new THREE.MeshStandardMaterial({ color: '#34323a', roughness: 0.4, metalness: 0.2, emissive: '#1a1620' }),
+  );
+  return withOutline(m, 1.05);
+}
+
+// ---------------------------------------------------------------- textures
+
+function canvas(size = 256): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  return [c, c.getContext('2d')!];
+}
+
+function pipCount(n: number) {
+  return 6 - Math.abs(7 - n);
+}
+
+/** A number token: a cream disc with the number (red for 6 and 8) and probability dots. */
+export function tokenMesh(n: number): THREE.Group {
+  const [c, ctx] = canvas();
+  const g = ctx.createRadialGradient(110, 100, 20, 128, 128, 128);
+  g.addColorStop(0, '#fffaf0');
+  g.addColorStop(1, '#e6d7b0');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(128, 128, 124, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#a88a5e';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(128, 128, 112, 0, Math.PI * 2);
+  ctx.stroke();
+  const red = n === 6 || n === 8;
+  ctx.fillStyle = red ? '#c0392b' : '#2a1d12';
+  const p = pipCount(n);
+  ctx.font = `bold ${78 + p * 9}px Georgia, 'Times New Roman', serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(n), 128, 116);
+  for (let i = 0; i < p; i++) {
+    ctx.beginPath();
+    ctx.arc(128 + (i - (p - 1) / 2) * 17, 192, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  // The face is a separate disc so the picture sits upright (a cylinder's cap maps its texture sideways).
+  const m = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.29, 0.3, 0.045, 40),
+    new THREE.MeshStandardMaterial({ color: '#d9c79c', roughness: 0.7 }),
+  );
+  body.castShadow = true;
+  body.receiveShadow = true;
+  const face = new THREE.Mesh(
+    new THREE.CircleGeometry(0.285, 40).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65 }),
+  );
+  face.position.y = 0.0235;
+  face.receiveShadow = true;
+  m.add(body, face);
+  return m;
+}
+
+const iconCache = new Map<Resource, Promise<HTMLImageElement>>();
+function iconImage(r: Resource): Promise<HTMLImageElement> {
+  let p = iconCache.get(r);
+  if (!p) {
+    const svg = renderToStaticMarkup(createElement(ResourceIcon, { resource: r, size: 128 }));
+    const withNs = svg.includes('xmlns')
+      ? svg
+      : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    p = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(withNs)}`;
+    });
+    iconCache.set(r, p);
+  }
+  return p;
+}
+
+/** A round harbour sign on a post: "3:1" or the resource picture with "2:1". */
+export function portSign(type: PortType): THREE.Group {
+  const [c, ctx] = canvas();
+  const draw = (img?: HTMLImageElement) => {
+    ctx.clearRect(0, 0, 256, 256);
+    ctx.fillStyle = '#f4ebd0';
+    ctx.beginPath();
+    ctx.arc(128, 128, 122, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = '#7a5230';
+    ctx.stroke();
+    ctx.fillStyle = '#2a1d12';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (type === 'any') {
+      ctx.font = 'bold 92px Georgia, serif';
+      ctx.fillText('3:1', 128, 132);
+    } else {
+      if (img) ctx.drawImage(img, 68, 26, 120, 120);
+      ctx.font = 'bold 64px Georgia, serif';
+      ctx.fillText('2:1', 128, 190);
+    }
+  };
+  draw();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  if (type !== 'any') {
+    void iconImage(type).then((img) => {
+      draw(img);
+      tex.needsUpdate = true;
+    });
+  }
+  const g = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.75, 6), paint('#6b4426'));
+  post.position.y = 0.1;
+  post.castShadow = true;
+  // An upright board; the scene turns the whole sign to face the camera so it is always readable.
+  const disc = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.22, 0.03, 32).rotateX(Math.PI / 2),
+    paint('#7a5230'),
+  );
+  disc.position.y = 0.48;
+  disc.castShadow = true;
+  const face = new THREE.Mesh(
+    new THREE.CircleGeometry(0.205, 32),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }),
+  );
+  face.position.set(0, 0.48, 0.016);
+  g.add(post, disc, face);
+  g.userData.billboard = true;
+  return g;
+}
+
+/** Wooden planks from the coast out to the sign. */
+export function pier(from: THREE.Vector3, to: THREE.Vector3): THREE.Group {
+  const g = new THREE.Group();
+  const len = from.distanceTo(to);
+  const ang = Math.atan2(to.x - from.x, to.z - from.z);
+  for (const side of [-1, 1]) {
+    const plank = new THREE.Mesh(BOX, paint('#9a6a3e'));
+    plank.scale.set(0.07, 0.025, len);
+    const off = new THREE.Vector3(Math.cos(ang) * 0.05 * side, 0, -Math.sin(ang) * 0.05 * side);
+    plank.position.copy(from).lerp(to, 0.5).add(off);
+    plank.rotation.y = ang;
+    plank.castShadow = true;
+    g.add(plank);
+  }
+  for (let t = 0.15; t <= 0.95; t += 0.4) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.5, 5), paint('#5b3a20'));
+    leg.position.copy(from).lerp(to, t);
+    leg.position.y -= 0.24;
+    g.add(leg);
+  }
+  return g;
+}
+
+// ---------------------------------------------------------------- highlights
+
+export const HIGHLIGHT = new THREE.MeshBasicMaterial({
+  color: '#fff6a8',
+  transparent: true,
+  opacity: 0.85,
+  depthWrite: false,
+});
+export const PICK = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+
+export function ghostMaterial(color: string) {
+  return new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.55, depthWrite: false });
+}

@@ -9,7 +9,7 @@ export const HEX_R = 60;
 const R = HEX_R;
 const INK = '#2a1d12';
 
-interface Geometry {
+export interface Geometry {
   hex: { x: number; y: number }[];
   vertex: { x: number; y: number }[];
   edge: { x1: number; y1: number; x2: number; y2: number; mx: number; my: number }[];
@@ -19,7 +19,7 @@ interface Geometry {
   box: { x: number; y: number; w: number; h: number };
 }
 
-function geometry(board: BoardData): Geometry {
+export function geometry(board: BoardData): Geometry {
   const topo = board.topology;
   const hex = topo.hexCoords.map((h) => hexToPixel(h, R));
   const vertex = topo.vertexHexCoords.map((hs) => {

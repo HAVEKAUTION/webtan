@@ -1285,3 +1285,26 @@ button.mini {
     bottom: 70px;
   }
 }
+
+/* 3D board (M4) */
+.board3d {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.board3d canvas {
+  display: block;
+}
+.board3d-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #f4ebd0;
+  font-size: 18px;
+}
+.camera-controls .view-switch {
+  font-weight: 800;
+  font-size: 13px;
+  color: #3a2a1c;
+}

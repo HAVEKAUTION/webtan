@@ -1,5 +1,5 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
 import {
   emptyCounts,
   totalCards,
@@ -13,6 +13,10 @@ import type { Session, Snapshot } from '../session/types';
 import { TheatreBar } from './Theatre';
 import { Board, type BoardTargets, type Ghost } from './Board';
 import { Camera } from './Camera';
+import { webglAvailable } from '../render/webgl';
+
+const Board3D = lazy(() => import('../render/Board3D'));
+const VIEW_KEY = 'webtan.boardView';
 import { BankDialog, DiscardDialog, OfferPanel, PickDialog, TradeDialog } from './dialogs';
 import { CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
@@ -93,6 +97,30 @@ export function Game({
   const pending = pendingSel && pendingSel.key === buildKey ? pendingSel.ghost : null;
   const propose = (ghost: Ghost | null) => setPendingSel(ghost ? { ghost, key: buildKey } : null);
 
+  // 3D board by default when the device can draw it; the flat board stays one click (or the D key) away.
+  const [use3d, setUse3d] = useState(() => localStorage.getItem(VIEW_KEY) !== '2d' && webglAvailable());
+  const toggleView = () =>
+    setUse3d((on) => {
+      const next = !on && webglAvailable();
+      localStorage.setItem(VIEW_KEY, next ? '3d' : '2d');
+      return next;
+    });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        (e.key === 'd' || e.key === 'D') &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement) &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      )
+        toggleView();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   if (!snap) return <div className="center-msg">Waiting for the game…</div>;
   const { view, seats } = snap;
   const names = nameFn(seats);
@@ -129,6 +157,9 @@ export function Game({
     else if (build === 'city') propose({ kind: 'city', id: v });
   };
   const onEdge = (e: number) => seat !== null && propose({ kind: 'road', id: e });
+  const onHexClick = (h: number) => seat !== null && act({ type: 'moveRobber', player: seat, hex: h });
+  const onVictimClick = (p: number) => seat !== null && act({ type: 'steal', player: seat, victim: p });
+
   const confirmBuild = () => {
     if (seat === null || !pending) return;
     if (pending.kind === 'road') act({ type: 'buildRoad', player: seat, edge: pending.id });
@@ -138,20 +169,33 @@ export function Game({
     propose(null);
   };
 
+  const boardProps = {
+    view,
+    targets,
+    activeColor: playerColor(seat ?? view.turn.active),
+    onVertex,
+    onEdge,
+    onHex: onHexClick,
+    onVictim: onVictimClick,
+    ghost: pending,
+  };
+  const viewSwitch = (
+    <button className="view-switch" title="Switch between the 3D and flat board (D)" onClick={toggleView}>
+      {use3d ? '2D' : '3D'}
+    </button>
+  );
+
   return (
     <div className="table">
-      <Camera>
-        <Board
-          view={view}
-          targets={targets}
-          activeColor={playerColor(seat ?? view.turn.active)}
-          onVertex={onVertex}
-          onEdge={onEdge}
-          onHex={(h) => seat !== null && act({ type: 'moveRobber', player: seat, hex: h })}
-          onVictim={(p) => seat !== null && act({ type: 'steal', player: seat, victim: p })}
-          ghost={pending}
-        />
-      </Camera>
+      {use3d ? (
+        <Suspense fallback={<div className="board3d-loading">Building the island…</div>}>
+          <Board3D {...boardProps} extra={viewSwitch} />
+        </Suspense>
+      ) : (
+        <Camera extra={viewSwitch}>
+          <Board {...boardProps} />
+        </Camera>
+      )}
 
       <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
       <div className="status">{statusLine(view, legal, names, seat, session.mode === 'local')}</div>
