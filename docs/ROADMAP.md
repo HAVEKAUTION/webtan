@@ -10,7 +10,7 @@ hosting). M5 items done: rule book, colour-blind palette, sound, turn clock with
 rematch. Also done: 5–6 players, duel preset, island size, Hard bots, XP/achievements, keyboard play. Next: one
 HTTPS deployment, then Discord. The plan below is kept for history.
 Later 2026-12-01 (owner playtest): close buttons and Esc everywhere, in-game sound sliders, phone layout, finer zoom,
-Motion setting, richer profile, Knight always your choice (D106–D111).
+Motion setting, richer profile, Knight always your choice (D106–D111). Tips switch, Game menu, blocked corners, no overlaps, profile screen and Voyage track (D112–D115).
 
 
 Done: the full rules engine (M0–M2), the playable 2D game and LAN multiplayer (M3), and most of the 3D board (M4),
@@ -181,7 +181,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Build feedback: clicking a spot you can't build on says why ("too close to another settlement", "needs one of your roads"...)
 
 **Profiles and progression (needs accounts, after O1):**
-- [ ] Profile with customisation (name, colour, avatar/banner, cosmetic island extras); stats; last 3-5 games playable in the Theatre (done: name, colour, level, stats, achievements, last 5 games, player card with title, finishes, recent form, per-game averages and play style, D111; still to do: avatar/banner, cosmetics to spend shells on)
+- [ ] Profile with customisation (name, colour, avatar/banner, cosmetic island extras); stats; last 3-5 games playable in the Theatre (done on this device, D111/D114/D115: full-screen profile with tabs, showcase with calling card, emblem, title, featured achievements and stats, the free Voyage rewards track, statistics, matches; still to do: the same profile visible to others online, and profile comments with moderation, see docs/RELEASE_PLAN.md)
 - [ ] Player cards shown while loading into an online match (name, level, stats)
 - [x] Achievements (inspiration: Game Center / board-game apps): first win, Longest Road, Largest Army, win without trading, 3 cities, win on every biome, robbed 10 times, comeback win...
 - [x] XP + a cosmetic-only currency from wins and achievements: 1st most XP + currency, 2nd some, 3rd only rating change + a little XP. Never buys gameplay (D70)

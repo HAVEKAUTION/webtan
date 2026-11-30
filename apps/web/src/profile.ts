@@ -2,6 +2,7 @@
  * The player's profile on this device: name and favourite colour (owner 2026-12-01). Accounts, stats,
  * achievements and match history come with online tables (ROADMAP). The name shares its key with network play.
  */
+import type { Showcase } from './progress/cosmetics';
 export interface Profile {
   name: string;
   /** index into the player colours */
@@ -28,6 +29,32 @@ export function saveProfile(p: Profile) {
   try {
     localStorage.setItem(NAME_KEY, p.name.trim().slice(0, 20));
     localStorage.setItem(COLOR_KEY, String(p.color));
+  } catch {
+    // private mode: kept for this visit only
+  }
+}
+
+/** Showcase choices and claimed Voyage levels (progress/cosmetics.ts), kept apart from the name and colour. */
+const SHOWCASE_KEY = 'webtan.showcase.v1';
+
+export interface ShowcaseSave {
+  showcase?: Partial<Showcase>;
+  claimed: number[];
+}
+
+export function loadShowcase(): ShowcaseSave {
+  try {
+    const raw = JSON.parse(read(SHOWCASE_KEY) ?? 'null') as Partial<ShowcaseSave> | null;
+    const claimed = Array.isArray(raw?.claimed) ? raw!.claimed.filter((n) => Number.isInteger(n)) : [];
+    return { showcase: raw?.showcase ?? undefined, claimed };
+  } catch {
+    return { claimed: [] };
+  }
+}
+
+export function saveShowcase(s: ShowcaseSave) {
+  try {
+    localStorage.setItem(SHOWCASE_KEY, JSON.stringify(s));
   } catch {
     // private mode: kept for this visit only
   }

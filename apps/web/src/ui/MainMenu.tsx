@@ -5,28 +5,30 @@
 import { HelpBook } from './HelpBook';
 import { CloseButton } from './CloseButton';
 import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch } from './SettingsControls';
-import { ProgressView } from './ProgressView';
+import { Emblem } from './profile/Emblem';
+import { cleanShowcase, unlocks } from '../progress/cosmetics';
+import { loadProgress } from '../progress/store';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
-import { PLAYER_COLOR_NAMES } from '@webtan/protocol';
 import { brokenSave, hasSave } from '../session/local';
 import type { ReplaySession } from '../session/replay';
 import { sound } from '../audio/sound';
-import { loadProfile, saveProfile, type Profile } from '../profile';
+import { loadProfile, loadShowcase, type Profile } from '../profile';
 import { Wordmark } from './Brand';
-import { ColorPicker, TheatreOpener } from './Menus';
+import { TheatreOpener } from './Menus';
 import { colorById } from './theme';
 import { webglAvailable } from '../render/webgl';
 
 const MenuBackdrop = lazy(() => import('../render/MenuBackdrop'));
 
-type Panel = 'solo' | 'online' | 'settings' | 'profile' | null;
+type Panel = 'solo' | 'online' | 'settings' | null;
 
 export function MainMenu({
   onLocal,
   onNet,
   onContinue,
   onTheatre,
+  onProfile,
   notice = null,
   onDismissNotice = () => {},
 }: {
@@ -38,10 +40,17 @@ export function MainMenu({
   onNet: (name: string, room: string) => void;
   onContinue: () => void;
   onTheatre: (s: ReplaySession) => void;
+  /** Opens the profile screen. */
+  onProfile: () => void;
 }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [book, setBook] = useState(false);
-  const [profile, setProfile] = useState<Profile>(loadProfile);
+  const [profile] = useState<Profile>(loadProfile);
+  const [emblem] = useState(() => {
+    const p = loadProgress();
+    const s = loadShowcase();
+    return cleanShowcase(s.showcase, p, unlocks(p, s.claimed)).emblem;
+  });
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
   useEffect(() => {
     sound.ambience(true);
@@ -52,10 +61,6 @@ export function MainMenu({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-  const editProfile = (p: Profile) => {
-    setProfile(p);
-    saveProfile(p);
-  };
 
   return (
     <div className="home">
@@ -66,15 +71,14 @@ export function MainMenu({
       )}
       <div className="home-shade" />
 
-      <button
-        className="home-profile"
-        title="Your profile"
-        aria-label="Your profile"
-        onClick={() => toggle('profile')}
-      >
-        <span className="avatar" style={{ background: colorById(profile.color) }}>
-          {(profile.name.trim()[0] ?? '?').toUpperCase()}
-        </span>
+      <button className="home-profile" title="Your profile" aria-label="Your profile" onClick={onProfile}>
+        {profile.name.trim() ? (
+          <Emblem id={emblem} size={38} color={colorById(profile.color)} />
+        ) : (
+          <span className="avatar" style={{ background: colorById(profile.color) }}>
+            ?
+          </span>
+        )}
         <span>{profile.name.trim() || 'Set your name'}</span>
       </button>
 
@@ -98,7 +102,7 @@ export function MainMenu({
           on={panel === 'settings'}
           onClick={() => toggle('settings')}
           label="Settings"
-          sub="Sound and music"
+          sub="Sound, motion and tips"
         />
         <HomeButton
           on={book}
@@ -126,13 +130,8 @@ export function MainMenu({
               <TheatreOpener onOpen={onTheatre} />
             </>
           )}
-          {panel === 'online' && (
-            <OnlinePanel profile={profile} onNet={onNet} onProfile={() => setPanel('profile')} />
-          )}
+          {panel === 'online' && <OnlinePanel profile={profile} onNet={onNet} onProfile={onProfile} />}
           {panel === 'settings' && <SettingsPanel />}
-          {panel === 'profile' && (
-            <ProfilePanel profile={profile} onChange={editProfile} onWatch={onTheatre} />
-          )}
         </section>
       )}
 
@@ -235,36 +234,6 @@ function SettingsPanel() {
       <ColorBlindSwitch />
       <TipsSwitch />
       <p className="hint">Keys in a game: R roll, E end turn, 1/2/3 build. All of them are in How to play.</p>
-    </>
-  );
-}
-
-function ProfilePanel({
-  profile,
-  onChange,
-  onWatch,
-}: {
-  profile: Profile;
-  onChange: (p: Profile) => void;
-  onWatch: (s: ReplaySession) => void;
-}) {
-  return (
-    <>
-      <h3>Your profile</h3>
-      <label className="field">
-        <span>Name</span>
-        <input
-          value={profile.name}
-          maxLength={20}
-          placeholder="e.g. Sam"
-          onChange={(e) => onChange({ ...profile, name: e.target.value })}
-        />
-      </label>
-      <div className="field">
-        <span>Favourite colour ({PLAYER_COLOR_NAMES[profile.color] ?? ''})</span>
-        <ColorPicker value={profile.color} taken={[]} onPick={(color) => onChange({ ...profile, color })} />
-      </div>
-      <ProgressView onWatch={onWatch} name={profile.name} color={profile.color} />
     </>
   );
 }

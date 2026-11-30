@@ -17,6 +17,7 @@ import {
   type PlayerView,
 } from '@webtan/engine';
 import { HelpBook } from './HelpBook';
+import { ACHIEVEMENT_REWARDS, VOYAGE, rewardName } from '../progress/cosmetics';
 import { CloseButton } from './CloseButton';
 import { SoundSliders } from './SettingsControls';
 import { tips } from './prefs';
@@ -1057,7 +1058,7 @@ function youAre(session: Session, mySeat: number | null, seats: SeatInfo[]): num
   return named.length === 1 ? named[0]! : null;
 }
 
-/** XP, shells and any achievements this game earned you (counted once, even if the win screen reopens). */
+/** XP and any achievements this game earned you (counted once, even if the win screen reopens). */
 function ProgressGain({ session, me, names }: { session: Session; me: number | null; names: string[] }) {
   const [gain, setGain] = useState<ReturnType<typeof recordGame>>(null);
   useEffect(() => {
@@ -1084,7 +1085,6 @@ function ProgressGain({ session, me, names }: { session: Session; me: number | n
     <div className="gain">
       <div className="gain-row">
         <b>+{result.xp} XP</b>
-        {result.shells > 0 && <b>+{result.shells} shells</b>}
         <span>
           Level {lv.level}
           {lv.level > before && ' (level up!)'}
@@ -1093,11 +1093,20 @@ function ProgressGain({ session, me, names }: { session: Session; me: number | n
       <div className="xp-bar" title={`${lv.into} / ${lv.need} XP to the next level`}>
         <i style={{ width: `${(100 * lv.into) / lv.need}%` }} />
       </div>
-      {result.unlocked.map((a) => (
-        <div key={a.id} className="gain-ach">
-          <StarIcon size={20} /> Achievement: <b>{a.title}</b> <small>{a.how}</small>
+      {result.unlocked.map((a) => {
+        const r = ACHIEVEMENT_REWARDS[a.id];
+        return (
+          <div key={a.id} className="gain-ach">
+            <StarIcon size={20} /> Achievement: <b>{a.title}</b>{' '}
+            <small>{r ? `Unlocked: ${rewardName(r)}` : a.how}</small>
+          </div>
+        );
+      })}
+      {lv.level > before && VOYAGE.some((v) => v.level > before && v.level <= lv.level) && (
+        <div className="gain-ach">
+          <StarIcon size={20} /> A new reward is waiting on your <b>Voyage</b>: claim it from your profile.
         </div>
-      ))}
+      )}
     </div>
   );
 }

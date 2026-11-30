@@ -1,0 +1,368 @@
+/**
+ * Calling cards: wide painted banners for the profile showcase (owner 2026-12-01). Each is a small hand-built SVG
+ * scene in the board's palette: our own art, no outside assets (CLAUDE.md). 600 x 150, scales to any width.
+ */
+import { useId, type ReactNode } from 'react';
+import type { CardId } from '../../progress/cosmetics';
+
+/** Hills as a smooth band: points along the top edge, filled down to the bottom. */
+function hills(points: [number, number][], fill: string, opacity = 1) {
+  const d = `M0 150 L${points.map(([x, y]) => `${x} ${y}`).join(' L')} L600 150 Z`;
+  return <path d={d} fill={fill} opacity={opacity} />;
+}
+
+function pine(x: number, y: number, h: number, fill: string, key: string) {
+  return (
+    <g key={key}>
+      <rect x={x - h * 0.05} y={y - h * 0.15} width={h * 0.1} height={h * 0.2} fill="#4a3220" />
+      <path
+        d={`M${x} ${y - h} L${x + h * 0.32} ${y - h * 0.15} L${x - h * 0.32} ${y - h * 0.15} Z`}
+        fill={fill}
+      />
+      <path
+        d={`M${x} ${y - h * 1.15} L${x + h * 0.24} ${y - h * 0.55} L${x - h * 0.24} ${y - h * 0.55} Z`}
+        fill={fill}
+      />
+    </g>
+  );
+}
+
+function scene(id: CardId, g: (n: string) => string): ReactNode {
+  switch (id) {
+    case 'harbour':
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('sky')})`} />
+          <circle cx="470" cy="60" r="26" fill="#ffe2a0" opacity="0.9" />
+          {hills(
+            [
+              [0, 95],
+              [120, 80],
+              [240, 92],
+              [600, 98],
+            ],
+            '#6f9a72',
+            0.7,
+          )}
+          <rect y="100" width="600" height="50" fill="#2f7f8f" />
+          {[110, 122, 134].map((y, i) => (
+            <path
+              key={y}
+              d={`M${30 + i * 40} ${y} q20 -6 40 0 t40 0 t40 0`}
+              stroke="#bfe6ea"
+              strokeWidth="2"
+              fill="none"
+              opacity="0.6"
+            />
+          ))}
+          <g transform="translate(300 96)">
+            <path d="M-38 0 L38 0 L28 14 L-28 14 Z" fill="#6b4a2a" />
+            <rect x="-2" y="-44" width="4" height="44" fill="#4a3220" />
+            <path d="M2 -42 L30 -6 L2 -6 Z" fill="#f4ebd0" />
+            <path d="M-2 -36 L-24 -6 L-2 -6 Z" fill="#e6d5a8" />
+          </g>
+        </>
+      );
+    case 'fields':
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('dusk')})`} />
+          <circle cx="120" cy="70" r="30" fill="#ffd27a" />
+          {hills(
+            [
+              [0, 80],
+              [200, 70],
+              [420, 84],
+              [600, 74],
+            ],
+            '#d9a93f',
+          )}
+          {hills(
+            [
+              [0, 105],
+              [300, 96],
+              [600, 108],
+            ],
+            '#e8c14a',
+          )}
+          {Array.from({ length: 14 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${i * 46 - 20} 150 Q${i * 46 + 10} 118 ${i * 46 + 40} 104`}
+              stroke="#b88a28"
+              strokeWidth="3"
+              fill="none"
+            />
+          ))}
+          <g transform="translate(470 70)">
+            <rect x="-8" y="0" width="16" height="34" fill="#f4ebd0" />
+            <path d="M-10 0 L0 -12 L10 0 Z" fill="#b5562d" />
+            {[0, 90, 180, 270].map((a) => (
+              <rect
+                key={a}
+                x="-2"
+                y="-30"
+                width="4"
+                height="30"
+                fill="#6b4a2a"
+                transform={`rotate(${a + 20})`}
+              />
+            ))}
+          </g>
+        </>
+      );
+    case 'forest':
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('dawn')})`} />
+          {hills(
+            [
+              [0, 70],
+              [150, 55],
+              [330, 72],
+              [600, 60],
+            ],
+            '#9cbf9a',
+            0.6,
+          )}
+          {Array.from({ length: 16 }, (_, i) =>
+            pine(20 + i * 38, 112, 46 + (i % 3) * 10, '#3f7a4a', `a${i}`),
+          )}
+          {Array.from({ length: 13 }, (_, i) => pine(i * 48, 152, 62 + (i % 2) * 14, '#2f6b3a', `b${i}`))}
+        </>
+      );
+    case 'quarry':
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('warm')})`} />
+          {hills(
+            [
+              [0, 60],
+              [140, 40],
+              [260, 70],
+              [400, 45],
+              [600, 66],
+            ],
+            '#a8553a',
+          )}
+          {hills(
+            [
+              [0, 100],
+              [200, 88],
+              [400, 104],
+              [600, 92],
+            ],
+            '#c4683f',
+          )}
+          {Array.from({ length: 6 }, (_, r) =>
+            Array.from({ length: 4 }, (_, c) => (
+              <rect
+                key={`${r}-${c}`}
+                x={430 + c * 34 + (r % 2) * 17}
+                y={92 + r * 10}
+                width="30"
+                height="8"
+                rx="1"
+                fill="#b54a2c"
+                stroke="#7a2f1c"
+              />
+            )),
+          )}
+        </>
+      );
+    case 'peaks':
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('mist')})`} />
+          {hills(
+            [
+              [0, 110],
+              [90, 40],
+              [170, 95],
+              [260, 25],
+              [360, 100],
+              [460, 50],
+              [600, 105],
+            ],
+            '#8a8f98',
+          )}
+          <path
+            d="M260 25 L280 48 L246 46 Z M90 40 L106 58 L76 57 Z M460 50 L476 66 L446 66 Z"
+            fill="#f2f2f2"
+          />
+          {hills(
+            [
+              [0, 125],
+              [300, 115],
+              [600, 128],
+            ],
+            '#6d727a',
+          )}
+          <rect y="88" width="600" height="20" fill="#ffffff" opacity="0.25" />
+        </>
+      );
+    case 'meadow':
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('sky')})`} />
+          {hills(
+            [
+              [0, 80],
+              [160, 66],
+              [360, 84],
+              [600, 70],
+            ],
+            '#8cc152',
+          )}
+          {hills(
+            [
+              [0, 112],
+              [260, 100],
+              [600, 116],
+            ],
+            '#79ad45',
+          )}
+          {[
+            [120, 96],
+            [180, 104],
+            [260, 92],
+            [330, 108],
+            [420, 98],
+            [500, 106],
+          ].map(([x, y], i) => (
+            <g key={i} transform={`translate(${x} ${y})`}>
+              <ellipse rx="12" ry="8" fill="#f8f4ea" />
+              <circle cx="11" cy="-2" r="4" fill="#3a2a1c" />
+            </g>
+          ))}
+          <ellipse cx="60" cy="120" rx="34" ry="8" fill="#5ab3c7" />
+        </>
+      );
+    case 'lighthouse':
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('night')})`} />
+          {Array.from({ length: 26 }, (_, i) => (
+            <circle key={i} cx={(i * 97) % 600} cy={(i * 37) % 80} r={i % 4 === 0 ? 1.6 : 1} fill="#fffbe6" />
+          ))}
+          <path d="M408 46 L600 10 L600 80 Z" fill="#ffe9a8" opacity="0.18" />
+          {hills(
+            [
+              [300, 150],
+              [360, 104],
+              [460, 98],
+              [520, 150],
+            ],
+            '#2b2f36',
+          )}
+          <g transform="translate(410 46)">
+            <path d="M-10 54 L10 54 L7 0 L-7 0 Z" fill="#f4ebd0" />
+            <rect x="-8" y="18" width="16" height="7" fill="#b5562d" />
+            <rect x="-8" y="36" width="16" height="7" fill="#b5562d" />
+            <rect x="-7" y="-10" width="14" height="10" fill="#ffe9a8" />
+          </g>
+          <rect y="118" width="600" height="32" fill="#163848" />
+        </>
+      );
+    case 'storm':
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('storm')})`} />
+          <path d="M420 0 L404 46 L420 46 L398 96" stroke="#ffeeb0" strokeWidth="3" fill="none" />
+          {Array.from({ length: 7 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${i * 100 - 40} 150 Q${i * 100} ${96 - (i % 2) * 14} ${i * 100 + 50} 118 Q${i * 100 + 70} 104 ${i * 100 + 60} 150 Z`}
+              fill={i % 2 ? '#1f4f5f' : '#2a6676'}
+            />
+          ))}
+          <g transform="translate(180 98) rotate(-12)">
+            <path d="M-30 0 L30 0 L22 12 L-22 12 Z" fill="#4a3220" />
+            <rect x="-2" y="-36" width="4" height="36" fill="#3a2a1c" />
+            <path d="M2 -34 L22 -8 L2 -8 Z" fill="#d8cfb6" />
+          </g>
+        </>
+      );
+    case 'robber':
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('night')})`} />
+          <circle cx="300" cy="80" r="70" fill="#ffcf73" opacity="0.12" />
+          <circle cx="300" cy="80" r="40" fill="#ffcf73" opacity="0.16" />
+          {hills(
+            [
+              [0, 120],
+              [600, 124],
+            ],
+            '#1e1a16',
+          )}
+          <g transform="translate(300 60)">
+            <path d="M-26 64 Q-26 20 0 18 Q26 20 26 64 Z" fill="#2a2420" />
+            <circle cy="6" r="15" fill="#2a2420" />
+            <rect x="22" y="22" width="10" height="16" rx="2" fill="#ffcf73" />
+            <path d="M27 22 L27 14" stroke="#6b4a2a" strokeWidth="2" />
+          </g>
+        </>
+      );
+    case 'legend':
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('gold')})`} />
+          {Array.from({ length: 9 }, (_, c) =>
+            Array.from({ length: 3 }, (_, r) => {
+              const x = c * 70 + (r % 2) * 35;
+              const y = r * 60 + 15;
+              return (
+                <path
+                  key={`${c}-${r}`}
+                  d={`M${x} ${y - 30} L${x + 26} ${y - 15} L${x + 26} ${y + 15} L${x} ${y + 30} L${x - 26} ${y + 15} L${x - 26} ${y - 15} Z`}
+                  fill="none"
+                  stroke="#fff3c4"
+                  strokeWidth="2"
+                  opacity="0.35"
+                />
+              );
+            }),
+          )}
+          <g transform="translate(300 75)" fill="#fff6d8">
+            <path d="M0 -30 L8 -10 L30 -10 L12 4 L19 26 L0 13 L-19 26 L-12 4 L-30 -10 L-8 -10 Z" />
+          </g>
+        </>
+      );
+  }
+}
+
+const GRADS: Record<string, [string, string]> = {
+  sky: ['#9fd3e6', '#e9f4f0'],
+  dusk: ['#f0a35c', '#fbe3a6'],
+  dawn: ['#f6c79a', '#dfeccf'],
+  warm: ['#f3b081', '#f8dcc0'],
+  mist: ['#b9c4cf', '#e8edf1'],
+  night: ['#0d1b2e', '#27405e'],
+  storm: ['#2b3440', '#4d5c6b'],
+  gold: ['#b8862e', '#f0cf6a'],
+};
+
+export function CallingCard({ id, className }: { id: CardId; className?: string }) {
+  const uid = useId().replace(/:/g, '');
+  const g = (n: string) => `${uid}-${n}`;
+  return (
+    <svg
+      className={className ?? 'calling-card'}
+      viewBox="0 0 600 150"
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-hidden
+    >
+      <defs>
+        {Object.entries(GRADS).map(([n, [a, b]]) => (
+          <linearGradient key={n} id={g(n)} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={a} />
+            <stop offset="1" stopColor={b} />
+          </linearGradient>
+        ))}
+      </defs>
+      {scene(id, g)}
+    </svg>
+  );
+}

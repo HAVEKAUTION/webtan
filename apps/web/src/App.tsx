@@ -6,13 +6,15 @@ import type { Session } from './session/types';
 import { Game } from './ui/Game';
 import { Lobby, NewLocalGame } from './ui/Menus';
 import { MainMenu } from './ui/MainMenu';
+import { ProfileScreen } from './ui/profile/ProfileScreen';
 
 type Screen =
   | { kind: 'menu' }
   | { kind: 'newLocal' }
   | { kind: 'local'; session: LocalSession }
   | { kind: 'net'; session: NetSession }
-  | { kind: 'theatre'; session: ReplaySession };
+  | { kind: 'theatre'; session: ReplaySession }
+  | { kind: 'profile' };
 
 export default function App() {
   const [notice, setNotice] = useState<string | null>(null);
@@ -36,6 +38,7 @@ export default function App() {
           onLocal={() => setScreen({ kind: 'newLocal' })}
           onNet={(name, room) => setScreen({ kind: 'net', session: new NetSession(name, room) })}
           onTheatre={(session) => setScreen({ kind: 'theatre', session })}
+          onProfile={() => setScreen({ kind: 'profile' })}
           notice={notice}
           onDismissNotice={() => setNotice(null)}
           onContinue={() => {
@@ -51,6 +54,9 @@ export default function App() {
             }
           }}
         />
+      )}
+      {screen.kind === 'profile' && (
+        <ProfileScreen onBack={toMenu} onWatch={(session) => setScreen({ kind: 'theatre', session })} />
       )}
       {screen.kind === 'newLocal' && (
         <NewLocalGame onStart={(session) => setScreen({ kind: 'local', session })} onBack={toMenu} />
