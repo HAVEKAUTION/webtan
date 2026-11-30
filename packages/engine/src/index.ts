@@ -13,6 +13,7 @@ export {
   generateMap,
   largeTemplate,
   mapSizeFor,
+  type IslandChoice,
   resolveMap,
   standardTemplate,
   type MapSize,

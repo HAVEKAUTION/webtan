@@ -296,6 +296,7 @@ export class Room {
     const next = { ...this.options, ...o };
     if (![2, 3, 4, 5, 6].includes(next.playerCount)) return 'Player count must be 2 to 6.';
     if (next.discardLimit !== 7 && next.discardLimit !== 9) return 'Unknown discard option.';
+    if (!['auto', 'standard', 'large'].includes(next.islandSize)) return 'Unknown island size.';
     if (!Number.isInteger(next.victoryPoints) || next.victoryPoints < 3 || next.victoryPoints > 20) {
       return 'Points to win must be between 3 and 20.';
     }
@@ -351,7 +352,7 @@ export class Room {
     };
     const map = generateMap(this.options.mapKind, seed, {
       biome: this.options.biome,
-      size: mapSizeFor(this.options.playerCount),
+      size: mapSizeFor(this.options.playerCount, this.options.islandSize),
     });
     this.gameId++;
     this.awaySince.clear();

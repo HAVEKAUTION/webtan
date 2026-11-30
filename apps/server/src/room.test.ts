@@ -187,3 +187,19 @@ describe('RULES §1.9 duel tables online', () => {
     room.dispose();
   });
 });
+
+describe('RULES §1.8 island size online', () => {
+  it('a 4-player table can choose the large island; unknown sizes are refused', () => {
+    const room = new Room(() => {});
+    join(room, 'ann');
+    expect(room.setOptions('ann', { islandSize: 'large' })).toBeNull();
+    expect(room.start('ann')).toBeNull();
+    expect(room.game!.state.board.hexes).toHaveLength(30);
+    expect(room.game!.state.players).toHaveLength(4);
+    room.dispose();
+    const r2 = new Room(() => {});
+    join(r2, 'bo');
+    expect(r2.setOptions('bo', { islandSize: 'huge' as 'large' })).not.toBeNull();
+    r2.dispose();
+  });
+});

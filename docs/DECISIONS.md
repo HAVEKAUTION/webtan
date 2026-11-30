@@ -139,6 +139,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D103 | (2026-12-01) Duel (RULES §1.9): "2 (duel: first to 15)" in the player count fills in 15 points, discard above 9 and the friendly robber; all three stay editable, and switching back to 3+ players restores the standard values. Standard island and every normal rule otherwise; no special duel rules (dice decks, trade limits) until the owner has played some. Discard limit is now a setting (7 or 9) locally and online (RoomOptions.discardLimit). The fuzzer plays a duel every 11th game | Roadmap 1v1 preset |
 
+| D104 | (2026-12-01) Island size is its own setting (Automatic / Standard 19 / Large 30), local and online. Automatic keeps D97 (large for 5–6). Bank, deck and pieces follow the player count, not the island, so a 3-player large island is roomier, not richer. A free-size slider waits for more island shapes | Owner wishlist: custom maps |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

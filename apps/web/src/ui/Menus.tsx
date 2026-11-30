@@ -7,6 +7,7 @@ import {
   DEFAULT_CONFIG,
   generateMap,
   mapSizeFor,
+  type IslandChoice,
   type BiomeId,
   type BotLevel,
   type MapKind,
@@ -98,6 +99,7 @@ export function NewLocalGame({
   const [robberToll, setRobberToll] = useState(false);
   const [friendlyRobber, setFriendlyRobber] = useState(false);
   const [discardLimit, setDiscardLimit] = useState(7);
+  const [islandSize, setIslandSize] = useState<IslandChoice>('auto');
   const [dice, setDice] = useState<'random' | 'balanced'>('random');
   const [delay, setDelay] = useState(700);
   const [err, setErr] = useState('');
@@ -125,7 +127,7 @@ export function NewLocalGame({
       onStart(
         LocalSession.create(
           config,
-          generateMap(mapKind, s, { biome, size: mapSizeFor(count) }),
+          generateMap(mapKind, s, { biome, size: mapSizeFor(count, islandSize) }),
           s,
           seats,
           delay,
@@ -208,6 +210,7 @@ export function NewLocalGame({
           </select>
         </label>
         <BiomePicker value={biome} onChange={setBiome} />
+        <IslandSizePicker value={islandSize} onChange={setIslandSize} />
         <label>
           Points to win{' '}
           <input type="number" min={3} max={20} value={vp} onChange={(e) => setVp(Number(e.target.value))} />
@@ -414,6 +417,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               </select>
             </label>
             <BiomePicker value={o.biome} onChange={(b) => session.setOptions({ biome: b })} />
+            <IslandSizePicker value={o.islandSize} onChange={(v) => session.setOptions({ islandSize: v })} />
             <label>
               Points to win{' '}
               <input
@@ -594,5 +598,19 @@ function TableCode({ code }: { code: string }) {
       </button>
       <small>Friends open Online, choose Join with code, and type this.</small>
     </div>
+  );
+}
+
+/** Island size (owner wishlist "pick island size"): automatic, or either island for any number of players. */
+function IslandSizePicker({ value, onChange }: { value: IslandChoice; onChange: (v: IslandChoice) => void }) {
+  return (
+    <label title="The large island has 30 tiles instead of 19: more room to expand, longer games">
+      Island{' '}
+      <select value={value} onChange={(e) => onChange(e.target.value as IslandChoice)}>
+        <option value="auto">Automatic (large for 5–6 players)</option>
+        <option value="standard">Standard (19 tiles)</option>
+        <option value="large">Large (30 tiles)</option>
+      </select>
+    </label>
   );
 }

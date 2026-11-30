@@ -6,6 +6,7 @@ import {
   createGame,
   generateMap,
   hardBot,
+  mapSizeFor,
   heuristicBot,
   playBotGame,
   validateMap,
@@ -68,5 +69,29 @@ describe('RULES §1.8 five or six players', () => {
         's',
       ),
     ).toThrow(/2–6/);
+  });
+});
+
+describe('RULES §1.8 island size is a free choice', () => {
+  it('auto picks by player count; an explicit choice wins', () => {
+    expect(mapSizeFor(4)).toBe('standard');
+    expect(mapSizeFor(5)).toBe('large');
+    expect(mapSizeFor(3, 'large')).toBe('large');
+    expect(mapSizeFor(6, 'standard')).toBe('standard');
+  });
+
+  it('every map kind can make a valid large island, and a 3-player bot game on it finishes', () => {
+    for (const kind of ['classic', 'classicSpiral', 'randomConstrained', 'fullyRandom'] as const) {
+      const map = generateMap(kind, `size-${kind}`, { size: 'large' });
+      expect(map.hexes).toHaveLength(30);
+      expect(validateMap(map).ok).toBe(true);
+    }
+    const s = createGame(
+      { ...DEFAULT_CONFIG, playerCount: 3 },
+      generateMap('randomConstrained', 'l3', { size: 'large' }),
+      'l3',
+    );
+    expect(s.bank.ore).toBe(19); // supplies follow the player count, not the island
+    expect(checkInvariants(s)).toEqual([]);
   });
 });

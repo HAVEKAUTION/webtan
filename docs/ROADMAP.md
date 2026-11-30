@@ -206,7 +206,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] Quick-chat lines shown on passing ships
 
 ## Later — Online
-- [ ] **Custom maps**: pick island size with a slider, merged with the biome/world generator (owner 2026-11-30)
+- [ ] **Custom maps**: pick island size with a slider, merged with the biome/world generator (owner 2026-11-30). Done so far: Island setting (automatic, standard 19, large 30) with every biome and map kind, local and online (D104); a free-size slider needs more shapes
 - [ ] **Ranked AFK penalties**: leaving or idling in ranked games costs a large rating drop and escalating temporary bans (owner 2026-11-30)
 - [x] Anti-stall and anti-dupe hardening before public play: turn clock, server-side action rate limits; resources are already checked by engine invariants and fuzzing (owner 2026-11-30); `pnpm cheat-smoke` tries 19 cheats
 - [ ] `apps/server`: multiple rooms, invite codes (done, D86), internet hosting (still to do; the LAN single-room server exists since M3, D39)

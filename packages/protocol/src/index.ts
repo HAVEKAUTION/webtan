@@ -8,6 +8,7 @@ import type {
   BotLevel,
   GameEvent,
   GameLog,
+  IslandChoice,
   LegalSummary,
   MapKind,
   PlayerView,
@@ -22,6 +23,8 @@ export const PLAYER_COLOR_COUNT = PLAYER_COLOR_NAMES.length;
 export interface RoomOptions {
   /** 2 is the duel (RULES §1.9); 5–6 players play on the large island (RULES §1.8). */
   playerCount: 2 | 3 | 4 | 5 | 6;
+  /** Island size; 'auto' = large for 5–6 players (RULES §1.8). */
+  islandSize: IslandChoice;
   /** On a 7, hands above this many cards discard half (7 standard, 9 in the duel preset). */
   discardLimit: 7 | 9;
   mapKind: MapKind;
@@ -50,6 +53,7 @@ export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   robberToll: false,
   friendlyRobber: false,
   discardLimit: 7,
+  islandSize: 'auto',
   dice: 'random',
   victoryPoints: 10,
   botDelayMs: 900,

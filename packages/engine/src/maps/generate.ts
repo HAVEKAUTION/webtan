@@ -48,7 +48,10 @@ export function largeTemplate(): MapDef {
 
 /** Island size for a player count: 5–6 players need the large island. */
 export type MapSize = 'standard' | 'large';
-export function mapSizeFor(playerCount: number): MapSize {
+/** Island size: 'auto' picks the large island for 5–6 players (RULES §1.8); any table may choose either. */
+export type IslandChoice = 'auto' | MapSize;
+export function mapSizeFor(playerCount: number, choice: IslandChoice = 'auto'): MapSize {
+  if (choice !== 'auto') return choice;
   return playerCount > 4 ? 'large' : 'standard';
 }
 
