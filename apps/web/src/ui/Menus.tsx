@@ -1,6 +1,14 @@
 /** Start menu, local new-game form, and the network lobby. */
 import { useState, useSyncExternalStore } from 'react';
-import { DEFAULT_CONFIG, ENGINE_VERSION, generateMap, type MapKind } from '@webtan/engine';
+import {
+  BIOMES,
+  BIOME_IDS,
+  DEFAULT_CONFIG,
+  ENGINE_VERSION,
+  generateMap,
+  type BiomeId,
+  type MapKind,
+} from '@webtan/engine';
 import { LocalSession, clearSave, hasSave } from '../session/local';
 import { savedName, type NetSession } from '../session/net';
 import { secureSeed, type SeatInfo } from '../session/types';
@@ -78,6 +86,7 @@ export function NewLocalGame({
   const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot']);
   const [names, setNames] = useState(['Red', 'Blue bot', 'Orange bot', 'White bot']);
   const [mapKind, setMapKind] = useState<MapKind>('randomConstrained');
+  const [biome, setBiome] = useState<BiomeId>('standard');
   const [seed, setSeed] = useState('');
   const [robberSteal, setRobberSteal] = useState<'choose' | 'random'>('choose');
   const [vp, setVp] = useState(10);
@@ -100,7 +109,7 @@ export function NewLocalGame({
         connected: true,
       }));
       clearSave();
-      onStart(LocalSession.create(config, generateMap(mapKind, s), s, seats, delay));
+      onStart(LocalSession.create(config, generateMap(mapKind, s, { biome }), s, seats, delay));
     } catch (e) {
       setErr(String(e));
     }
@@ -152,6 +161,7 @@ export function NewLocalGame({
             ))}
           </select>
         </label>
+        <BiomePicker value={biome} onChange={setBiome} />
         <label>
           Robber steals from{' '}
           <select value={robberSteal} onChange={(e) => setRobberSteal(e.target.value as 'choose' | 'random')}>
@@ -265,6 +275,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                 ))}
               </select>
             </label>
+            <BiomePicker value={o.biome} onChange={(b) => session.setOptions({ biome: b })} />
             <label>
               Robber steals from{' '}
               <select
@@ -304,7 +315,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
           <p>
             {lobby.started
               ? 'The game is running. Take a free seat to join it.'
-              : `Waiting for the host to start… (${o.playerCount} players, first to ${o.victoryPoints})`}
+              : `Waiting for the host to start… (${o.playerCount} players, ${BIOMES[o.biome].name}, first to ${o.victoryPoints})`}
           </p>
         )}
         {isHost && lobby.started && (
@@ -314,5 +325,23 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
         <button onClick={onBack}>Leave</button>
       </div>
     </div>
+  );
+}
+
+function BiomePicker({ value, onChange }: { value: BiomeId; onChange: (b: BiomeId) => void }) {
+  return (
+    <>
+      <label>
+        Island{' '}
+        <select value={value} onChange={(e) => onChange(e.target.value as BiomeId)}>
+          {BIOME_IDS.map((id) => (
+            <option key={id} value={id}>
+              {BIOMES[id].name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="hint biome-blurb">{BIOMES[value].blurb}</p>
+    </>
   );
 }

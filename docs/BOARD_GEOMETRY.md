@@ -74,6 +74,20 @@ All take the game RNG so they're reproducible from the seed.
    the desert.
 4. **fullyRandom**: no constraints (for chaos modes later).
 
+**Biomes** (owner request, D44) change only the *tile mix* dealt onto the random island; numbers and harbours follow the
+generator above. Defined in `packages/engine/src/maps/biomes.ts`, each summing to 19 tiles:
+
+| Biome | Forest | Pasture | Fields | Hills | Mountains | Desert |
+|---|---|---|---|---|---|---|
+| standard (Temperate isle) | 4 | 4 | 4 | 3 | 3 | 1 |
+| badlands (Sunbaked badlands) | 2 | 2 | 3 | 6 | 3 | 3 |
+| jungle (Deep jungle) | 7 | 4 | 3 | 2 | 2 | 1 |
+| highlands (Iron highlands) | 3 | 2 | 4 | 4 | 5 | 1 |
+| plains (Golden plains) | 3 | 5 | 6 | 2 | 2 | 1 |
+
+With more than one desert there are fewer numbered hexes; the number pool is the standard one cut short (the
+highest numbers drop first). The bank still holds 19 of each resource.
+
 Generator output is a complete `MapDef`. The `GameLog` stores the *resolved* map, so replays never re-run generation.
 
 ## Longest road algorithm

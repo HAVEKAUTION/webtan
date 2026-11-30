@@ -9,6 +9,7 @@ import type { RuleError } from '../errors';
 import { actorsFor, legalActions } from '../legal';
 import { newLog, type GameLog } from '../log';
 import { generateMap } from '../maps/generate';
+import type { BiomeId } from '../maps/biomes';
 import type { MapKind } from '../maps/types';
 import { Rng, seedRng } from '../rng';
 import { DEFAULT_CONFIG, type GameConfig, type GameState } from '../state';
@@ -28,6 +29,8 @@ export function nextActor(s: GameState): PlayerId | null {
 export interface BotGameOptions {
   seed: string;
   mapKind?: MapKind;
+  /** Tile mix for a random island (default standard). */
+  biome?: BiomeId;
   config?: Partial<GameConfig>;
   bots: Bot[];
   /** Safety net: a game still running after this many turns is a failure. */
@@ -52,7 +55,9 @@ export interface BotGameResult {
 
 export function playBotGame(opts: BotGameOptions): BotGameResult {
   const config: GameConfig = { ...DEFAULT_CONFIG, ...opts.config };
-  const map = generateMap(opts.mapKind ?? config.numberPlacement, opts.seed);
+  const map = generateMap(opts.mapKind ?? config.numberPlacement, opts.seed, {
+    biome: opts.biome ?? 'standard',
+  });
   const log = newLog(config, map, opts.seed);
   let state = createGame(config, map, opts.seed);
   const rng = new Rng(seedRng(`${opts.seed}#bots`));

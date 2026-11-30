@@ -11,6 +11,7 @@ import {
   eventFor,
   generateMap,
   heuristicBot,
+  isBiomeId,
   legalActions,
   newLog,
   seedRng,
@@ -165,6 +166,7 @@ export class Room {
     }
     if (!['classic', 'randomConstrained', 'classicSpiral', 'fullyRandom'].includes(next.mapKind))
       return 'Unknown map.';
+    if (!isBiomeId(next.biome)) return 'Unknown biome.';
     if (next.robberSteal !== 'choose' && next.robberSteal !== 'random') return 'Unknown robber option.';
     if (!Number.isFinite(next.botDelayMs)) return 'Bad bot speed.';
     next.botDelayMs = Math.min(5000, Math.max(0, next.botDelayMs));
@@ -189,7 +191,7 @@ export class Room {
       numberPlacement:
         this.options.mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : this.options.mapKind,
     };
-    const map = generateMap(this.options.mapKind, seed);
+    const map = generateMap(this.options.mapKind, seed, { biome: this.options.biome });
     this.gameId++;
     this.game = { state: createGame(config, map, seed), log: newLog(config, map, seed), events: [] };
     for (const c of this.clients.values()) c.eventCursor = 0;

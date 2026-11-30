@@ -2,13 +2,15 @@
  * Webtan network protocol (JSON over one WebSocket at /ws). The server owns the game log; clients send
  * actions and receive their own redacted view + legal summary + redacted events. See ARCHITECTURE.md.
  */
-import type { Action, GameEvent, GameLog, LegalSummary, MapKind, PlayerView } from '@webtan/engine';
+import type { Action, BiomeId, GameEvent, GameLog, LegalSummary, MapKind, PlayerView } from '@webtan/engine';
 
 export const PROTOCOL_VERSION = 1;
 
 export interface RoomOptions {
   playerCount: 3 | 4;
   mapKind: MapKind;
+  /** Tile mix for the island (owner request: biomes). */
+  biome: BiomeId;
   robberSteal: 'choose' | 'random';
   victoryPoints: number;
   /** Pause before each bot action, so humans can follow. */
@@ -18,6 +20,7 @@ export interface RoomOptions {
 export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   playerCount: 4,
   mapKind: 'randomConstrained',
+  biome: 'standard',
   robberSteal: 'choose',
   victoryPoints: 10,
   botDelayMs: 900,

@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import {
+  BIOME_IDS,
   ENGINE_VERSION,
   checkInvariants,
   heuristicBot,
@@ -65,10 +66,13 @@ for (let i = 0; i < games && failures < maxFailures; i++) {
   const mix = MIXES[i % MIXES.length]!;
   const mapKind = MAPS[Math.floor(i / MIXES.length) % MAPS.length]!;
   const playerCount = i % 5 === 4 ? 3 : 4;
+  // Every 3rd game uses a non-standard biome.
+  const biome = i % 3 === 2 ? BIOME_IDS[1 + (Math.floor(i / 3) % (BIOME_IDS.length - 1))]! : 'standard';
 
   const r = playBotGame({
     seed,
     mapKind,
+    biome,
     config: { playerCount, robberSteal: i % 7 === 6 ? 'random' : 'choose' },
     bots: mix.bots,
     maxTurns: 1500,
@@ -95,7 +99,7 @@ for (let i = 0; i < games && failures < maxFailures; i++) {
     failures++;
     const file = saveFailure(seed, failure, r.log);
     console.log(
-      `\nFAIL game ${i} (${mix.name}, ${mapKind}, ${playerCount}p): ${JSON.stringify(failure).slice(0, 300)}`,
+      `\nFAIL game ${i} (${mix.name}, ${mapKind}, ${biome}, ${playerCount}p): ${JSON.stringify(failure).slice(0, 300)}`,
     );
     console.log(`  saved ${file}`);
     continue;

@@ -14,6 +14,7 @@ import {
   classicMap,
   standardPortSlots,
 } from './standard';
+import { BIOMES, biomeTerrains, isBiomeId, type BiomeId } from './biomes';
 import type { MapDef, MapKind, NumberPlacement, ResolvedMapDef } from './types';
 import { DEFAULT_CONSTRAINTS, numberViolations, validateMap, type NumberConstraints } from './validate';
 
@@ -50,11 +51,12 @@ export function resolveMap(
   def: MapDef,
   seed: string,
   placement: NumberPlacement = 'randomConstrained',
+  terrainPool: readonly Terrain[] = STANDARD_TERRAINS,
 ): ResolvedMapDef {
   const rng = new Rng(seedRng(`${seed}#map`));
 
   const randomTerrainIdx = def.hexes.flatMap((h, i) => (h.terrain === 'random' ? [i] : []));
-  const terrains = rng.shuffle(poolOf(STANDARD_TERRAINS, randomTerrainIdx.length));
+  const terrains = rng.shuffle(poolOf(terrainPool, randomTerrainIdx.length));
   const withTerrain = def.hexes.map((h) => ({ ...h }));
   randomTerrainIdx.forEach((hi, j) => (withTerrain[hi]!.terrain = terrains[j] as Terrain));
 
@@ -126,18 +128,27 @@ function spiralOrder(base: ResolvedMapDef, rng: Rng): ResolvedMapDef | null {
   return { ...base, hexes };
 }
 
-/** Builds a complete, validated map of the given kind. */
-export function generateMap(kind: MapKind, seed: string): ResolvedMapDef {
+/**
+ * Builds a complete, validated map of the given kind. A biome other than 'standard' changes the tile mix of a
+ * random island (the fixed classic layout ignores it, and the spiral falls back to random numbers if the
+ * number of deserts differs).
+ */
+export function generateMap(kind: MapKind, seed: string, opts: { biome?: BiomeId } = {}): ResolvedMapDef {
+  const biome = opts.biome ?? 'standard';
+  if (!isBiomeId(biome)) throw new Error(`Unknown biome "${String(biome)}"`);
   let map: ResolvedMapDef;
-  if (kind === 'classic') {
+  if (kind === 'classic' && biome === 'standard') {
     map = classicMap();
   } else {
-    map = resolveMap(standardTemplate(), seed, kind);
-    map = {
-      ...map,
-      id: `${kind}-${seed}`,
-      name: kind === 'classicSpiral' ? 'Spiral island' : 'Random island',
-    };
+    const placement: NumberPlacement = kind === 'classic' ? 'randomConstrained' : kind;
+    map = resolveMap(standardTemplate(), seed, placement, biomeTerrains(biome));
+    const label =
+      biome === 'standard'
+        ? kind === 'classicSpiral'
+          ? 'Spiral island'
+          : 'Random island'
+        : BIOMES[biome].name;
+    map = { ...map, id: biome === 'standard' ? `${kind}-${seed}` : `${biome}-${kind}-${seed}`, name: label };
   }
   const v = validateMap(map);
   if (!v.ok) throw new Error(`Generated map is invalid: ${v.errors.join('; ')}`);
