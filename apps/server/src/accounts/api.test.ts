@@ -3,17 +3,29 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AccountApi, COOKIE } from './api';
 import { AccountStore, newAccountId } from './store';
+import { Friends } from './friends';
+import { Activity } from '../activity';
 
 let server: Server;
 let base = '';
 let store: AccountStore;
+let friends: Friends;
 
 beforeAll(async () => {
   store = new AccountStore(':memory:');
+  friends = new Friends(store.db);
   const api = new AccountApi();
   server = createServer((req, res) => {
     void api
-      .handle(req, res, { store, ip: req.socket.remoteAddress ?? 'x', trustProxy: false, publicOrigin: null })
+      .handle(req, res, {
+        store,
+        ip: req.socket.remoteAddress ?? 'x',
+        trustProxy: false,
+        publicOrigin: null,
+        friends,
+        activity: new Activity(),
+        playing: () => 0,
+      })
       .then((ok) => !ok && res.writeHead(404).end());
   });
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));

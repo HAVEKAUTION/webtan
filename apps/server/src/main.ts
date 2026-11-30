@@ -23,6 +23,8 @@ import { parseClientMessage } from './validate';
 import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
 import { AccountStore } from './accounts/store';
 import { AccountApi, COOKIE, readCookie } from './accounts/api';
+import { Friends } from './accounts/friends';
+import { Activity } from './activity';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..', '..');
@@ -38,6 +40,8 @@ if (process.env.E2E_FRESH === '1')
 const accounts = new AccountStore(join(dataDir, 'accounts.db'));
 setInterval(() => accounts.sweep(), 3_600_000).unref();
 const api = new AccountApi();
+const friends = new Friends(accounts.db);
+const activity = new Activity();
 const port = Number(process.env.PORT ?? 8787);
 
 const TYPES: Record<string, string> = {
@@ -58,6 +62,9 @@ const server = createServer((req, res) => {
       store: accounts,
       ip,
       trustProxy: config.trustProxy,
+      friends,
+      activity,
+      playing: () => rooms.playing(),
       publicOrigin: config.publicOrigin,
     })
     .then((handled) => {
@@ -149,6 +156,7 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
     return;
   }
   let clientId: string | null = null;
+  let accountId: string | null = null;
   let room: Room | null = null;
   // Flood guard: a person clicks a few times a second; a script sending hundreds gets dropped, then cut off.
   const limit = new RateLimit(20, 40);
@@ -232,6 +240,9 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         return ws.close();
       }
       room.join({ id: clientId, name, connected: true, send, eventCursor: 0, close: () => ws.close() });
+      // friends can see which table you're at (not the LAN table: that one has no code to join with)
+      accountId = account?.id ?? null;
+      if (accountId && room.code !== LAN_CODE) friends.atTable(accountId, room.code);
       rooms.touch(room.code);
       console.log(`${name} joined table ${room.code}`);
       return;
@@ -272,6 +283,7 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
   ws.on('close', () => {
     if (clientId && room) {
       room.leave(clientId, send);
+      if (accountId) friends.atTable(accountId, null);
       rooms.touch(room.code);
     }
   });

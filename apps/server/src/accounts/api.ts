@@ -19,6 +19,8 @@ import {
 import { cleanDisplayName } from '@webtan/protocol';
 import { PerKeyLimit } from '../rateLimit';
 import { SESSION_DAYS, newAccountId, type Account, type AccountStore } from './store';
+import type { Friends } from './friends';
+import { isRegion, type Activity } from '../activity';
 
 export const COOKIE = 'webtan_sid';
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
@@ -37,6 +39,10 @@ export interface ApiContext {
   trustProxy: boolean;
   /** Set in production (e.g. https://webtan.fly.dev); otherwise taken from the request. */
   publicOrigin: string | null;
+  friends: Friends;
+  activity: Activity;
+  /** Players seated at running games right now. */
+  playing: () => number;
 }
 
 /** The site's own origin and passkey "relying party" id, which must match what the browser shows. */
@@ -73,6 +79,7 @@ export class AccountApi {
   private authLimit = new PerKeyLimit(30, 10 * 60_000);
   private recoverLimit = new PerKeyLimit(5, 60 * 60_000);
   private writeLimit = new PerKeyLimit(60, 60_000);
+  private friendLimit = new PerKeyLimit(20, 60 * 60_000);
 
   constructor(private now: () => number = Date.now) {}
 
@@ -99,6 +106,23 @@ export class AccountApi {
     try {
       if (req.method === 'GET' && url.pathname === '/api/me')
         return (void send(200, { account: me && ownView(me) }), true);
+      if (req.method === 'GET' && url.pathname === '/api/activity') {
+        const region = url.searchParams.get('region');
+        ctx.activity.checkIn(String(url.searchParams.get('v') ?? ''), isRegion(region) ? region : 'eu');
+        if (me) ctx.friends.touch(me.id);
+        return (
+          void send(200, {
+            ...ctx.activity.counts(isRegion(region) ? region : null),
+            playing: ctx.playing(),
+          }),
+          true
+        );
+      }
+      if (req.method === 'GET' && url.pathname === '/api/friends') {
+        if (!me) return (void fail(401, 'Sign in first.'), true);
+        ctx.friends.touch(me.id);
+        return (void send(200, ctx.friends.list(me.id)), true);
+      }
       if (req.method !== 'POST') return (void fail(405, 'Not allowed.'), true);
       // only our own page may change anything (stops other sites acting for you)
       if (req.headers.origin !== site.origin) return (void fail(403, 'Wrong origin.'), true);
@@ -270,6 +294,48 @@ export class AccountApi {
           if (!p || typeof p !== 'object' || Array.isArray(p) || JSON.stringify(p).length > MAX_PROFILE)
             return (void fail(400, 'Bad profile.'), true);
           ctx.store.setProfile(me.id, p);
+          return (void send(200, { ok: true }), true);
+        }
+        case '/api/friends/add':
+        case '/api/friends/accept':
+        case '/api/friends/remove':
+        case '/api/friends/block':
+        case '/api/friends/unblock':
+        case '/api/friends/invite':
+        case '/api/friends/dismiss': {
+          if (!me) return (void fail(401, 'Sign in first.'), true);
+          const other = ctx.store.byFriendCode(
+            String(body.code ?? '')
+              .trim()
+              .slice(0, 12),
+          );
+          const action = url.pathname.slice('/api/friends/'.length);
+          if (action === 'add') {
+            if (!this.friendLimit.take(me.id))
+              return (void fail(429, 'Too many requests. Try again later.'), true);
+            if (!other) return (void fail(404, 'No player with that code.'), true);
+            const r = ctx.friends.request(me.id, other.id);
+            return (void (r.ok ? send(200, { message: r.message }) : fail(400, r.message)), true);
+          }
+          if (action === 'dismiss') {
+            ctx.friends.dismissInvite(me.id, String(body.code ?? ''));
+            return (void send(200, { ok: true }), true);
+          }
+          if (!other) return (void fail(404, 'No player with that code.'), true);
+          if (action === 'accept') {
+            const r = ctx.friends.accept(me.id, other.id);
+            return (void (r.ok ? send(200, { message: r.message }) : fail(400, r.message)), true);
+          }
+          if (action === 'remove') ctx.friends.remove(me.id, other.id);
+          if (action === 'block') ctx.friends.block(me.id, other.id);
+          if (action === 'unblock') ctx.friends.unblock(me.id, other.id);
+          if (action === 'invite') {
+            if (!this.writeLimit.take(ctx.ip)) return (void fail(429, 'Slow down a little.'), true);
+            const table = String(body.table ?? '').toUpperCase();
+            if (!/^[A-Z2-9]{5}$/.test(table)) return (void fail(400, 'Bad table code.'), true);
+            const err = ctx.friends.invite(me, other.id, table);
+            if (err) return (void fail(400, err), true);
+          }
           return (void send(200, { ok: true }), true);
         }
         default:

@@ -44,7 +44,7 @@ export function newRecoveryCode(): string {
 export const normaliseRecovery = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 export class AccountStore {
-  private db: DatabaseSync;
+  readonly db: DatabaseSync;
 
   constructor(
     file: string,

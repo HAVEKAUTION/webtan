@@ -43,6 +43,14 @@ export class Rooms {
     return this.rooms.size;
   }
 
+  /** People seated at games in progress right now (for "N playing"). */
+  playing(): number {
+    let n = 0;
+    for (const { room } of this.rooms.values())
+      if (room.game) n += room.seats.filter((s) => s.kind === 'human' && s.connected).length;
+    return n;
+  }
+
   get(code: string): Room | null {
     return this.rooms.get(code)?.room ?? null;
   }
