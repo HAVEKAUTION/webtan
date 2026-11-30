@@ -3,7 +3,21 @@
 Read this first, then docs/ROADMAP.md ("Where we are" + "Next up"), docs/DECISIONS.md (D61–D75),
 docs/STRATEGY.md and docs/DISCORD.md.
 
-## Owner playtest fixes 2026-12-01 (latest; read this first)
+## Polish and release prep, 2026-12-01 evening (latest; read this first)
+
+Owner asked for a tips switch, crossed-out corners, no overlaps, a full-screen profile with a rewards track, a look at
+every doc, a player's-eye pass, and the start of online release. Done (D112-D118), committed, check (302) and e2e (22)
+green:
+- Tips tick box (Settings and the in-game Game menu on Esc); crossed-out corners in setup and when building (D112).
+- No overlaps: one bottom row, own bands for notes/status/tip; layout audit at 6 sizes, also while bots play (D113).
+- Profile screen with tabs and the free Voyage track (D114, D115). Shells hidden.
+- Hosting ready (D116): Dockerfile, PUBLIC/TRUST_PROXY/LOG_DIR, /healthz. docs/DEPLOY.md, docs/RELEASE_PLAN.md.
+- Menu music "The Governor's Court" (D117). New game screen folded to basics + More options (D118).
+- Waiting on the owner: pick a host; the public name; accounts in or out (RELEASE_PLAN section 7).
+- Next for me: RELEASE_PLAN stage 1 list (host removes a player, credits page, privacy note), then opponent-turn
+  animations.
+
+## Owner playtest fixes 2026-12-01 (earlier)
 
 Owner asked for exits everywhere, working volume, phone fixes, a living ocean on phones, finer zoom, a richer
 profile and a whole-game assessment. Done (D106-D111), all committed, check/e2e green:
