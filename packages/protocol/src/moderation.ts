@@ -1,0 +1,193 @@
+/**
+ * Text checks for anything one player writes that others will see: names now, profile comments later
+ * (docs/RELEASE_PLAN.md). The server is the judge; the client runs the same check only to warn early.
+ *
+ * Two lists, because a filter that blocks "class" or "Scunthorpe" is as bad as no filter:
+ * - ANYWHERE: unambiguous words, caught even inside other text and through look-alike tricks (f.u.c.k, sh1t, fuuuck);
+ * - WHOLE: short words that hide inside innocent ones, caught only as a whole word.
+ * The lists are deliberately plain: this file exists to keep these words out of the game.
+ */
+
+const ANYWHERE = [
+  'fuck',
+  'shit',
+  'cunt',
+  'bitch',
+  'bastard',
+  'dick',
+  'cock',
+  'pussy',
+  'penis',
+  'vagina',
+  'whore',
+  'slut',
+  'wank',
+  'bollock',
+  'asshole',
+  'arsehole',
+  'nigger',
+  'nigga',
+  'faggot',
+  'retard',
+  'tranny',
+  'chink',
+  'spastic',
+  'kike',
+  'wetback',
+  'coon',
+  'paki',
+  'dyke',
+  'rape',
+  'rapist',
+  'porn',
+  'nazi',
+  'hitler',
+  'kys',
+  'killyourself',
+  'pedo',
+  'paedo',
+  'molest',
+  'incest',
+  'jizz',
+  'dildo',
+  'blowjob',
+  'handjob',
+  'boner',
+  'horny',
+  'nude',
+  'nudes',
+];
+const WHOLE = [
+  'ass',
+  'arse',
+  'cum',
+  'tit',
+  'tits',
+  'fag',
+  'fags',
+  'hoe',
+  'hoes',
+  'sex',
+  'anal',
+  'spic',
+  'jap',
+  'twat',
+  'prick',
+  'piss',
+  'crap',
+  'damn',
+];
+/** Innocent words that contain a listed one: set aside before checking (word starts, so plurals count too). */
+const INNOCENT = [
+  'scunthorpe',
+  'cockatoo',
+  'cockpit',
+  'cockerel',
+  'cockle',
+  'cocktail',
+  'peacock',
+  'hancock',
+  'hitchcock',
+  'woodcock',
+  'dickens',
+  'dickinson',
+  'shiitake',
+  'grape',
+  'drape',
+  'scrape',
+  'trapeze',
+  'therapist',
+  'rapeseed',
+  'raccoon',
+  'cocoon',
+  'tycoon',
+  'pakistan',
+  'penistone',
+  'nazir',
+  'bassist',
+  'classic',
+];
+
+/** Names only: nobody may pass as staff or as the game itself. */
+const RESERVED = [
+  'admin',
+  'administrator',
+  'moderator',
+  'mod',
+  'webtan',
+  'official',
+  'staff',
+  'support',
+  'system',
+];
+
+const LEET: Record<string, string> = {
+  '0': 'o',
+  '1': 'i',
+  '!': 'i',
+  '|': 'i',
+  '3': 'e',
+  '4': 'a',
+  '@': 'a',
+  '5': 's',
+  $: 's',
+  '7': 't',
+  '+': 't',
+  '8': 'b',
+  '9': 'g',
+};
+
+/** Lower case, accents off, look-alikes mapped, invisible characters gone. */
+function fold(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u200b-\u200f\u2060\ufeff]/g, '')
+    .toLowerCase()
+    .replace(/[0-9!|@$+]/g, (c) => LEET[c] ?? c);
+}
+
+const collapse = (s: string) => s.replace(/(.)\1+/g, '$1');
+const ANY_FORMS = ANYWHERE.map((w) => [w, collapse(w)] as const);
+
+export type TextProblem = 'rude' | 'reserved';
+
+/** null when fine; otherwise why not. `kind` 'name' also refuses names that pass as staff. */
+export function checkText(text: string, kind: 'name' | 'comment' = 'comment'): TextProblem | null {
+  const all = fold(text);
+  const f = all
+    .split(/([^a-z]+)/)
+    .filter((w) => !INNOCENT.some((ok) => w.startsWith(ok)))
+    .join(' ');
+  const squashed = f.replace(/[^a-z]/g, '');
+  const squashedOnce = collapse(squashed);
+  for (const [w, c] of ANY_FORMS) if (squashed.includes(w) || squashedOnce.includes(c)) return 'rude';
+  const words = f.split(/[^a-z]+/).filter(Boolean);
+  for (const w of words) if (WHOLE.includes(w) || WHOLE.includes(collapse(w))) return 'rude';
+  if (kind === 'name') {
+    const plain = all.replace(/[^a-z]/g, '');
+    if (RESERVED.includes(plain) || all.split(/[^a-z]+/).some((w) => RESERVED.includes(w))) return 'reserved';
+  }
+  return null;
+}
+
+/** What to tell the writer. Never repeats the word back. */
+export function textProblemMessage(p: TextProblem, kind: 'name' | 'comment' = 'name'): string {
+  if (p === 'reserved') return 'That name is kept for the game itself. Please pick another.';
+  return kind === 'name'
+    ? 'Please pick a friendlier name.'
+    : "That can't be posted. Please keep it friendly.";
+}
+
+/** Names: printable, trimmed, 2-20 characters, and passing checkText. */
+export function cleanDisplayName(raw: string): { name: string } | { error: string } {
+  const name = raw
+    // eslint-disable-next-line no-control-regex -- stripping control characters is the point
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060\ufeff]/g, '')
+    .trim()
+    .replace(/\s+/g, ' ');
+  if (name.length < 2) return { error: 'Names need at least 2 characters.' };
+  if (name.length > 20) return { error: 'Names can be at most 20 characters.' };
+  const p = checkText(name, 'name');
+  return p ? { error: textProblemMessage(p, 'name') } : { name };
+}

@@ -11,6 +11,7 @@
     "cheat-smoke": "tsx src/cheat-smoke.ts"
   },
   "dependencies": {
+    "@simplewebauthn/server": "^14.1.0",
     "@webtan/engine": "workspace:*",
     "@webtan/protocol": "workspace:*",
     "ws": "^8.23.1"

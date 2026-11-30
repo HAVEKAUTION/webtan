@@ -4,7 +4,7 @@
  * Everything is local to this device for now; signing other players' profiles needs accounts (docs/RELEASE_PLAN.md).
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { PLAYER_COLOR_NAMES } from '@webtan/protocol';
+import { PLAYER_COLOR_NAMES, checkText, textProblemMessage } from '@webtan/protocol';
 import { ACHIEVEMENTS, levelOf } from '../../progress/progress';
 import { loadProgress, loadRecent } from '../../progress/store';
 import { summarise, titleFor } from '../../progress/summary';
@@ -183,6 +183,8 @@ function ShowcaseTab({
   choose: (p: Partial<Showcase>) => void;
 }) {
   const gotAch = ACHIEVEMENTS.filter((a) => a.id in progress.achievements);
+  const problem = name.trim() ? checkText(name, 'name') : null;
+  const nameProblem = problem ? textProblemMessage(problem) + ' Online, others would see "Player".' : null;
   const toggleFeatured = (id: string) => {
     const has = showcase.featured.includes(id);
     if (has) choose({ featured: showcase.featured.filter((x) => x !== id) });
@@ -231,8 +233,10 @@ function ShowcaseTab({
               value={name}
               maxLength={20}
               placeholder="e.g. Sam"
+              aria-invalid={!!nameProblem}
               onChange={(e) => onName(e.target.value)}
             />
+            {nameProblem && <small className="error">{nameProblem}</small>}
           </label>
           <div className="field">
             <span>Colour ({PLAYER_COLOR_NAMES[color] ?? ''})</span>

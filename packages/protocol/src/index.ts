@@ -149,4 +149,5 @@ export type ServerMessage =
 
 export * from './clock';
 export * from './sha256';
+export * from './moderation';
 import type { FairnessProof } from './sha256';

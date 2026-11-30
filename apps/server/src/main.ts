@@ -15,7 +15,7 @@ import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { GameLog } from '@webtan/engine';
-import { PROTOCOL_VERSION, type ServerMessage } from '@webtan/protocol';
+import { PROTOCOL_VERSION, checkText, type ServerMessage } from '@webtan/protocol';
 import type { Room } from './room';
 import { LAN_CODE, Rooms, normaliseCode, publicId } from './rooms';
 import { PerKeyLimit, RateLimit } from './rateLimit';
@@ -99,7 +99,9 @@ const creations = new PerKeyLimit(5, 60_000);
 function cleanName(raw: string): string {
   // eslint-disable-next-line no-control-regex -- stripping control characters is the point
   const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g;
-  return raw.replace(CONTROL, '').trim().slice(0, 20) || 'Player';
+  const name = raw.replace(CONTROL, '').trim().slice(0, 20);
+  // others will see this name: anything rude or posing as staff becomes plain "Player" (moderation.ts)
+  return name && !checkText(name, 'name') ? name : 'Player';
 }
 
 wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {

@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "^14.0.0",
     "@webtan/engine": "workspace:*",
     "@webtan/protocol": "workspace:*",
     "react": "^19.3.1",
