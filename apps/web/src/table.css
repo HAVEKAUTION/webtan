@@ -2138,3 +2138,11 @@ button.mini {
     cursor: pointer;
   }
 }
+
+/* Zoom buttons under the compass (owner 2026-12-01: finer zoom, get close to Jimbob). */
+.camera-controls .zoom-btn {
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1;
+  color: #3a2a1c;
+}

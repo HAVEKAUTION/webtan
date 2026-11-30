@@ -507,9 +507,12 @@ export class BoardScene {
     return this.yaw === 0 && this.pitch === 0.62 && this.target.equals(this.centre);
   }
 
+  /** Closest the camera may come: near enough to see Jimbob's bucket and a sheep's face (owner 2026-12-01). */
+  static readonly MIN_DIST = 1.5;
+
   zoomBy(k: number, at?: Pt) {
     const before = at ? this.groundAt(at) : null;
-    this.dist = THREE.MathUtils.clamp(this.dist / k, 2.2, 26);
+    this.dist = THREE.MathUtils.clamp(this.dist / k, BoardScene.MIN_DIST, 26);
     this.placeCamera();
     if (before && at) {
       const after = this.groundAt(at);
@@ -527,9 +530,11 @@ export class BoardScene {
     this.placeCamera();
   }
 
+  /** Zoomed in, you may wander out to the islets (Jimbob lives on one); zoomed out, the island stays in view. */
   private clampTarget() {
     const d = new THREE.Vector3(this.target.x - this.centre.x, 0, this.target.z - this.centre.z);
-    if (d.length() > this.radius) d.setLength(this.radius);
+    const reach = this.radius + THREE.MathUtils.clamp(16 - this.dist, 0, 9);
+    if (d.length() > reach) d.setLength(reach);
     this.target.set(this.centre.x + d.x, 0, this.centre.z + d.z);
   }
 
@@ -635,7 +640,8 @@ export class BoardScene {
       'wheel',
       (e) => {
         e.preventDefault();
-        const k = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
+        // finer steps (owner 2026-12-01); trackpad pinches arrive as ctrl+wheel
+        const k = Math.exp(-e.deltaY * (e.ctrlKey ? 0.006 : 0.0009));
         this.zoomBy(k, { x: e.clientX, y: e.clientY });
       },
       { passive: false },

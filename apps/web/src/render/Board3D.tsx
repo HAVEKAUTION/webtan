@@ -58,6 +58,19 @@ export default function Board3D({
     scene.current?.update(view, targets, ghost ?? null, activeColor);
   }, [view, targets, ghost, activeColor]);
 
+  // + and - zoom from the keyboard too (not while typing in a box)
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '+' || e.key === '=') scene.current?.zoomBy(1.25);
+      else if (e.key === '-' || e.key === '_') scene.current?.zoomBy(1 / 1.25);
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
+
   const stop = (e: React.PointerEvent) => e.stopPropagation();
   const s = () => scene.current;
   return (
@@ -70,6 +83,22 @@ export default function Board3D({
           onClick={() => s()?.resetView()}
         >
           <CompassIcon size={34} />
+        </button>
+        <button
+          className="zoom-btn"
+          title="Zoom in (+)"
+          aria-label="Zoom in"
+          onClick={() => s()?.zoomBy(1.35)}
+        >
+          +
+        </button>
+        <button
+          className="zoom-btn"
+          title="Zoom out (-)"
+          aria-label="Zoom out"
+          onClick={() => s()?.zoomBy(1 / 1.35)}
+        >
+          −
         </button>
         {extra}
       </div>
