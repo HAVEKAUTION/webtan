@@ -1994,3 +1994,32 @@ button.mini {
   color: var(--pc);
   text-shadow: 0 2px 0 #10232b;
 }
+
+/* Beginner tip bubble (under the status line) */
+.tip-bubble {
+  position: absolute;
+  top: 118px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  max-width: min(34rem, 88vw);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+  background: rgba(243, 230, 200, 0.95);
+  color: #3a2a1c;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  font-size: 0.92rem;
+  pointer-events: auto;
+}
+.tip-bubble b {
+  color: #4a8a3a;
+}
+.tip-bubble button {
+  margin-left: auto;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  white-space: nowrap;
+}

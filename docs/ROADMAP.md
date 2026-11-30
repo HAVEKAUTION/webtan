@@ -98,7 +98,7 @@ Recommended order:
 **Owner test:** does it look and feel good? Collect feedback on colours, camera, readability.
 
 ## M5 — Polish + beginner mode
-- [ ] Beginner mode (UX.md list)
+- [x] Beginner mode (UX.md list): tips bubble, why-not messages, explain mode, highlights (production heat overlay still to do)
 - [x] "Why can't I?": explain mode, click anything to learn what it is and why it is or isn't available (D65)
 - [x] HUD visual pass (parchment/wood style), own SVG icon set, no emoji (D45, D46)
 - [x] Player banners across the top: VP plus one stat at a time, cycled with a click (owner 2026-11-30)

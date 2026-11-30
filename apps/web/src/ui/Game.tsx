@@ -17,6 +17,7 @@ import {
   type PlayerView,
 } from '@webtan/engine';
 import { HelpBook } from './HelpBook';
+import { beginnerTip } from './tips';
 import { levelOf } from '../progress/progress';
 import { recordGame } from '../progress/store';
 import { loadProfile } from '../profile';
@@ -192,6 +193,7 @@ export function Game({
   const [book, setBook] = useState(false);
   /** Pass-and-play: the human who last confirmed they're at the screen (curtain hides the next player's hand). */
   const [cleared, setCleared] = useState<number | null>(null);
+  const [tips, setTips] = useState(tipsOn);
   const [use3d, setUse3d] = useState(() => readPref(VIEW_KEY) !== '2d' && webglAvailable());
   const toggleView = () =>
     setUse3d((on) => {
@@ -358,6 +360,15 @@ export function Game({
           <ClockDial clock={snap.clock} />
         </div>
         {toast && <div className="error-toast">{toast}</div>}
+        {tips && !toast && session.mode !== 'replay' && (
+          <TipBubble
+            text={beginnerTip(view, legal, seat)}
+            onHide={() => {
+              setTipsOn(false);
+              setTips(false);
+            }}
+          />
+        )}
         {book && <HelpBook onClose={() => setBook(false)} />}
 
         <nav className="rail">
@@ -1126,6 +1137,27 @@ function PassCurtain({ name, color, onReady }: { name: string; color: string; on
           I'm {name}: show my cards
         </button>
       </div>
+    </div>
+  );
+}
+
+const TIPS_KEY = 'webtan.tips';
+/** Beginner tips preference: on until switched off (in the bubble or Settings). */
+export function tipsOn(): boolean {
+  return readPref(TIPS_KEY) !== '0';
+}
+export function setTipsOn(on: boolean) {
+  writePref(TIPS_KEY, on ? '1' : '0');
+}
+
+function TipBubble({ text, onHide }: { text: string | null; onHide: () => void }) {
+  if (!text) return null;
+  return (
+    <div className="tip-bubble" role="status">
+      <b>Tip</b> {text}
+      <button onClick={onHide} title="Turn tips off (back on in Settings)">
+        Hide tips
+      </button>
     </div>
   );
 }

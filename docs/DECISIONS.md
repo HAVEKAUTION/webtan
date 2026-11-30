@@ -119,6 +119,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D93 | (2026-12-01) Pass-and-play curtain: with 2+ humans on one device, an opaque "Pass the device to Blue" screen appears whenever the game starts waiting on a different human (turns, discards, trade replies), until that person taps. On by default (owner: we shouldn't see everything), switch in New game, remembered on the device. Completes D48 | UX.md hot-seat |
 
+| D94 | (2026-12-01) Beginner tips: a one-line bubble under the status line says what is possible right now and why (setup, robber, discard, trade replies, what you can afford, harbour rates, what a settlement still needs). Never suggests the best move. On by default, "Hide tips" in the bubble, back on in Settings. Pure `beginnerTip()` in tips.ts with tests. Together with the existing explain mode and build feedback this covers UX.md's beginner mode except the production heat overlay | UX.md |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

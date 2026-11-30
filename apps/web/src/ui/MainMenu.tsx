@@ -3,6 +3,7 @@
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
 import { HelpBook } from './HelpBook';
+import { setTipsOn, tipsOn } from './Game';
 import { ProgressView } from './ProgressView';
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
@@ -247,6 +248,7 @@ function SettingsPanel() {
         Mute everything
       </label>
       <ColorBlindSwitch />
+      <TipsSwitch />
       <p className="hint">Keys in a game: R roll, E end turn, 1/2/3 build. All of them are in How to play.</p>
     </>
   );
@@ -304,6 +306,23 @@ function ColorBlindSwitch() {
           <i key={i} style={{ background: on ? c : colorById(i) }} />
         ))}
       </span>
+    </label>
+  );
+}
+
+function TipsSwitch() {
+  const [on, setOn] = useState(tipsOn);
+  return (
+    <label className="check">
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(e) => {
+          setTipsOn(e.target.checked);
+          setOn(e.target.checked);
+        }}
+      />{' '}
+      Beginner tips during games
     </label>
   );
 }
