@@ -29,3 +29,28 @@ export class RateLimit {
     return this.drops.length > 100 ? 'kick' : 'drop';
   }
 }
+
+/** At most `max` events per key in any `windowMs` (e.g. new tables per address per minute). */
+export class PerKeyLimit {
+  private hits = new Map<string, number[]>();
+  constructor(
+    private max: number,
+    private windowMs: number,
+    private now: () => number = Date.now,
+  ) {}
+
+  take(key: string): boolean {
+    const t = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t - x < this.windowMs);
+    if (recent.length >= this.max) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t);
+    this.hits.set(key, recent);
+    // keep the map small: forget keys with nothing recent
+    if (this.hits.size > 10_000)
+      for (const [k, v] of this.hits) if (!v.some((x) => t - x < this.windowMs)) this.hits.delete(k);
+    return true;
+  }
+}

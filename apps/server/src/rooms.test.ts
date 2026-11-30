@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { CODE_ALPHABET, CODE_LENGTH, EMPTY_ROOM_TTL_MS, LAN_CODE, Rooms, normaliseCode } from './rooms';
-import { RateLimit } from './rateLimit';
+import { PerKeyLimit, RateLimit } from './rateLimit';
 
 let rooms: Rooms | null = null;
 afterEach(() => rooms?.dispose());
@@ -63,5 +63,17 @@ describe('flood guard', () => {
     let last = 'ok';
     for (let i = 0; i < 200; i++) last = rl.take();
     expect(last).toBe('kick');
+  });
+});
+
+describe('new-table limit per address', () => {
+  it('allows 5 new tables a minute from one address, then waits; other addresses are unaffected', () => {
+    let t = 0;
+    const lim = new PerKeyLimit(5, 60_000, () => t);
+    for (let i = 0; i < 5; i++) expect(lim.take('1.2.3.4')).toBe(true);
+    expect(lim.take('1.2.3.4')).toBe(false);
+    expect(lim.take('5.6.7.8')).toBe(true);
+    t += 60_001;
+    expect(lim.take('1.2.3.4')).toBe(true);
   });
 });

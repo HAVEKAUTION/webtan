@@ -51,6 +51,9 @@ export interface Client {
 }
 
 /** A player who drops out mid-game gets this long to come back before a bot stands in for them (D57). */
+/** Most people connected to one table at once (players plus watchers). */
+export const MAX_CLIENTS_PER_ROOM = 16;
+
 export const STAND_IN_AFTER_MS = Number(process.env.STAND_IN_MS ?? 45_000);
 
 export class Room {
@@ -144,6 +147,12 @@ export class Room {
 
   // ---------- connection lifecycle
 
+  /** Is there room for this client (a returning client always fits)? */
+  canJoin(id: string): boolean {
+    if (this.clients.has(id)) return true;
+    return [...this.clients.values()].filter((x) => x.connected).length < MAX_CLIENTS_PER_ROOM;
+  }
+
   join(c: Client) {
     const existing = this.clients.get(c.id);
     if (existing) {
@@ -164,11 +173,18 @@ export class Room {
     this.broadcast();
   }
 
-  leave(clientId: string) {
+  /**
+   * `send` identifies the connection that closed: if the client has already reconnected on a new connection
+   * (the old one's close can arrive late on flaky networks), the stale close is ignored.
+   */
+  leave(clientId: string, send?: Client['send']) {
     const c = this.clients.get(clientId);
     if (!c) return;
+    if (send && c.send !== send) return;
     c.connected = false;
     const seat = this.seatOf(clientId);
+    // Watchers who leave are forgotten (seated players are kept so they can come back to their seat).
+    if (seat === null && this.hostId !== clientId) this.clients.delete(clientId);
     if (seat !== null) this.seats[seat]!.connected = false;
     if (!this.game && seat !== null) this.standUp(clientId);
     if (this.game && seat !== null) {

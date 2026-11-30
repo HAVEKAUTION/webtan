@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { verifyFairness, type ServerMessage } from '@webtan/protocol';
-import { Room } from './room';
+import { MAX_CLIENTS_PER_ROOM, Room } from './room';
 
 function join(room: Room, id: string) {
   const inbox: ServerMessage[] = [];
@@ -91,6 +91,36 @@ describe('RULES §1.8 online tables for 5–6 players', () => {
     expect(room.game!.state.board.hexes).toHaveLength(30);
     expect(room.game!.state.bank.ore).toBe(24);
     expect(room.setOptions('ann', { playerCount: 7 as 6 })).not.toBeNull();
+    room.dispose();
+  });
+});
+
+describe('security pass: connections', () => {
+  it('a late close from an old connection does not mark a reconnected player offline', () => {
+    const room = new Room(() => {});
+    const oldSend = () => {};
+    room.join({ id: 'ann', name: 'ann', connected: true, send: oldSend, eventCursor: 0 });
+    room.sit('ann', 0);
+    const newSend = () => {};
+    room.join({ id: 'ann', name: 'ann', connected: true, send: newSend, eventCursor: 0 }); // reconnect
+    room.leave('ann', oldSend); // the old socket's close arrives late
+    expect(room.clients.get('ann')!.connected).toBe(true);
+    expect(room.seats[0]!.connected).toBe(true);
+    room.leave('ann', newSend);
+    expect(room.clients.get('ann')!.connected).toBe(false);
+    room.dispose();
+  });
+
+  it('watchers who leave are forgotten; a table holds at most MAX_CLIENTS_PER_ROOM people', () => {
+    const room = new Room(() => {});
+    join(room, 'host');
+    for (let i = 0; i < MAX_CLIENTS_PER_ROOM - 1; i++)
+      room.join({ id: `w${i}`, name: 'w', connected: true, send: () => {}, eventCursor: 0 });
+    expect(room.canJoin('one-too-many')).toBe(false);
+    expect(room.canJoin('w3')).toBe(true); // returning people always fit
+    room.leave('w3');
+    expect(room.clients.has('w3')).toBe(false);
+    expect(room.canJoin('one-too-many')).toBe(true);
     room.dispose();
   });
 });

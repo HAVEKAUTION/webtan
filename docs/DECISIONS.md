@@ -127,6 +127,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D97 | (2026-12-01) 5–6 players (RULES §1.8): a 30-tile island in rows 3-4-5-6-5-4-3 (the radius-3 hexagon minus each row's east end), standard mix scaled up by largest remainder (biomes scale the same way), 28 numbers, 11 harbours spread evenly round the coast, bank 24, deck 34. Pieces per player unchanged. No fixed layout or spiral for the large island. No extra "build between turns" phase yet: big tables just take longer; we'll add it if the owner finds 6-player games slow. Both views now keep the top band (banners, status) clear of the island, which also helps the 4-player board | Owner wishlist |
 
+| D98 | (2026-12-01) Server audit fixes: (1) a reconnect race: on flaky networks the old connection's close could arrive after the player had reconnected and mark them offline (stand-in timer, "(offline)"): leave() now ignores closes from a superseded connection; (2) watchers who leave are forgotten and a table holds at most 16 people; (3) at most 24 connections per address and 5 new tables per address per minute, so one script can't fill the server; (4) names lose control and invisible/direction characters | Upgrade pack phase 4 audit |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

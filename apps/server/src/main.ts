@@ -8,7 +8,7 @@
  * Other computers on the same network open http://<this computer's IP>:8787
  */
 import { createReadStream, existsSync, mkdirSync, statSync, writeFile } from 'node:fs';
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +17,7 @@ import type { GameLog } from '@webtan/engine';
 import { PROTOCOL_VERSION, type ServerMessage } from '@webtan/protocol';
 import type { Room } from './room';
 import { LAN_CODE, Rooms, normaliseCode, publicId } from './rooms';
-import { RateLimit } from './rateLimit';
+import { PerKeyLimit, RateLimit } from './rateLimit';
 import { parseClientMessage } from './validate';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -79,7 +79,31 @@ const rooms = new Rooms(saveLog);
 // 64 KB is far more than any real message; anything bigger is junk or an attack.
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
 
-wss.on('connection', (ws: WebSocket) => {
+/** Per-address limits: concurrent connections, and how fast one address may open new tables. */
+const MAX_CONNECTIONS_PER_IP = 24;
+const connectionsByIp = new Map<string, number>();
+const creations = new PerKeyLimit(5, 60_000);
+
+/** Names: no control or invisible/direction characters, trimmed, at most 20. */
+function cleanName(raw: string): string {
+  // eslint-disable-next-line no-control-regex -- stripping control characters is the point
+  const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g;
+  return raw.replace(CONTROL, '').trim().slice(0, 20) || 'Player';
+}
+
+wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
+  const ip = req.socket.remoteAddress ?? 'unknown';
+  const open = (connectionsByIp.get(ip) ?? 0) + 1;
+  connectionsByIp.set(ip, open);
+  ws.on('close', () => {
+    const left = (connectionsByIp.get(ip) ?? 1) - 1;
+    if (left <= 0) connectionsByIp.delete(ip);
+    else connectionsByIp.set(ip, left);
+  });
+  if (open > MAX_CONNECTIONS_PER_IP) {
+    ws.close(1008, 'too many connections');
+    return;
+  }
   let clientId: string | null = null;
   let room: Room | null = null;
   // Flood guard: a person clicks a few times a second; a script sending hundreds gets dropped, then cut off.
@@ -117,6 +141,13 @@ wss.on('connection', (ws: WebSocket) => {
       let target: Room | null;
       if (m.room === undefined || m.room === null) target = rooms.lan();
       else if (m.room === 'new') {
+        if (!creations.take(ip)) {
+          send({
+            t: 'noRoom',
+            message: 'Too many new tables from your connection. Wait a minute and try again.',
+          });
+          return ws.close();
+        }
         const made = rooms.create();
         if (!made) {
           send({ t: 'noRoom', message: 'The server is full right now. Try again in a little while.' });
@@ -137,7 +168,12 @@ wss.on('connection', (ws: WebSocket) => {
       const token = String(m.clientId ?? '');
       if (token.length < 8) return fail('Bad hello.');
       clientId = publicId(token);
-      const name = String(m.name || 'Player').slice(0, 20);
+      // printable characters only, trimmed, at most 20
+      const name = cleanName(String(m.name ?? ''));
+      if (!target.canJoin(clientId)) {
+        send({ t: 'noRoom', message: 'That table is full.' });
+        return ws.close();
+      }
       room.join({ id: clientId, name, connected: true, send, eventCursor: 0 });
       rooms.touch(room.code);
       console.log(`${name} joined table ${room.code}`);
@@ -174,7 +210,7 @@ wss.on('connection', (ws: WebSocket) => {
 
   ws.on('close', () => {
     if (clientId && room) {
-      room.leave(clientId);
+      room.leave(clientId, send);
       rooms.touch(room.code);
     }
   });
