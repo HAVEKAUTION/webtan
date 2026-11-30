@@ -37,7 +37,7 @@ describe('BOARD_GEOMETRY map validation', () => {
     const base = classicMap();
     const dup = { ...base, hexes: [...base.hexes, base.hexes[0]!] };
     expect(validateMap(dup).errors.join()).toMatch(/twice/);
-    const bad = structuredClone(base);
+    const bad = JSON.parse(JSON.stringify(base)) as ResolvedMapDef;
     bad.hexes[0]!.terrain = 'lava' as never;
     bad.hexes[1]!.number = 7;
     bad.hexes[9]!.number = 6; // desert
