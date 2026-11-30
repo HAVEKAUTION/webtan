@@ -738,3 +738,33 @@ code {
   margin-left: auto;
   opacity: 0.75;
 }
+
+/* Menu screens (new game, lobby) sit on the same sea as the home and profile screens. */
+.menu::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 60% 30%, #1a4a5a, #0d3442 60%, #082530);
+}
+.more-options {
+  border-top: 1px solid #3a2a1c33;
+  padding-top: 0.6rem;
+}
+.more-options[open] > summary {
+  margin-bottom: 0.4rem;
+}
+.more-options > summary {
+  cursor: pointer;
+  font-weight: bold;
+  list-style-position: inside;
+}
+.more-options > summary small {
+  font-weight: normal;
+  opacity: 0.7;
+  margin-left: 0.4rem;
+}
+.more-options > label,
+.more-options > p {
+  margin-top: 0.75rem;
+}

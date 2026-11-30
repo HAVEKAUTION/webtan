@@ -164,6 +164,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D117 | (2026-12-01) **Menus get their own music: the owner's "The Governor's Court"; the table keeps "Seaside Hymn".** Changing track fades the old one out over 0.6 s instead of cutting it. Same volume slider and the same rules as before (off by default on phones). | Owner dropped the track in as main-menu music |
 
+| D118 | (2026-12-01) **New game screen: the basics first, the rest folded.** Visible: players, seats, map, island type, island size (and hide-cards when two people share a device). Rules, timer and bot settings sit under "More options", which says "standard rules, normal bots" or how many you changed. The two rows both called "Island" are now "Island type" and "Island size"; "Protect beginners" became "Protect players on 2 points or fewer" so the choice explains itself. Menu screens share the home screen's sea. | Human-flow pass: a first-timer met 15 settings before Start |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

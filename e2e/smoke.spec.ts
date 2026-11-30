@@ -14,6 +14,7 @@ test('a 4-bot game plays to the end', async ({ page }) => {
   const kinds = page.locator('.seat-row select');
   await expect(kinds).toHaveCount(4);
   for (let i = 0; i < 4; i++) await kinds.nth(i).selectOption('bot');
+  await page.getByText('More options').click();
   await page.getByLabel(/Bot speed/).selectOption('30');
   await page.getByLabel(/Seed/).fill('e2e-smoke-1');
   await page.getByRole('button', { name: 'Start' }).click();
@@ -57,6 +58,7 @@ test('a 6-bot game on the large island plays to the end', async ({ page }) => {
   const kinds = page.locator('.seat-row select');
   await expect(kinds).toHaveCount(6);
   for (let i = 0; i < 6; i++) await kinds.nth(i).selectOption('bot');
+  await page.getByText('More options').click();
   await page.getByLabel(/Bot speed/).selectOption('30');
   await page.getByLabel(/Seed/).fill('e2e-six-1');
   await page.getByRole('button', { name: 'Start' }).click();
