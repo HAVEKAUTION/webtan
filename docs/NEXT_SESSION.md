@@ -3,7 +3,14 @@
 Read this first, then docs/ROADMAP.md ("Where we are" + "Next up"), docs/DECISIONS.md (D61–D75),
 docs/STRATEGY.md and docs/DISCORD.md.
 
-## Owner's latest requests (not done yet)
+## Update 2026-12-01
+
+Done: sound + music (D76), Jimbob modelled and fishing (D77), build feedback (D78), main menu + profile + wordmark/loading screen (D79).
+Next, in order: explain-mode glow on everything clickable; sailing ships; the soul pass (living island, big moments);
+watchable opponent turns; online tables (then profiles/stats/achievements/XP/match history, see ROADMAP wishlist); the game
+variants (owner's house robber, split tiles, 5-6 players, expansion-style modes). PRO_UPGRADE_PROMPTS.md is last of all.
+
+## Owner's requests from 2026-11-30 (items 1-2 done)
 
 1. **Fisherman comes alive** (D75, memorial, permanent). His rod should really fish: the line twitches, now and
    then he casts (rod swings back, line arcs out, bobber lands with a ring), and rarely he catches a fish
