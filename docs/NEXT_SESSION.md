@@ -3,7 +3,24 @@
 Read this first, then docs/ROADMAP.md ("Where we are" + "Next up"), docs/DECISIONS.md (D61–D75),
 docs/STRATEGY.md and docs/DISCORD.md.
 
-## Update 2026-12-01
+## Overnight 2026-12-01 (latest; read this first)
+
+Done overnight (D86–D103), all committed,  (272 tests),  (6),  (2,000 games), lan-smoke and
+cheat-smoke (19/19) green:
+- Online tables with join codes (D86), security pass (secret reconnect tokens, hidden seed, message validation, per-address
+  limits, reconnect race fix: D87, D95, D98), provably fair dice (D96).
+- Rule book (D88), friendly robber (D89), XP/levels/achievements/recent games (D90), Hard bots (D91), colour-blind palette
+  (D92), pass-and-play curtain (D93), beginner tips (D94).
+- 5–6 players on a large island (D97), duel preset for 2 players (D103).
+- Turn timer time bank (D101) and idle stand-in with "I'm back" (D102).
+- Upgrade-pack audit items: damaged saves set aside with a message (D99), reduce-motion calms the 3D board (D99), keyboard and
+  screen-reader placement on the flat board, focus ring, contrast fixes (D100), clean console (favicon, Three deprecations).
+
+Next, in order: remaining roadmap items worth doing before hosting (player cards while loading, trade panel 2.0, map
+editor / custom map sizes, split tiles), then deploy (one HTTPS host), then Discord, then expansions.
+PRO_UPGRADE_PROMPTS.md stays uncommitted; its useful parts are being applied as ordinary audit work (D98–D100).
+
+## Update 2026-12-01 (earlier)
 
 Done: sound + music (D76), Jimbob modelled and fishing (D77), build feedback (D78), main menu + profile + wordmark/loading screen (D79).
 Next, in order: explain-mode glow on everything clickable; sailing ships; the soul pass (living island, big moments);
