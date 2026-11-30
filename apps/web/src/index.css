@@ -419,7 +419,10 @@ code {
   display: grid;
   place-items: center;
   color: #fff;
-  text-shadow: 0 1px 2px #000a;
+  /* outlined so white reads on any player colour, light ones included */
+  text-shadow:
+    0 0 2px #000,
+    0 1px 3px #000;
   font-size: 1.1rem;
 }
 .home-foot {
@@ -572,4 +575,11 @@ code {
 }
 .home-notice p {
   margin: 0 0 10px;
+}
+
+/* Keyboard focus: a two-tone ring that shows on both the dark wood and the light parchment. */
+:focus-visible {
+  outline: 3px solid #f4d58a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #3a2a1c;
 }
