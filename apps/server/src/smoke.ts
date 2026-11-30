@@ -4,6 +4,9 @@
  *
  *   pnpm host            (in one terminal)
  *   pnpm lan-smoke       (in another; SMOKE_URL=ws://host:port/ws to point elsewhere)
+ *
+ * SMOKE_DROP=1 makes Bob drop out mid-game; start the server with STAND_IN_MS=1000 so a stand-in bot takes
+ * his seat quickly. The game must still finish.
  */
 import { WebSocket } from 'ws';
 import { Rng, heuristicBot, seedRng, type PlayerView } from '@webtan/engine';
@@ -12,7 +15,8 @@ import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@webta
 const url = process.env.SMOKE_URL ?? `ws://localhost:${process.env.PORT ?? 8787}/ws`;
 const deadline = Date.now() + Number(process.env.SMOKE_TIMEOUT_MS ?? 240_000);
 
-function client(name: string, seat: number, host: boolean): Promise<PlayerView> {
+function client(name: string, seat: number, host: boolean, dropAfter = Infinity): Promise<PlayerView | null> {
+  let seen = 0;
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url);
     const rng = new Rng(seedRng(`smoke-${name}`));
@@ -49,6 +53,12 @@ function client(name: string, seat: number, host: boolean): Promise<PlayerView> 
         return;
       }
       if (m.t === 'game') {
+        if (++seen > dropAfter) {
+          console.log(`${name} drops out at action ${m.view.actionCount}`);
+          ws.terminate();
+          resolve(null);
+          return;
+        }
         if (m.view.winner !== null) {
           ws.close();
           resolve(m.view);
@@ -71,6 +81,8 @@ function client(name: string, seat: number, host: boolean): Promise<PlayerView> 
 // The first to join is the host, so Bob connects a moment after Alice.
 const alice = client('Alice', 0, true);
 await new Promise((r) => setTimeout(r, 500));
-const [a] = await Promise.all([alice, client('Bob', 1, false)]);
+const drop = process.env.SMOKE_DROP ? 40 : Infinity;
+const [a] = await Promise.all([alice, client('Bob', 1, false, drop)]);
+if (!a) throw new Error('Alice never saw the end of the game');
 console.log(`Game over after ${a.actionCount} actions, turn ${a.turn.number}. Winner: seat ${a.winner}.`);
 process.exit(0);

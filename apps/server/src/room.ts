@@ -43,6 +43,9 @@ export interface Client {
 
 const SEAT_NAMES = ['Red', 'Blue', 'Orange', 'White'];
 
+/** A player who drops out mid-game gets this long to come back before a bot stands in for them (D57). */
+export const STAND_IN_AFTER_MS = Number(process.env.STAND_IN_MS ?? 45_000);
+
 export class Room {
   clients = new Map<string, Client>();
   hostId: string | null = null;
@@ -51,6 +54,8 @@ export class Room {
   gameId = 0;
   game: { state: GameState; log: GameLog; events: GameEvent[] } | null = null;
   private botTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Seat -> when its human player disconnected (only while a game runs). */
+  private awaySince = new Map<number, number>();
   private botRng = new Rng(seedRng(randomBytes(16).toString('hex')));
 
   constructor(private onLog: (log: GameLog & { names: string[] }, gameId: number) => void) {
@@ -90,6 +95,7 @@ export class Room {
     if (seat !== null) {
       this.seats[seat]!.connected = true;
       this.seats[seat]!.name = this.clients.get(c.id)!.name;
+      this.awaySince.delete(seat);
     }
     this.broadcast();
   }
@@ -101,6 +107,10 @@ export class Room {
     const seat = this.seatOf(clientId);
     if (seat !== null) this.seats[seat]!.connected = false;
     if (!this.game && seat !== null) this.standUp(clientId);
+    if (this.game && seat !== null) {
+      this.awaySince.set(seat, Date.now());
+      setTimeout(() => this.scheduleBots(), STAND_IN_AFTER_MS + 50);
+    }
     if (this.hostId === clientId) {
       const next = [...this.clients.values()].find((x) => x.connected);
       this.hostId = next ? next.id : null;
@@ -195,6 +205,7 @@ export class Room {
     };
     const map = generateMap(this.options.mapKind, seed, { biome: this.options.biome });
     this.gameId++;
+    this.awaySince.clear();
     this.game = { state: createGame(config, map, seed), log: newLog(config, map, seed), events: [] };
     for (const c of this.clients.values()) c.eventCursor = 0;
     this.broadcast();
@@ -207,6 +218,7 @@ export class Room {
     if (this.botTimer) clearTimeout(this.botTimer);
     this.botTimer = null;
     this.game = null;
+    this.awaySince.clear();
     // People who left during the game free their seats.
     for (const [i, s] of this.seats.entries()) {
       if (s.kind === 'human' && s.clientId && !this.clients.get(s.clientId)?.connected) {
@@ -245,7 +257,12 @@ export class Room {
   private botToAct(): PlayerId | null {
     const s = this.game?.state;
     if (!s) return null;
-    const isBot = (p: number) => this.seats[p]?.kind === 'bot';
+    const now = Date.now();
+    const isBot = (p: number) => {
+      if (this.seats[p]?.kind === 'bot') return true;
+      const away = this.awaySince.get(p);
+      return away !== undefined && now - away >= STAND_IN_AFTER_MS; // stand-in for a dropped player
+    };
     const actors = actorsFor(s);
     const others = actors.filter((p) => p !== s.turn.active || s.phase.kind === 'discard');
     if (others.length > 0) return others.find(isBot) ?? null;

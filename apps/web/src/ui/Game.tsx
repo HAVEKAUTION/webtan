@@ -311,6 +311,7 @@ export function Game({
                   </li>
                 ))}
             </ul>
+            <DiceStats rolls={view.stats.rolls} rollsBy={view.stats.rollsBy} names={names} />
             <div className="pick-row">
               {onWatch && (
                 <button

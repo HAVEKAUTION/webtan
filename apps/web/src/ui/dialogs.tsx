@@ -227,6 +227,9 @@ export function OfferPanel({
   // From the reader's side: what *you* would receive / pay.
   const youGet = mine ? o.get : o.give;
   const youPay = mine ? o.give : o.get;
+  // A hint only (the engine still decides): you can't accept an offer you can't pay for.
+  const hand = view.players[seat]?.resources;
+  const canPay = !hand || RESOURCES.every((r) => (hand[r] ?? 0) >= (youPay[r] ?? 0));
   return (
     <div className="offer" style={{ ['--pc' as string]: playerColor(o.from) }}>
       <div className="offer-title">{mine ? 'Your offer' : `Offer from ${names(o.from)}`}</div>
@@ -249,7 +252,8 @@ export function OfferPanel({
           </button>
           <button
             className="icon-btn"
-            title="Accept"
+            title={canPay ? 'Accept' : "You don't have the cards for this"}
+            disabled={!canPay}
             onClick={() => act({ type: 'respondTrade', player: seat, accept: true })}
           >
             <CheckIcon size={30} />
