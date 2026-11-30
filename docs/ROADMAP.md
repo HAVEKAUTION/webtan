@@ -128,7 +128,7 @@ Recommended order:
 - [x] Sound effects
 - [x] Balanced dice + friendly robber variants
 - [x] Bot skill setting separate from speed: Easy / Normal (D51)
-- [ ] Hard bot
+- [x] Hard bot
 
 ## Research backlog (from reports/Online Catan clients best practices.md, 2026-11-30)
 Ordered by the report's priorities. Done items are ticked.

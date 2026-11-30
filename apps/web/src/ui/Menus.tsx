@@ -230,6 +230,7 @@ export function NewLocalGame({
           <select value={botLevel} onChange={(e) => setBotLevel(e.target.value as BotLevel)}>
             <option value="easy">Easy</option>
             <option value="normal">Normal</option>
+            <option value="hard">Hard</option>
           </select>
         </label>
         <label>
@@ -422,6 +423,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               >
                 <option value="easy">Easy</option>
                 <option value="normal">Normal</option>
+                <option value="hard">Hard</option>
               </select>
             </label>
             <label>

@@ -16,6 +16,7 @@ import {
   BIOME_IDS,
   ENGINE_VERSION,
   checkInvariants,
+  hardBot,
   heuristicBot,
   playBotGame,
   randomBot,
@@ -34,6 +35,7 @@ const MIXES: { name: string; bots: Bot[] }[] = [
   { name: 'random', bots: [randomBot] },
   { name: 'heuristic', bots: [heuristicBot] },
   { name: 'mixed', bots: [heuristicBot, randomBot] },
+  { name: 'hard', bots: [hardBot, heuristicBot, randomBot] },
 ];
 const MAPS: MapKind[] = ['randomConstrained', 'classic', 'classicSpiral', 'fullyRandom'];
 
