@@ -5,8 +5,8 @@ docs/STRATEGY.md and docs/DISCORD.md.
 
 ## Overnight 2026-12-01 (latest; read this first)
 
-Done overnight (D86–D103), all committed,  (272 tests),  (6),  (2,000 games), lan-smoke and
-cheat-smoke (19/19) green:
+Done overnight (D86–D103), all committed; `pnpm check` (272 tests), `pnpm e2e` (6), `pnpm fuzz` (2,000 games),
+`pnpm lan-smoke` and `pnpm cheat-smoke` (19/19) green:
 - Online tables with join codes (D86), security pass (secret reconnect tokens, hidden seed, message validation, per-address
   limits, reconnect race fix: D87, D95, D98), provably fair dice (D96).
 - Rule book (D88), friendly robber (D89), XP/levels/achievements/recent games (D90), Hard bots (D91), colour-blind palette
