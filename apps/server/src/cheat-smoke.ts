@@ -222,7 +222,10 @@ if (firstGame) {
   await big.next(isLobby);
   big.raw(JSON.stringify({ t: 'options', options: { x: 'y'.repeat(200_000) } }));
   await Promise.race([big.closed, wait(2000)]);
-  check('a 200 KB message closes that connection only', big.ws.readyState !== big.ws.OPEN);
+  check('a 200 KB message closes that connection', big.ws.readyState !== big.ws.OPEN);
+  host.send({ t: 'getLog' });
+  const after = await host.next((m) => m.t === 'log', 3000);
+  check('...and only that one: the server and the table are still up', after !== null);
 }
 
 host.ws.close();

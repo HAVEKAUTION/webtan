@@ -103,6 +103,9 @@ function cleanName(raw: string): string {
 }
 
 wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
+  // A bad frame (too big, malformed) raises an error on this socket. Unhandled, it would crash the whole server and
+  // every table with it (found by running cheat-smoke against the container, 2026-12-01): drop only this connection.
+  ws.on('error', () => ws.terminate());
   const ip = clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for'], config.trustProxy);
   const open = (connectionsByIp.get(ip) ?? 0) + 1;
   connectionsByIp.set(ip, open);
