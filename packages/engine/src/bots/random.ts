@@ -3,8 +3,17 @@
  * can (so games finish), trades and plays cards sometimes, and always ends its turn eventually.
  */
 import type { Action } from '../actions';
-import { RESOURCES, emptyCounts, type Resource } from '../types';
+import { COSTS, RESOURCES, emptyCounts, type Resource, type ResourceCounts } from '../types';
+import type { PlayerView } from '../view';
 import { discardRandom, me, myHand, weighted, yearOfPlentyPick, type Bot } from './common';
+
+/** The cost of the build this bot would most like next: a city if it has a settlement to upgrade, else a settlement. */
+function wishCost(view: PlayerView, p: number): Partial<ResourceCounts> {
+  const self = view.players[p]!;
+  const canUpgrade =
+    self.supply.cities > 0 && view.vertices.some((b) => b?.owner === p && b.kind === 'settlement');
+  return canUpgrade ? COSTS.city : COSTS.settlement;
+}
 
 export const randomBot: Bot = (view, legal, rng) => {
   const p = me(view);
@@ -63,6 +72,13 @@ export const randomBot: Bot = (view, legal, rng) => {
         get,
       ]),
   );
+  // Mostly trade toward the next city/settlement, so games on stingy boards still finish (fuzz stall seen at
+  // seed fuzz-1836: purely random trades never collected 3 ore + 2 grain in 1,500 turns).
+  const wish = wishCost(view, p);
+  const useful = bankTrades.filter(
+    ([give, get]) => (wish[get] ?? 0) > hand[get] && hand[give] - (wish[give] ?? 0) >= legal.tradeRates[give],
+  );
+  const tradePool = useful.length && rng.int(4) !== 0 ? useful : bankTrades;
   const opponents = view.players.map((x) => x.id).filter((id) => id !== p);
   const options: [number, () => Action][] = [
     [
@@ -81,7 +97,7 @@ export const randomBot: Bot = (view, legal, rng) => {
     [
       bankTrades.length ? 2 : 0,
       () => {
-        const [give, get] = rng.pick(bankTrades);
+        const [give, get] = rng.pick(tradePool);
         return { type: 'bankTrade', player: p, give, get };
       },
     ],
