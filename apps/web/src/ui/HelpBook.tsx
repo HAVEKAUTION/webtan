@@ -486,7 +486,8 @@ export const CHAPTERS: Chapter[] = [
           action for you so nobody waits forever.
         </li>
         <li>
-          <b>Leave it to chance:</b> when robbing, you may let the game pick the victim at random.
+          <b>Leave it to chance:</b> after a 7 you may let the game pick the victim at random. A Knight is
+          always your own choice.
         </li>
       </ul>
     ),

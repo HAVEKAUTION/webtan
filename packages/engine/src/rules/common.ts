@@ -63,7 +63,7 @@ function clonePhase(p: Phase): Phase {
     case 'discard':
       return { kind: 'discard', pending: { ...p.pending } };
     case 'steal':
-      return { kind: 'steal', candidates: p.candidates.slice() };
+      return { ...p, candidates: p.candidates.slice() };
     default:
       return { ...p };
   }

@@ -101,7 +101,8 @@ export type Phase =
   | { kind: 'preRoll' }
   | { kind: 'discard'; pending: Partial<Record<PlayerId, number>> }
   | { kind: 'moveRobber'; source: 'seven' | 'knight' }
-  | { kind: 'steal'; candidates: PlayerId[] }
+  /** source: what moved the robber; after a Knight the victim is always chosen (RULES §6.5). */
+  | { kind: 'steal'; candidates: PlayerId[]; source?: 'seven' | 'knight' }
   | { kind: 'main' }
   | { kind: 'roadBuilding'; remaining: number }
   | { kind: 'gameOver' };

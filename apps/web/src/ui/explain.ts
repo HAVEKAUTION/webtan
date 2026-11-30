@@ -343,7 +343,7 @@ export function explain(ctx: ExplainContext, key: string): Explanation | null {
         title: 'Random robber',
         lines: [
           'Lets fate decide: the robber jumps to a random allowed tile and robs a random player there.',
-          'Use the board instead to pick the tile and victim yourself.',
+          'Use the board instead to pick the tile and victim yourself. Only after a 7: with a Knight you always choose.',
         ],
       };
     case 'steal':

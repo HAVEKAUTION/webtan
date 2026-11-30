@@ -35,6 +35,8 @@ describe('turn timer: timeoutAction (owner request)', () => {
             'respondTrade',
             'rollDice',
             'randomRobber',
+            'moveRobber', // after a Knight: chosen like a bot, never random (RULES §6.5)
+            'steal',
             'stealRandom',
             'cancelTrade',
             'endTurn',

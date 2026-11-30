@@ -14,10 +14,11 @@ describe('RULES §12 variant robberSteal = "random" (owner request)', () => {
         .settlement(2, corner(base, h, 3))
         .hand(1, { ore: 1 })
         .hand(2, { wool: 1 })
-        .devCards(0, ['knight'])
-        .turn(0)
+        .turn(0, false)
+        .rollTo(7)
         .build();
-      const a = act({ ...s, rng: seedRng(`v-${i}`) }, { type: 'playKnight', player: 0 });
+      // a 7, not a Knight: with a Knight the victim is always chosen (RULES §6.5)
+      const a = { ...act(s, { type: 'rollDice', player: 0 }), rng: seedRng(`v-${i}`) };
       const { state, events } = actEvents(a, { type: 'moveRobber', player: 0, hex: h });
       expect(state.phase.kind).toBe('main');
       const stolen = events.find((e) => e.type === 'CardStolen');
@@ -61,9 +62,9 @@ describe('RULES §12 variant: random robber chosen in-game (owner request)', () 
   it('moves the robber to a random other hex and robs a random eligible player there', () => {
     const hexes = new Set<number>();
     for (let i = 0; i < 40; i++) {
-      const s = scenario().devCards(0, ['knight']).turn(0).build();
+      const s = scenario().turn(0, false).rollTo(7).build();
       const before = s.robberHex;
-      const a = act({ ...s, rng: seedRng(`rr-${i}`) }, { type: 'playKnight', player: 0 });
+      const a = { ...act(s, { type: 'rollDice', player: 0 }), rng: seedRng(`rr-${i}`) };
       const { state, events } = actEvents(a, { type: 'randomRobber', player: 0 });
       expect(state.robberHex).not.toBe(before);
       expect(state.phase.kind).not.toBe('moveRobber');

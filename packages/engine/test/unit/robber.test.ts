@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, seedRng, totalCards, type GameState } from '../../src';
+import {
+  Rng,
+  applyAction,
+  legalActions,
+  seedRng,
+  timeoutAction,
+  totalCards,
+  viewFor,
+  type GameState,
+} from '../../src';
 import { act, actEvents, corner, expectError, hexAt, scenario } from '../helpers';
 
 const none = { lumber: 0, brick: 0, wool: 0, grain: 0, ore: 0 };
@@ -92,13 +101,13 @@ describe('RULES §6.3 stealing', () => {
       sc.settlement(0, c(0)).settlement(1, c(2)).settlement(2, c(4)).hand(1, {}).hand(2, { ore: 1 }),
     );
     const after = act(s, { type: 'moveRobber', player: 0, hex: h });
-    expect(after.phase).toEqual({ kind: 'steal', candidates: [2] });
+    expect(after.phase).toEqual({ kind: 'steal', candidates: [2], source: 'seven' });
   });
 
   it('exactly one candidate still requires the steal action', () => {
     const s = seven((sc) => sc.settlement(1, c(0)).hand(1, { wool: 1 }));
     const a = act(s, { type: 'moveRobber', player: 0, hex: h });
-    expect(a.phase).toEqual({ kind: 'steal', candidates: [1] });
+    expect(a.phase).toEqual({ kind: 'steal', candidates: [1], source: 'seven' });
     expectError(a, { type: 'endTurn', player: 0 }, 'WRONG_PHASE');
     expectError(a, { type: 'steal', player: 0, victim: 2 }, 'NOT_A_STEAL_CANDIDATE');
     const { state, events } = actEvents(a, { type: 'steal', player: 0, victim: 1 });
@@ -119,7 +128,7 @@ describe('RULES §6.3 stealing', () => {
       sc.settlement(1, c(0)).settlement(2, c(3), 'city').hand(1, { ore: 2, grain: 2 }).hand(2, { brick: 3 }),
     );
     const a = act(s, { type: 'moveRobber', player: 0, hex: h });
-    expect(a.phase).toEqual({ kind: 'steal', candidates: [1, 2] });
+    expect(a.phase).toEqual({ kind: 'steal', candidates: [1, 2], source: 'seven' });
     const seen = new Set<string>();
     for (let i = 0; i < 40; i++) {
       const b = act({ ...a, rng: seedRng(`steal-${i}`) }, { type: 'steal', player: 0, victim: 1 });
@@ -173,7 +182,7 @@ describe('RULES §6.3 variant: steal from a random player (owner request)', () =
     const victims = new Set<number>();
     for (let i = 0; i < 30; i++) {
       const a = setup(`sr-${i}`);
-      expect(a.phase).toEqual({ kind: 'steal', candidates: [1, 2] });
+      expect(a.phase).toEqual({ kind: 'steal', candidates: [1, 2], source: 'seven' });
       const { state, events } = actEvents(a, { type: 'stealRandom', player: 0 });
       const ev = events.find((e) => e.type === 'CardStolen');
       expect(ev).toMatchObject({ type: 'CardStolen', thief: 0, random: true });
@@ -192,5 +201,70 @@ describe('RULES §6.3 variant: steal from a random player (owner request)', () =
   it('only during the steal step, and only for the active player', () => {
     expectError(scenario().turn(0).build(), { type: 'stealRandom', player: 0 }, 'WRONG_PHASE');
     expect(applyAction(setup('y'), { type: 'stealRandom', player: 1 }).ok).toBe(false);
+  });
+});
+
+describe('RULES §6.5 with a Knight you always choose (owner 2026-12-01)', () => {
+  const base = scenario().build();
+  const h = hexAt(base, 1, -1);
+  const knightState = (withConfig?: (s: GameState) => GameState) => {
+    let s = scenario()
+      .settlement(1, corner(base, h, 0))
+      .settlement(2, corner(base, h, 3))
+      .hand(1, { ore: 3 })
+      .hand(2, { wool: 3 })
+      .devCards(0, ['knight'])
+      .turn(0, false)
+      .build();
+    if (withConfig) s = withConfig(s);
+    return act(s, { type: 'playKnight', player: 0 });
+  };
+
+  it('§6.5 no random robber after a Knight', () => {
+    expectError(knightState(), { type: 'randomRobber', player: 0 }, 'KNIGHT_CHOOSES');
+  });
+
+  it('§6.5 no "leave it to chance" victim after a Knight; choosing still works', () => {
+    const s = act(knightState(), { type: 'moveRobber', player: 0, hex: h });
+    expect(s.phase).toMatchObject({ kind: 'steal', source: 'knight' });
+    expectError(s, { type: 'stealRandom', player: 0 }, 'KNIGHT_CHOOSES');
+    const after = act(s, { type: 'steal', player: 0, victim: 2 });
+    expect(after.players[2]!.resources.wool).toBe(2);
+  });
+
+  it('§6.5 the "random victim" table setting applies to a 7 only, not to a Knight', () => {
+    const s = act(
+      knightState((x) => ({ ...x, config: { ...x.config, robberSteal: 'random' } })),
+      { type: 'moveRobber', player: 0, hex: h },
+    );
+    expect(s.phase).toMatchObject({ kind: 'steal', source: 'knight' });
+  });
+
+  it('§6.5 random robber and random victim still work after a 7', () => {
+    const s = seven((sc) => sc.settlement(1, corner(base, h, 0)).hand(1, { ore: 2 }));
+    expect(applyAction(s, { type: 'randomRobber', player: 0 }).ok).toBe(true);
+  });
+});
+
+describe('RULES §6.5 out of time during a Knight: chosen, not random', () => {
+  it('the timeout step after a Knight moves the robber and picks a victim deliberately', () => {
+    const base = scenario().build();
+    const h = hexAt(base, 1, -1);
+    let s = scenario()
+      .settlement(1, corner(base, h, 0))
+      .hand(1, { ore: 3 })
+      .devCards(0, ['knight'])
+      .turn(0, false)
+      .build();
+    s = act(s, { type: 'playKnight', player: 0 });
+    const rng = new Rng(seedRng('kt'));
+    const a = timeoutAction(viewFor(s, 0), legalActions(s, 0), rng);
+    expect(a.type).toBe('moveRobber');
+    s = act(s, a);
+    if (s.phase.kind === 'steal') {
+      const b = timeoutAction(viewFor(s, 0), legalActions(s, 0), rng);
+      expect(b.type).toBe('steal');
+      expect(applyAction(s, b).ok).toBe(true);
+    }
   });
 });

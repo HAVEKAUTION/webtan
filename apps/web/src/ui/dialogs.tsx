@@ -421,7 +421,8 @@ export function StealDialog({
   candidates: number[];
   names: (p: number) => string;
   onSteal: (p: number) => void;
-  onRandom: () => void;
+  /** Absent after a Knight: the victim is always chosen (RULES §6.5). */
+  onRandom?: () => void;
 }) {
   return (
     <div className="overlay soft">
@@ -458,7 +459,7 @@ export function StealDialog({
             );
           })}
         </div>
-        {candidates.length > 1 && (
+        {candidates.length > 1 && onRandom && (
           <button className="steal-random" onClick={onRandom}>
             Leave it to chance
             <small>A random player is robbed, and everyone is told it was random.</small>

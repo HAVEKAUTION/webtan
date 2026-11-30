@@ -141,7 +141,10 @@ the victim was not chosen.
 While on a hex, the robber prevents that hex from producing.
 
 ### 6.5 Knight
-Playing a Knight performs §6.2 and §6.3 (no discard step).
+Playing a Knight performs §6.2 and §6.3 (no discard step). With a Knight the player always chooses both the hex and
+the victim (owner, 2026-12-01): "random robber", "leave it to chance" and the `robberSteal: "random"` table setting
+apply only to a 7. If the turn timer runs out during a Knight's robber step, the game chooses for the player like a
+bot would, never at random.
 
 ### 6.6 Robber's owner
 The player who last moved the robber (by a 7 or a Knight) is its owner. Nobody owns it at the start.

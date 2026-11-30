@@ -143,6 +143,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 | D105 | (2026-12-01) Trade panel 2.0, first part: each resource card in your hand shows your harbour rate (3:1 or 2:1) when it beats 4:1, worked out from the public board so it shows on every turn (tested against the engine). Counter-offers already existed (RULES §7.3). Still to do: "any 1 card" offers (needs a rule change) | Roadmap trade panel 2.0 |
 
+| D106 | (2026-12-01) A Knight is always the player's own choice (owner): no "Random robber" or "Leave it to chance" after a Knight (engine error KNIGHT_CHOOSES), and the robberSteal "random" table setting applies to a 7 only. Out of time during a Knight's robber step, the normal bot chooses for you, never chance. The steal phase now records its source. Engine 0.3.0: replays of older logs that used a random robber after a Knight will stop at that action | Owner request |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

@@ -1,7 +1,8 @@
 /**
  * What happens when a player's turn clock runs out (owner 2026-11-30: a visible turn timer). The game takes the
  * smallest step that moves things on and never spends the player's cards on their behalf: decline a trade,
- * roll, end the turn, discard the largest piles, let chance move the robber and pick the victim. Placement steps
+ * roll, end the turn, discard the largest piles, let chance move the robber and pick the victim after a 7 (after a
+ * Knight the normal bot chooses instead, RULES §6.5). Placement steps
  * that must happen (setup, Road Building) use the normal bot's choice. Pure and deterministic like every bot.
  */
 import type { Action } from '../actions';
@@ -14,6 +15,9 @@ export const timeoutAction: Bot = (view, legal, rng) => {
     return { type: 'discard', player: p, resources: discardLargest(myHand(view), legal.discardCount) };
   if (legal.canRespondToTrade) return { type: 'respondTrade', player: p, accept: false };
   const ph = view.phase;
+  // RULES §6.5: a Knight's robber is never left to chance; out of time, the game makes a sensible choice instead.
+  const knight = (ph.kind === 'moveRobber' || ph.kind === 'steal') && ph.source === 'knight';
+  if (knight) return heuristicBot(view, legal, rng);
   const step: Action | null =
     ph.kind === 'preRoll'
       ? { type: 'rollDice', player: p }

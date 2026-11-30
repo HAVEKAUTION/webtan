@@ -626,7 +626,9 @@ export function Game({
               candidates={legal.stealCandidates}
               names={names}
               onSteal={(p) => act({ type: 'steal', player: seat, victim: p })}
-              onRandom={() => act({ type: 'stealRandom', player: seat })}
+              onRandom={
+                phase.source === 'knight' ? undefined : () => act({ type: 'stealRandom', player: seat })
+              }
             />
           )}
         {session instanceof ReplaySession && <TheatreBar session={session} />}
@@ -779,7 +781,7 @@ function ActionBar({
       </div>
     );
   }
-  if (legal.robberHexes.length > 0) {
+  if (legal.robberHexes.length > 0 && view.phase.kind === 'moveRobber' && view.phase.source !== 'knight') {
     return (
       <div className="actions">
         <button

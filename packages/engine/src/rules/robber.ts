@@ -86,8 +86,13 @@ export const moveRobber: Handler<'moveRobber'> = (s, a, ctx) => {
   if (s.phase.kind !== 'moveRobber') return ruleError('WRONG_PHASE', "You can't move the robber right now.");
   const err = robberHexError(s, a.hex, a.player);
   if (err) return err;
-  placeRobber(s, ctx, a.player, a.hex, s.config.robberSteal === 'random');
+  const source = s.phase.source;
+  // RULES §6.5: the "random victim" table setting applies to a 7 only; a Knight's victim is always chosen.
+  placeRobber(s, ctx, a.player, a.hex, s.config.robberSteal === 'random' && source === 'seven', source);
 };
+
+const KNIGHT_CHOOSES = () =>
+  ruleError('KNIGHT_CHOOSES', 'With a Knight you choose where the robber goes and whom to rob.');
 
 /**
  * Owner variant (RULES §12 "random robber", chosen in-game): instead of choosing, the player lets the engine
@@ -97,12 +102,20 @@ export const randomRobber: Handler<'randomRobber'> = (s, a, ctx) => {
   const notActive = requireActive(s, a.player);
   if (notActive) return notActive;
   if (s.phase.kind !== 'moveRobber') return ruleError('WRONG_PHASE', "You can't move the robber right now.");
+  if (s.phase.source === 'knight') return KNIGHT_CHOOSES();
   const hexes: number[] = [];
   for (let h = 0; h < s.board.hexes.length; h++) if (!robberHexError(s, h, a.player)) hexes.push(h);
-  placeRobber(s, ctx, a.player, hexes[ctx.rng.int(hexes.length)]!, true);
+  placeRobber(s, ctx, a.player, hexes[ctx.rng.int(hexes.length)]!, true, 'seven');
 };
 
-function placeRobber(s: GameState, ctx: Ctx, thief: PlayerId, hex: number, randomVictim: boolean): void {
+function placeRobber(
+  s: GameState,
+  ctx: Ctx,
+  thief: PlayerId,
+  hex: number,
+  randomVictim: boolean,
+  source: 'seven' | 'knight',
+): void {
   s.robberHex = hex;
   s.robberOwner = thief;
   ctx.events.push({ type: 'RobberMoved', player: thief, hex });
@@ -116,7 +129,7 @@ function placeRobber(s: GameState, ctx: Ctx, thief: PlayerId, hex: number, rando
     takeRandomCard(s, ctx, a.player, candidates[ctx.rng.int(candidates.length)]!, true);
     s.phase = resumePhase(s);
   } else {
-    s.phase = { kind: 'steal', candidates };
+    s.phase = { kind: 'steal', candidates, source };
   }
 }
 
@@ -125,6 +138,7 @@ export const stealRandom: Handler<'stealRandom'> = (s, a, ctx) => {
   const notActive = requireActive(s, a.player);
   if (notActive) return notActive;
   if (s.phase.kind !== 'steal') return ruleError('WRONG_PHASE', 'There is nobody to steal from right now.');
+  if (s.phase.source === 'knight') return KNIGHT_CHOOSES();
   const c = s.phase.candidates;
   takeRandomCard(s, ctx, a.player, c[ctx.rng.int(c.length)]!, true);
   s.phase = resumePhase(s);
