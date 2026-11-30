@@ -26,6 +26,8 @@ import {
 } from '@webtan/engine';
 import {
   DEFAULT_ROOM_OPTIONS,
+  PLAYER_COLOR_COUNT,
+  PLAYER_COLOR_NAMES,
   type LobbySeat,
   type LobbyState,
   type RoomOptions,
@@ -41,8 +43,6 @@ export interface Client {
   eventCursor: number;
 }
 
-const SEAT_NAMES = ['Red', 'Blue', 'Orange', 'White'];
-
 /** A player who drops out mid-game gets this long to come back before a bot stands in for them (D57). */
 export const STAND_IN_AFTER_MS = Number(process.env.STAND_IN_MS ?? 45_000);
 
@@ -51,6 +51,8 @@ export class Room {
   hostId: string | null = null;
   options: RoomOptions = { ...DEFAULT_ROOM_OPTIONS };
   seats: LobbySeat[] = [];
+  /** Colour id per seat (owner: pick your own colour). Defaults to the seat number. */
+  colors: number[] = [0, 1, 2, 3];
   gameId = 0;
   game: { state: GameState; log: GameLog; events: GameEvent[] } | null = null;
   private botTimer: ReturnType<typeof setTimeout> | null = null;
@@ -66,11 +68,38 @@ export class Room {
     const old = this.seats;
     this.seats = Array.from({ length: this.options.playerCount }, (_, i) => {
       const prev = old[i];
-      return prev
-        ? { ...prev }
-        : { kind: 'bot', clientId: null, name: `${SEAT_NAMES[i]} bot`, connected: true };
+      return prev ? { ...prev } : this.botSeat(i);
     });
-    for (const [i, s] of this.seats.entries()) if (s.kind === 'bot') s.name = `${SEAT_NAMES[i]} bot`;
+    for (const [i, s] of this.seats.entries()) if (s.kind === 'bot') s.name = this.botName(i);
+  }
+
+  private botName(seat: number) {
+    return `${PLAYER_COLOR_NAMES[this.colors[seat] ?? seat] ?? 'Bot'} bot`;
+  }
+  private botSeat(seat: number): LobbySeat {
+    return {
+      kind: 'bot',
+      clientId: null,
+      name: this.botName(seat),
+      connected: true,
+      color: this.colors[seat] ?? seat,
+    };
+  }
+
+  setColor(clientId: string, color: number): string | null {
+    if (this.game) return 'Colours are chosen in the lobby.';
+    const seat = this.seatOf(clientId);
+    if (seat === null) return 'Take a seat first.';
+    if (!Number.isInteger(color) || color < 0 || color >= PLAYER_COLOR_COUNT) return 'No such colour.';
+    const other = this.colors.findIndex((c, i) => c === color && i !== seat);
+    if (other >= 0) this.colors[other] = this.colors[seat]!;
+    this.colors[seat] = color;
+    for (const [i, s] of this.seats.entries()) {
+      s.color = this.colors[i]!;
+      if (s.kind === 'bot') s.name = this.botName(i);
+    }
+    this.broadcast();
+    return null;
   }
 
   seatOf(clientId: string): number | null {
@@ -123,7 +152,7 @@ export class Room {
   private standUp(clientId: string) {
     const seat = this.seatOf(clientId);
     if (seat === null) return;
-    this.seats[seat] = { kind: 'bot', clientId: null, name: `${SEAT_NAMES[seat]} bot`, connected: true };
+    this.seats[seat] = this.botSeat(seat);
   }
 
   sit(clientId: string, seat: number): string | null {
@@ -139,7 +168,7 @@ export class Room {
       this.standUp(clientId);
     }
     const c = this.clients.get(clientId)!;
-    this.seats[seat] = { kind: 'human', clientId, name: c.name, connected: true };
+    this.seats[seat] = { kind: 'human', clientId, name: c.name, connected: true, color: this.colors[seat]! };
     this.broadcast();
     this.scheduleBots();
     return null;
@@ -157,11 +186,17 @@ export class Room {
     const s = this.seats[seat];
     if (!s) return 'No such seat.';
     if (kind === 'bot') {
-      this.seats[seat] = { kind: 'bot', clientId: null, name: `${SEAT_NAMES[seat]} bot`, connected: true };
+      this.seats[seat] = this.botSeat(seat);
       this.scheduleBots();
     } else if (s.kind === 'bot') {
       // An empty human seat waiting for someone to sit.
-      this.seats[seat] = { kind: 'human', clientId: null, name: 'Open seat', connected: false };
+      this.seats[seat] = {
+        kind: 'human',
+        clientId: null,
+        name: 'Open seat',
+        connected: false,
+        color: this.colors[seat]!,
+      };
     }
     this.broadcast();
     return null;
@@ -222,7 +257,7 @@ export class Room {
     // People who left during the game free their seats.
     for (const [i, s] of this.seats.entries()) {
       if (s.kind === 'human' && s.clientId && !this.clients.get(s.clientId)?.connected) {
-        this.seats[i] = { kind: 'bot', clientId: null, name: `${SEAT_NAMES[i]} bot`, connected: true };
+        this.seats[i] = this.botSeat(i);
       }
     }
     this.broadcast();
@@ -328,7 +363,12 @@ export class Room {
         view: viewFor(g.state, viewer),
         legal: seat === null ? null : legalActions(g.state, seat),
         mySeat: seat,
-        seats: this.seats.map((s) => ({ name: s.name, kind: s.kind, connected: s.connected })),
+        seats: this.seats.map((s) => ({
+          name: s.name,
+          kind: s.kind,
+          connected: s.connected,
+          color: s.color,
+        })),
         events: g.events.slice(from).map((e) => eventFor(e, viewer)),
         from,
       });

@@ -22,17 +22,22 @@ import {
 } from './pieces';
 import { TILE_TOP, buildProps } from './props';
 import { createWater } from './water';
+import { createSeascape, type Seascape } from './seascape';
 
-const TOP = 0.3; // tile surface height above the still water line
-const BEACH_TOP = 0.07;
+// Owner: a gentler rise, so the sea can wash up over the beach and the piers.
+const TOP = 0.16; // tile surface height above the still water line
+const BEACH_TOP = 0.04;
+const BEACH_R = 1.1;
 const DROP_MS = 420;
-const PIECE_SCALE = 1.35;
+const PIECE_SCALE = 2.15;
 
 export interface Handlers {
   onVertex?: (v: number) => void;
   onEdge?: (e: number) => void;
   onHex?: (h: number) => void;
   onVictim?: (p: number) => void;
+  /** Any tile clicked where nothing else was (explain mode). */
+  onTile?: (h: number) => void;
 }
 
 interface Pt {
@@ -68,6 +73,7 @@ export class BoardScene {
   private spinners: THREE.Object3D[] = [];
   private signs: THREE.Object3D[] = [];
   private water: ReturnType<typeof createWater> | null = null;
+  private sea: Seascape | null = null;
   private pieces = new Map<string, THREE.Object3D>();
   private robber: THREE.Object3D | null = null;
   private robberHex: number | null = null;
@@ -154,10 +160,11 @@ export class BoardScene {
       Math.max(...this.hexPos.map((p) => Math.hypot(p.x - this.centre.x, p.z - this.centre.z))) + 1.3;
 
     // beach plinths, then tiles
-    const beachGeom = this.hexPrism(1.13, -0.9, BEACH_TOP, 0.02);
+    const beachGeom = this.hexPrism(BEACH_R, -0.9, BEACH_TOP, 0.015);
     const beachMat = new THREE.MeshStandardMaterial({ color: '#d8c38c', flatShading: true, roughness: 0.95 });
     const side = new THREE.MeshStandardMaterial({ color: '#6e4b2c', flatShading: true, roughness: 0.9 });
     const kit = new Kit();
+    const gems = new Kit();
     const propMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
       flatShading: true,
@@ -170,7 +177,7 @@ export class BoardScene {
       beach.receiveShadow = true;
       this.world.add(beach);
 
-      const jitter = (((h * 7919) % 13) / 13 - 0.5) * 0.03;
+      const jitter = (((h * 7919) % 13) / 13 - 0.5) * 0.012;
       const top = TOP + jitter;
       const topMat = new THREE.MeshStandardMaterial({
         color: TILE_TOP[hex.terrain],
@@ -179,7 +186,7 @@ export class BoardScene {
         emissive: '#000000',
       });
       this.tileTops.push(topMat);
-      const tile = new THREE.Mesh(this.hexPrism(0.975, -0.9, top, 0.035), [topMat, side]);
+      const tile = new THREE.Mesh(this.hexPrism(0.997, -0.9, top, 0.018), [topMat, side]);
       tile.position.set(p.x, 0, p.z);
       tile.receiveShadow = true;
       tile.castShadow = true;
@@ -187,7 +194,7 @@ export class BoardScene {
       this.tiles.push(tile);
       this.world.add(tile);
 
-      const out = buildProps(kit, hex.terrain, h + 1, p.x, top, p.z, propMat, this.world);
+      const out = buildProps(kit, gems, hex.terrain, h + 1, p.x, top, p.z, propMat, this.world);
       this.spinners.push(...out.spinners);
 
       if (hex.number !== undefined && hex.number !== null) {
@@ -198,6 +205,16 @@ export class BoardScene {
     });
     const props = kit.build(propMat);
     if (props) this.world.add(props);
+    const shiny = gems.build(
+      new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        flatShading: true,
+        roughness: 0.15,
+        metalness: 0.55,
+        emissive: '#1d3b55',
+      }),
+    );
+    if (shiny) this.world.add(shiny);
 
     // harbours: a pier from the coast to a sign in the water
     g.port.forEach((port) => {
@@ -218,8 +235,12 @@ export class BoardScene {
     // ocean
     this.water = createWater(
       this.hexPos.map((p) => ({ x: p.x, z: p.z })),
-      1.13,
+      BEACH_R,
+      this.centre,
+      this.radius,
     );
+    this.sea = createSeascape(this.centre, this.radius, board.hexes.length * 7 + 3);
+    this.world.add(this.sea.group);
     this.water.mesh.position.set(this.centre.x, 0, this.centre.z);
     this.world.add(this.water.mesh);
     this.resetView();
@@ -272,7 +293,7 @@ export class BoardScene {
       if (owner === null) return;
       want.set(`e${e}:${owner}`, () => {
         const s = this.edgeSeg[e]!;
-        const m = roadMesh(playerColor(owner), s.len * 0.64);
+        const m = roadMesh(playerColor(owner), s.len * 0.7);
         m.position.copy(s.mid);
         m.rotation.y = s.ang;
         return m;
@@ -354,7 +375,7 @@ export class BoardScene {
       g.position.set(p.x, TOP + 0.03, p.z);
       const r = new THREE.Mesh(ring, HIGHLIGHT);
       const d = new THREE.Mesh(dot, active);
-      const pick = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), PICK);
+      const pick = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), PICK);
       pick.userData = { kind: 'vertex', id: v };
       g.add(r, d, pick);
       this.targetsG.add(g);
@@ -368,7 +389,7 @@ export class BoardScene {
       g.rotation.y = s.ang;
       const bar = new THREE.Mesh(new THREE.BoxGeometry(s.len * 0.6, 0.03, 0.09), HIGHLIGHT);
       const inner = new THREE.Mesh(new THREE.BoxGeometry(s.len * 0.5, 0.04, 0.04), active);
-      const pick = new THREE.Mesh(new THREE.BoxGeometry(s.len * 0.8, 0.2, 0.28), PICK);
+      const pick = new THREE.Mesh(new THREE.BoxGeometry(s.len * 0.8, 0.24, 0.38), PICK);
       pick.userData = { kind: 'edge', id: e };
       g.add(bar, inner, pick);
       this.targetsG.add(g);
@@ -392,7 +413,7 @@ export class BoardScene {
       const p = this.vertPos[v]!;
       const r = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 8, 32).rotateX(Math.PI / 2), HIGHLIGHT);
       r.position.set(p.x, TOP + 0.03, p.z);
-      const pick = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), PICK);
+      const pick = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), PICK);
       pick.position.copy(r.position);
       pick.userData = { kind: 'victim', id: b.owner };
       this.targetsG.add(r, pick);
@@ -404,7 +425,7 @@ export class BoardScene {
       let obj: THREE.Object3D;
       if (ghost.kind === 'road') {
         const s = this.edgeSeg[ghost.id]!;
-        obj = roadMesh(activeColor, s.len * 0.64);
+        obj = roadMesh(activeColor, s.len * 0.7);
         obj.position.copy(s.mid);
         obj.rotation.y = s.ang;
       } else {
@@ -456,7 +477,7 @@ export class BoardScene {
 
   zoomBy(k: number, at?: Pt) {
     const before = at ? this.groundAt(at) : null;
-    this.dist = THREE.MathUtils.clamp(this.dist / k, 2.5, 40);
+    this.dist = THREE.MathUtils.clamp(this.dist / k, 2.2, 26);
     this.placeCamera();
     if (before && at) {
       const after = this.groundAt(at);
@@ -604,7 +625,15 @@ export class BoardScene {
 
   private click(p: Pt) {
     const o = this.pick(p);
-    if (!o) return;
+    if (!o) {
+      if (this.handlers.onTile) {
+        const ray = new THREE.Raycaster();
+        ray.setFromCamera(this.ndc(p), this.camera);
+        const hit = ray.intersectObjects(this.tiles, false)[0];
+        if (hit) this.handlers.onTile((hit.object.userData as { id: number }).id);
+      }
+      return;
+    }
     const { kind, id } = o.userData as { kind: string; id: number };
     if (kind === 'vertex') this.handlers.onVertex?.(id);
     else if (kind === 'edge') this.handlers.onEdge?.(id);
@@ -631,9 +660,13 @@ export class BoardScene {
     const t = this.clock.getElapsedTime();
     const now = performance.now();
     this.water?.tick(t);
+    this.sea?.tick(t);
     for (const s of this.spinners) s.rotation.z = t * 1.2;
     for (const s of this.signs)
       s.rotation.y = Math.atan2(this.camera.position.x - s.position.x, this.camera.position.z - s.position.z);
+    // Lean sign faces back toward the camera so they read from above as well as from the side.
+    const elevation = Math.PI / 2 - this.pitch;
+    for (const s of this.signs) (s.userData.head as THREE.Object3D).rotation.x = -elevation * 0.8;
     const pulse = 1 + Math.sin(t * 5.5) * 0.12;
     for (const p of this.pulsing) p.scale.setScalar(pulse * ((p.userData.base as number | undefined) ?? 1));
 

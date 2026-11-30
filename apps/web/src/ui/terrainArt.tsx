@@ -115,6 +115,84 @@ function speckles(seed: number, r: number, n: number, color: string, k: string) 
 }
 
 /** A rounded clay mound with exposed strata and a cut face. */
+/** One small brick in three-quarter view (front, top, end), as on the Brick card. */
+function brick(x: number, y: number, tone: string, key: string) {
+  return (
+    <g key={key}>
+      <path d={`M ${x} ${y} l 2.4 -2 h 7 l -2.4 2 z`} fill="#eb9a70" stroke={INK} strokeWidth={0.5} />
+      <path d={`M ${x + 7} ${y} l 2.4 -2 v 3.6 l -2.4 2 z`} fill="#7f341c" stroke={INK} strokeWidth={0.5} />
+      <rect x={x} y={y} width={7} height={3.6} fill={tone} stroke={INK} strokeWidth={0.5} />
+    </g>
+  );
+}
+
+/** A wooden pallet stacked with bricks (3 + 2 + 1): the hills tile's clearest "brick" signal. */
+function brickPallet(x: number, y: number, s: number, k: number) {
+  return (
+    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={1} cy={5.5} rx={14} ry={2.4} fill="#0003" />
+      <path d="M -12 4 l 2.4 -2 h 22 l -2.4 2 z" fill="#b08455" stroke={INK} strokeWidth={0.5} />
+      <rect x={-12} y={4} width={22} height={2} fill="#8a5a33" stroke={INK} strokeWidth={0.5} />
+      {brick(-11, 0.4, '#c45a35', 'a')}
+      {brick(-4, 0.4, '#b24c2c', 'b')}
+      {brick(3, 0.4, '#cf6640', 'c')}
+      {brick(-7.5, -3.2, '#cf6640', 'd')}
+      {brick(-0.5, -3.2, '#c45a35', 'e')}
+      {brick(-4, -6.8, '#b9502e', 'f')}
+    </g>
+  );
+}
+
+/** A dug clay pit with a spade stuck in the spoil heap. */
+function clayPit(x: number, y: number, s: number, k: number) {
+  return (
+    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={0} cy={2} rx={13} ry={6} fill="#8e4526" stroke={INK} strokeWidth={0.8} />
+      <ellipse cx={0.5} cy={3} rx={10} ry={4} fill="#6b2f17" />
+      <path d="M -6 3 Q 0 1 6 3" fill="none" stroke="#a8583a" strokeWidth={0.8} />
+      <path d="M 10 -1 Q 14 -6 18 -1 Z" fill="#b8603a" stroke={INK} strokeWidth={0.6} />
+      <path d="M 14 -3 L 16 -12" stroke="#7a5230" strokeWidth={1.2} strokeLinecap="round" />
+      <path d="M 12.6 -2 l 1 -3 l 3 1 l -1 3 z" fill="#9aa0a8" stroke={INK} strokeWidth={0.5} />
+    </g>
+  );
+}
+
+/** A heap of ore nuggets with bright crystals. */
+function oreHeap(x: number, y: number, s: number, k: number) {
+  return (
+    <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={0} cy={5} rx={11} ry={2.2} fill="#0003" />
+      <path
+        d="M -10 5 L -7 -1 L -1 -4 L 4 -2 L 2 5 Z"
+        fill="#4d545e"
+        stroke={INK}
+        strokeWidth={0.7}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 0 5 L 3 -1 L 8 -3 L 11 2 L 10 5 Z"
+        fill="#3a4048"
+        stroke={INK}
+        strokeWidth={0.7}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M -6 2 l 2 -2 l 2 1 M 4 2 l 2 -2"
+        fill="none"
+        stroke="#d6e4f0"
+        strokeWidth={0.9}
+        strokeLinecap="round"
+      />
+      <path
+        d="M -3 -1 l 1.4 -2 l 1.4 2 l -1.4 2 z M 6 0 l 1.2 -1.8 l 1.2 1.8 l -1.2 1.8 z"
+        fill="#8fbfe6"
+        stroke={INK}
+        strokeWidth={0.4}
+      />
+    </g>
+  );
+}
+
 function claymound(x: number, y: number, s: number, k: number) {
   return (
     <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
@@ -252,6 +330,15 @@ function crag(x: number, y: number, s: number, k: number, snow: boolean) {
         strokeWidth={0.8}
         strokeLinecap="round"
       />
+      <path
+        d="M -11 6 L -7 2 L -4 3 L -1 -1 M 4 6 L 7 2 L 10 4"
+        fill="none"
+        stroke="#cfe0ee"
+        strokeWidth={0.9}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M 5 1 l 1.3 -1.8 l 1.3 1.8 l -1.3 1.8 z" fill="#8fbfe6" stroke={INK} strokeWidth={0.35} />
       {snow && (
         <path
           d="M -2 -14 L -5.5 -7 L -3 -8 L -1 -6 L 1.5 -8.5 L 4 -5 Z"
@@ -353,7 +440,10 @@ export function TerrainArt({
       return (
         <g>
           {speckles(seed, r, 26, '#8e4526', 'sp')}
-          {ps.slice(0, 4).map((p, i) => claymound(p.x, p.y, p.s * 0.95, i))}
+          {claymound(ps[0]!.x, ps[0]!.y, ps[0]!.s * 0.9, 0)}
+          {clayPit(ps[1]!.x, ps[1]!.y, ps[1]!.s * 0.9, 1)}
+          {brickPallet(ps[2]!.x, ps[2]!.y, 1.15, 2)}
+          {brickPallet(ps[3]!.x, ps[3]!.y, 1.05, 3)}
           {kiln(ps[4]!.x, ps[4]!.y, 98)}
           {brickStack(-r * 0.12, r * 0.62, 99)}
         </g>
@@ -393,7 +483,8 @@ export function TerrainArt({
       return (
         <g>
           {speckles(seed, r, 30, '#5f646c', 'sp')}
-          {ps.slice(0, 5).map((p, i) => crag(p.x, p.y, p.s * 1.05, i, i % 2 === 0))}
+          {ps.slice(0, 4).map((p, i) => crag(p.x, p.y, p.s * 1.05, i, i % 2 === 0))}
+          {oreHeap(ps[4]!.x, ps[4]!.y, 1.2, 8)}
           {mine(ps[5]!.x, ps[5]!.y, 9)}
         </g>
       );

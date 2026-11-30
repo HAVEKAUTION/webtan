@@ -171,7 +171,6 @@ export function Camera({ children, extra }: { children: ReactNode; extra?: React
     setCam((c) => zoomAt(c, k, { x: e.clientX, y: e.clientY }));
   };
 
-  const nudge = (f: (c: Cam) => Cam) => setCam((c) => f(c));
   const changed = cam.x !== 0 || cam.y !== 0 || cam.zoom !== 1 || cam.tilt !== 0 || cam.turn !== 0;
   const stop = (e: React.PointerEvent) => e.stopPropagation();
 
@@ -207,63 +206,11 @@ export function Camera({ children, extra }: { children: ReactNode; extra?: React
       <div className="camera-controls" onPointerDown={stop}>
         <button
           className={`camera-reset ${changed ? '' : 'idle'}`}
+          data-help="compass"
           title="Reset the view"
           onClick={() => setCam(HOME)}
         >
           <CompassIcon size={34} style={{ transform: `rotate(${cam.turn}deg)` }} />
-        </button>
-        <button title="Zoom in" onClick={() => nudge((c) => zoomAt(c, 1.25, centre()))}>
-          <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
-            <path
-              d="M 12 5 V 19 M 5 12 H 19"
-              fill="none"
-              stroke="#3a2a1c"
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-        <button title="Zoom out" onClick={() => nudge((c) => zoomAt(c, 0.8, centre()))}>
-          <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
-            <path
-              d="M 5 12 H 19"
-              fill="none"
-              stroke="#3a2a1c"
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-        <button
-          title="Tilt the table"
-          onClick={() =>
-            nudge((c) => ({ ...c, tilt: c.tilt >= TILT_MAX ? 0 : Math.min(TILT_MAX, c.tilt + 20) }))
-          }
-        >
-          <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
-            <path
-              d="M 3 17 L 12 9 L 21 17 M 6 20 H 18"
-              fill="none"
-              stroke="#3a2a1c"
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-        <button title="Turn the table" onClick={() => nudge((c) => ({ ...c, turn: c.turn + 30 }))}>
-          <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
-            <path
-              d="M 19 12 A 7 7 0 1 1 16 6.2 M 16 2 V 6.5 H 20.5"
-              fill="none"
-              stroke="#3a2a1c"
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
         </button>
         {extra}
       </div>

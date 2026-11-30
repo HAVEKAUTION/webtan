@@ -14,9 +14,39 @@ import { LocalSession, clearSave, hasSave } from '../session/local';
 import { ReplaySession } from '../session/replay';
 import { savedName, type NetSession } from '../session/net';
 import { secureSeed, type SeatInfo } from '../session/types';
-import { playerColor } from './theme';
+import { PLAYER_COLOR_NAMES } from '@webtan/protocol';
+import { BotIcon } from './icons';
+import { colorById } from './theme';
 
-const COLOR_NAMES = ['Red', 'Blue', 'Orange', 'White'];
+const COLOR_NAMES: readonly string[] = PLAYER_COLOR_NAMES;
+
+/** Round colour swatches; the picked one is ringed. Colours used by other seats are marked but still clickable (they swap). */
+function ColorPicker({
+  value,
+  taken,
+  onPick,
+}: {
+  value: number;
+  taken: number[];
+  onPick: (c: number) => void;
+}) {
+  return (
+    <span className="color-picker" role="radiogroup" aria-label="Colour">
+      {COLOR_NAMES.map((name, c) => (
+        <button
+          key={c}
+          type="button"
+          role="radio"
+          aria-checked={c === value}
+          title={taken.includes(c) && c !== value ? `${name} (swap with that seat)` : name}
+          className={`swatch-btn ${c === value ? 'on' : ''} ${taken.includes(c) && c !== value ? 'taken' : ''}`}
+          style={{ background: colorById(c) }}
+          onClick={() => onPick(c)}
+        />
+      ))}
+    </span>
+  );
+}
 const MAP_KINDS: [MapKind, string][] = [
   ['randomConstrained', 'Random (balanced numbers)'],
   ['fullyRandom', 'Random (anything goes)'],
@@ -90,6 +120,22 @@ export function NewLocalGame({
   const [count, setCount] = useState<3 | 4>(4);
   const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot']);
   const [names, setNames] = useState(['Red', 'Blue bot', 'Orange bot', 'White bot']);
+  const [colors, setColors] = useState([0, 1, 2, 3]);
+  /** Picking a colour another seat has swaps the two; default names follow their colour. */
+  const pickColor = (seat: number, c: number) => {
+    const next = colors.slice();
+    const other = next.findIndex((x, j) => x === c && j !== seat);
+    if (other >= 0) next[other] = next[seat]!;
+    next[seat] = c;
+    const rename = (n: string, from: number, to: number) =>
+      n === COLOR_NAMES[from]
+        ? COLOR_NAMES[to]!
+        : n === `${COLOR_NAMES[from]} bot`
+          ? `${COLOR_NAMES[to]} bot`
+          : n;
+    setNames(names.map((n, j) => rename(n, colors[j]!, next[j]!)));
+    setColors(next);
+  };
   const [mapKind, setMapKind] = useState<MapKind>('randomConstrained');
   const [biome, setBiome] = useState<BiomeId>('standard');
   const [seed, setSeed] = useState('');
@@ -108,9 +154,10 @@ export function NewLocalGame({
         numberPlacement: mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : mapKind,
       };
       const seats: SeatInfo[] = Array.from({ length: count }, (_, i) => ({
-        name: names[i]!.trim() || `${COLOR_NAMES[i]}`,
+        name: names[i]!.trim() || `${COLOR_NAMES[colors[i]!]}`,
         kind: kinds[i]!,
         connected: true,
+        color: colors[i]!,
       }));
       clearSave();
       onStart(LocalSession.create(config, generateMap(mapKind, s, { biome }), s, seats, delay, botLevel));
@@ -132,7 +179,7 @@ export function NewLocalGame({
         </label>
         {Array.from({ length: count }, (_, i) => (
           <div key={i} className="seat-row">
-            <span className="swatch" style={{ background: playerColor(i) }} />
+            <ColorPicker value={colors[i]!} taken={colors.slice(0, count)} onPick={(c) => pickColor(i, c)} />
             <input
               value={names[i]}
               maxLength={20}
@@ -145,7 +192,11 @@ export function NewLocalGame({
                 setKinds(kinds.map((x, j) => (j === i ? k : x)));
                 setNames(
                   names.map((n, j) =>
-                    j === i ? (k === 'bot' ? `${COLOR_NAMES[i]} bot` : `${COLOR_NAMES[i]}`) : n,
+                    j === i
+                      ? k === 'bot'
+                        ? `${COLOR_NAMES[colors[i]!]} bot`
+                        : `${COLOR_NAMES[colors[i]!]}`
+                      : n,
                   ),
                 );
               }}
@@ -229,9 +280,18 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
       <div className="menu-card form">
         {lobby.seats.map((s, i) => (
           <div key={i} className="seat-row">
-            <span className="swatch" style={{ background: playerColor(i) }} />
+            {mySeat === i && !lobby.started ? (
+              <ColorPicker
+                value={s.color}
+                taken={lobby.seats.map((x) => x.color)}
+                onPick={(c) => session.setColor(c)}
+              />
+            ) : (
+              <span className="swatch" style={{ background: colorById(s.color) }} />
+            )}
             <span className="seat-name">
-              {s.kind === 'bot' ? `🤖 ${s.name}` : s.clientId ? s.name : 'Open seat'}
+              {s.kind === 'bot' && <BotIcon size={18} />}
+              {s.kind === 'bot' ? s.name : s.clientId ? s.name : 'Open seat'}
               {s.clientId === me && ' (you)'}
               {s.kind === 'human' && s.clientId && !s.connected && ' (offline)'}
             </span>

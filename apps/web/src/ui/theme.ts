@@ -16,8 +16,9 @@ export const THEME = {
   tokenCream: '#F4EBD0',
   tokenRed: '#C0392B',
   ink: '#3a2a1c',
-  players: ['#D64541', '#2E6FD8', '#F08A24', '#F2F2F2'],
-  playerInk: ['#fff', '#fff', '#fff', '#3a2a1c'],
+  /** Player colour choices, in PLAYER_COLOR_NAMES order (protocol): Red, Blue, Orange, White, Purple, Pink, Black. */
+  players: ['#D64541', '#2E6FD8', '#F08A24', '#F2F2F2', '#8E4FC4', '#E8649E', '#34302d'],
+  playerInk: ['#fff', '#fff', '#fff', '#3a2a1c', '#fff', '#fff', '#fff'],
   highlight: '#fff6a8',
 };
 
@@ -53,10 +54,26 @@ export const DEV_HELP: Record<DevCard, string> = {
   victoryPoint: 'Worth 1 victory point (kept secret).',
 };
 
-export function playerInk(i: number): string {
-  return THEME.playerInk[i % THEME.playerInk.length]!;
+/**
+ * Which colour each seat picked (owner: choose your own colour). The table sets this from the session's seats
+ * before drawing; everything else keeps asking by seat number.
+ */
+let seatColors: number[] = [0, 1, 2, 3];
+export function setSeatColors(colors: (number | undefined)[]) {
+  seatColors = colors.map((c, i) => c ?? i);
+}
+function colorId(seat: number) {
+  return (seatColors[seat] ?? seat) % THEME.players.length;
 }
 
-export function playerColor(i: number): string {
-  return THEME.players[i % THEME.players.length]!;
+export function playerInk(seat: number): string {
+  return THEME.playerInk[colorId(seat)]!;
+}
+
+export function playerColor(seat: number): string {
+  return THEME.players[colorId(seat)]!;
+}
+
+export function colorById(id: number): string {
+  return THEME.players[id % THEME.players.length]!;
 }

@@ -1,7 +1,23 @@
 # Roadmap
 
 Each milestone ends with something the owner can run and try. Tick boxes as items land.
-**Current milestone: M3**
+**Current milestone: M4 finishing → then O1 (online rooms + hosting)**
+
+### Where we are and what comes next (reassessed 2026-11-30)
+
+Done: the full rules engine (M0–M2), the playable 2D game and LAN multiplayer (M3), and most of the 3D board (M4),
+plus a large part of M5's polish (HUD, icons, explain mode, colour choice). The owner's priorities are playing with
+friends (LAN works; internet and Discord don't yet), the look and feel, and helping new players.
+
+Recommended order:
+1. **Finish M4**: opponents' turns animate visibly (dice, trades, steals, builds); an event-driven animation queue
+   with a speed setting; a graphics-quality setting (and render-on-demand to save phone batteries).
+2. **O1 — Online rooms + hosting** (below): many rooms with invite codes, one HTTPS deployment, reconnect by
+   identity. This is the gate for both "friends over the internet" and Discord.
+3. **O2 — Discord Activity** (docs/DISCORD.md): SDK, Discord sign-in, one room per Activity instance, PIP/mobile.
+4. **M5 polish** in parallel where it's small: game-over screen + rematch, help book, colour-blind palette,
+   sound, turn clock for online games.
+5. **Later**: accounts/friends list, ranked with AFK penalties, custom map sizes, Duo Mode, map editor.
 
 ---
 
@@ -70,18 +86,23 @@ Each milestone ends with something the owner can run and try. Tick boxes as item
 - [ ] Visible opponent turns: their dice tumble, bank trades and builds animate on the board, so waiting is watchable (owner 2026-11-30)
 - [ ] Animation queue driven by events (dice, production pulses, cards to hand), skippable, speed setting
 - [ ] Graphics quality setting; render-on-demand (phones already get fewer pixels and smaller shadows)
+- [x] Round 2 from owner feedback: lower relief, waves washing over beach and piers, tight tile joins, bigger pieces, ships and islets, fewer on-screen buttons (D63)
+- [x] Brick and Ore art redone in 2D and 3D (D64)
+- [ ] Theme object for the 3D colours (currently in render/ modules)
 - [x] 2D view remains available via `D` or the 2D/3D button
 
 **Owner test:** does it look and feel good? Collect feedback on colours, camera, readability.
 
 ## M5 — Polish + beginner mode
 - [ ] Beginner mode (UX.md list)
-- [ ] "Why can't I?" tooltips from engine error codes
+- [x] "Why can't I?": explain mode, click anything to learn what it is and why it is or isn't available (D65)
 - [x] HUD visual pass (parchment/wood style), own SVG icon set, no emoji (D45, D46)
 - [x] Player banners across the top: VP plus one stat at a time, cycled with a click (owner 2026-11-30)
 - [x] Hide what you shouldn't see: bots' hands and private events hidden in local games (D48)
 - [ ] Hidden-hands pass-device curtain
 - [ ] Game-over screen with stats, rematch
+- [x] Pick your own player colour (D61)
+- [x] Action area and hand redesign: round tokens, Trade menu, free-floating fanned cards (D62)
 - [ ] Colour-blind palette, keyboard shortcuts, settings persistence
 - [ ] Help book: rules in our own words, costs, odds, glossary (owner 2026-11-30)
 - [ ] Visual direction: warm and traditional (tabletop), never harsh/brutalist (owner 2026-11-30)
@@ -113,6 +134,25 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Bots: answer trades instantly, never feed the leader; Hard level
 - [ ] 1v1 preset (15 VP, 9-card discard limit, friendly robber) as a starting point for Duo Mode tuning
 
+## O1 — Online rooms + hosting (next after M4)
+- [ ] Server hosts many rooms keyed by id (invite code now, Discord instance id later); empty rooms expire
+- [ ] Invite link/code flow in the menu ("Create table" / "Join with code"); host settings as in the LAN lobby
+- [ ] Deploy: one HTTPS host serving client + WebSocket; health check; logs per room
+- [ ] Reconnect by player identity (not just browser id); stand-in bot already covers drops (D57)
+- [ ] Guard every localStorage use (iframes may block it)
+- [ ] Turn clock for online rooms (research backlog item) and server action rate limits
+
+**Owner test:** play a game with a friend on another network using an invite link.
+
+## O2 — Discord Activity (docs/DISCORD.md)
+- [ ] Discord mode switches on only inside Discord; normal web version unchanged
+- [ ] Discord sign-in (authorize → server token swap → authenticate); identity = Discord user
+- [ ] One room per Activity instance; lobby fills from the participants list
+- [ ] Picture-in-picture view, safe areas, phone orientation, 2D fallback / hardware-acceleration prompt
+- [ ] Owner: create the Discord application (team), URL mappings, client secret in the server environment
+
+**Owner test:** launch Webtan from a voice channel with a friend on the team and play.
+
 ## Later — Online
 - [ ] **Custom maps**: pick island size with a slider, merged with the biome/world generator (owner 2026-11-30)
 - [ ] **Ranked AFK penalties**: leaving or idling in ranked games costs a large rating drop and escalating temporary bans (owner 2026-11-30)
@@ -126,5 +166,4 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Chat + quick emotes in online games
 - [ ] Server-side dice: commit-reveal seed so no client (or the host) can rig rolls
 - [ ] Anti-collusion basics for public games (later; private rooms are trusted)
-- [ ] Discord Activity version (the browser client inside Discord) — investigate once online play works
 - [ ] Opt-in, anonymous game-log collection to train more human-like bots (not stronger ones) — only with clear consent

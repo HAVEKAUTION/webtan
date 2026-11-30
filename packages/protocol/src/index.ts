@@ -13,7 +13,11 @@ import type {
   PlayerView,
 } from '@webtan/engine';
 
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
+
+/** Player colours a seat can pick (index = colour id). The web theme holds the matching paint, in this order. */
+export const PLAYER_COLOR_NAMES = ['Red', 'Blue', 'Orange', 'White', 'Purple', 'Pink', 'Black'] as const;
+export const PLAYER_COLOR_COUNT = PLAYER_COLOR_NAMES.length;
 
 export interface RoomOptions {
   playerCount: 3 | 4;
@@ -43,6 +47,8 @@ export interface LobbySeat {
   clientId: string | null;
   name: string;
   connected: boolean;
+  /** Colour id (PLAYER_COLOR_NAMES); unique per room. */
+  color: number;
 }
 
 export interface LobbyClient {
@@ -66,6 +72,8 @@ export type ClientMessage =
   | { t: 'hello'; clientId: string; name: string; protocol: number }
   | { t: 'sit'; seat: number }
   | { t: 'stand' }
+  /** Pick your seat's colour; if another seat has it, the two swap. */
+  | { t: 'color'; color: number }
   | { t: 'setSeat'; seat: number; kind: 'human' | 'bot' }
   | { t: 'options'; options: Partial<RoomOptions> }
   | { t: 'start' }
@@ -77,6 +85,7 @@ export interface SeatPublic {
   name: string;
   kind: 'human' | 'bot';
   connected: boolean;
+  color: number;
 }
 
 export type ServerMessage =

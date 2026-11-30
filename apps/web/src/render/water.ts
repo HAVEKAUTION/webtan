@@ -10,9 +10,18 @@ export const MAX_HEXES = 128;
 
 const vertex = /* glsl */ `
 uniform float uTime;
+uniform vec2 uCentres[${MAX_HEXES}];
+uniform int uCount;
+uniform float uShore;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying float vHeight;
+varying float vWash;
+
+float hexDistV(vec2 p) {
+  vec2 q = abs(p);
+  return max(q.x, q.x * 0.5 + q.y * 0.8660254) / 0.8660254;
+}
 
 // direction (xz), frequency, amplitude, speed
 const int N = 5;
@@ -32,6 +41,19 @@ void main() {
     h += a * sin(ph);
     grad += a * f * cos(ph) * d;
   }
+  // Surge at the shore (owner: waves crashing up onto the beach and the piers). Signed distance from the beach
+  // edge, in tile radii: negative = over the beach, where only the outer rim gets washed.
+  float d = 99.0;
+  for (int i = 0; i < ${MAX_HEXES}; i++) {
+    if (i >= uCount) break;
+    d = min(d, hexDistV(w.xz - uCentres[i]));
+  }
+  float sd = d - uShore;
+  float reach = smoothstep(-0.1, 0.0, sd) * (1.0 - smoothstep(0.0, 0.7, sd));
+  float surge = sin(uTime * 1.25 - sd * 7.0 + sin(w.x * 1.7 + w.z * 1.3) * 1.5);
+  float wash = reach * (0.028 + 0.034 * surge);
+  h = h * smoothstep(-0.1, 0.25, sd) + wash;
+  vWash = reach * smoothstep(0.2, 1.0, surge);
   w.y += h;
   vHeight = h;
   vNormal = normalize(vec3(-grad.x, 1.0, -grad.y));
@@ -54,6 +76,9 @@ uniform vec3 uFar;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying float vHeight;
+varying float vWash;
+uniform vec2 uMid;
+uniform float uFarStart;
 
 // Distance in "hex radii" from a pointy-top hex centre (1.0 on the tile's edge).
 float hexDist(vec2 p) {
@@ -93,18 +118,23 @@ void main() {
   float surf = smoothstep(0.82, 0.98, sin(surfPhase)) * (1.0 - smoothstep(0.05, 0.75, shoreDist));
   surf *= smoothstep(0.35, 0.65, noise(vWorld.xz * 4.0 + uTime * 0.3));
   float crest = smoothstep(0.05, 0.075, vHeight) * 0.18 * smoothstep(0.55, 0.85, noise(vWorld.xz * 5.0)) * (1.0 - smoothstep(1.5, 4.0, shoreDist));
-  float foam = clamp(edge * (0.75 + 0.25 * churn) + surf * 0.8 + crest, 0.0, 1.0);
+  float foam = clamp(edge * (0.75 + 0.25 * churn) + surf * 0.8 + crest + vWash * 0.7 * churn, 0.0, 1.0);
   col = mix(col, uFoam, foam);
 
   // Fade into the far water so there is no hard horizon.
-  float far = smoothstep(6.0, 16.0, length(vWorld.xz));
+  float far = smoothstep(uFarStart, uFarStart + 9.0, length(vWorld.xz - uMid));
   col = mix(col, uFar, far);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }
 `;
 
-export function createWater(centres: { x: number; z: number }[], shore: number) {
+export function createWater(
+  centres: { x: number; z: number }[],
+  shore: number,
+  mid: THREE.Vector3,
+  radius: number,
+) {
   const geom = new THREE.PlaneGeometry(44, 44, 220, 220);
   geom.rotateX(-Math.PI / 2);
   const c = centres.slice(0, MAX_HEXES).map((p) => new THREE.Vector2(p.x, p.z));
@@ -117,6 +147,8 @@ export function createWater(centres: { x: number; z: number }[], shore: number) 
       uCentres: { value: c },
       uCount: { value: Math.min(centres.length, MAX_HEXES) },
       uShore: { value: shore },
+      uMid: { value: new THREE.Vector2(mid.x, mid.z) },
+      uFarStart: { value: radius + 4.5 },
       uDeep: { value: new THREE.Color('#12485a') },
       uShallow: { value: new THREE.Color('#2f9fae') },
       uSky: { value: new THREE.Color('#bfe3ea') },

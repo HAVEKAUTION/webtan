@@ -8,6 +8,8 @@ export interface SeatInfo {
   name: string;
   kind: 'human' | 'bot';
   connected: boolean;
+  /** Colour id (PLAYER_COLOR_NAMES); missing in old saves = the seat number. */
+  color?: number;
 }
 
 export interface FeedItem {

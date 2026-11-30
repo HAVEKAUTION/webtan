@@ -84,7 +84,7 @@ export function cityMesh(color: string): THREE.Group {
 }
 
 export function roadMesh(color: string, length: number): THREE.Group {
-  return withOutline(part(BOX, paint(color), 0, 0.03, 0, length, 0.05, 0.065), 1.12);
+  return withOutline(part(BOX, paint(color), 0, 0.04, 0, length, 0.075, 0.11), 1.1);
 }
 
 export function robberMesh(): THREE.Group {
@@ -228,14 +228,18 @@ export function portSign(type: PortType): THREE.Group {
     new THREE.CylinderGeometry(0.22, 0.22, 0.03, 32).rotateX(Math.PI / 2),
     paint('#7a5230'),
   );
-  disc.position.y = 0.48;
   disc.castShadow = true;
   const face = new THREE.Mesh(
     new THREE.CircleGeometry(0.205, 32),
     new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }),
   );
-  face.position.set(0, 0.48, 0.016);
-  g.add(post, disc, face);
+  face.position.set(0, 0, 0.016);
+  // The head tilts back toward the camera (the scene sets its x rotation), the post stays upright.
+  const head = new THREE.Group();
+  head.position.y = 0.48;
+  head.add(disc, face);
+  g.add(post, head);
+  g.userData.head = head;
   g.userData.billboard = true;
   return g;
 }

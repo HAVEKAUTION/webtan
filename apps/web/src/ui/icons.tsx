@@ -53,39 +53,47 @@ export function LumberIcon(p: IconProps) {
   );
 }
 
-export function BrickIcon(p: IconProps) {
-  const brick = (x: number, y: number) => (
-    <g key={`${x},${y}`}>
+/** One brick in three-quarter view: front, top and end faces, with a little texture. */
+function brick3d(x: number, y: number, tone: string, key: string, w = 16, h = 9) {
+  const d = 6; // depth offset (right and up)
+  return (
+    <g key={key}>
       <path
-        d={`M ${x} ${y} h 24 l 5 -5 h -24 z`}
-        fill="#e08a5e"
+        d={`M ${x} ${y} l ${d} ${-d + 1} h ${w} l ${-d} ${d - 1} z`}
+        fill="#eb9a70"
         stroke={INK}
-        strokeWidth={1.8}
+        strokeWidth={1.5}
         strokeLinejoin="round"
       />
       <path
-        d={`M ${x + 24} ${y} l 5 -5 v 10 l -5 5 z`}
-        fill="#8e3f22"
+        d={`M ${x + w} ${y} l ${d} ${-d + 1} v ${h} l ${-d} ${d - 1} z`}
+        fill="#7f341c"
         stroke={INK}
-        strokeWidth={1.8}
+        strokeWidth={1.5}
         strokeLinejoin="round"
       />
-      <rect x={x} y={y} width={24} height={10} fill="#c4683f" stroke={INK} strokeWidth={1.8} />
+      <rect x={x} y={y} width={w} height={h} fill={tone} stroke={INK} strokeWidth={1.5} />
       <path
-        d={`M ${x + 4} ${y + 4} h 3 M ${x + 14} ${y + 6} h 4`}
-        stroke="#9c4a2a"
-        strokeWidth={1.4}
+        d={`M ${x + 3} ${y + 3} h 2 M ${x + 9} ${y + 6} h 3 M ${x + 12} ${y + 2.5} h 1.5`}
+        stroke="#00000033"
+        strokeWidth={1.3}
         strokeLinecap="round"
       />
     </g>
   );
+}
+
+export function BrickIcon(p: IconProps) {
+  // A neat pyramid of bricks (3 + 2 + 1), each one clearly separate.
   return (
     <Svg {...p}>
-      <ellipse cx={32} cy={56} rx={24} ry={4} fill="#0002" />
-      {brick(5, 43)}
-      {brick(31, 43)}
-      {brick(18, 30)}
-      {brick(11, 17)}
+      <ellipse cx={33} cy={56} rx={27} ry={4} fill="#0002" />
+      {brick3d(5, 44, '#c45a35', 'b1')}
+      {brick3d(22, 44, '#b24c2c', 'b2')}
+      {brick3d(39, 44, '#cf6640', 'b3')}
+      {brick3d(13.5, 33, '#cf6640', 'b4')}
+      {brick3d(30.5, 33, '#c45a35', 'b5')}
+      {brick3d(22, 22, '#b9502e', 'b6')}
     </Svg>
   );
 }
@@ -173,53 +181,70 @@ export function GrainIcon(p: IconProps) {
 }
 
 export function OreIcon(p: IconProps) {
+  // Faceted nuggets of dark ore with bright metal veins and crystals: reads as ore, not as a mountain.
+  const crystal = (x: number, y: number, k: number, key: string) => (
+    <g key={key}>
+      <path
+        d={`M ${x} ${y} l ${3 * k} ${-4 * k} l ${3 * k} ${4 * k} l ${-3 * k} ${4 * k} z`}
+        fill="#8fbfe6"
+        stroke={INK}
+        strokeWidth={1.2}
+        strokeLinejoin="round"
+      />
+      <path d={`M ${x} ${y} l ${3 * k} ${-4 * k} v ${8 * k} z`} fill="#d8ecfb" />
+    </g>
+  );
   return (
     <Svg {...p}>
-      <ellipse cx={32} cy={56} rx={25} ry={4} fill="#0002" />
+      <ellipse cx={33} cy={56} rx={26} ry={4} fill="#0002" />
       <path
-        d="M 8 52 L 14 34 L 26 26 L 34 30 L 30 52 Z"
-        fill="#7d838c"
+        d="M 6 52 L 10 36 L 22 25 L 37 26 L 46 38 L 42 53 Z"
+        fill="#4d545e"
         stroke={INK}
         strokeWidth={2}
         strokeLinejoin="round"
       />
       <path
-        d="M 14 34 L 26 26 L 22 40 Z"
-        fill="#a3a9b1"
+        d="M 10 36 L 22 25 L 37 26 L 27 35 Z"
+        fill="#7c8590"
         stroke={INK}
-        strokeWidth={1.4}
+        strokeWidth={1.3}
         strokeLinejoin="round"
       />
       <path
-        d="M 26 52 L 30 30 L 42 16 L 54 30 L 56 52 Z"
-        fill="#8a9099"
+        d="M 27 35 L 37 26 L 46 38 L 42 53 L 30 52 Z"
+        fill="#3a4048"
         stroke={INK}
-        strokeWidth={2}
+        strokeWidth={1.3}
         strokeLinejoin="round"
       />
       <path
-        d="M 30 30 L 42 16 L 40 36 Z"
-        fill="#b5bbc3"
-        stroke={INK}
-        strokeWidth={1.4}
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 40 36 L 54 30 L 56 52 L 44 52 Z"
-        fill="#666c75"
-        stroke={INK}
-        strokeWidth={1.4}
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 34 42 l 4 -3 l 3 4 l 4 -2"
+        d="M 12 46 L 18 40 L 24 42 L 28 37 M 33 47 L 37 41 L 41 43"
         fill="none"
-        stroke="#e8edf2"
-        strokeWidth={2}
+        stroke="#d6e4f0"
+        strokeWidth={2.2}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M 16 44 l 3 -2 l 3 3" fill="none" stroke="#e8edf2" strokeWidth={1.6} strokeLinecap="round" />
+      {crystal(17, 34, 1, 'c1')}
+      {crystal(31, 41, 1.15, 'c2')}
+      <path
+        d="M 40 55 L 44 44 L 52 40 L 59 45 L 57 55 Z"
+        fill="#5a626d"
+        stroke={INK}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 44 44 L 52 40 L 59 45 L 50 47 Z"
+        fill="#8a939e"
+        stroke={INK}
+        strokeWidth={1.2}
+        strokeLinejoin="round"
+      />
+      {crystal(48, 51, 0.8, 'c3')}
+      <path d="M 24 15 v 7 M 20.5 18.5 h 7" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" />
+      <path d="M 52 30 v 5 M 49.5 32.5 h 5" stroke="#fff" strokeWidth={1.5} strokeLinecap="round" />
     </Svg>
   );
 }

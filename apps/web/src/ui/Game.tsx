@@ -1,5 +1,13 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import {
+  lazy,
+  Suspense,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+} from 'react';
 import {
   emptyCounts,
   totalCards,
@@ -20,12 +28,22 @@ const VIEW_KEY = 'webtan.boardView';
 import { BankDialog, DiscardDialog, OfferPanel, PickDialog, TradeDialog } from './dialogs';
 import { CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
+  ExplainingContext,
+  explain,
+  explainEdge,
+  explainHex,
+  explainVertex,
+  type ExplainContext,
+  type Explanation,
+} from './explain';
+import {
   BankIcon,
   CheckIcon,
   CrossIcon,
   BlockTradeIcon,
   BookIcon,
   ChartIcon,
+  HelpIcon,
   CityIcon,
   CopyIcon,
   DieFace,
@@ -37,7 +55,7 @@ import {
   StarIcon,
   TradeIcon,
 } from './icons';
-import { playerColor } from './theme';
+import { playerColor, setSeatColors } from './theme';
 
 type BuildMode = 'road' | 'settlement' | 'city' | null;
 type Dialog = 'bank' | 'trade' | 'yearOfPlenty' | 'monopoly' | null;
@@ -63,6 +81,60 @@ export function Game({
   const [dialog, setDialog] = useState<Dialog>(null);
   const [panel, setPanel] = useState<Panel>(session.mode === 'replay' ? 'log' : null);
   const [dismissed, setDismissed] = useState<number | null>(null);
+  // Explain mode (owner request): clicks explain things instead of doing them.
+  const [explaining, setExplaining] = useState(false);
+  const [card, setCard] = useState<Explanation | null>(null);
+  const ctxNow = (): ExplainContext | null => {
+    const s = session.getSnapshot();
+    if (!s) return null;
+    const seat = actingSeat(s);
+    return {
+      view: s.view,
+      legal: seat === null ? null : (s.legal[seat] ?? null),
+      seat,
+      names: nameFn(s.seats),
+    };
+  };
+  const show = (f: (c: ExplainContext) => Explanation | null) => {
+    const c = ctxNow();
+    const e = c && f(c);
+    if (e) setCard(e);
+  };
+  useEffect(() => {
+    if (!explaining) return;
+    const onClick = (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      if (!t?.closest || t.closest('.explain-card, [data-help="explain"]')) return;
+      // The 3D board explains through its own picking (see boardProps below).
+      if (t.closest('.board3d canvas')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const tagged = t.closest('[data-help]');
+      const hex = t.closest('[data-hex]');
+      if (tagged) show((c) => explain(c, tagged.getAttribute('data-help')!));
+      else if (hex) show((c) => explainHex(c, Number(hex.getAttribute('data-hex'))));
+      else
+        setCard({
+          title: 'Explain mode',
+          lines: ['Nothing to explain there. Try a button, a card, a player banner or a tile.'],
+        });
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setExplaining(false);
+        setCard(null);
+      }
+    };
+    document.addEventListener('click', onClick, true);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      window.removeEventListener('keydown', onKey);
+    };
+    // show/ctxNow only read the session, which never changes for this table.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [explaining]);
+
   // Trade blocking (owner request): a choice of this player, so the UI auto-declines on their behalf.
   const [blocked, setBlocked] = useState<{ all: boolean; from: number[] }>({ all: false, from: [] });
 
@@ -123,6 +195,7 @@ export function Game({
 
   if (!snap) return <div className="center-msg">Waiting for the game…</div>;
   const { view, seats } = snap;
+  setSeatColors(seats.map((s) => s.color));
   const names = nameFn(seats);
   const seat = actingSeat(snap);
   const legal: LegalSummary | null = seat === null ? null : (snap.legal[seat] ?? null);
@@ -169,247 +242,308 @@ export function Game({
     propose(null);
   };
 
-  const boardProps = {
-    view,
-    targets,
-    activeColor: playerColor(seat ?? view.turn.active),
-    onVertex,
-    onEdge,
-    onHex: onHexClick,
-    onVictim: onVictimClick,
-    ghost: pending,
-  };
+  const boardProps = explaining
+    ? {
+        view,
+        targets,
+        activeColor: playerColor(seat ?? view.turn.active),
+        onVertex: (v: number) => show((c) => explainVertex(c, v)),
+        onEdge: (e: number) => show((c) => explainEdge(c, e)),
+        onHex: (h: number) => show((c) => explainHex(c, h)),
+        onVictim: (p: number) => show((c) => explain(c, `player:${p}`)),
+        onTile: (h: number) => show((c) => explainHex(c, h)),
+        ghost: pending,
+      }
+    : {
+        view,
+        targets,
+        activeColor: playerColor(seat ?? view.turn.active),
+        onVertex,
+        onEdge,
+        onHex: onHexClick,
+        onVictim: onVictimClick,
+        ghost: pending,
+      };
   const viewSwitch = (
-    <button className="view-switch" title="Switch between the 3D and flat board (D)" onClick={toggleView}>
+    <button
+      className="view-switch"
+      data-help="view-switch"
+      title="Switch between the 3D and flat board (D)"
+      onClick={toggleView}
+    >
       {use3d ? '2D' : '3D'}
     </button>
   );
 
   return (
-    <div className="table">
-      {use3d ? (
-        <Suspense fallback={<div className="board3d-loading">Building the island…</div>}>
-          <Board3D {...boardProps} extra={viewSwitch} />
-        </Suspense>
-      ) : (
-        <Camera extra={viewSwitch}>
-          <Board {...boardProps} />
-        </Camera>
-      )}
+    <ExplainingContext.Provider value={explaining}>
+      <div className={`table ${explaining ? 'explaining' : ''}`}>
+        {use3d ? (
+          <Suspense fallback={<div className="board3d-loading">Building the island…</div>}>
+            <Board3D {...boardProps} extra={viewSwitch} />
+          </Suspense>
+        ) : (
+          <Camera extra={viewSwitch}>
+            <Board {...boardProps} />
+          </Camera>
+        )}
 
-      <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
-      <div className="status">{statusLine(view, legal, names, seat, session.mode === 'local')}</div>
-      {toast && <div className="error-toast">{toast}</div>}
-
-      <nav className="rail">
-        <RailButton title="Menu" onClick={onExit} icon={<MenuIcon size={30} />} />
-        <div className="rail-sep" />
-        <RailButton
-          title="Game log"
-          on={panel === 'log'}
-          onClick={() => setPanel(panel === 'log' ? null : 'log')}
-          icon={<BookIcon size={30} />}
-        />
-        <RailButton
-          title="Dice stats"
-          on={panel === 'stats'}
-          onClick={() => setPanel(panel === 'stats' ? null : 'stats')}
-          icon={<ChartIcon size={30} />}
-        />
-        <div className="rail-sep" />
-        <RailButton
-          title={
-            blocked.all || blocked.from.length
-              ? 'Trade offers are blocked. Click to accept offers again'
-              : 'Block all trade offers from other players'
-          }
-          on={blocked.all || blocked.from.length > 0}
-          onClick={() =>
-            setBlocked(
-              blocked.all || blocked.from.length ? { all: false, from: [] } : { all: true, from: [] },
-            )
-          }
-          icon={<BlockTradeIcon size={30} />}
-        />
-        <CopyLogButton session={session} names={seats.map((x) => x.name)} />
-      </nav>
-      {panel && (
-        <aside className="side-panel">
-          {panel === 'log' && (
-            <>
-              <div className="panel-title">Game log</div>
-              <EventLog feed={snap.feed} names={names} />
-            </>
-          )}
-          {panel === 'stats' && (
-            <DiceStats rolls={view.stats.rolls} rollsBy={view.stats.rollsBy} names={names} />
-          )}
-        </aside>
-      )}
-
-      <CostsCard />
-
-      {pending && (
-        <div className="confirm-build" role="dialog" aria-label="Confirm build">
-          <span>
-            {pending.kind === 'road'
-              ? 'Build a road here?'
-              : pending.kind === 'settlement'
-                ? 'Build a settlement here?'
-                : 'Upgrade to a city here?'}
-          </span>
-          <button className="icon-btn" title="Cancel (Esc)" onClick={() => propose(null)}>
-            <CrossIcon size={28} />
-          </button>
-          <button className="icon-btn confirm" title="Build (Enter)" onClick={confirmBuild} autoFocus>
-            <CheckIcon size={28} />
-          </button>
+        <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
+        <div className="status" data-help="status">
+          {statusLine(view, legal, names, seat, session.mode === 'local')}
         </div>
-      )}
+        {toast && <div className="error-toast">{toast}</div>}
 
-      {me && seat !== null && (
-        <HandBar
-          hand={hand}
-          cards={me.devCards ?? []}
-          fresh={me.newDevCards ?? []}
-          playable={legal?.playable ?? {}}
-          onPlay={(c: DevCard) => {
-            if (c === 'knight') act({ type: 'playKnight', player: seat });
-            else if (c === 'roadBuilding') act({ type: 'playRoadBuilding', player: seat });
-            else if (c === 'yearOfPlenty') setDialog('yearOfPlenty');
-            else if (c === 'monopoly') setDialog('monopoly');
-          }}
-        />
-      )}
-
-      <div className="corner">
-        {view.turn.dice && (
-          <div className="dice">
-            <DieFace value={view.turn.dice[0]} />
-            <DieFace value={view.turn.dice[1]} />
+        <nav className="rail">
+          <RailButton title="Menu" help="menu" onClick={onExit} icon={<MenuIcon size={30} />} />
+          <div className="rail-sep" />
+          <RailButton
+            title="Game log"
+            help="log"
+            on={panel === 'log'}
+            onClick={() => setPanel(panel === 'log' ? null : 'log')}
+            icon={<BookIcon size={30} />}
+          />
+          <RailButton
+            title="Dice stats"
+            help="stats"
+            on={panel === 'stats'}
+            onClick={() => setPanel(panel === 'stats' ? null : 'stats')}
+            icon={<ChartIcon size={30} />}
+          />
+          <div className="rail-sep" />
+          <RailButton
+            title={
+              blocked.all || blocked.from.length
+                ? 'Trade offers are blocked. Click to accept offers again'
+                : 'Block all trade offers from other players'
+            }
+            on={blocked.all || blocked.from.length > 0}
+            onClick={() =>
+              setBlocked(
+                blocked.all || blocked.from.length ? { all: false, from: [] } : { all: true, from: [] },
+              )
+            }
+            icon={<BlockTradeIcon size={30} />}
+          />
+          <CopyLogButton session={session} names={seats.map((x) => x.name)} />
+          <div className="rail-sep" />
+          <RailButton
+            title={
+              explaining
+                ? 'Explain mode is on: click anything (Esc to stop)'
+                : 'Explain: click this, then anything'
+            }
+            help="explain"
+            on={explaining}
+            onClick={() => {
+              setExplaining(!explaining);
+              setCard(explaining ? null : explain(ctxNow()!, 'explain'));
+            }}
+            icon={<HelpIcon size={30} />}
+          />
+        </nav>
+        {explaining && (
+          <div className="explain-card" role="dialog" aria-live="polite">
+            {card ? (
+              <>
+                <div className="explain-title">{card.title}</div>
+                {card.lines.map((l, i) => (
+                  <p key={i}>{l}</p>
+                ))}
+              </>
+            ) : (
+              <p>Click anything to learn about it.</p>
+            )}
+            <button
+              className="link-btn"
+              onClick={() => {
+                setExplaining(false);
+                setCard(null);
+              }}
+            >
+              Done explaining
+            </button>
           </div>
         )}
-        {legal && seat !== null && (
-          <ActionBar
-            legal={legal}
-            view={view}
-            seat={seat}
-            build={build}
-            setBuild={setBuild}
-            openDialog={setDialog}
-            act={act}
+        {panel && (
+          <aside className="side-panel">
+            {panel === 'log' && (
+              <>
+                <div className="panel-title">Game log</div>
+                <EventLog feed={snap.feed} names={names} />
+              </>
+            )}
+            {panel === 'stats' && (
+              <DiceStats rolls={view.stats.rolls} rollsBy={view.stats.rollsBy} names={names} />
+            )}
+          </aside>
+        )}
+
+        <CostsCard />
+
+        {pending && (
+          <div className="confirm-build" role="dialog" aria-label="Confirm build">
+            <span>
+              {pending.kind === 'road'
+                ? 'Build a road here?'
+                : pending.kind === 'settlement'
+                  ? 'Build a settlement here?'
+                  : 'Upgrade to a city here?'}
+            </span>
+            <button className="icon-btn" title="Cancel (Esc)" onClick={() => propose(null)}>
+              <CrossIcon size={28} />
+            </button>
+            <button className="icon-btn confirm" title="Build (Enter)" onClick={confirmBuild} autoFocus>
+              <CheckIcon size={28} />
+            </button>
+          </div>
+        )}
+
+        {me && seat !== null && (
+          <HandBar
+            hand={hand}
+            cards={me.devCards ?? []}
+            fresh={me.newDevCards ?? []}
+            playable={legal?.playable ?? {}}
+            onPlay={(c: DevCard) => {
+              if (c === 'knight') act({ type: 'playKnight', player: seat });
+              else if (c === 'roadBuilding') act({ type: 'playRoadBuilding', player: seat });
+              else if (c === 'yearOfPlenty') setDialog('yearOfPlenty');
+              else if (c === 'monopoly') setDialog('monopoly');
+            }}
           />
         )}
-      </div>
 
-      {legal && seat !== null && view.tradeOffer && (
-        <OfferPanel
-          view={view}
-          legal={legal}
-          seat={seat}
-          names={names}
-          act={act}
-          hidden={
-            view.tradeOffer.from !== seat && (blocked.all || blocked.from.includes(view.tradeOffer.from))
-          }
-          onBlock={(p) => setBlocked({ ...blocked, from: [...blocked.from, p] })}
-        />
-      )}
-      {legal && seat !== null && legal.discardCount > 0 && (
-        <DiscardDialog
-          key={`d${view.actionCount}`}
-          hand={hand}
-          count={legal.discardCount}
-          name={names(seat)}
-          onDone={(resources) => act({ type: 'discard', player: seat, resources })}
-        />
-      )}
-      {dialog === 'bank' && legal && seat !== null && (
-        <BankDialog
-          legal={legal}
-          hand={hand}
-          bank={view.bank}
-          onClose={() => setDialog(null)}
-          onTrade={(give, get) => act({ type: 'bankTrade', player: seat, give, get })}
-        />
-      )}
-      {dialog === 'trade' && seat !== null && (
-        <TradeDialog
-          view={view}
-          seat={seat}
-          hand={hand}
-          names={names}
-          onClose={() => setDialog(null)}
-          onPropose={(give, get, to) => {
-            act({ type: 'proposeTrade', player: seat, give, get, to });
-            setDialog(null);
-          }}
-        />
-      )}
-      {dialog === 'yearOfPlenty' && seat !== null && (
-        <PickDialog
-          title="Year of Plenty: take 2 resources"
-          picks={2}
-          bank={view.bank}
-          onClose={() => setDialog(null)}
-          onDone={(rs) => {
-            act({ type: 'playYearOfPlenty', player: seat, resources: rs });
-            setDialog(null);
-          }}
-        />
-      )}
-      {dialog === 'monopoly' && seat !== null && (
-        <PickDialog
-          title="Monopoly: name a resource"
-          picks={1}
-          onClose={() => setDialog(null)}
-          onDone={(rs) => {
-            act({ type: 'playMonopoly', player: seat, resource: rs[0]! });
-            setDialog(null);
-          }}
-        />
-      )}
-      {session instanceof ReplaySession && <TheatreBar session={session} />}
-      {view.winner !== null && session.mode !== 'replay' && (
-        <div className="overlay">
-          <div className="dialog win">
-            <StarIcon size={64} />
-            <h2>{names(view.winner)} wins!</h2>
-            <ul className="scores">
-              {[...view.turnOrder]
-                .sort((a, b) => (view.players[b]!.totalPoints ?? 0) - (view.players[a]!.totalPoints ?? 0))
-                .map((p) => (
-                  <li key={p}>
-                    <span className="swatch" style={{ background: playerColor(p) }} />
-                    {names(p)}
-                    <b>{view.players[p]!.totalPoints ?? view.players[p]!.publicPoints}</b>
-                  </li>
-                ))}
-            </ul>
-            <DiceStats rolls={view.stats.rolls} rollsBy={view.stats.rollsBy} names={names} />
-            <div className="pick-row">
-              {onWatch && (
-                <button
-                  onClick={async () =>
-                    onWatch(
-                      new ReplaySession(
-                        await session.getLog(),
-                        seats.map((x) => x.name),
-                      ),
-                    )
-                  }
-                >
-                  Watch the replay
+        <div className="corner">
+          {view.turn.dice && (
+            <div className="dice" data-help="dice">
+              <DieFace value={view.turn.dice[0]} />
+              <DieFace value={view.turn.dice[1]} />
+            </div>
+          )}
+          {legal && seat !== null && (
+            <ActionBar
+              legal={legal}
+              view={view}
+              seat={seat}
+              build={build}
+              setBuild={setBuild}
+              openDialog={setDialog}
+              act={act}
+            />
+          )}
+        </div>
+
+        {legal && seat !== null && view.tradeOffer && (
+          <OfferPanel
+            view={view}
+            legal={legal}
+            seat={seat}
+            names={names}
+            act={act}
+            hidden={
+              view.tradeOffer.from !== seat && (blocked.all || blocked.from.includes(view.tradeOffer.from))
+            }
+            onBlock={(p) => setBlocked({ ...blocked, from: [...blocked.from, p] })}
+          />
+        )}
+        {legal && seat !== null && legal.discardCount > 0 && (
+          <DiscardDialog
+            key={`d${view.actionCount}`}
+            hand={hand}
+            count={legal.discardCount}
+            name={names(seat)}
+            onDone={(resources) => act({ type: 'discard', player: seat, resources })}
+          />
+        )}
+        {dialog === 'bank' && legal && seat !== null && (
+          <BankDialog
+            legal={legal}
+            hand={hand}
+            bank={view.bank}
+            onClose={() => setDialog(null)}
+            onTrade={(give, get) => act({ type: 'bankTrade', player: seat, give, get })}
+          />
+        )}
+        {dialog === 'trade' && seat !== null && (
+          <TradeDialog
+            view={view}
+            seat={seat}
+            hand={hand}
+            names={names}
+            onClose={() => setDialog(null)}
+            onPropose={(give, get, to) => {
+              act({ type: 'proposeTrade', player: seat, give, get, to });
+              setDialog(null);
+            }}
+          />
+        )}
+        {dialog === 'yearOfPlenty' && seat !== null && (
+          <PickDialog
+            title="Year of Plenty: take 2 resources"
+            picks={2}
+            bank={view.bank}
+            onClose={() => setDialog(null)}
+            onDone={(rs) => {
+              act({ type: 'playYearOfPlenty', player: seat, resources: rs });
+              setDialog(null);
+            }}
+          />
+        )}
+        {dialog === 'monopoly' && seat !== null && (
+          <PickDialog
+            title="Monopoly: name a resource"
+            picks={1}
+            onClose={() => setDialog(null)}
+            onDone={(rs) => {
+              act({ type: 'playMonopoly', player: seat, resource: rs[0]! });
+              setDialog(null);
+            }}
+          />
+        )}
+        {session instanceof ReplaySession && <TheatreBar session={session} />}
+        {view.winner !== null && session.mode !== 'replay' && (
+          <div className="overlay">
+            <div className="dialog win">
+              <StarIcon size={64} />
+              <h2>{names(view.winner)} wins!</h2>
+              <ul className="scores">
+                {[...view.turnOrder]
+                  .sort((a, b) => (view.players[b]!.totalPoints ?? 0) - (view.players[a]!.totalPoints ?? 0))
+                  .map((p) => (
+                    <li key={p}>
+                      <span className="swatch" style={{ background: playerColor(p) }} />
+                      {names(p)}
+                      <b>{view.players[p]!.totalPoints ?? view.players[p]!.publicPoints}</b>
+                    </li>
+                  ))}
+              </ul>
+              <DiceStats rolls={view.stats.rolls} rollsBy={view.stats.rollsBy} names={names} />
+              <div className="pick-row">
+                {onWatch && (
+                  <button
+                    onClick={async () =>
+                      onWatch(
+                        new ReplaySession(
+                          await session.getLog(),
+                          seats.map((x) => x.name),
+                        ),
+                      )
+                    }
+                  >
+                    Watch the replay
+                  </button>
+                )}
+                <button className="primary" onClick={onExit}>
+                  {session.mode === 'net' ? 'Back to the table' : 'Back to menu'}
                 </button>
-              )}
-              <button className="primary" onClick={onExit}>
-                {session.mode === 'net' ? 'Back to the table' : 'Back to menu'}
-              </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </ExplainingContext.Provider>
   );
 }
 
@@ -418,14 +552,16 @@ function RailButton({
   icon,
   onClick,
   on,
+  help,
 }: {
+  help?: string;
   title: string;
   icon: ReactElement;
   onClick: () => void;
   on?: boolean;
 }) {
   return (
-    <button className={`rail-btn ${on ? 'on' : ''}`} aria-label={title} onClick={onClick}>
+    <button className={`rail-btn ${on ? 'on' : ''}`} aria-label={title} data-help={help} onClick={onClick}>
       {icon}
       <span className="rail-tip">{title}</span>
     </button>
@@ -494,7 +630,7 @@ function ActionBar({
   if (legal.canRoll) {
     return (
       <div className="actions">
-        <button className="roll" onClick={() => act({ type: 'rollDice', player: seat })}>
+        <button className="roll" data-help="roll" onClick={() => act({ type: 'rollDice', player: seat })}>
           <DieFace value={5} size={34} />
           <DieFace value={2} size={34} />
           <span>Roll</span>
@@ -507,6 +643,7 @@ function ActionBar({
       <div className="actions">
         <button
           className="end-turn"
+          data-help="random-robber"
           title="Let fate decide: the robber goes to a random tile and robs a random player there"
           onClick={() => act({ type: 'randomRobber', player: seat })}
         >
@@ -524,6 +661,7 @@ function ActionBar({
           <div className="act-group">
             <ActionButton
               label="Road"
+              help="road"
               title="Build a road"
               on={build === 'road'}
               disabled={legal.roadEdges.length === 0}
@@ -532,6 +670,7 @@ function ActionBar({
             />
             <ActionButton
               label="Settlement"
+              help="settlement"
               title="Build a settlement"
               on={build === 'settlement'}
               disabled={legal.settlementVertices.length === 0}
@@ -540,6 +679,7 @@ function ActionBar({
             />
             <ActionButton
               label="City"
+              help="city"
               title="Upgrade to a city"
               on={build === 'city'}
               disabled={legal.cityVertices.length === 0}
@@ -548,33 +688,25 @@ function ActionBar({
             />
             <ActionButton
               label="Card"
+              help="devcard"
               title="Buy a development card"
               disabled={!legal.canBuyDevCard}
               onClick={() => act({ type: 'buyDevCard', player: seat })}
               icon={<ScrollIcon size={34} />}
             />
           </div>
-          <div className="act-group">
-            <ActionButton
-              label="Bank"
-              title="Trade with the bank or a harbour"
-              disabled={!legal.canTrade}
-              onClick={() => openDialog('bank')}
-              icon={<BankIcon size={34} />}
-            />
-            <ActionButton
-              label="Players"
-              title="Offer a trade to players"
-              disabled={!hasCards}
-              onClick={() => openDialog('trade')}
-              icon={<TradeIcon size={34} />}
-            />
-          </div>
+          <TradeButton
+            canBank={legal.canTrade}
+            canPlayers={hasCards}
+            onBank={() => openDialog('bank')}
+            onPlayers={() => openDialog('trade')}
+          />
         </>
       )}
       {legal.canEndTurn && (
         <button
           className="end-turn"
+          data-help="end-turn"
           title="End your turn"
           onClick={() => act({ type: 'endTurn', player: seat })}
         >
@@ -586,6 +718,69 @@ function ActionBar({
   );
 }
 
+/** One Trade button; its little menu holds "With players" and "With the bank" (owner: less crowded). */
+function TradeButton({
+  canBank,
+  canPlayers,
+  onBank,
+  onPlayers,
+}: {
+  canBank: boolean;
+  canPlayers: boolean;
+  onBank: () => void;
+  onPlayers: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => {
+      if (!(e.target as Element).closest?.('.trade-wrap')) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('pointerdown', close);
+    window.addEventListener('keydown', esc);
+    return () => {
+      window.removeEventListener('pointerdown', close);
+      window.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  const pick = (f: () => void) => () => {
+    setOpen(false);
+    f();
+  };
+  return (
+    <div className="trade-wrap">
+      {open && (
+        <div className="trade-menu" role="menu">
+          <button role="menuitem" disabled={!canPlayers} onClick={pick(onPlayers)}>
+            <TradeIcon size={30} />
+            <span>
+              <b>With players</b>
+              <small>Offer cards to the table</small>
+            </span>
+          </button>
+          <button role="menuitem" disabled={!canBank} onClick={pick(onBank)}>
+            <BankIcon size={30} />
+            <span>
+              <b>With the bank</b>
+              <small>4:1, or better at your harbours</small>
+            </span>
+          </button>
+        </div>
+      )}
+      <ActionButton
+        label="Trade"
+        help="trade"
+        title="Trade with players or the bank"
+        on={open}
+        disabled={!canBank && !canPlayers}
+        onClick={() => setOpen(!open)}
+        icon={<TradeIcon size={34} />}
+      />
+    </div>
+  );
+}
+
 function ActionButton({
   label,
   title,
@@ -593,7 +788,9 @@ function ActionButton({
   onClick,
   disabled,
   on,
+  help,
 }: {
+  help?: string;
   label: string;
   title: string;
   icon: ReactElement;
@@ -601,12 +798,14 @@ function ActionButton({
   disabled?: boolean;
   on?: boolean;
 }) {
+  const explaining = useContext(ExplainingContext);
   return (
     <button
-      className={`action-btn ${on ? 'on' : ''}`}
+      className={`action-btn ${on ? 'on' : ''} ${disabled ? 'is-disabled' : ''}`}
+      data-help={help}
       title={title}
       aria-label={title}
-      disabled={disabled}
+      disabled={disabled && !explaining}
       onClick={onClick}
     >
       {icon}
@@ -621,6 +820,7 @@ function CopyLogButton({ session, names }: { session: Session; names: string[] }
     <>
       <RailButton
         title="Copy the game log (paste it to Claude to report a bug)"
+        help="copy"
         icon={<CopyIcon size={30} />}
         onClick={async () => {
           // Names ride along so the theatre can label players; replay tools ignore the extra field.

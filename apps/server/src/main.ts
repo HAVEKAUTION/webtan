@@ -114,6 +114,8 @@ wss.on('connection', (ws: WebSocket) => {
         return fail(room.sit(clientId, m.seat));
       case 'stand':
         return fail(room.stand(clientId));
+      case 'color':
+        return fail(room.setColor(clientId, m.color));
       case 'setSeat':
         return fail(room.setSeat(clientId, m.seat, m.kind));
       case 'options':

@@ -184,3 +184,28 @@ code {
   opacity: 0;
   cursor: pointer;
 }
+
+/* colour picker (owner: choose your own colour) */
+.color-picker {
+  display: inline-flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.swatch-btn {
+  width: 20px;
+  height: 20px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #2a1d12;
+  box-shadow: none;
+  cursor: pointer;
+}
+.swatch-btn.taken {
+  opacity: 0.45;
+}
+.swatch-btn.on {
+  outline: 3px solid #ffe27a;
+  outline-offset: 1px;
+  opacity: 1;
+}

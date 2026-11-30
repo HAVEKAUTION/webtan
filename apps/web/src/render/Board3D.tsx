@@ -13,18 +13,12 @@ interface Props {
   onEdge?: (e: number) => void;
   onHex?: (h: number) => void;
   onVictim?: (p: number) => void;
+  /** Explain mode: any tile clicked, legal or not. */
+  onTile?: (h: number) => void;
   ghost?: Ghost | null;
   /** Extra buttons under the camera controls (the 2D/3D switch). */
   extra?: ReactNode;
 }
-
-const stroke = {
-  fill: 'none',
-  stroke: '#3a2a1c',
-  strokeWidth: 2.4,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const;
 
 export default function Board3D({
   view,
@@ -34,6 +28,7 @@ export default function Board3D({
   onEdge,
   onHex,
   onVictim,
+  onTile,
   ghost,
   extra,
 }: Props) {
@@ -54,8 +49,8 @@ export default function Board3D({
   }, []);
 
   useEffect(() => {
-    scene.current?.setHandlers({ onVertex, onEdge, onHex, onVictim });
-  }, [onVertex, onEdge, onHex, onVictim]);
+    scene.current?.setHandlers({ onVertex, onEdge, onHex, onVictim, onTile });
+  }, [onVertex, onEdge, onHex, onVictim, onTile]);
 
   useEffect(() => {
     scene.current?.update(view, targets, ghost ?? null, activeColor);
@@ -68,30 +63,11 @@ export default function Board3D({
       <div className="camera-controls" onPointerDown={stop}>
         <button
           className="camera-reset"
+          data-help="compass"
           title="Reset the view (or double-click the sea)"
           onClick={() => s()?.resetView()}
         >
           <CompassIcon size={34} />
-        </button>
-        <button title="Zoom in" onClick={() => s()?.zoomBy(1.25)}>
-          <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
-            <path d="M 12 5 V 19 M 5 12 H 19" {...stroke} />
-          </svg>
-        </button>
-        <button title="Zoom out" onClick={() => s()?.zoomBy(0.8)}>
-          <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
-            <path d="M 5 12 H 19" {...stroke} />
-          </svg>
-        </button>
-        <button title="Tilt the table (or drag with the right mouse button)" onClick={() => s()?.tiltStep()}>
-          <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
-            <path d="M 3 17 L 12 9 L 21 17 M 6 20 H 18" {...stroke} />
-          </svg>
-        </button>
-        <button title="Turn the table (or twist with two fingers)" onClick={() => s()?.turnStep()}>
-          <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
-            <path d="M 19 12 A 7 7 0 1 1 16 6.2 M 16 2 V 6.5 H 20.5" {...stroke} />
-          </svg>
         </button>
         {extra}
       </div>

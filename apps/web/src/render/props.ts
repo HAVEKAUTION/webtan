@@ -18,6 +18,7 @@ const DODECA = new THREE.DodecahedronGeometry(1, 0);
 const HEMI = new THREE.SphereGeometry(1, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2);
 const SPHERE = new THREE.SphereGeometry(1, 8, 6);
 const PEAK = new THREE.ConeGeometry(1, 1, 6, 3);
+const OCTA = new THREE.OctahedronGeometry(1, 0);
 
 /** base · local transform */
 function at(base: THREE.Matrix4, ...a: Parameters<typeof mat>) {
@@ -41,6 +42,8 @@ export interface PropsOut {
 
 export function buildProps(
   kit: Kit,
+  /** Shiny parts (ore crystals), drawn with a glinting material. */
+  gems: Kit,
   terrain: Terrain,
   seed: number,
   cx: number,
@@ -207,71 +210,137 @@ export function buildProps(
     }
 
     case 'hills': {
-      // terraced clay mounds
-      ringSpots(r, 3, 0.45, 0.72).forEach((p) => {
-        const b = ground(p.x, p.z, r() * 6.28);
-        kit.add(HEMI, '#a9552f', at(b, 0, 0, 0, 0, 0, 0, 0.22 * p.s, 0.16 * p.s, 0.18 * p.s), 0.1, r);
-        kit.add(
-          HEMI,
-          '#c26a3f',
-          at(b, 0.02, 0.08 * p.s, 0, 0, 0, 0, 0.14 * p.s, 0.12 * p.s, 0.12 * p.s),
-          0.1,
-          r,
-        );
-        kit.add(
-          HEMI,
-          '#d4865a',
-          at(b, 0.03, 0.15 * p.s, 0, 0, 0, 0, 0.07 * p.s, 0.06 * p.s, 0.06 * p.s),
-          0.1,
-          r,
-        );
-      });
-      // a pallet of bricks: clearly separate, rectangular bricks in courses
-      const pa = r() * 6.28;
-      const pb = ground(Math.cos(pa) * 0.6, Math.sin(pa) * 0.6, -pa);
-      kit.add(BOX, '#8a5a33', at(pb, 0, 0.01, 0, 0, 0, 0, 0.24, 0.02, 0.15));
-      for (let layer = 0; layer < 3; layer++) {
-        for (let i = 0; i < 3; i++) {
-          for (let j = 0; j < 2; j++) {
-            const across = layer % 2 === 1;
-            const x = across ? (j - 0.5) * 0.075 : (i - 1) * 0.075;
-            const z = across ? (i - 1) * 0.045 : (j - 0.5) * 0.065;
-            kit.add(
-              BOX,
-              '#b5452b',
-              at(pb, x, 0.035 + layer * 0.034, z, 0, across ? Math.PI / 2 : 0, 0, 0.068, 0.03, 0.038),
-              0.14,
-              r,
-            );
+      // one low clay hill
+      const hp = ringSpots(r, 1, 0.5, 0.68)[0];
+      if (hp) {
+        const b = ground(hp.x, hp.z, r() * 6.28);
+        kit.add(HEMI, '#a9552f', at(b, 0, 0, 0, 0, 0, 0, 0.2, 0.1, 0.16), 0.1, r);
+        kit.add(HEMI, '#c26a3f', at(b, 0.02, 0.05, 0, 0, 0, 0, 0.12, 0.08, 0.1), 0.1, r);
+      }
+      const base = r() * 6.28;
+      // a running-bond brick wall: separate bricks with pale mortar showing between them
+      {
+        const wa = base;
+        const wb = ground(Math.cos(wa) * 0.58, Math.sin(wa) * 0.58, -wa + Math.PI / 2);
+        const BW = 0.085;
+        const BH = 0.036;
+        kit.add(BOX, '#d9c7a0', at(wb, 0, 0.085, 0, 0, 0, 0, 0.36, 0.17, 0.036));
+        for (let row = 0; row < 4; row++) {
+          const off = row % 2 ? BW / 2 : 0;
+          for (let i = -2; i <= 2; i++) {
+            const x = i * (BW + 0.007) + off - BW / 4;
+            if (Math.abs(x) > 0.17 - BW / 2 + 0.001) continue;
+            const tone = ['#b5452b', '#c25432', '#a83f26', '#cc5e3a'][(row * 3 + i + 5) % 4]!;
+            kit.add(BOX, tone, at(wb, x, 0.022 + row * (BH + 0.006), 0, 0, 0, 0, BW, BH, 0.046), 0.08, r);
           }
         }
       }
-      // a kiln
-      const ka = pa + Math.PI * (0.7 + r() * 0.6);
-      const kb = ground(Math.cos(ka) * 0.6, Math.sin(ka) * 0.6, r() * 6.28);
-      kit.add(CYL7, '#9a4b2b', at(kb, 0, 0.05, 0, 0, 0, 0, 0.08, 0.1, 0.08), 0.08, r);
-      kit.add(HEMI, '#b5562d', at(kb, 0, 0.1, 0, 0, 0, 0, 0.08, 0.07, 0.08), 0.08, r);
-      kit.add(BOX, '#7d321b', at(kb, 0.04, 0.17, 0, 0, 0, 0, 0.03, 0.1, 0.03));
-      kit.add(BOX, '#2a1510', at(kb, 0, 0.035, 0.075, 0, 0, 0, 0.04, 0.05, 0.01));
+      // a pallet stacked with bricks
+      {
+        const pa = base + Math.PI * (0.6 + r() * 0.2);
+        const pb = ground(Math.cos(pa) * 0.6, Math.sin(pa) * 0.6, -pa);
+        kit.add(BOX, '#8a5a33', at(pb, 0, 0.012, 0, 0, 0, 0, 0.29, 0.024, 0.19));
+        for (let layer = 0; layer < 3; layer++) {
+          const across = layer % 2 === 1;
+          for (let i = 0; i < 3; i++) {
+            for (let j = 0; j < 2; j++) {
+              const x = across ? (j - 0.5) * 0.09 : (i - 1) * 0.09;
+              const z = across ? (i - 1) * 0.055 : (j - 0.5) * 0.085;
+              kit.add(
+                BOX,
+                ['#b5452b', '#c25432', '#a83f26'][(i + j + layer) % 3]!,
+                at(pb, x, 0.045 + layer * 0.042, z, 0, across ? Math.PI / 2 : 0, 0, 0.082, 0.036, 0.046),
+                0.1,
+                r,
+              );
+            }
+          }
+        }
+      }
+      // a dug clay pit with a spade in the spoil heap
+      {
+        const ca = base + Math.PI * (1.25 + r() * 0.2);
+        const cb = ground(Math.cos(ca) * 0.55, Math.sin(ca) * 0.55, r() * 6.28);
+        kit.add(CYL7, '#7a3519', at(cb, 0, 0.004, 0, 0, 0, 0, 0.15, 0.008, 0.11));
+        kit.add(CYL7, '#56230f', at(cb, 0, 0.006, 0, 0, 0, 0, 0.11, 0.008, 0.075));
+        kit.add(HEMI, '#b8603a', at(cb, 0.17, 0, 0, 0, 0, 0, 0.07, 0.05, 0.06), 0.1, r);
+        kit.add(BOX, '#7a5230', at(cb, 0.17, 0.1, 0, 0, 0, 0.25, 0.012, 0.13, 0.012));
+        kit.add(BOX, '#9aa0a8', at(cb, 0.155, 0.035, 0, 0, 0, 0.25, 0.035, 0.045, 0.006));
+      }
+      // a kiln with a chimney
+      {
+        const ka = base + Math.PI * (1.75 + r() * 0.15);
+        const kb = ground(Math.cos(ka) * 0.6, Math.sin(ka) * 0.6, r() * 6.28);
+        kit.add(CYL7, '#9a4b2b', at(kb, 0, 0.06, 0, 0, 0, 0, 0.095, 0.12, 0.095), 0.08, r);
+        kit.add(HEMI, '#b5562d', at(kb, 0, 0.12, 0, 0, 0, 0, 0.095, 0.08, 0.095), 0.08, r);
+        kit.add(BOX, '#7d321b', at(kb, 0.05, 0.2, 0, 0, 0, 0, 0.035, 0.12, 0.035));
+        kit.add(BOX, '#2a1510', at(kb, 0, 0.04, 0.09, 0, 0, 0, 0.05, 0.06, 0.012));
+      }
       break;
     }
 
     case 'mountains': {
-      // jagged stone peaks: faceted greys with snow caps
-      ringSpots(r, 3, 0.45, 0.66).forEach((p, i) => {
+      // two jagged stone peaks with snow
+      ringSpots(r, 2, 0.48, 0.66).forEach((p, i) => {
         const b = ground(p.x, p.z, r() * 6.28);
-        const h = (0.42 + r() * 0.18) * p.s;
+        const h = (0.4 + r() * 0.16) * p.s;
         const w = (0.22 + r() * 0.06) * p.s;
-        const rock = roughen(PEAK, 0.22, r);
-        kit.add(rock, i % 2 ? '#7d838c' : '#6f747c', at(b, 0, h / 2, 0, 0, 0, 0, w, h, w * 0.9), 0.16, r);
-        const cap = roughen(PEAK, 0.15, r);
-        kit.add(cap, '#f2f4f6', at(b, 0, h * 0.82, 0, 0, 0, 0, w * 0.38, h * 0.36, w * 0.35), 0.04, r);
+        kit.add(
+          roughen(PEAK, 0.22, r),
+          i % 2 ? '#7d838c' : '#6f747c',
+          at(b, 0, h / 2, 0, 0, 0, 0, w, h, w * 0.9),
+          0.16,
+          r,
+        );
+        kit.add(
+          roughen(PEAK, 0.15, r),
+          '#f2f4f6',
+          at(b, 0, h * 0.82, 0, 0, 0, 0, w * 0.38, h * 0.36, w * 0.35),
+          0.04,
+          r,
+        );
       });
-      // boulders and scree
-      for (let i = 0; i < 9; i++) {
+      // ore outcrops: dark rock studded with bright crystals
+      const crystalCluster = (b: THREE.Matrix4, n: number, scale: number) => {
+        for (let k = 0; k < n; k++) {
+          const a = (k / n) * 6.28 + r();
+          gems.add(
+            OCTA,
+            ['#8fc3ee', '#b7dcf7', '#6fa8d8'][k % 3]!,
+            at(
+              b,
+              Math.cos(a) * 0.03 * scale,
+              0.04 * scale,
+              Math.sin(a) * 0.03 * scale,
+              (r() - 0.5) * 0.7,
+              r() * 6.28,
+              (r() - 0.5) * 0.7,
+              0.016 * scale,
+              0.05 * scale,
+              0.016 * scale,
+            ),
+            0.1,
+            r,
+          );
+        }
+      };
+      ringSpots(r, 3, 0.36, 0.74).forEach((p, i) => {
+        const b = ground(p.x, p.z, r() * 6.28);
+        const s = 0.07 + r() * 0.03;
+        kit.add(
+          roughen(DODECA, 0.35, r),
+          i % 2 ? '#3f454d' : '#4a515b',
+          at(b, 0, s * 0.55, 0, r(), r(), r(), s, s * 0.8, s),
+          0.12,
+          r,
+        );
+        crystalCluster(at(b, 0, s * 0.6, 0), 4, 1.1);
+      });
+      // scree
+      for (let i = 0; i < 8; i++) {
         const a = r() * 6.28;
         const d = 0.34 + r() * 0.5;
-        const s = 0.025 + r() * 0.04;
+        const s = 0.02 + r() * 0.03;
         kit.add(
           roughen(DODECA, 0.4, r),
           ['#8b9199', '#6f747c', '#9aa0a8'][i % 3]!,
@@ -280,13 +349,27 @@ export function buildProps(
           r,
         );
       }
-      // a mine mouth with a timber frame
+      // a mine mouth, rails and a cart full of ore
       const ma = r() * 6.28;
-      const mb = ground(Math.cos(ma) * 0.4, Math.sin(ma) * 0.4, -ma - Math.PI / 2);
-      kit.add(BOX, '#1e1611', at(mb, 0, 0.04, 0, 0, 0, 0, 0.07, 0.08, 0.02));
-      kit.add(BOX, '#7a5230', at(mb, -0.04, 0.045, 0.005, 0, 0, 0, 0.014, 0.09, 0.02));
-      kit.add(BOX, '#7a5230', at(mb, 0.04, 0.045, 0.005, 0, 0, 0, 0.014, 0.09, 0.02));
-      kit.add(BOX, '#7a5230', at(mb, 0, 0.092, 0.005, 0, 0, 0, 0.1, 0.016, 0.022));
+      const mb = ground(Math.cos(ma) * 0.42, Math.sin(ma) * 0.42, -ma - Math.PI / 2);
+      kit.add(HEMI, '#6f747c', at(mb, 0, 0, -0.03, 0, 0, 0, 0.13, 0.13, 0.09), 0.12, r);
+      kit.add(BOX, '#1e1611', at(mb, 0, 0.045, 0.05, 0, 0, 0, 0.07, 0.09, 0.02));
+      kit.add(BOX, '#7a5230', at(mb, -0.042, 0.05, 0.06, 0, 0, 0, 0.016, 0.1, 0.022));
+      kit.add(BOX, '#7a5230', at(mb, 0.042, 0.05, 0.06, 0, 0, 0, 0.016, 0.1, 0.022));
+      kit.add(BOX, '#7a5230', at(mb, 0, 0.102, 0.06, 0, 0, 0, 0.11, 0.018, 0.024));
+      for (const sx of [-0.02, 0.02])
+        kit.add(BOX, '#5a4a3a', at(mb, sx, 0.004, 0.16, 0, 0, 0, 0.006, 0.006, 0.2));
+      const cart = at(mb, 0, 0, 0.2);
+      kit.add(BOX, '#7a5230', at(cart, 0, 0.04, 0, 0, 0, 0, 0.07, 0.045, 0.09), 0.06, r);
+      for (const [wx, wz] of [
+        [-0.038, -0.03],
+        [0.038, -0.03],
+        [-0.038, 0.03],
+        [0.038, 0.03],
+      ] as const)
+        kit.add(CYL7, '#2a2522', at(cart, wx, 0.015, wz, 0, 0, Math.PI / 2, 0.015, 0.008, 0.015));
+      kit.add(roughen(DODECA, 0.4, r), '#3f454d', at(cart, 0, 0.068, 0, 0, 0, 0, 0.04, 0.022, 0.05), 0.12, r);
+      crystalCluster(at(cart, 0, 0.06, 0), 3, 0.7);
       break;
     }
 

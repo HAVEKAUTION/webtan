@@ -2,7 +2,8 @@
  * HUD pieces (layout after the owner's reference: banners on top, icon rail on the left, hand at the bottom,
  * dice and actions bottom-right, costs card bottom-left). Shows little by default; details on demand.
  */
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactElement } from 'react';
+import { ExplainingContext } from './explain';
 import { RESOURCES, type DevCard, type PlayerView, type ResourceCounts } from '@webtan/engine';
 import type { FeedItem, SeatInfo } from '../session/types';
 import { eventPlayer, eventText, isToastWorthy } from './eventText';
@@ -98,6 +99,7 @@ export function PlayerBanners({
           <div
             key={id}
             className={`banner ${active ? 'active' : ''} ${seat.connected ? '' : 'offline'}`}
+            data-help={`player:${id}`}
             style={{ ['--pc' as string]: playerColor(id), ['--pi' as string]: playerInk(id) }}
           >
             <div className="emblem" title={`${points} victory points`}>
@@ -178,43 +180,72 @@ export function HandBar({
 }) {
   const counts = new Map<DevCard, number>();
   for (const c of cards) counts.set(c, (counts.get(c) ?? 0) + 1);
+  // Owner: cards free-floating, like a hand held over the table. Only what you hold is shown, fanned out;
+  // several of a kind sit as one stack with a count.
+  type Item =
+    | { kind: 'res'; r: (typeof RESOURCES)[number]; n: number }
+    | { kind: 'dev'; c: DevCard; n: number }
+    | { kind: 'new'; c: DevCard; i: number };
+  const items: Item[] = [
+    ...RESOURCES.filter((r) => hand[r] > 0).map((r) => ({ kind: 'res' as const, r, n: hand[r] })),
+    ...[...counts].map(([c, n]) => ({ kind: 'dev' as const, c, n })),
+    ...fresh.map((c, i) => ({ kind: 'new' as const, c, i })),
+  ];
+  const mid = (items.length - 1) / 2;
+  const fan = (i: number) => ({
+    ['--rot' as string]: `${(i - mid) * 3.2}deg`,
+    ['--drop' as string]: `${Math.abs(i - mid) ** 1.6 * 2.2}px`,
+  });
+  const explaining = useContext(ExplainingContext);
+  const stack = (n: number) => (n >= 3 ? 'stack3' : n === 2 ? 'stack2' : '');
   return (
     <div className="handbar">
-      {RESOURCES.map((r) => (
-        <div
-          key={r}
-          className={`rcard ${hand[r] ? '' : 'empty'}`}
-          style={{ ['--rc' as string]: RESOURCE_COLOR[r] }}
-          title={RESOURCE_NAME[r]}
-        >
-          <ResourceIcon resource={r} size={38} />
-          <span className="rcount">{hand[r]}</span>
-        </div>
-      ))}
-      {(counts.size > 0 || fresh.length > 0) && <div className="hand-divider" />}
-      {[...counts].map(([c, n]) => (
-        <button
-          key={c}
-          className="dcard"
-          disabled={!playable[c]}
-          onClick={() => onPlay(c)}
-          title={`${DEV_NAME[c]}: ${DEV_HELP[c]}`}
-        >
-          <DevCardIcon card={c} size={30} />
-          <span className="dname">{DEV_NAME[c]}</span>
-          {n > 1 && <span className="rcount">{n}</span>}
-        </button>
-      ))}
-      {fresh.map((c, i) => (
-        <div
-          key={`f${i}`}
-          className="dcard fresh"
-          title={`${DEV_NAME[c]}: bought this turn, playable from your next turn`}
-        >
-          <DevCardIcon card={c} size={30} />
-          <span className="dname">New</span>
-        </div>
-      ))}
+      {items.length === 0 && <div className="hand-empty">No cards in hand</div>}
+      {items.map((it, i) => {
+        if (it.kind === 'res')
+          return (
+            <div
+              key={it.r}
+              className={`pcard res ${stack(it.n)}`}
+              data-help={`res:${it.r}`}
+              style={{ ...fan(i), ['--rc' as string]: RESOURCE_COLOR[it.r] }}
+              title={`${RESOURCE_NAME[it.r]} × ${it.n}`}
+            >
+              <span className="pcard-name">{RESOURCE_NAME[it.r]}</span>
+              <ResourceIcon resource={it.r} size={46} />
+              {it.n > 1 && <span className="rcount">{it.n}</span>}
+            </div>
+          );
+        if (it.kind === 'dev')
+          return (
+            <button
+              key={it.c}
+              className={`pcard dev ${stack(it.n)} ${playable[it.c] ? 'playable' : ''}`}
+              data-help={`dev:${it.c}`}
+              style={fan(i)}
+              disabled={!playable[it.c] && !explaining}
+              onClick={() => onPlay(it.c)}
+              title={`${DEV_NAME[it.c]}: ${DEV_HELP[it.c]}`}
+            >
+              <span className="pcard-name">{DEV_NAME[it.c]}</span>
+              <DevCardIcon card={it.c} size={40} />
+              {it.n > 1 && <span className="rcount">{it.n}</span>}
+            </button>
+          );
+        return (
+          <div
+            key={`f${it.i}`}
+            className="pcard dev fresh"
+            data-help={`dev-new:${it.c}`}
+            style={fan(i)}
+            title={`${DEV_NAME[it.c]}: bought this turn, playable from your next turn`}
+          >
+            <span className="pcard-name">{DEV_NAME[it.c]}</span>
+            <DevCardIcon card={it.c} size={40} />
+            <span className="pcard-ribbon">New</span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -368,6 +399,7 @@ export function CostsCard() {
   return (
     <div
       className={`costs-card ${small ? 'small' : ''}`}
+      data-help="costs"
       onClick={() => setSmall(!small)}
       title={small ? 'Show building costs' : 'Click to tuck away'}
     >

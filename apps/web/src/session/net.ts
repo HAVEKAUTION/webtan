@@ -136,6 +136,9 @@ export class NetSession extends Emitter implements Session {
   sit(seat: number) {
     this.send({ t: 'sit', seat });
   }
+  setColor(color: number) {
+    this.send({ t: 'color', color });
+  }
   stand() {
     this.send({ t: 'stand' });
   }

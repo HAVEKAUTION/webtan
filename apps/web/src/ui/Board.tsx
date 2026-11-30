@@ -256,7 +256,7 @@ const Island = memo(function Island({ board, g }: { board: BoardData; g: Geometr
       {board.hexes.map((hex, h) => {
         const p = g.hex[h]!;
         return (
-          <g key={`hex${h}`}>
+          <g key={`hex${h}`} data-hex={h}>
             <polygon points={hexPoints(p.x, p.y, R * 0.97)} fill={`url(#ground-${hex.terrain})`} />
             <g clipPath={`url(#hexclip-${h})`}>
               <g transform={`translate(${p.x} ${p.y})`}>
