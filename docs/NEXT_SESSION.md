@@ -48,3 +48,23 @@ colour-blind palette, settings memory, browser test). Money rule: never paywall 
 - Never commit `TradeOfferPLUSOtherUIREFIMAGE.png` or `catan-tile-ref.jpg` (third-party images, reference only).
 - The owner often has `pnpm dev` running already; use their server on :5173 rather than starting another.
 - Testing a new local game overwrites the owner's save: back up `webtan.save.v1` in localStorage first and restore it.
+
+## Sound and music plan (owner 2026-11-30: no money spent)
+
+**Sound effects: free, two sources.**
+- Made in code with the Web Audio API: waves and wind (filtered noise), wooden clacks, dice rattle, card
+  rustle, chimes and the win fanfare. No files, no licences, tiny download, and every sound can be tuned.
+- CC0 (public-domain) packs for anything code can't make well: Kenney.nl audio packs, Freesound (CC0 filter
+  only), OpenGameArt (CC0 only). Record each file's source and licence in `docs/CREDITS.md`.
+
+**Music: owner's idea, a mood per island type.**
+- Each biome/map gets its own playlist (temperate isle, desert, jungle, frozen, and so on), chosen from the
+  board's biome with a crossfade. The code is ready for any number of tracks per biome.
+- The owner wants AI-made tracks (e.g. Suno) with a twist inspired by favourite bands. Rules for that:
+  - Never use the original board game's name in titles, prompts or files (IP rule). Describe the mood and
+    the genre ("90s grunge, heavy and slow"), not "a version of <band>": many tools block artist names, and
+    copying a specific band's sound or songs is a legal grey area.
+  - Check the tool's terms before shipping. Some free tiers only allow non-commercial use and keep ownership,
+    and a public game with donations may not count as non-commercial. Keep a note of the plan and terms used
+    for each track in docs/CREDITS.md.
+- Settings: separate volumes for music and effects, mute, and "music off" by default on phones.

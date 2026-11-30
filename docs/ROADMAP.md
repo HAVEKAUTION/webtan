@@ -168,6 +168,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Explain mode: while on, everything clickable (tiles, ports, roads, settlements, cities, buttons) glows/pulses
 - [ ] Ships: sails that fill and flap with the wind, heel and wake, so they move like sailing boats
 - [ ] Fisherman fishes: twitching line, occasional cast, rare catch into his bucket (D75)
+- [ ] Sound: Web Audio-generated effects + CC0 packs; music playlists per biome (owner may bring AI-made tracks), see docs/NEXT_SESSION.md
 - [ ] "Soul" pass after the main menu: sound + music, living island, big moments, personality (docs/NEXT_SESSION.md)
 
 ## Parked ideas (owner 2026-11-30, see docs/STRATEGY.md §6)
