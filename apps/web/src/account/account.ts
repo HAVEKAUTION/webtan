@@ -49,7 +49,7 @@ export function passkeyProblem(): string | null {
 
 class ApiError extends Error {}
 
-async function call<T>(path: string, body?: unknown): Promise<T> {
+export async function call<T>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(apiBase() + path, {
     method: body === undefined ? 'GET' : 'POST',
     headers: {

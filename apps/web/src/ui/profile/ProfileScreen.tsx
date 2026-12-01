@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { account } from '../../account/account';
 import { AccountTab } from './AccountTab';
+import { FriendsTab } from './FriendsTab';
 import { PLAYER_COLOR_NAMES, checkText, textProblemMessage } from '@webtan/protocol';
 import { ACHIEVEMENTS, levelOf } from '../../progress/progress';
 import { loadProgress, loadRecent } from '../../progress/store';
@@ -51,7 +52,7 @@ import {
 import { colorById } from '../theme';
 import './profile.css';
 
-type Tab = 'showcase' | 'voyage' | 'achievements' | 'stats' | 'matches' | 'account';
+type Tab = 'showcase' | 'voyage' | 'achievements' | 'stats' | 'matches' | 'friends' | 'account';
 /** Which tab was open, kept across the reload that signing in causes. */
 const lastTab: { current: Tab } = { current: 'showcase' };
 const TABS: [Tab, string][] = [
@@ -60,12 +61,18 @@ const TABS: [Tab, string][] = [
   ['achievements', 'Achievements'],
   ['stats', 'Statistics'],
   ['matches', 'Matches'],
+  ['friends', 'Friends'],
   ['account', 'Account'],
 ];
 const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
 
 /** Signing in on a new device can bring progress from the account: everything below reloads when that happens. */
-export function ProfileScreen(props: { onBack: () => void; onWatch: (s: ReplaySession) => void }) {
+export function ProfileScreen(props: {
+  onBack: () => void;
+  onWatch: (s: ReplaySession) => void;
+  /** Join a friend's table (its code). */
+  onJoin: (table: string) => void;
+}) {
   const state = useSyncExternalStore(account.subscribe, () => account.state);
   const key = state.status === 'in' ? `in-${state.account.friendCode}` : state.status;
   return <ProfileBody key={key} {...props} signedIn={state.status === 'in'} />;
@@ -74,10 +81,12 @@ export function ProfileScreen(props: { onBack: () => void; onWatch: (s: ReplaySe
 function ProfileBody({
   onBack,
   onWatch,
+  onJoin,
   signedIn,
 }: {
   onBack: () => void;
   onWatch: (s: ReplaySession) => void;
+  onJoin: (table: string) => void;
   signedIn: boolean;
 }) {
   const [profile, setProfile] = useState(loadProfile);
@@ -201,6 +210,7 @@ function ProfileBody({
         {tab === 'achievements' && <AchievementsTab got={progress.achievements} />}
         {tab === 'stats' && <StatsTab progress={progress} recent={recent} />}
         {tab === 'matches' && <MatchesTab recent={recent} onWatch={onWatch} />}
+        {tab === 'friends' && <FriendsTab onJoin={onJoin} onAccount={() => setTab('account')} />}
         {tab === 'account' && <AccountTab />}
       </main>
     </div>

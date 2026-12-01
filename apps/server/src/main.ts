@@ -43,7 +43,7 @@ setInterval(() => accounts.sweep(), 3_600_000).unref();
 // a copy of every account each day, the last 14 kept, in <data>/backups (D138)
 const backupAccounts = () => {
   try {
-    accounts.backup(join(config.dataDir, 'backups'));
+    accounts.backup(join(dataDir, 'backups'));
   } catch (e) {
     console.error('Account backup failed:', e);
   }

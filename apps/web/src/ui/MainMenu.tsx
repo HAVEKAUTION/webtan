@@ -8,11 +8,41 @@ import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch } from './Sett
 import { Emblem } from './profile/Emblem';
 import { cleanShowcase, unlocks } from '../progress/cosmetics';
 import { loadProgress } from '../progress/store';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
 import { isHomeNetwork } from '../session/where';
 import { discordStart } from '../discord/discord';
+import { account } from '../account/account';
+import { friends } from '../account/friends';
+
+/** "Sam invited you to their table": join or dismiss (account/friends.ts). Signed-in players only. */
+function Invites({ onJoin }: { onJoin: (table: string) => void }) {
+  const signedIn = useSyncExternalStore(account.subscribe, () => account.state.status === 'in');
+  const list = useSyncExternalStore(friends.subscribe, () => friends.state);
+  if (!signedIn || !list.invites.length) return null;
+  return (
+    <div className="fr-invites" role="status">
+      {list.invites.map((i) => (
+        <div key={i.fromCode} className="fr-invite">
+          <span>
+            <b>{i.from}</b> invited you to their table
+          </span>
+          <button
+            className="primary"
+            onClick={() => {
+              void friends.act('dismiss', i.fromCode);
+              onJoin(i.table);
+            }}
+          >
+            Join
+          </button>
+          <button onClick={() => void friends.act('dismiss', i.fromCode)}>Not now</button>
+        </div>
+      ))}
+    </div>
+  );
+}
 import type { ReplaySession } from '../session/replay';
 import { sound } from '../audio/sound';
 import { loadProfile, loadShowcase, type Profile } from '../profile';
@@ -99,6 +129,7 @@ export function MainMenu({
       </button>
 
       {notice && <Notice text={notice} onDismiss={onDismissNotice} />}
+      <Invites onJoin={(table) => onNet(profile.name.trim() || discordStart()?.name || 'Player', table)} />
       <nav className="home-nav">
         <Wordmark size={84} />
         <p className="home-tag">Settle the island. Trade. Build. Win.</p>

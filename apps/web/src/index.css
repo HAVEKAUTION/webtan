@@ -840,3 +840,36 @@ code {
   font-size: 0.9rem;
   opacity: 0.85;
 }
+
+/* Friend invitations on the main menu (MainMenu.tsx Invites; the rest of the friends styles: profile.css) */
+.fr-invites {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+.fr-invite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(224, 160, 64, 0.18);
+  border: 1px solid rgba(224, 160, 64, 0.5);
+}
+.fr-invite span {
+  flex: 1;
+}
+/* the main menu's invitations sit under the profile button, centred, above everything else */
+.home .fr-invites,
+.fr-invites[role='status'] {
+  position: absolute;
+  top: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, 92vw);
+  z-index: 6;
+  margin: 0;
+}
+.fr-invite {
+  background: rgba(40, 30, 18, 0.92);
+}

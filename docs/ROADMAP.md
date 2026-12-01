@@ -269,7 +269,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] Optimistic UI for deterministic actions
 - [x] Hosting + static client (the server serves both, D135)
 - [x] **Private rooms with friends** (top online priority for the owner): invite link/code, mix of humans and bots
-- [ ] Accounts (simple: name + login link) and a **friends list**: add by code, see who is online, invite to a room (owner 2026-11-30, D49)
+- [x] Accounts and a **friends list**: add by code, see who is online, invite to a room (D120, D139)
 - [ ] Larger 5–6 player island so three Duo teams can play
 - [ ] Chat + quick emotes in online games
 - [x] Server-side dice: commit-reveal seed so no client (or the host) can rig rolls (provable fairness, D96)
@@ -284,7 +284,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] Map editor, seed generator, size slider
 - [ ] Ranked mode, AFK penalties
 - [ ] Profiles visible online, comments, loading player cards
-- [ ] Friends list (server done: apps/server/src/accounts/friends.ts)
+- [x] Friends list: add by code, online, join, invite, block (D139)
 - [ ] Server-side dice, anti-collusion, log collection
 - [ ] Extra board themes
 

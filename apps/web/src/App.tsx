@@ -7,6 +7,10 @@ import { Game } from './ui/Game';
 import { Lobby, NewLocalGame } from './ui/Menus';
 import { MainMenu } from './ui/MainMenu';
 import { ProfileScreen } from './ui/profile/ProfileScreen';
+import { loadProfile } from './profile';
+
+/** The name sent when joining (a signed-in player's account name wins on the server). */
+const myName = () => loadProfile().name.trim() || 'Player';
 import { discordNetOptions, discordStart, isDiscord } from './discord/discord';
 import { DiscordJoin } from './discord/DiscordJoin';
 
@@ -67,7 +71,13 @@ export default function App() {
         <DiscordJoin onJoined={() => setScreen({ kind: 'menu' })} />
       )}
       {screen.kind === 'profile' && (
-        <ProfileScreen onBack={toMenu} onWatch={(session) => setScreen({ kind: 'theatre', session })} />
+        <ProfileScreen
+          onBack={toMenu}
+          onWatch={(session) => setScreen({ kind: 'theatre', session })}
+          onJoin={(table) =>
+            setScreen({ kind: 'net', session: new NetSession(myName(), table, discordNetOptions()) })
+          }
+        />
       )}
       {screen.kind === 'newLocal' && (
         <NewLocalGame onStart={(session) => setScreen({ kind: 'local', session })} onBack={toMenu} />

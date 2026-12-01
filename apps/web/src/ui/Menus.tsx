@@ -20,6 +20,8 @@ import { PLAYER_COLOR_NAMES, TURN_SECONDS_CHOICES, type RoomOptions } from '@web
 import { BotIcon } from './icons';
 import { colorById } from './theme';
 import { loadProfile } from '../profile';
+import { account } from '../account/account';
+import { friends } from '../account/friends';
 
 const COLOR_NAMES: readonly string[] = PLAYER_COLOR_NAMES;
 
@@ -365,6 +367,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
     <div className="menu">
       <h2>Table</h2>
       {lobby.code !== 'LAN' && <TableCode code={lobby.code} />}
+      {lobby.code !== 'LAN' && !lobby.started && <InviteFriends table={lobby.code} />}
       <div className="menu-card form">
         {lobby.seats.map((s, i) => (
           <div key={i} className="seat-row">
@@ -616,6 +619,44 @@ export function TheatreOpener({ onOpen }: { onOpen: (s: ReplaySession) => void }
 }
 
 /** The join code, big and easy to read out, with a copy button (friends type it on the Online screen). */
+/** Online friends you can invite to this table (signed-in players only; account/friends.ts). */
+function InviteFriends({ table }: { table: string }) {
+  const signedIn = useSyncExternalStore(account.subscribe, () => account.state.status === 'in');
+  const list = useSyncExternalStore(friends.subscribe, () => friends.state);
+  const [sent, setSent] = useState<Record<string, 'sent' | string>>({});
+  if (!signedIn) return null;
+  const here = list.friends.filter((f) => f.online && f.table !== table);
+  if (!here.length) return null;
+  return (
+    <div className="menu-card invite-friends">
+      <b>Invite friends</b>
+      <ul className="fr-list">
+        {here.map((f) => (
+          <li key={f.friendCode} className="online">
+            <span className="fr-dot" aria-hidden />
+            <span className="fr-name">{f.name}</span>
+            {sent[f.friendCode] === 'sent' ? (
+              <span className="fr-where">Invited</span>
+            ) : (
+              <button
+                onClick={() =>
+                  friends.act('invite', f.friendCode, table).then(
+                    () => setSent((s) => ({ ...s, [f.friendCode]: 'sent' })),
+                    (e: unknown) =>
+                      setSent((s) => ({ ...s, [f.friendCode]: e instanceof Error ? e.message : 'Failed' })),
+                  )
+                }
+              >
+                {sent[f.friendCode] ?? 'Invite'}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function TableCode({ code }: { code: string }) {
   const [copied, setCopied] = useState<'no' | 'copied' | 'failed'>('no');
   return (
