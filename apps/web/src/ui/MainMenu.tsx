@@ -20,6 +20,18 @@ import { About, type AboutTab } from './About';
 import { TheatreOpener } from './Menus';
 import { colorById } from './theme';
 import { webglAvailable } from '../render/webgl';
+import { REGION_NAMES, useActivity } from '../online/activity';
+
+/** "3 online · 1 in Oceania · 2 playing": only when the game server answers. */
+function OnlineNow() {
+  const a = useActivity();
+  if (!a) return null;
+  return (
+    <p className="online-now" aria-live="polite">
+      {a.online} online · {a.inRegion} in {REGION_NAMES[a.region]} · {a.playing} playing
+    </p>
+  );
+}
 
 const MenuBackdrop = lazy(() => import('../render/MenuBackdrop'));
 
@@ -138,6 +150,7 @@ export function MainMenu({
         </section>
       )}
 
+      <OnlineNow />
       <footer className="home-foot">
         <span>
           Engine {ENGINE_VERSION} ·{' '}
