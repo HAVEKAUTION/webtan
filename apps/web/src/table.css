@@ -2848,3 +2848,56 @@ html.discord body {
 .discord-join .error {
   color: #ffc2b0;
 }
+
+/* Cards panel (CardsPanel.tsx, D140) */
+.cards-panel {
+  display: grid;
+  gap: 8px;
+}
+.cp-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.cp-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 2px;
+  white-space: nowrap;
+  font-size: 0.9em;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+.cp-cell.none {
+  opacity: 0.4;
+}
+.cp-player {
+  border-left: 4px solid var(--pc);
+  padding-left: 8px;
+  display: grid;
+  gap: 4px;
+}
+.cp-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+}
+.cp-name small {
+  font-weight: 400;
+  opacity: 0.75;
+}
+.cp-note {
+  margin: 0;
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+/* keep the first row clear of the panel's close button */
+.cards-panel > .panel-title:first-child {
+  min-height: 30px;
+  padding-right: 40px;
+}

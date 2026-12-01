@@ -43,6 +43,10 @@ export interface RoomOptions {
   botLevel: BotLevel;
   /** Turn timer in seconds (TURN_SECONDS_CHOICES); 0 = off. */
   turnSeconds: number;
+  /** Table info (D140): the card tracker (what others likely hold, from public plays). */
+  cardTracker: boolean;
+  /** Table info (D140): how many cards the bank has left. */
+  showBank: boolean;
 }
 
 export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
@@ -59,6 +63,8 @@ export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   botDelayMs: 900,
   botLevel: 'normal',
   turnSeconds: 90,
+  cardTracker: true,
+  showBank: true,
 };
 
 export interface LobbySeat {

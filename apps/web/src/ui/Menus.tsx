@@ -507,6 +507,26 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                 <option value="yes">Yes (they can't be robbed)</option>
               </select>
             </label>
+            <label title="Card tracker: everyone can open a panel showing what each player is probably holding, worked out from what the whole table saw">
+              Card tracker{' '}
+              <select
+                value={(o.cardTracker ?? true) ? 'yes' : 'no'}
+                onChange={(e) => session.setOptions({ cardTracker: e.target.value === 'yes' })}
+              >
+                <option value="yes">On</option>
+                <option value="no">Off (keep count yourself)</option>
+              </select>
+            </label>
+            <label title="How many cards of each kind the bank has left">
+              Bank cards left{' '}
+              <select
+                value={(o.showBank ?? true) ? 'yes' : 'no'}
+                onChange={(e) => session.setOptions({ showBank: e.target.value === 'yes' })}
+              >
+                <option value="yes">Shown</option>
+                <option value="no">Hidden</option>
+              </select>
+            </label>
             <label title="On a 7, everyone holding more cards than this gives back half">
               Discard on a 7 above{' '}
               <select

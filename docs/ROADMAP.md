@@ -148,7 +148,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Trade panel 2.0: counter-offers (done), harbour rates printed on your cards (done, D105); still to do: "1 for anything" offers, others joining a counter (one offer at a time already caps open offers)
 - [x] Dice modes for the host: Random (default) / Balanced (36-card deck, reshuffle at 12, fewer repeats) — engine variant with tests
 - [x] Provable fairness: every client adds a seed; server reveals its seed after the game; the win screen re-checks it
-- [ ] Lobby info settings: optional card tracker, hide bank card counts
+- [x] Lobby info settings: optional card tracker, bank cards left shown or hidden (D140)
 - [x] Bots: answer trades instantly, never feed the leader (D134); Hard level improvements are in the Later list
 - [x] 1v1 preset (15 VP, 9-card discard limit, friendly robber) as a starting point for Duo Mode tuning: RULES §1.9, "2 (duel)" in local and online setup (D103)
 

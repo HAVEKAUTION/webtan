@@ -1,5 +1,6 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
 import { isDiscord, setPresence } from '../discord/discord';
+import { CardsPanel } from './CardsPanel';
 import {
   lazy,
   Suspense,
@@ -69,6 +70,7 @@ import {
   BlockTradeIcon,
   SoundIcon,
   BookIcon,
+  CardBackIcon,
   ChartIcon,
   HelpIcon,
   CityIcon,
@@ -86,7 +88,7 @@ import { playerColor, setSeatColors } from './theme';
 /** 'devCard': the Card button was pressed once and waits for the confirming second press (owner 2026-12-01). */
 type BuildMode = 'road' | 'settlement' | 'city' | 'devCard' | null;
 type Dialog = 'bank' | 'trade' | 'yearOfPlenty' | 'monopoly' | null;
-type Panel = 'log' | 'stats' | null;
+type Panel = 'log' | 'stats' | 'cards' | null;
 
 /** Which seat this screen acts for. Online: yours. Local: the human the game is waiting on. */
 function actingSeat(snap: Snapshot): number | null {
@@ -265,6 +267,7 @@ export function Game({
 
   if (!snap) return <div className="center-msg">Waiting for the game…</div>;
   const { view, seats } = snap;
+  const table = snap.table ?? { cardTracker: true, showBank: true };
   setSeatColors(seats.map((s) => s.color));
   const names = nameFn(seats);
   const seat = actingSeat(snap);
@@ -472,6 +475,15 @@ export function Game({
             onClick={() => setPanel(panel === 'stats' ? null : 'stats')}
             icon={<ChartIcon size={30} />}
           />
+          {(table.cardTracker || table.showBank) && (
+            <RailButton
+              title={table.cardTracker ? 'Cards: the bank, and what everyone is holding' : 'The bank'}
+              help="cards"
+              on={panel === 'cards'}
+              onClick={() => setPanel(panel === 'cards' ? null : 'cards')}
+              icon={<CardBackIcon size={30} />}
+            />
+          )}
           <RailButton
             title="How to play"
             help="rules"
@@ -551,6 +563,15 @@ export function Game({
         {panel && (
           <aside className="side-panel">
             <CloseButton onClose={() => setPanel(null)} />
+            {panel === 'cards' && (
+              <CardsPanel
+                view={view}
+                feed={snap.feed}
+                mySeat={snap.mySeat ?? seat}
+                names={names}
+                table={table}
+              />
+            )}
             {panel === 'log' && (
               <>
                 <div className="panel-title">Game log</div>

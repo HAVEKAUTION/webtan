@@ -415,6 +415,14 @@ export function explain(ctx: ExplainContext, key: string): Explanation | null {
           'How often each total has been rolled, for the whole game or per player, against what fair dice would give.',
         ],
       };
+    case 'cards':
+      return {
+        title: 'Cards',
+        lines: [
+          'The bank: how many of each resource and development card are left.',
+          'Card tracker: what each player is probably holding, worked out from what everyone at the table saw (harvests, builds, trades, discards). A steal between two other players hides which card moved, so some cards show as a range.',
+        ],
+      };
     case 'block':
       return {
         title: 'Block trades',

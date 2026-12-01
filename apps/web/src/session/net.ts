@@ -173,6 +173,10 @@ export class NetSession extends Emitter implements Session {
           seats: m.seats,
           mySeat: m.mySeat,
           feed: this.feed.slice(),
+          table: {
+            cardTracker: this.lobby?.options.cardTracker ?? true,
+            showBank: this.lobby?.options.showBank ?? true,
+          },
           error: this.error,
           version: ++this.version,
           clock: m.remainingMs === null ? null : { deadline: Date.now() + m.remainingMs, ms: m.periodMs },

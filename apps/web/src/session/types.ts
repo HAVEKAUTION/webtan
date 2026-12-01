@@ -31,6 +31,8 @@ export interface Snapshot {
   version: number;
   /** Turn timer: when it runs out (ms, this machine's clock) and its full length; null when none is running. */
   clock: { deadline: number; ms: number } | null;
+  /** Table info the host chose (online, D140); missing = everything shown (solo games, replays). */
+  table?: { cardTracker: boolean; showBank: boolean };
 }
 
 export interface Session {
