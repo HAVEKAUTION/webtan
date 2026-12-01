@@ -171,6 +171,8 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 | D121 | (2026-12-01) **Your profile follows your account.** On sign-in the device and the account copy merge: more XP wins progress; achievements and claimed Voyage rewards are joined (never lost); the newer colour and showcase win. Changes upload a second and a half later. Signed-in players' table names come from the account (already filtered). | Accounts |
 | D122 | (2026-12-01) **One filter for everything players write** (packages/protocol/src/moderation.ts): look-alike tricks caught (sh1t, f.u.c.k, fuuuck), innocent words left alone (Scunthorpe, cockatoo, grapes), names posing as staff refused. Used by the server for every shown name and by the app to warn early. A host can remove someone from their table; they can't rejoin it. | Release plan stage 1 |
 
+| D123 | (2026-12-01) **The budget is $0: Fly.io dropped; host from the owner's computer through Tailscale Funnel (`pnpm share`); Cloudflare Workers' free plan is the always-on path later.** Owner: "I am wanting $0 cost!" Fly.io no longer has a free tier, Render's free disk is wiped on restart (it would lose accounts), Oracle needs a card, and peer-to-peer lets the host cheat. Funnel is free, gives https (so passkeys work), and needs no code changes. The script runs Funnel in the foreground so nothing stays open after Ctrl+C. Supersedes D119's host choice. | Owner 2026-12-01 |
+
 ## Open questions for the owner (answer whenever; defaults apply until then)
 1. Player colours: keep Red/Blue/Orange/White, or prefer others?
 2. Should bots announce trades/offers to you in hot-seat games, or only trade with the bank at first?

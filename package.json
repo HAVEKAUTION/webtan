@@ -17,6 +17,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "share": "tsx tools/share.ts",
     "host": "pnpm --filter @webtan/web build && pnpm --filter @webtan/server start",
     "lan-smoke": "pnpm --filter @webtan/server smoke",
     "dice-check": "tsx tools/dice-check.ts",

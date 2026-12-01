@@ -3,17 +3,48 @@
 One small server does everything: it serves the game's web pages and runs the tables. Friends open one web address,
 press Online, create a table, and share its five-letter code.
 
-## What you need to choose (owner)
+## The budget is $0 (owner, 2026-12-01)
 
-1. **A host that runs containers.** Fly.io, Railway, Render, a small VPS with Docker or similar all work. It must:
-   - support WebSockets (most do; check the plan you pick);
-   - keep **one** copy of the server running all the time. Tables live in the server's memory, so the server must
-     not be scaled to several copies, and must not "sleep" when idle (some free plans do; avoid those);
-   - give HTTPS (nearly all do automatically).
-   A game table is tiny. The smallest paid machine on any of these is plenty for hundreds of games at once; expect a
-   few dollars a month. Check the host's current prices before signing up.
-2. **A name and a web address**, after the naming check in docs/RELEASE_PLAN.md section 4. You can start on the
-   host's free address (for example `something.fly.dev`) and add your own domain later.
+Every option below is free. Free tiers were checked on 2026-12-01; they change, so check again before relying on one.
+
+### Free, now: from your own computer (`pnpm share`)
+
+Tailscale Funnel gives this computer a public https address (`https://<computer>.<tailnet>.ts.net`). Passkey
+accounts work on it. The game is online only while the computer is on and `pnpm share` is running.
+
+One-time setup, in the Tailscale admin page (login.tailscale.com/admin):
+1. **DNS**: MagicDNS on, and **HTTPS Certificates** on.
+2. **Access controls**: allow Funnel for this computer. The admin page offers a button for it the first time Funnel
+   is tried; it adds a `"nodeAttrs": [{ "target": ["autogroup:member"], "attr": ["funnel"] }]` entry.
+
+Then, in the project folder:
+
+```
+pnpm share
+```
+
+It prints the address to send to friends. Ctrl+C closes it; nothing stays open. Accounts are kept in `data/` in
+the project folder: back that folder up now and then.
+
+### Free, always on (later): Cloudflare Workers
+
+Cloudflare's free plan includes Durable Objects with SQLite and WebSockets, which is everything the server needs.
+It means rewriting the server part (`apps/server`) for Cloudflare; the game rules and the app are unchanged. Free
+limits (100,000 requests a day at the time of writing) are far above what a game among friends uses.
+
+### Not used
+
+| Option | Why not |
+|---|---|
+| Fly.io | No free tier for new accounts any more (about $5 a month). `fly.toml` is kept in case that changes. |
+| Render (free) | Its disk is wiped on every restart: every account would be lost. It also sleeps after 15 quiet minutes. |
+| Oracle Cloud "Always Free" | Needs a credit card to sign up, and the free size was cut in 2026. |
+| Peer-to-peer | The hosting player could cheat, home routers often block it, and friends and accounts still need a server. |
+
+## The container (any host that runs containers)
+
+The `Dockerfile` runs the same server anywhere. A host must keep **one** copy running all the time (tables live
+in memory), support WebSockets, give HTTPS, and keep a small disk at `/data` (accounts live there).
 
 ## Settings
 
@@ -27,6 +58,8 @@ The container sets sensible defaults; you normally change nothing.
 | `LOG_DIR` | /data/logs | Where game logs are kept, so a bug in an online game can be replayed. Put a small disk here if the host offers one; otherwise logs vanish on redeploy (harmless). |
 | `LOG_KEEP_DAYS` | 14 | Game logs older than this are deleted. |
 | `MAX_ROOMS` | 500 | Most tables at once. |
+| `DATA_DIR` | /data | Where the accounts database is kept. Must be a disk that survives restarts. |
+| `PUBLIC_ORIGIN` | (from each request) | The site's https address, for passkeys. `pnpm share` sets it for you. |
 
 ## Steps (the same idea on every host)
 
