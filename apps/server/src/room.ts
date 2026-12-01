@@ -80,24 +80,21 @@ export class Room {
   private entropy = new Map<string, string>();
   private lastProof: FairnessProof | null = null;
   /** Turn timer: when it runs out, the waited-on people get the timeout step (protocol/clock.ts). */
-  private clock = new TurnClock(
-    () => {
-      if (!this.game) return;
-      const timedOut = new Set<number>();
-      runTimeouts(
-        () => this.game!.state,
-        (a) => {
-          // only missed turns count (not ignored trade offers or discards)
-          if (a.player === this.game!.state.turn.active) timedOut.add(a.player);
-          void this.apply(a);
-        },
-        (p) => this.seats[p]?.kind === 'human',
-        this.botRng,
-      );
-      for (const p of timedOut) this.noteTimeout(p);
-    },
-    () => this.broadcast(),
-  );
+  private clock = new TurnClock(() => {
+    if (!this.game) return;
+    const timedOut = new Set<number>();
+    runTimeouts(
+      () => this.game!.state,
+      (a) => {
+        // only missed turns count (not ignored trade offers or discards)
+        if (a.player === this.game!.state.turn.active) timedOut.add(a.player);
+        void this.apply(a);
+      },
+      (p) => this.seats[p]?.kind === 'human',
+      this.botRng,
+    );
+    for (const p of timedOut) this.noteTimeout(p);
+  });
   /** Timeouts in a row per seat; at IDLE_STAND_IN a bot plays for that person until they make a move. */
   private timeouts = new Map<number, number>();
   /** Seats a bot is playing for because the person stopped responding (while still connected). */
@@ -569,7 +566,6 @@ export class Room {
         remainingMs: this.clock.deadline === null ? null : Math.max(0, this.clock.deadline - Date.now()),
         turnSeconds: this.options.turnSeconds,
         periodMs: this.clock.periodMs,
-        banking: this.clock.banking,
       });
       c.eventCursor = g.events.length;
     }

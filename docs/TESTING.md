@@ -65,7 +65,7 @@ behaviour. Never delete these.
 - Manual owner playtests at the end of each milestone.
 
 ## 7. Online tests
-- `apps/server/src/*.test.ts`: rooms and codes, message validation, seat secrecy, provable fairness, time bank and
+- `apps/server/src/*.test.ts`: rooms and codes, message validation, seat secrecy, provable fairness, one clock per turn and
   idle stand-in, reconnect race, per-table and per-address limits, duel and large-island tables.
 - `pnpm lan-smoke` (against a running `pnpm host`): two clients play a whole game, one drops out mid-game, and both
   verify the fair-dice proof at the end. `SMOKE_ROOM=new` joins by table code instead of the LAN table.

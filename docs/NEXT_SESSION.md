@@ -1,6 +1,9 @@
 # Next session: start here (updated 2026-12-01)
 
 ## Latest state (2026-12-01): read this part first
+## Latest (2026-12-01, round 3): owner playtest notes are in docs/ROADMAP.md under "Owner playtest notes, round 3".
+Start with A (turn clock extra-time bug, discard on 7), then B. The friends screen below comes after.
+
 
 - **Budget is $0, always** (D123). Hosting: `pnpm host` (Tailscale network, http) or `pnpm share` (public https via
   Tailscale Funnel; owner must turn on HTTPS Certificates + allow Funnel once). Cloudflare free plan is the

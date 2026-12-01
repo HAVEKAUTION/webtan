@@ -2033,21 +2033,6 @@ html.calm .roll-show .roll-caption {
   font-weight: bold;
 }
 
-/* Spending the time bank: the dial turns blue and says so. */
-.clock-dial.banking {
-  position: relative;
-  margin-right: 38px;
-}
-.clock-dial.banking::after {
-  content: 'bank';
-  position: absolute;
-  left: 30px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #5aa0d8;
-  letter-spacing: 0.04em;
-}
-
 /* A bot is playing for you (online, after repeated timeouts). */
 .im-back {
   position: absolute;

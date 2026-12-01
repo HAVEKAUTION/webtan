@@ -20,7 +20,7 @@ webtan/
         bots/          # randomBot, heuristicBot (pure functions: view -> action)
       test/
         unit/ property/ regressions/
-    protocol/          # network message types, turn clock + time bank, SHA-256 and the fair-dice proof
+    protocol/          # network message types, turn clock (one budget per turn, D124), SHA-256 and the fair-dice proof
   apps/
     web/
       src/
@@ -152,7 +152,7 @@ player.
 What exists: `apps/server` runs the same engine and holds the log; every client gets its own redacted view and
 events after each accepted action (no optimistic UI yet). Clients join a table by code (or the LAN table) with a
 secret token; others only see its fingerprint. Seeds are committed before the game and mixed with each player's
-randomness (provable fairness). The turn clock, time bank and stand-in bots run on the server.
+randomness (provable fairness). The turn clock and stand-in bots run on the server.
 
 The original plan, kept for the parts not done yet (optimistic UI, hosting):
 - Server-authoritative: the server runs the same engine, holds the log, and broadcasts each accepted action +

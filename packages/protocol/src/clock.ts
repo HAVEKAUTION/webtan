@@ -21,121 +21,133 @@ declare function clearTimeout(id: unknown): void;
 /** Choices offered in the menus; 0 = no timer. */
 export const TURN_SECONDS_CHOICES = [0, 60, 90, 120] as const;
 
-/** The clock restarts whenever this changes: a new turn, or a new kind of step (discard, robber...). */
+/** Identifies the current wait (changes on any new step); null once the game is over. Used by runTimeouts. */
 export function clockKey(s: GameState): string | null {
   if (s.winner !== null) return null;
   return `${s.turn.number}:${s.turn.active}:${s.phase.kind}`;
 }
 
-/** Discards and robbing are quick decisions: a third of the turn time, at least 20 s. */
+/**
+ * One budget per turn (owner 2026-12-01, D124): the active player's whole turn (roll, robber, building, Road
+ * Building...) shares one countdown that never restarts within the turn, not after a step, a 7, a dev card or a
+ * reconnect. Setup placements count as a turn each round.
+ */
+export function turnKey(s: GameState): string {
+  const ph = s.phase;
+  const setup = ph.kind === 'setup' ? `:setup${ph.round}` : '';
+  return `${s.turn.number}:${s.turn.active}${setup}`;
+}
+
+/** Discards and replies to someone else's trade offer are quick decisions: a third of the turn time, at least 20 s. */
 export function clockMs(s: GameState, turnSeconds: number): number {
-  const k = s.phase.kind;
-  const quick = k === 'discard' || k === 'moveRobber' || k === 'steal';
-  return (quick ? Math.max(20, Math.round(turnSeconds / 3)) : turnSeconds) * 1000;
+  return quickStep(s) ? quickMs(turnSeconds) : turnSeconds * 1000;
 }
 
-/** Spare time each person gets per game (one turn's worth), spent only when their own turn's timer runs out. */
-export function bankMs(turnSeconds: number): number {
-  return turnSeconds * 1000;
+function quickMs(turnSeconds: number): number {
+  return Math.max(20, Math.round(turnSeconds / 3)) * 1000;
 }
 
-/** Steps where the active player is the one deciding, so their time bank may be spent. */
-const BANK_PHASES = new Set(['setup', 'preRoll', 'main', 'roadBuilding']);
+/** Steps where people other than the active player decide: they get their own short clock (the turn pauses). */
+function quickStep(s: GameState): boolean {
+  return s.phase.kind === 'discard';
+}
 
 export class TurnClock {
+  /** The current wait: the turn (`turnKey`) or a quick step (discard, a reply to a bot's offer); null if none. */
   private key: string | null = null;
   private timer: unknown = null;
   /** When the current clock runs out (ms, this machine's clock), or null when no clock is running. */
   deadline: number | null = null;
-  /** Length of the current countdown (ms): the step's time, or the bank being spent. */
+  /** Full length of the current countdown (ms), for drawing the dial. */
   periodMs = 0;
-  /** True while the active player is spending their time bank. */
-  banking = false;
-  private owner: number | null = null;
-  private bankStart = 0;
-  private turnSeconds = 0;
-  private banks = new Map<number, number>();
+  /** The turn whose budget is tracked, its time left (ms) and when the running part started. */
+  private budgetTurn: string | null = null;
+  private budgetLeft = 0;
+  private budgetSeconds = 0;
+  private runningSince: number | null = null;
 
-  /** onBank: the countdown was extended by someone's bank (tell the players). */
-  constructor(
-    private onExpire: () => void,
-    private onBank: () => void = () => {},
-  ) {}
+  constructor(private onExpire: () => void) {}
 
-  /** A new game: everyone's bank is full again. */
+  /** A new game. */
   newGame() {
     this.stop();
-    this.banks.clear();
+    this.budgetTurn = null;
   }
 
-  /** Bank left for a player (ms). */
-  bankLeft(p: number): number {
-    return this.banks.get(p) ?? bankMs(this.turnSeconds);
+  /** Turn time left (ms) for the current turn, including any running countdown. */
+  turnLeft(now = Date.now()): number {
+    return Math.max(0, this.budgetLeft - (this.runningSince === null ? 0 : now - this.runningSince));
   }
 
   /**
-   * Call after every state change. `human`: either whether a person must act now (no time bank), or a test for
-   * which players are people: the clock runs while a person must act, and a person whose own turn runs out
-   * spends their bank before the game acts for them.
+   * Call after every state change. `human`: whether a person must act now, or a test for which players are
+   * people. The clock runs only while a person is being waited on. The active player's turn budget is spent only
+   * while they are the one deciding; it pauses (never refills) while others discard, a bot stands in, or nobody
+   * human is waited on, and it is reset only by a new turn.
    */
   update(s: GameState, turnSeconds: number, human: boolean | ((p: number) => boolean), now = Date.now()) {
-    const waiting = typeof human === 'function' ? actorsFor(s).some(human) : human;
-    const key = turnSeconds > 0 && waiting ? clockKey(s) : null;
+    const isHuman = typeof human === 'function' ? human : () => human;
+    const tk = turnKey(s);
+    if (tk !== this.budgetTurn || turnSeconds !== this.budgetSeconds) {
+      this.budgetSeconds = turnSeconds;
+      this.pause(now);
+      this.budgetTurn = tk;
+      this.budgetLeft = turnSeconds * 1000;
+    }
+    const actors = s.winner !== null || turnSeconds <= 0 ? [] : actorsFor(s);
+    let key: string | null = null;
+    if (actors.length > 0) {
+      if (!quickStep(s) && isHuman(s.turn.active)) key = tk;
+      else if (actors.some(isHuman))
+        key = `${clockKey(s)}:quick:${quickStep(s) ? '' : JSON.stringify(s.tradeOffer)}`;
+    }
     if (key === this.key) return;
-    this.settle(now);
+    this.pause(now);
     this.stop();
-    this.turnSeconds = turnSeconds;
     this.key = key;
     if (key === null) return;
-    const ms = clockMs(s, turnSeconds);
-    this.periodMs = ms;
-    this.deadline = now + ms;
-    this.owner =
-      typeof human === 'function' && BANK_PHASES.has(s.phase.kind) && human(s.turn.active)
-        ? s.turn.active
-        : null;
-    this.timer = setTimeout(() => this.expire(now + ms), ms);
+    if (key === tk) {
+      this.periodMs = turnSeconds * 1000;
+      this.runningSince = now;
+      this.deadline = now + this.budgetLeft;
+    } else {
+      this.periodMs = quickMs(turnSeconds);
+      this.deadline = now + this.periodMs;
+    }
+    this.timer = setTimeout(() => this.expire(), Math.max(0, this.deadline - now));
   }
 
-  private expire(now: number) {
+  private expire() {
     this.timer = null;
-    const p = this.owner;
-    if (!this.banking && p !== null) {
-      const left = this.bankLeft(p);
-      if (left >= 1000) {
-        this.banking = true;
-        this.bankStart = now;
-        this.periodMs = left;
-        this.deadline = now + left;
-        this.timer = setTimeout(() => this.expire(now + left), left);
-        this.onBank();
-        return;
-      }
+    if (this.key === this.budgetTurn) {
+      this.budgetLeft = 0;
+      this.runningSince = null;
     }
-    if (this.banking && p !== null) this.banks.set(p, 0);
     this.onExpire();
   }
 
-  /** Charge the bank for the time spent from it in the period that is ending. */
-  private settle(now: number) {
-    if (!this.banking || this.owner === null) return;
-    this.banks.set(this.owner, Math.max(0, this.bankLeft(this.owner) - (now - this.bankStart)));
+  /** Charge the turn budget for the time its countdown has been running. */
+  private pause(now: number) {
+    if (this.runningSince === null) return;
+    this.budgetLeft = Math.max(0, this.budgetLeft - (now - this.runningSince));
+    this.runningSince = null;
   }
 
   stop() {
+    this.pause(Date.now());
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.key = null;
     this.deadline = null;
     this.periodMs = 0;
-    this.banking = false;
-    this.owner = null;
   }
 }
 
 /**
- * Plays the timeout step for every person the game is waiting on in the current clock period (trade replies
- * first, then the active player). Stops as soon as the period ends or nobody human is left to wait on.
+ * Plays the timeout step for every person the game is waiting on until the expired wait is over. A turn's time
+ * running out ends that turn (roll, robber, end turn, as needed); a quick step (a discard, a reply to someone's
+ * offer) ends when that step does. Stops early when nobody human is left to wait on or a new quick step starts
+ * (other people then get their own clock for it).
  */
 export function runTimeouts(
   getState: () => GameState,
@@ -143,14 +155,20 @@ export function runTimeouts(
   isHuman: (p: number) => boolean,
   rng: Rng,
 ) {
-  const start = clockKey(getState());
-  for (let i = 0; i < 12; i++) {
+  const first = getState();
+  const startQuick = quickStep(first);
+  const startClock = clockKey(first);
+  const startTurn = turnKey(first);
+  for (let i = 0; i < 40; i++) {
     const s = getState();
-    if (clockKey(s) !== start) return;
+    if (s.winner !== null || turnKey(s) !== startTurn) return;
+    if (startQuick ? clockKey(s) !== startClock : i > 0 && quickStep(s)) return;
     const humans = actorsFor(s).filter(isHuman);
     if (humans.length === 0) return;
-    const first = nextActor(s);
-    const p = first !== null && humans.includes(first) ? first : humans[0]!;
+    const next = nextActor(s);
+    const p = next !== null && humans.includes(next) ? next : humans[0]!;
+    const before = s;
     apply(timeoutAction(viewFor(s, p), legalActions(s, p), rng));
+    if (getState() === before) return; // the step was refused: never spin
   }
 }

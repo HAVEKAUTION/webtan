@@ -83,7 +83,7 @@ the US$99/year is the main fixed cost; donations through Apple's tip mechanism o
 | Slow, flashy animations that feel like lag | Animations never delay input and can be skipped; speed setting | Rule since M0; setting in M4 |
 | Paywalls, currencies, ad-gated ranked | See section 2 | Policy |
 | Trade spam | Block all / block a player / ignore; open-offer cap planned | Partly done |
-| AFK and stalling | Turn clock with time bank, strikes, bot takeover; heavy penalties in ranked only | O1 / Later |
+| AFK and stalling | One clock per turn (D124), strikes, bot takeover; heavy penalties in ranked only | O1 / Later |
 | Hard to learn | Explain mode (click anything), help book, beginner hints | Explain done; book in M5 |
 
 ## 5. Catering to everyone

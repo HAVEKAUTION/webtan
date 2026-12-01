@@ -20,8 +20,7 @@ function useRemaining(clock: Clock): { frac: number; secs: number } | null {
   return { frac: clock.ms > 0 ? Math.min(1, left / clock.ms) : 0, secs: Math.ceil(left / 1000) };
 }
 
-function tone(frac: number, secs: number, banking = false) {
-  if (banking) return secs <= 10 ? '#e0452f' : '#5aa0d8'; // blue: spending the time bank
+function tone(frac: number, secs: number) {
   return secs <= 10 ? '#e0452f' : frac < 0.4 ? '#f0a830' : '#7cc46a';
 }
 
@@ -41,7 +40,7 @@ export function ClockRing({ clock, children }: { clock: Clock; children: ReactNo
             rx="18.5"
             pathLength={100}
             strokeDasharray={`${r.frac * 100} 100`}
-            stroke={tone(r.frac, r.secs, clock?.banking)}
+            stroke={tone(r.frac, r.secs)}
           />
         </svg>
       )}
@@ -53,16 +52,12 @@ export function ClockRing({ clock, children }: { clock: Clock; children: ReactNo
 export function ClockDial({ clock }: { clock: Clock }) {
   const r = useRemaining(clock);
   if (!r) return null;
-  const c = tone(r.frac, r.secs, clock?.banking);
+  const c = tone(r.frac, r.secs);
   return (
     <span
-      className={`clock-dial ${clock?.banking ? 'banking' : ''}`}
+      className="clock-dial"
       data-help="timer"
-      title={
-        clock?.banking
-          ? 'Turn time is up: now spending the time bank (spare time for the whole game)'
-          : 'Time left for this step'
-      }
+      title="Time left"
       style={{ background: `conic-gradient(${c} ${r.frac * 360}deg, #0000 0)` }}
     >
       <span>{r.secs}</span>

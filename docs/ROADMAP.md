@@ -1,12 +1,12 @@
 # Roadmap
 
 Each milestone ends with something the owner can run and try. Tick boxes as items land.
-**Current milestone: O1 hosting (rooms and codes are done) → O2 Discord; M5 polish largely done**
+**Current milestone: owner playtest round 3 (below, turn clock bug first) → friends screen → O2 Discord**
 
 ### Where we are and what comes next (reassessed 2026-11-30; update 2026-12-01 below)
 
 **Update 2026-12-01:** online tables with join codes, security pass and provable fairness are done (O1 except
-hosting). M5 items done: rule book, colour-blind palette, sound, turn clock with time bank, game-over screen and
+hosting). M5 items done: rule book, colour-blind palette, sound, turn clock (one per turn, D124), game-over screen and
 rematch. Also done: 5–6 players, duel preset, island size, Hard bots, XP/achievements, keyboard play. Next: one
 HTTPS deployment, then Discord. The plan below is kept for history.
 Later 2026-12-01 (owner playtest): close buttons and Esc everywhere, in-game sound sliders, phone layout, finer zoom,
@@ -143,7 +143,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Stand-in bot when a player drops out (45 s grace, reclaim on return) (D57)
 - [x] Replay theatre with scrubber (D54); live per-player dice stats (D53); dice chart at game end (D57)
 - [x] Trade blocking per player / all (D52); Accept disabled for offers you can't pay (D57)
-- [x] Turn clock: per-player time bank (D101, no increment for now); short timers for discards and robbing; after 3 missed turns in a row a bot stands in online until "I'm back" (D102). Off by default (timer setting "none")
+- [x] Turn clock: one budget per turn, never refilled (D124; replaced D101's time bank); short timers for discards and robbing; after 3 missed turns in a row a bot stands in online until "I'm back" (D102). Off by default (timer setting "none")
 - [ ] Every resource transfer visible: bank/harbour trades and steals animate cards between banner and bank
 - [ ] Trade panel 2.0: counter-offers (done), harbour rates printed on your cards (done, D105); still to do: "1 for anything" offers, others joining a counter (one offer at a time already caps open offers)
 - [x] Dice modes for the host: Random (default) / Balanced (36-card deck, reshuffle at 12, fewer repeats) — engine variant with tests
@@ -158,7 +158,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Deploy: one HTTPS host serving client + WebSocket; health check; logs per room (ready: Dockerfile, /healthz, internet mode, D116; waiting on the owner picking a host, docs/DEPLOY.md)
 - [ ] Reconnect by player identity (not just browser id); stand-in bot already covers drops (D57)
 - [x] Guard every localStorage use (iframes may block it)
-- [x] Turn clock for online rooms (research backlog item) and server action rate limits (D87 flood guard, D98 per-address limits, D101-D102 time bank and idle stand-in)
+- [x] Turn clock for online rooms (research backlog item) and server action rate limits (D87 flood guard, D98 per-address limits, D101-D102, D124 turn clock and idle stand-in)
 
 **Owner test:** play a game with a friend on another network using an invite link.
 
@@ -170,6 +170,49 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Owner: create the Discord application (team), URL mappings, client secret in the server environment
 
 **Owner test:** launch Webtan from a voice channel with a friend on the team and play.
+
+## Owner playtest notes, 2026-12-01 (round 3, not started; work in this order)
+
+**A. Rules and engine (do first, each with a regression test):**
+- [x] **Turn clock bug (vital):** after the clock runs out the next screen says "x is about to roll / bank" and the player seems to get extra time; in one game a player got 3 attempts at their roll past the clock. Audit the whole clock + time-bank + auto-roll path (client and server), make expiry final and server-decided, add tests (D124: no bank, one budget per turn)
+- [x] **Rolling a 7:** a bot reached 24+ cards and was never made to discard. Check RULES discard (more than 7 cards → discard half, rounded down) across local, online and bots; add a fuzz invariant (rule was right, regression test added; D125)
+- [x] Bot hand sizes: bots hoard cards; make them spend/trade more sensibly (D125)
+
+**B. Turn feel and clarity:**
+- [ ] Bots too fast, even on Normal: human-like pacing per action; a clear "your turn" alert (sound + banner)
+- [ ] Dice animation a little slower
+- [ ] Dice-roll chart is hard to read: redesign so it's clear what happened
+- [ ] Resource cards fly from the producing tile to the player's banner
+- [ ] Bank trades and player trades need a confirm step (offer → confirm), like the big digital versions
+- [ ] Trade sound when a trade happens
+- [ ] Status text uses the card's name: "x is playing Road Building", not "x is placing free roads"
+- [ ] Never reset the camera after placing a building/road (keeps the player's view)
+- [ ] The appear/disappear flashing is back: only flash on a new building or road, never on cards or trades
+- [ ] Move the dev card button: two players clicked it by accident
+- [ ] VP number and star misaligned: raise the number slightly
+
+**C. Screens:**
+- [ ] Victory screen: proper layout, the winner's profile banner with calling card, game progress, and a clear way out (back to menu / rematch / replay)
+- [ ] Voyage track: game-like (arrows each side, glowing progress line under it), less web-page
+- [ ] Featured stats: show the choosable stats so players know what they can pick
+- [ ] Statistics page: calmer, plain words, easier to read
+- [ ] How to Play: pages feel empty; better layout with pictures
+- [ ] Achievements per isle/biome for a completionist goal
+- [ ] XP too easy: reduce XP for games with bots; settle the XP system before friends use it
+- [ ] Remove "Jimbob" text bottom right; instead a small note with a heart on his island, readable at max zoom
+
+**D. World and models:**
+- [ ] Redo all 3D models that don't read well (the little water shacks first)
+- [ ] Jimbob fix: short black buzz cut (not receding), brown shirt, Adidas-style 3-stripe shorts (no logo), pack of cigarettes, maybe a 6-pack of beer; fix the broken cast; real fishing with a proper fish
+- [ ] Water: higher-detail water and waves breaking on the shore
+- [ ] Ships: stop endless circling; idea: on a port trade a ship sails in and picks up/delivers the goods
+
+**E. Accounts and branding:**
+- [ ] Passkeys from another device fail on plain http: works once behind https (`pnpm share`); say so in the UI
+- [ ] Sign in with Discord (and Discord presence later), ties into O2
+- [ ] Browser icon: a "W" in the style of IconReference.png (owner likes the current colour)
+
+Owner liked: replays, the matches tab, unlocks.
 
 ## Owner wishlist, 2026-12-01 (sorted into milestones; see docs/NEXT_SESSION.md)
 

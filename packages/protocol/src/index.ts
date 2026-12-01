@@ -137,10 +137,8 @@ export type ServerMessage =
       /** Time left on the turn clock in ms (null = no clock running). */
       remainingMs: number | null;
       turnSeconds: number;
-      /** Length of the current countdown in ms (the step's time, or the time bank being spent). */
+      /** Full length of the current countdown in ms (the turn's time, or a quick step's). */
       periodMs: number;
-      /** The active player has run out of turn time and is spending their time bank. */
-      banking: boolean;
     }
   | { t: 'error'; message: string }
   /** The table could not be joined (unknown code, server full): the client should stop reconnecting. */

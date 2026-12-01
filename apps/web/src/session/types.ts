@@ -30,8 +30,7 @@ export interface Snapshot {
   error: { id: number; message: string } | null;
   version: number;
   /** Turn timer: when it runs out (ms, this machine's clock) and its full length; null when none is running. */
-  /** banking: the player ran out of turn time and is spending their time bank. */
-  clock: { deadline: number; ms: number; banking?: boolean } | null;
+  clock: { deadline: number; ms: number } | null;
 }
 
 export interface Session {

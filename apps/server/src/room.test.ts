@@ -125,26 +125,41 @@ describe('security pass: connections', () => {
   });
 });
 
-describe('time bank online (ROADMAP turn clock)', () => {
+describe('one clock per turn online (owner 2026-12-01, D124)', () => {
   afterEach(() => vi.useRealTimers());
-  it('when your turn time is up everyone is told you are on your time bank', () => {
+  it('reconnecting mid-turn never refills the clock, and when it runs out the turn ends (no bank, no retries)', () => {
     vi.useFakeTimers({ now: 0 });
     const room = new Room(() => {});
-    const inbox = join(room, 'ann');
+    let inbox = join(room, 'ann');
     expect(room.setOptions('ann', { turnSeconds: 60 })).toBeNull();
     expect(room.start('ann')).toBeNull();
     const me = room.seatOf('ann')!;
     const state = () => inbox.filter((m) => m.t === 'game').at(-1) as Extract<ServerMessage, { t: 'game' }>;
-    // let the bots play until it is my turn and my clock runs
-    for (let i = 0; i < 400 && !(room.game!.state.turn.active === me && state().remainingMs !== null); i++)
+    // let the bots play until my first real turn (past setup) and my clock runs
+    const g = () => room.game!.state;
+    for (
+      let i = 0;
+      i < 4000 && !(g().phase.kind === 'preRoll' && g().turn.active === me && state().remainingMs !== null);
+      i++
+    )
       vi.advanceTimersByTime(250);
-    expect(room.game!.state.turn.active).toBe(me);
-    expect(state().banking).toBe(false);
+    expect(g().phase.kind).toBe('preRoll');
+    const turn = g().turn.number;
     expect(state().periodMs).toBe(60_000);
-    vi.advanceTimersByTime(60_000);
-    expect(state().banking).toBe(true);
-    expect(state().periodMs).toBe(60_000);
-    expect(state().remainingMs).toBe(60_000);
+    vi.advanceTimersByTime(30_000);
+    room.leave('ann');
+    vi.advanceTimersByTime(5_000);
+    inbox = [];
+    room.join({ id: 'ann', name: 'ann', connected: true, send: (m) => inbox.push(m), eventCursor: 0 });
+    const left = state().remainingMs!;
+    expect(left).toBeLessThanOrEqual(25_000); // 60 s minus the 35 s already used: not refilled
+    expect(left).toBeGreaterThan(24_000);
+    vi.advanceTimersByTime(left);
+    for (let i = 0; i < 40 && g().turn.number === turn; i++) vi.advanceTimersByTime(250); // bots discard on a 7
+    expect(g().turn.number).toBe(turn + 1);
+    expect(
+      room.game!.log.actions.filter((a) => a.type === 'rollDice' && a.player === me).length,
+    ).toBeGreaterThan(0);
     room.dispose();
   });
 });

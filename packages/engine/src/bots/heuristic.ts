@@ -97,6 +97,60 @@ function bankTradeToward(view: PlayerView, legal: LegalSummary, goal: Goal): [Re
   return null;
 }
 
+/**
+ * A big hand invites the robber (RULES §6.1), so spend it (owner 2026-12-01: a bot sat on 26 cards). Find the
+ * first build the bank can complete from our surplus, through as many trades as it takes, and make the first
+ * trade. Goals in order: the usual goal, then a city, a settlement, a development card, a road.
+ */
+function bigHandTrade(
+  view: PlayerView,
+  legal: LegalSummary,
+  p: number,
+  first: Goal,
+): [Resource, Resource] | null {
+  const self = view.players[p]!;
+  const hasSettlement = view.vertices.some((b) => b && b.owner === p && b.kind === 'settlement');
+  const possible: Record<Goal, boolean> = {
+    city: self.supply.cities > 0 && hasSettlement,
+    settlement: self.supply.settlements > 0 && reachableSpots(view, p).length > 0,
+    devCard: view.devDeckCount > 0,
+    road: self.supply.roads > 0,
+  };
+  const order: Goal[] = [first, 'city', 'settlement', 'devCard', 'road'];
+  for (const goal of order) {
+    if (!possible[goal]) continue;
+    const plan = tradePlan(myHand(view), view.bank, legal.tradeRates, GOAL_COST[goal]);
+    if (plan === 'none') continue; // affordable yet not built (nowhere to put it): try the next build
+    if (plan) return plan;
+  }
+  return null;
+}
+
+/** First bank trade of a plan that makes `cost` affordable using only surplus; 'none' if already affordable. */
+export function tradePlan(
+  hand: ResourceCounts,
+  bank: ResourceCounts,
+  rates: Record<Resource, number>,
+  cost: Partial<ResourceCounts>,
+): [Resource, Resource] | 'none' | null {
+  const h = { ...hand };
+  const b = { ...bank };
+  let firstTrade: [Resource, Resource] | null = null;
+  for (const want of RESOURCES) {
+    while (h[want] < (cost[want] ?? 0)) {
+      if (b[want] <= 0) return null;
+      const give = RESOURCES.find((r) => r !== want && h[r] - (cost[r] ?? 0) >= rates[r]);
+      if (!give) return null;
+      h[give] -= rates[give];
+      b[give] += rates[give];
+      h[want] += 1;
+      b[want] -= 1;
+      firstTrade ??= [give, want];
+    }
+  }
+  return firstTrade ?? 'none';
+}
+
 function robberHex(view: PlayerView, legal: LegalSummary, p: number, rng: Rng): number {
   const topo = view.board.topology;
   return (
@@ -238,6 +292,11 @@ export const heuristicBot: Bot = (view, legal, rng) => {
 
   if (legal.roadEdges.length && totalCards(hand) > 7) {
     return { type: 'buildRoad', player: p, edge: best(legal.roadEdges, (e) => roadScore(view, e), rng)! };
+  }
+
+  if (totalCards(hand) > 7) {
+    const big = bigHandTrade(view, legal, p, goal);
+    if (big) return { type: 'bankTrade', player: p, give: big[0], get: big[1] };
   }
 
   // Occasionally ask the table for the one card we're missing (stateless, so only sometimes, to avoid loops).

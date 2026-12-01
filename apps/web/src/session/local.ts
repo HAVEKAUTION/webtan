@@ -85,15 +85,13 @@ export class LocalSession extends Emitter implements Session {
   private botRng: Rng;
   private nextId = 0;
   private focus = 0;
-  private clock = new TurnClock(
-    () =>
-      runTimeouts(
-        () => this.state,
-        (a) => this.dispatch(a),
-        (p) => this.seats[p]?.kind === 'human',
-        this.botRng,
-      ),
-    () => this.refresh(),
+  private clock = new TurnClock(() =>
+    runTimeouts(
+      () => this.state,
+      (a) => this.dispatch(a),
+      (p) => this.seats[p]?.kind === 'human',
+      this.botRng,
+    ),
   );
 
   constructor(
@@ -250,7 +248,7 @@ export class LocalSession extends Emitter implements Session {
       feed: this.feed.map((f) => ({ ...f, event: eventFor(f.event, viewer) })),
       error: this.error,
       version: ++this.version,
-      clock: deadline === null ? null : { deadline, ms: this.clock.periodMs, banking: this.clock.banking },
+      clock: deadline === null ? null : { deadline, ms: this.clock.periodMs },
     };
     this.emit();
   }

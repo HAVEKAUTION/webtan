@@ -463,8 +463,8 @@ export function explain(ctx: ExplainContext, key: string): Explanation | null {
         title: 'Turn timer',
         lines: [
           'The host chose a time limit for each turn; the ring around Roll / End turn shows what is left.',
-          'Discarding and moving the robber get a shorter limit (a third, at least 20 seconds).',
-          'Everyone also has a time bank: one extra turn’s worth of spare time for the whole game. When your own turn runs out the dial turns blue and you spend it.',
+          'It is one clock for your whole turn: rolling, the robber, building and cards all share it, and it never restarts mid-turn.',
+          'Discarding after a 7 gets its own short limit (a third, at least 20 seconds), and your turn clock waits meanwhile.',
           'When it runs out the game takes the smallest step for you: it rolls, ends your turn, declines a trade, discards your largest piles, or lets chance move the robber. It never spends your cards.',
         ],
       };
