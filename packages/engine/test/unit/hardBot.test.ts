@@ -10,14 +10,14 @@ describe('Hard bot', () => {
     }
   });
 
-  it('beats Normal bots more often than an even share (24 games, seat rotated)', () => {
+  it('wins clearly more than an even share against three Normal bots (400 games, seat rotated, D143)', () => {
     let wins = 0;
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 400; i++) {
       const seat = i % 4;
       const bots = [0, 1, 2, 3].map((j) => (j === seat ? hardBot : heuristicBot));
       if (playBotGame({ seed: `hard-bench-${i}`, bots }).state.winner === seat) wins++;
     }
-    // Even share would be 6. Measured ~30% over 400 games (tools/bench-bots.ts); keep a loose floor here.
-    expect(wins).toBeGreaterThanOrEqual(5);
+    // Even share is 25% (100). Measured 34% over 2,000 games (tools/bench-bots.ts); floor at 30%.
+    expect(wins).toBeGreaterThanOrEqual(120);
   });
 });

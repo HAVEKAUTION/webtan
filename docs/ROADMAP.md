@@ -277,7 +277,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] Opt-in, anonymous game-log collection to train more human-like bots (not stronger ones) — only with clear consent
 
 ## Later (owner list, 2026-12-01)
-- [ ] Hard bot level improvements
+- [x] Hard bot level improvements: 28% → 34% against three Normal bots (D143); more to come
 - [x] Every card movement animated (D141)
 - [x] Trade panel extras: "N for anything" offers (D142)
 - [ ] Expansion-style modes

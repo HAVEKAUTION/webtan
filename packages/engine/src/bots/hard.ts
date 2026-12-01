@@ -24,8 +24,14 @@ import type { PlayerView } from '../view';
 import { me, missing, myHand, vertexScore, type Bot } from './common';
 import { answerAnyOffer, heuristicBot } from './heuristic';
 
-/** How much each resource is worth early on (roads and settlements first, then cities). */
-const EARLY_WEIGHT: Record<Resource, number> = { lumber: 1.15, brick: 1.15, wool: 0.9, grain: 1.05, ore: 1 };
+/** How much each resource is worth in a starting spot: cities win games, so ore and grain lead (benchmarked, D143). */
+const EARLY_WEIGHT: Record<Resource, number> = {
+  lumber: 0.95,
+  brick: 0.95,
+  wool: 0.8,
+  grain: 1.25,
+  ore: 1.3,
+};
 
 /** Pips I already collect per resource. */
 export function production(view: PlayerView, p: number): ResourceCounts {
@@ -271,6 +277,18 @@ export const hardBot: Bot = (view, legal, rng) => {
         return { type: 'proposeTrade', player: p, give, get, to };
       }
     }
+  }
+  // Spare cards beyond the next build buy development cards (knights, points, Largest Army). Benchmarked, D143.
+  if (
+    ph.kind === 'main' &&
+    !view.tradeOffer &&
+    legal.canBuyDevCard &&
+    !legal.cityVertices.length &&
+    !legal.settlementVertices.length
+  ) {
+    const after = { ...hand, wool: hand.wool - 1, grain: hand.grain - 1, ore: hand.ore - 1 };
+    if (goal === 'devCard' || totalCards(missing(after, keep)) <= totalCards(missing(hand, keep)))
+      return { type: 'buyDevCard', player: p };
   }
   const a = heuristicBot(view, legal, rng);
   // Don't feed the leader: when proposing, leave out anyone close to winning.
