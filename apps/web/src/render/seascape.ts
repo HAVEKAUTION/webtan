@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { createJimbob, dedicationNote, makeFish, type Jimbob } from './jimbob';
+import { callShip, newShip, stepShip, type Sea } from './shipNav';
 import { createRig, windAt, type Rig } from './sails';
 import { Kit, mat, rng, roughen } from './kit';
 
@@ -28,7 +29,11 @@ function hullGeom(): THREE.BufferGeometry {
   return g;
 }
 
-function ship(color: string, seed: number, material: THREE.Material): { g: THREE.Group; rig: Rig } {
+function ship(
+  color: string,
+  seed: number,
+  material: THREE.Material,
+): { g: THREE.Group; rig: Rig; cargo: THREE.Object3D } {
   const r = rng(seed);
   const k = new Kit();
   k.add(hullGeom(), '#6b4426', mat(0, 0, 0), 0.06, r);
@@ -43,7 +48,15 @@ function ship(color: string, seed: number, material: THREE.Material): { g: THREE
   if (m) g.add(m);
   const rig = createRig(color, seed);
   g.add(rig.object);
-  return { g, rig };
+  // goods on deck, shown while the ship is loaded (it picks them up or delivers them at harbours)
+  const c = new Kit();
+  c.add(BOX, '#9a7650', mat(0.1, 0.075, 0.025, 0, 0.2, 0, 0.05, 0.04, 0.045));
+  c.add(BOX, '#8a6a44', mat(0.1, 0.075, -0.03, 0, -0.1, 0, 0.045, 0.04, 0.04));
+  c.add(CYL, '#7a4f2c', mat(0.155, 0.08, 0, 0, 0, 0, 0.02, 0.05, 0.02));
+  c.add(BOX, '#9a7650', mat(0.1, 0.112, 0, 0, 0.5, 0, 0.04, 0.034, 0.04));
+  const cargo = c.build(material) ?? new THREE.Group();
+  g.add(cargo);
+  return { g, rig, cargo };
 }
 
 export type Variant = 'palms' | 'lighthouse' | 'fishers' | 'wreck' | 'paradise';
@@ -275,22 +288,47 @@ export interface Seascape {
   fisherPick: THREE.Object3D | null;
   /** Show a speech bubble over the fisherman for a moment. */
   fisherSays(text: string): void;
+  /** A harbour trade at board port `port`: the nearest free ship sails in for the goods (shipNav.ts). */
+  callShip(port: number): void;
 }
 
 /** Ships circle at radius between `inner` and `outer` around `centre`; islets sit further out. */
-export function createSeascape(centre: THREE.Vector3, inner: number, seed: number): Seascape {
+/** Where a ship ties up at a harbour, in the scene (beside the pier's end). */
+export interface Mooring {
+  port: number;
+  x: number;
+  z: number;
+}
+
+export function createSeascape(
+  centre: THREE.Vector3,
+  inner: number,
+  seed: number,
+  moorings: Mooring[] = [],
+): Seascape {
   const group = new THREE.Group();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8 });
   const r = rng(seed + 991);
+  const shipR = rng(seed + 557);
+  const sea: Sea = {
+    island: inner,
+    clear: 1.3,
+    outMin: 1.5,
+    outMax: 4.5,
+    harbours: moorings.map((m) => {
+      const dx = m.x - centre.x;
+      const dz = m.z - centre.z;
+      return { port: m.port, ang: Math.atan2(dz, dx), rad: Math.hypot(dx, dz) };
+    }),
+  };
   const ships = ['#c0392b', '#2e6fd8', '#e0a030'].map((c, i) => {
-    const { g: s, rig } = ship(c, seed + i * 31, material);
+    const { g: s, rig, cargo } = ship(c, seed + i * 31, material);
     // Ships were far too small next to the pieces (owner); now about two tiles long... well, one.
     s.scale.setScalar(2.4);
-    const orbit = inner + 1.5 + i * 1.2 + r() * 0.4;
-    const speed = (0.025 + r() * 0.02) * (i % 2 ? -1 : 1);
-    const phase = r() * 6.28;
     group.add(s);
-    return { s, rig, orbit, speed, phase, angle: phase };
+    r(); // two draws that used to set the old circling orbit: kept so the islets stay where they were
+    r();
+    return { s, rig, cargo, nav: newShip(sea, shipR), phase: r() * 6.28 };
   });
   const glow = new THREE.MeshStandardMaterial({
     color: '#ffe9a0',
@@ -317,6 +355,13 @@ export function createSeascape(centre: THREE.Vector3, inner: number, seed: numbe
     fisherSays(text: string) {
       jim?.say(text);
     },
+    callShip(port: number) {
+      callShip(
+        ships.map((x) => x.nav),
+        sea,
+        port,
+      );
+    },
     tick(t: number) {
       jim?.tick(t);
       const fish = islets[0]?.userData.fish as THREE.Object3D | undefined;
@@ -330,22 +375,21 @@ export function createSeascape(centre: THREE.Vector3, inner: number, seed: numbe
       last = t;
       const wind = windAt(t);
       for (const sh of ships) {
-        // the ship's heading (its bow, local +x) before moving on: tangent to its circle
-        const heading = -sh.angle - (sh.speed > 0 ? Math.PI / 2 : -Math.PI / 2);
-        const push = Math.cos(wind.dir - heading);
+        const n = sh.nav;
+        const push = Math.cos(wind.dir - n.heading);
         // faster in the gusts and with the wind behind, slower beating into it
-        sh.angle += sh.speed * (0.55 + 0.9 * wind.strength * (0.6 + 0.4 * push)) * dt;
-        const a = sh.angle;
-        const { heel } = sh.rig.update(t, heading, sh.speed * wind.strength);
+        stepShip(n, sea, dt, 0.55 + 0.9 * wind.strength * (0.6 + 0.4 * push), shipR);
+        const { heel } = sh.rig.update(t, n.heading, n.speed * 0.12 * wind.strength);
+        sh.cargo.visible = n.loaded;
         sh.s.position.set(
-          centre.x + Math.cos(a) * sh.orbit,
+          centre.x + Math.cos(n.ang) * n.rad,
           0.02 + Math.sin(t * 1.6 + sh.phase) * 0.018,
-          centre.z + Math.sin(a) * sh.orbit,
+          centre.z + Math.sin(n.ang) * n.rad,
         );
         // bow along the direction of travel; heel away from the wind plus a gentle roll and pitch on the swell
         sh.s.rotation.set(
-          heel + Math.sin(t * 1.3 + sh.phase) * 0.05,
-          heading,
+          (n.speed > 0 ? heel : 0) + Math.sin(t * 1.3 + sh.phase) * 0.05,
+          n.heading,
           Math.sin(t * 1.1 + sh.phase * 2) * 0.05,
         );
       }

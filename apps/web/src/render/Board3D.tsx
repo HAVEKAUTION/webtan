@@ -5,6 +5,8 @@ import type { PlayerView } from '@webtan/engine';
 import type { BoardTargets, Ghost } from '../ui/Board';
 import { CompassIcon } from '../ui/icons';
 import { BoardScene } from './scene';
+import { harbourFor } from './harbourFor';
+import type { FeedItem } from '../session/types';
 
 interface Props {
   view: PlayerView;
@@ -20,6 +22,8 @@ interface Props {
   ghost?: Ghost | null;
   /** Extra buttons under the camera controls (the 2D/3D switch). */
   extra?: ReactNode;
+  /** The game's events: a harbour trade sends a ship in (harbourFor.ts). */
+  feed?: FeedItem[];
 }
 
 export default function Board3D({
@@ -34,6 +38,7 @@ export default function Board3D({
   onMiss,
   ghost,
   extra,
+  feed,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<BoardScene | null>(null);
@@ -54,6 +59,23 @@ export default function Board3D({
   }, []);
 
   useEffect(() => setHexLocator((h) => scene.current?.hexScreen(h) ?? null), []);
+
+  // only fresh harbour trades call a ship (a loaded or rejoined game replays nothing)
+  const seenFeed = useRef<number | null>(null);
+  useEffect(() => {
+    if (!feed?.length) return;
+    const last = feed[feed.length - 1]!.id;
+    const from = seenFeed.current;
+    seenFeed.current = last;
+    if (from === null) return;
+    for (const f of feed) {
+      if (f.id <= from) continue;
+      const port = harbourFor(view, f.event);
+      if (port !== null) scene.current?.callShip(port);
+    }
+    // the view is read when the trade arrives
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [feed]);
 
   useEffect(() => {
     scene.current?.setHandlers({ onVertex, onEdge, onHex, onVictim, onTile, onMiss });

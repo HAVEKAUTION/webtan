@@ -368,7 +368,7 @@ export function Game({
       <div className={`table ${explaining ? 'explaining' : ''}`}>
         {use3d ? (
           <Suspense fallback={<LoadingScreen />}>
-            <Board3D {...boardProps} extra={viewSwitch} />
+            <Board3D {...boardProps} extra={viewSwitch} feed={snap.feed} />
           </Suspense>
         ) : (
           <Camera extra={viewSwitch}>

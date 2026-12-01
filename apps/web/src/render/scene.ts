@@ -24,7 +24,7 @@ import { buildProps } from './props';
 import { groundLayout, paintGround } from '../ui/groundPaint';
 import { createWater } from './water';
 import { calmMotion } from '../ui/motion';
-import { createSeascape, type Seascape } from './seascape';
+import { createSeascape, type Mooring, type Seascape } from './seascape';
 
 // Owner: a gentler rise, so the sea can wash up over the beach and the piers.
 const TOP = 0.16; // tile surface height above the still water line
@@ -236,8 +236,9 @@ export class BoardScene {
     );
     if (shiny) this.world.add(shiny);
 
-    // harbours: a pier from the coast to a sign in the water
-    g.port.forEach((port) => {
+    // harbours: a pier from the coast to a sign in the water; ships tie up beside the pier's end
+    const moorings: Mooring[] = [];
+    g.port.forEach((port, i) => {
       const a = w(port.v[0]!, BEACH_TOP);
       const b = w(port.v[1]!, BEACH_TOP);
       const coast = a.clone().lerp(b, 0.5);
@@ -250,6 +251,9 @@ export class BoardScene {
       s.position.set(end.x, BEACH_TOP, end.z);
       this.world.add(s);
       this.signs.push(s);
+      const side = new THREE.Vector3(-out.z, 0, out.x);
+      const moor = end.clone().addScaledVector(out, 0.35).addScaledVector(side, 0.5);
+      moorings.push({ port: i, x: moor.x, z: moor.z });
     });
 
     // ocean
@@ -259,7 +263,7 @@ export class BoardScene {
       this.centre,
       this.radius,
     );
-    this.sea = createSeascape(this.centre, this.radius, board.hexes.length * 7 + 3);
+    this.sea = createSeascape(this.centre, this.radius, board.hexes.length * 7 + 3, moorings);
     this.world.add(this.sea.group);
     this.water.mesh.position.set(this.centre.x, 0, this.centre.z);
     this.world.add(this.water.mesh);
@@ -714,6 +718,11 @@ export class BoardScene {
 
   private hover(p: Pt) {
     this.renderer.domElement.style.cursor = this.pick(p) ? 'pointer' : 'grab';
+  }
+
+  /** A harbour trade at board port `port`: a ship sails in for the goods. */
+  callShip(port: number) {
+    this.sea?.callShip(port);
   }
 
   /** Clicks on the fisherman (seascape.ts); every fifth one, he says it. */
