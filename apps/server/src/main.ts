@@ -17,7 +17,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import type { GameLog } from '@webtan/engine';
 import { PROTOCOL_VERSION, checkText, type ServerMessage } from '@webtan/protocol';
 import type { Room } from './room';
-import { LAN_CODE, Rooms, normaliseCode, publicId } from './rooms';
+import { LAN_CODE, Rooms, accountSeatId, normaliseCode, publicId } from './rooms';
 import { PerKeyLimit, RateLimit } from './rateLimit';
 import { parseClientMessage } from './validate';
 import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
@@ -226,10 +226,11 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
       // nobody can copy another player's id from the lobby and reconnect as them (security pass 2026-12-01).
       const token = String(m.clientId ?? '');
       if (token.length < 8) return fail('Bad hello.');
-      clientId = publicId(token);
       // printable characters only, trimmed, at most 20
       // signed in: the account's (already checked) name; otherwise whatever they typed, checked here
       const account = accounts.session(readCookie(req, COOKIE));
+      // signed in, you are your account on any device; otherwise this tab's token
+      clientId = account ? accountSeatId(account.id) : publicId(token);
       const name = account ? account.name : cleanName(String(m.name ?? ''));
       if (target.isRemoved(clientId)) {
         send({ t: 'noRoom', message: 'The host removed you from this table.' });

@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { CODE_ALPHABET, CODE_LENGTH, EMPTY_ROOM_TTL_MS, LAN_CODE, Rooms, normaliseCode } from './rooms';
+import {
+  CODE_ALPHABET,
+  CODE_LENGTH,
+  EMPTY_ROOM_TTL_MS,
+  LAN_CODE,
+  Rooms,
+  accountSeatId,
+  normaliseCode,
+  publicId,
+} from './rooms';
 import { PerKeyLimit, RateLimit } from './rateLimit';
 
 let rooms: Rooms | null = null;
@@ -75,5 +84,18 @@ describe('new-table limit per address', () => {
     expect(lim.take('5.6.7.8')).toBe(true);
     t += 60_001;
     expect(lim.take('1.2.3.4')).toBe(true);
+  });
+});
+
+describe('reconnect by player identity (ROADMAP online)', () => {
+  it('a signed-in player has the same id at the table on every device', () => {
+    expect(accountSeatId('acc-1')).toBe(accountSeatId('acc-1'));
+    expect(accountSeatId('acc-1')).not.toBe(accountSeatId('acc-2'));
+  });
+  it("no guest token can produce an account's id", () => {
+    const a = accountSeatId('acc-1');
+    for (const token of ['acc-1', 'account:acc-1', a, a.slice(1)]) expect(publicId(token)).not.toBe(a);
+    expect(a.startsWith('a')).toBe(true);
+    expect(publicId('anything-long').startsWith('p')).toBe(true);
   });
 });

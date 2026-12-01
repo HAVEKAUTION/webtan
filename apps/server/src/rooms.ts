@@ -27,6 +27,21 @@ export function publicId(token: string): string {
   return 'p' + createHash('sha256').update(token.slice(0, 128)).digest('hex').slice(0, 16);
 }
 
+/**
+ * A signed-in player's id at the table, from their account (ROADMAP: reconnect by player identity, not just the
+ * browser). The same on every device and tab, so closing the tab, switching to a phone or reopening Discord gets
+ * your own seat back. Starts with "a", never "p": no reconnect token a guest sends can produce one.
+ */
+export function accountSeatId(accountId: string): string {
+  return (
+    'a' +
+    createHash('sha256')
+      .update('account:' + accountId)
+      .digest('hex')
+      .slice(0, 16)
+  );
+}
+
 export class Rooms {
   private rooms = new Map<string, { room: Room; emptySince: number | null }>();
   private sweeper: ReturnType<typeof setInterval>;
