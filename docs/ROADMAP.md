@@ -192,7 +192,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] VP number and star misaligned: raise the number slightly
 
 **C. Screens:**
-- [ ] Victory screen: proper layout, the winner's profile banner with calling card, game progress, and a clear way out (back to menu / rematch / replay)
+- [x] Victory screen (ui/Victory.tsx): proper layout, the winner's profile banner with calling card, game progress, and a clear way out (back to menu / rematch / replay)
 - [ ] Voyage track: game-like (arrows each side, glowing progress line under it), less web-page
 - [ ] Featured stats: show the choosable stats so players know what they can pick
 - [ ] Statistics page: calmer, plain words, easier to read

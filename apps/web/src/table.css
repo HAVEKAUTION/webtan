@@ -1834,7 +1834,7 @@ html.calm .roll-show .roll-caption {
 }
 
 /* game over: the story of the game */
-.dialog.win .story {
+.victory .story {
   text-align: left;
   margin: 0.4rem 0;
   padding: 0.6rem 0.9rem;
@@ -1842,11 +1842,11 @@ html.calm .roll-show .roll-caption {
   border: 1px solid #c8a06a;
   border-radius: 10px;
 }
-.dialog.win .story h3 {
+.victory .story h3 {
   margin: 0 0 0.3rem;
   font-size: 1rem;
 }
-.dialog.win .story ul {
+.victory .story ul {
   margin: 0;
   padding-left: 1.1rem;
   font-size: 0.92rem;
@@ -2498,4 +2498,222 @@ html.calm .your-turn {
 /* the panel's close button sits top-right: keep the player tabs below it */
 .dice-stats .ds-tabs {
   margin-top: 0.9rem;
+}
+
+/* ------------------------------------------------------------ victory screen (ui/Victory.tsx) */
+.victory {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background: radial-gradient(circle at 50% 0%, #1a4a5a, #0d3442 55%, #082530);
+}
+.vic-hero {
+  position: relative;
+  flex: none;
+  height: clamp(140px, 24vh, 220px);
+  overflow: hidden;
+  border-bottom: 4px solid var(--pc);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--pc) 70%, #1a1209), #1a1209);
+}
+.vic-hero-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vic-hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #061c24cc 10%, #061c2433 70%, transparent);
+}
+.vic-hero-body {
+  position: absolute;
+  left: clamp(16px, 6vw, 80px);
+  right: 16px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #fbf3dc;
+  text-shadow: 0 2px 6px #000c;
+}
+.vic-hero-body svg {
+  flex: none;
+  filter: drop-shadow(0 3px 6px #0009);
+}
+.vic-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.8rem;
+  color: #ffe9b0;
+}
+.vic-hero h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  line-height: 1.05;
+}
+.vic-sub {
+  opacity: 0.9;
+}
+.vic-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 640px);
+  justify-content: center;
+  align-content: start;
+  gap: 20px;
+  padding: 20px clamp(12px, 4vw, 48px);
+}
+@media (max-width: 760px) {
+  .vic-body {
+    grid-template-columns: 1fr;
+  }
+}
+.vic-standings,
+.vic-detail {
+  background: #f4ebd0;
+  border: 2px solid #3a2a1c;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.vic-standings h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.vic-standings ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.vic-standings li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px;
+  border-bottom: 1px solid #c4a56a66;
+}
+.vic-standings li.won {
+  background: color-mix(in srgb, var(--pc) 18%, transparent);
+  border-radius: 8px;
+}
+.vic-place {
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  background: #e2d2a4;
+}
+.vic-standings li.won .vic-place {
+  background: linear-gradient(160deg, #f0cf6a, #c98f2e);
+}
+.vic-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--pc);
+  border: 1px solid #3a2a1c;
+}
+.vic-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.vic-award {
+  line-height: 0;
+}
+.vic-points {
+  font-size: 1.25rem;
+  min-width: 2ch;
+  text-align: right;
+}
+.vic-you {
+  position: relative;
+  margin-top: 14px;
+  height: 92px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #3a2a1c;
+}
+.vic-you-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vic-you-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #061c24dd, #061c2422);
+}
+.vic-you-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  color: #fbf3dc;
+  text-shadow: 0 1px 3px #000;
+}
+.vic-you-title {
+  font-style: italic;
+  color: #ffe9b0;
+  font-size: 0.9rem;
+}
+.vic-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.vic-tabs button {
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid #3a2a1c;
+  background: #fbf3dc;
+  font-weight: 600;
+}
+.vic-tabs button.on {
+  background: #3a2a1c;
+  color: #fbf3dc;
+}
+.vic-panel .dice-stats {
+  max-width: 520px;
+}
+.vic-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: #1a1209e6;
+  border-top: 3px solid #3a2a1c;
+}
+.vic-actions button {
+  min-width: 150px;
+}
+.vic-folded {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+}
+.vic-folded button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }

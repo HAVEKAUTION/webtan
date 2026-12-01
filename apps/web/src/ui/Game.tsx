@@ -45,6 +45,7 @@ const VIEW_KEY = 'webtan.boardView';
 import { BankDialog, DiscardDialog, OfferPanel, PickDialog, StealDialog, TradeDialog } from './dialogs';
 import { ClockDial, ClockRing } from './TurnTimer';
 import { YourTurn } from './YourTurn';
+import { Victory } from './Victory';
 import { ResourceFlights } from './flights';
 import { useGameSounds } from '../audio/useGameSounds';
 import { LoadingScreen } from './Brand';
@@ -696,38 +697,31 @@ export function Game({
           )}
         {session instanceof ReplaySession && <TheatreBar session={session} />}
         {view.winner !== null && session.mode !== 'replay' && (
-          <div className="overlay">
-            <div className="dialog win">
-              <StarIcon size={64} />
-              <h2>{names(view.winner)} wins!</h2>
-              <ul className="scores">
-                {[...view.turnOrder]
-                  .sort((a, b) => (view.players[b]!.totalPoints ?? 0) - (view.players[a]!.totalPoints ?? 0))
-                  .map((p) => (
-                    <li key={p}>
-                      <span className="swatch" style={{ background: playerColor(p) }} />
-                      {names(p)}
-                      <b>{view.players[p]!.totalPoints ?? view.players[p]!.publicPoints}</b>
-                    </li>
-                  ))}
-              </ul>
-              <GameStory session={session} names={names} />
-              {session instanceof NetSession && <FairDice session={session} rolls={view.stats.rolls} />}
+          <Victory
+            view={view}
+            names={names}
+            me={youAre(session, snap.mySeat, seats)}
+            story={<GameStory session={session} names={names} />}
+            progress={
               <ProgressGain
                 session={session}
                 me={youAre(session, snap.mySeat, seats)}
                 names={seats.map((x) => x.name)}
               />
+            }
+            dice={
               <DiceStats
                 rolls={view.stats.rolls}
                 rollsBy={view.stats.rollsBy}
                 names={names}
                 last={view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null}
               />
-              <div className="pick-row">
-                {session instanceof LocalSession && onRematch && (
-                  <button onClick={() => onRematch(session.rematch())}>Rematch on this island</button>
-                )}
+            }
+            fair={
+              session instanceof NetSession ? <FairDice session={session} rolls={view.stats.rolls} /> : null
+            }
+            actions={
+              <>
                 {onWatch && (
                   <button
                     onClick={async () =>
@@ -742,12 +736,15 @@ export function Game({
                     Watch the replay
                   </button>
                 )}
+                {session instanceof LocalSession && onRematch && (
+                  <button onClick={() => onRematch(session.rematch())}>Rematch on this island</button>
+                )}
                 <button className="primary" onClick={onExit}>
                   {session.mode === 'net' ? 'Back to the table' : 'Back to menu'}
                 </button>
-              </div>
-            </div>
-          </div>
+              </>
+            }
+          />
         )}
       </div>
     </ExplainingContext.Provider>
