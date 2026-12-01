@@ -12,6 +12,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
 import { isHomeNetwork } from '../session/where';
+import { discordStart } from '../discord/discord';
 import type { ReplaySession } from '../session/replay';
 import { sound } from '../audio/sound';
 import { loadProfile, loadShowcase, type Profile } from '../profile';
@@ -57,7 +58,7 @@ export function MainMenu({
   /** Opens the profile screen. */
   onProfile: () => void;
 }) {
-  const [panel, setPanel] = useState<Panel>(null);
+  const [panel, setPanel] = useState<Panel>(() => (discordStart() ? 'online' : null));
   const [book, setBook] = useState(false);
   const [about, setAbout] = useState<AboutTab | null>(null);
   const [profile] = useState<Profile>(loadProfile);
@@ -206,7 +207,8 @@ function OnlinePanel({
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, 5);
   const served = location.port !== '5173'; // the Vite dev server has no game server behind it
-  const name = profile.name.trim();
+  const discord = discordStart();
+  const name = profile.name.trim() || discord?.name || '';
   return (
     <>
       <h3>Online</h3>
@@ -217,8 +219,13 @@ function OnlinePanel({
         </p>
       ) : name ? (
         <>
-          <p className="hint">Playing as {name}.</p>
-          <button className="primary" onClick={() => onNet(name, 'new')}>
+          <p className="hint">Playing as {discord?.name ?? name}.</p>
+          {discord && (
+            <button className="primary" onClick={() => onNet(name, `discord:${discord.instanceId}`)}>
+              Play with this channel
+            </button>
+          )}
+          <button className={discord ? '' : 'primary'} onClick={() => onNet(name, 'new')}>
             Create a table
           </button>
           <form
@@ -240,7 +247,7 @@ function OnlinePanel({
               Join with code
             </button>
           </form>
-          {isHomeNetwork(location.hostname) && (
+          {!discord && isHomeNetwork(location.hostname) && (
             <button onClick={() => onNet(name, 'LAN')}>Join the local network table</button>
           )}
         </>

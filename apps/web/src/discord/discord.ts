@@ -29,6 +29,18 @@ export interface DiscordStart {
 }
 
 let sdkRef: DiscordSDK | null = null;
+let signedIn: DiscordStart | null = null;
+
+/** Who is signed in through Discord (null on the web, or before sign-in). */
+export const discordStart = () => signedIn;
+
+/** Online sessions inside Discord: through the proxy, signed in by token (cookies are blocked there). */
+export const discordNetOptions = () =>
+  signedIn ? { base: apiBase(), session: signedIn.session } : isDiscord() ? { base: apiBase() } : {};
+
+/** The header that signs account requests in inside Discord (D137); nothing on the web. */
+export const discordAuthHeader = (): Record<string, string> =>
+  signedIn ? { authorization: `Bearer ${signedIn.session}` } : {};
 
 /** A step that must finish in time; a stall becomes a message naming the step (to tell Claude). */
 function step<T>(name: string, p: Promise<T>, seconds = 20): Promise<T> {
@@ -88,7 +100,8 @@ export async function startDiscord(): Promise<DiscordStart> {
   sdkRef = sdk;
   // phones: the board reads best sideways
   void sdk.commands.setOrientationLockState?.({ lock_state: 3 }).catch(() => {});
-  return { name: body.name ?? 'Player', session: body.session, instanceId: sdk.instanceId, sdk };
+  signedIn = { name: body.name ?? 'Player', session: body.session, instanceId: sdk.instanceId, sdk };
+  return signedIn;
 }
 
 /** Ask Discord to turn on hardware acceleration (shown when the 3D board can't start). */

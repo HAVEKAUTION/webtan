@@ -1,7 +1,8 @@
 /**
  * Motion setting (owner 2026-12-01: "the ocean isn't animating on mobile"). Many phones have the system's
  * Reduce Motion switched on, which stilled the whole board (D99) without the player knowing why. Now it is a
- * choice in Settings: follow the device (default), always full, or always still.
+ * choice in Settings: full (default since owner 2026-12-02: "I don't like motion not being full by default"),
+ * follow the device, or always still.
  */
 export type MotionChoice = 'auto' | 'full' | 'still';
 const KEY = 'webtan.motion';
@@ -18,9 +19,9 @@ const listeners = new Set<() => void>();
 function read(): MotionChoice {
   try {
     const v = localStorage.getItem(KEY);
-    return v === 'full' || v === 'still' ? v : 'auto';
+    return v === 'auto' || v === 'still' ? v : 'full';
   } catch {
-    return 'auto';
+    return 'full';
   }
 }
 

@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import type { Session } from '../session/types';
 import { CloseButton } from './CloseButton';
+import { FullScreenButton } from './FullScreen';
 import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch } from './SettingsControls';
 
 export function GameMenu({
@@ -67,6 +68,7 @@ export function GameMenu({
         </section>
         <section className="game-menu-row">
           <button onClick={onRules}>How to play</button>
+          <FullScreenButton />
           <button onClick={copyLog} title="A record of this game, to send with a bug report">
             Copy game log
           </button>

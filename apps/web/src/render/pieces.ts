@@ -308,6 +308,13 @@ export const HIGHLIGHT = new THREE.MeshBasicMaterial({
   opacity: 0.85,
   depthWrite: false,
 });
+/** A quieter highlight: every hex the robber could move to (the one under the pointer uses HIGHLIGHT). */
+export const RING_SOFT = new THREE.MeshBasicMaterial({
+  color: '#fff6a8',
+  transparent: true,
+  opacity: 0.4,
+  depthWrite: false,
+});
 export const PICK = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
 
 export function ghostMaterial(color: string) {

@@ -1,7 +1,7 @@
 # Roadmap
 
 Each milestone ends with something the owner can run and try. Tick boxes as items land.
-**Current milestone: O2 Discord is LIVE (2026-12-01, home server, D133–D136) → Discord home screen (profile, practice, help) → owner's Later list**
+**Current milestone: O2 Discord is LIVE (2026-12-01, home server, D133–D136) → owner Discord feedback round (D137) → owner's Later list**
 
 ### Where we are and what comes next (reassessed 2026-11-30; update 2026-12-01 below)
 
@@ -169,8 +169,8 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Picture-in-picture view, safe areas, phone orientation, 2D fallback / hardware-acceleration prompt (D133; PIP and phone still to check in a real client)
 - [x] Always-on hosting on the owner's home server, `pnpm server` to set up/update (D135)
 - [x] Tested live by the owner: launch from a voice channel, Discord sign-in, shared table, play (D136)
-- [ ] Discord home screen: Play with this channel / Profile / Practice vs bots / How to play (D136 plan)
-- [ ] Profile and progress inside Discord (session token as a header, since cookies are blocked there)
+- [x] Discord opens the normal main menu; "Play with this channel" first under Online (D137)
+- [x] Profile and progress inside Discord (Bearer session header) (D137)
 - [ ] Check PIP, phones and a friend joining (App Testers) in a real client
 - [ ] Owner: create the Discord application (team), URL mappings, client secret in the server environment
 

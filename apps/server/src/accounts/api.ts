@@ -100,7 +100,10 @@ export class AccountApi {
       `${COOKIE}=${token ?? ''}; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}; Max-Age=${
         token ? SESSION_DAYS * 86_400 : 0
       }`;
-    const token = readCookie(req, COOKIE);
+    // Inside Discord cookies are blocked, so the page sends its session as a header instead (D137). Browsers never
+    // add that header by themselves, so a request carrying it can't be forged by another page: no origin check.
+    const bearer = /^Bearer ([\w-]{10,100})$/.exec(req.headers.authorization ?? '')?.[1];
+    const token = bearer ?? readCookie(req, COOKIE);
     const me = ctx.store.session(token);
 
     try {
@@ -125,7 +128,7 @@ export class AccountApi {
       }
       if (req.method !== 'POST') return (void fail(405, 'Not allowed.'), true);
       // only our own page may change anything (stops other sites acting for you)
-      if (req.headers.origin !== site.origin) return (void fail(403, 'Wrong origin.'), true);
+      if (!bearer && req.headers.origin !== site.origin) return (void fail(403, 'Wrong origin.'), true);
       if (!String(req.headers['content-type'] ?? '').startsWith('application/json'))
         return (void fail(415, 'JSON only.'), true);
       const body = await readJson(req);

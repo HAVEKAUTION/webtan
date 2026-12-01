@@ -7,7 +7,7 @@ import { loadProfile, loadShowcase, saveProfile, saveShowcase } from '../profile
 import { onChanged } from '../progress/changes';
 import { loadProgress, replaceProgress } from '../progress/store';
 import { isCloudProfile, mergeProfiles, type CloudProfile } from './merge';
-import { apiBase } from '../discord/discord';
+import { apiBase, discordAuthHeader } from '../discord/discord';
 
 export interface OwnAccount {
   name: string;
@@ -52,7 +52,10 @@ class ApiError extends Error {}
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(apiBase() + path, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    headers: {
+      ...discordAuthHeader(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: 'same-origin',
   });

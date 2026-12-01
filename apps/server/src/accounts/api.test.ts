@@ -68,6 +68,19 @@ describe('account endpoints are safe (owner: very safe, secure)', () => {
     expect(await r.json()).toEqual({ account: null });
   });
 
+  it('inside Discord the session comes as a Bearer header (D137); a made-up token is nobody', async () => {
+    const a = store.discordAccount('77777', 'Disco');
+    const token = store.startSession(a.id);
+    const me = async (auth: string) =>
+      (
+        (await (await fetch(`${base}/api/me`, { headers: { authorization: auth } })).json()) as {
+          account: { name: string } | null;
+        }
+      ).account;
+    expect((await me(`Bearer ${token}`))?.name).toBe('Disco');
+    expect(await me('Bearer not-a-real-session-token')).toBeNull();
+  });
+
   it('refuses requests from other sites and non-JSON bodies', async () => {
     expect((await post('/api/auth/login/options', {}, { origin: 'https://evil.example' })).status).toBe(403);
     const r = await fetch(`${base}/api/auth/login/options`, {

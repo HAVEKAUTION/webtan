@@ -7,7 +7,7 @@ import { Game } from './ui/Game';
 import { Lobby, NewLocalGame } from './ui/Menus';
 import { MainMenu } from './ui/MainMenu';
 import { ProfileScreen } from './ui/profile/ProfileScreen';
-import { apiBase, isDiscord } from './discord/discord';
+import { discordNetOptions, discordStart, isDiscord } from './discord/discord';
 import { DiscordJoin } from './discord/DiscordJoin';
 
 type Screen =
@@ -28,8 +28,7 @@ export default function App() {
   });
   const toMenu = () => {
     if (screen.kind === 'local' || screen.kind === 'net' || screen.kind === 'theatre') screen.session.close();
-    // inside Discord the game is the activity's table: leaving it goes back to joining it
-    setScreen({ kind: isDiscord() ? 'discord' : 'menu' });
+    setScreen({ kind: isDiscord() && !discordStart() ? 'discord' : 'menu' });
   };
   return (
     <CrashOverlay
@@ -41,7 +40,9 @@ export default function App() {
       {screen.kind === 'menu' && (
         <MainMenu
           onLocal={() => setScreen({ kind: 'newLocal' })}
-          onNet={(name, room) => setScreen({ kind: 'net', session: new NetSession(name, room) })}
+          onNet={(name, room) =>
+            setScreen({ kind: 'net', session: new NetSession(name, room, discordNetOptions()) })
+          }
           onTheatre={(session) => setScreen({ kind: 'theatre', session })}
           onProfile={() => setScreen({ kind: 'profile' })}
           notice={notice}
@@ -61,18 +62,9 @@ export default function App() {
         />
       )}
       {screen.kind === 'discord' && (
-        <DiscordJoin
-          onJoined={(d) =>
-            setScreen({
-              kind: 'net',
-              session: new NetSession(d.name, `discord:${d.instanceId}`, {
-                base: apiBase(),
-                session: d.session,
-                autoSit: true,
-              }),
-            })
-          }
-        />
+        // signs in through Discord, then the normal main menu (owner 2026-12-02: "insta sitting at tables can be
+        // weird"); the channel's table is the first button under Online
+        <DiscordJoin onJoined={() => setScreen({ kind: 'menu' })} />
       )}
       {screen.kind === 'profile' && (
         <ProfileScreen onBack={toMenu} onWatch={(session) => setScreen({ kind: 'theatre', session })} />

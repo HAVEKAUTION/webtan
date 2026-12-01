@@ -10,6 +10,7 @@ import { THEME, playerColor } from '../ui/theme';
 import { Kit } from './kit';
 import {
   HIGHLIGHT,
+  RING_SOFT,
   PICK,
   cityMesh,
   ghostMaterial,
@@ -85,6 +86,12 @@ export class BoardScene {
   private robberHex: number | null = null;
   private anims: Anim[] = [];
   private pulsing: THREE.Object3D[] = [];
+  /**
+   * Robber targets (owner 2026-12-02: "the pulsing when a robber is selected is a little too much"): a still, soft
+   * ring on every hex it can move to; the one under the pointer lights up instead of everything pulsing.
+   */
+  private hexRings = new Map<THREE.Object3D, THREE.Mesh>();
+  private litRing: THREE.Mesh | null = null;
   private glow: { hexes: number[]; start: number } | null = null;
   private lastRollKey = '';
   private firstUpdate = true;
@@ -395,6 +402,8 @@ export class BoardScene {
     this.clearGroup(this.targetsG, false);
     this.pickables = [];
     this.pulsing = [];
+    this.hexRings.clear();
+    this.litRing = null;
     this.hexTargets = new Set(targets.hexes ?? []);
     const ring = new THREE.TorusGeometry(0.1, 0.022, 8, 28).rotateX(Math.PI / 2);
     const dot = new THREE.CylinderGeometry(0.06, 0.06, 0.02, 20);
@@ -458,9 +467,10 @@ export class BoardScene {
         new THREE.RingGeometry(0.8, 0.93, 6, 1).rotateX(-Math.PI / 2).rotateY(Math.PI / 6),
         HIGHLIGHT,
       );
+      hexRing.material = RING_SOFT;
       hexRing.position.set(p.x, TOP + 0.04, p.z);
       this.targetsG.add(hexRing);
-      this.pulsing.push(hexRing);
+      this.hexRings.set(this.tiles[h]!, hexRing);
       this.pickables.push(this.tiles[h]!);
     }
     for (const v of targets.victimVertices ?? []) {
@@ -719,7 +729,19 @@ export class BoardScene {
   }
 
   private hover(p: Pt) {
-    this.renderer.domElement.style.cursor = this.pick(p) ? 'pointer' : 'grab';
+    const hit = this.pick(p);
+    this.renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
+    const ring = (hit && this.hexRings.get(hit)) || null;
+    if (ring === this.litRing) return;
+    if (this.litRing) {
+      this.litRing.material = RING_SOFT;
+      this.litRing.scale.setScalar(1);
+    }
+    if (ring) {
+      ring.material = HIGHLIGHT;
+      ring.scale.setScalar(1.06);
+    }
+    this.litRing = ring;
   }
 
   /** A harbour trade at board port `port`: a ship sails in for the goods. */

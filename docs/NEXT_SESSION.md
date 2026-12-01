@@ -10,7 +10,8 @@
   `webtan.tail1d0aed.ts.net`, OAuth2 redirect `https://127.0.0.1` (required, or sign-in fails with
   "Missing redirect_uri"), installed to the owner's account/server. Keys are in ~/webtan/data/discord.env on the
   server only. Friends must be added under App Testers until Discord reviews the app.
-- **Next (agreed with owner): a Discord home screen** instead of the instant table (D136 plan):
+- **Done 2026-12-02 (D137):** Discord opens the normal menu (Play with this channel), profile works in Discord,
+  motion Full by default, calmer robber targets, Full screen button. **Superseded plan below:** a Discord home screen instead of the instant table (D136 plan):
   1. Big "Play with this channel" (the shared table, shows who is already there), Profile, Practice vs bots,
      How to play.
   2. Make profile/progress work inside Discord: cookies are blocked in Discord's frame, so send the Discord session
