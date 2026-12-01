@@ -3,7 +3,7 @@
  * that circle the island and bob on the swell, and a few tiny islets with palms and rocks. Decoration only.
  */
 import * as THREE from 'three';
-import { createJimbob, dedicationNote, type Jimbob } from './jimbob';
+import { createJimbob, dedicationNote, makeFish, type Jimbob } from './jimbob';
 import { createRig, windAt, type Rig } from './sails';
 import { Kit, mat, rng, roughen } from './kit';
 
@@ -46,7 +46,7 @@ function ship(color: string, seed: number, material: THREE.Material): { g: THREE
   return { g, rig };
 }
 
-type Variant = 'palms' | 'lighthouse' | 'fishers' | 'wreck' | 'paradise';
+export type Variant = 'palms' | 'lighthouse' | 'fishers' | 'wreck' | 'paradise';
 
 function palm(k: Kit, r: () => number, x: number, z: number, y = 0) {
   const lean = 0.25 + r() * 0.2;
@@ -75,7 +75,12 @@ function palm(k: Kit, r: () => number, x: number, z: number, y = 0) {
 }
 
 /** Small islands, each with its own little story so they don't all look alike (owner: islets felt generic). */
-function islet(seed: number, variant: Variant, material: THREE.Material, glow: THREE.Material): THREE.Group {
+export function islet(
+  seed: number,
+  variant: Variant,
+  material: THREE.Material,
+  glow: THREE.Material,
+): THREE.Group {
   const r = rng(seed);
   const k = new Kit();
   const w = variant === 'lighthouse' ? 0.32 : 0.38 + r() * 0.22;
@@ -126,34 +131,102 @@ function islet(seed: number, variant: Variant, material: THREE.Material, glow: T
     note.rotation.y = 0.35;
     g.add(note);
     // a fish that jumps in the bay now and then
-    const fish = new THREE.Mesh(
-      new THREE.SphereGeometry(1, 7, 5),
-      new THREE.MeshStandardMaterial({ color: '#9fb8c8', metalness: 0.4, roughness: 0.4 }),
-    );
-    fish.scale.set(0.03, 0.012, 0.012);
+    const fish = makeFish(0.07);
     fish.position.set(jx + 0.45, -0.05, 0.18);
     g.add(fish);
     g.userData.fish = fish;
   }
   if (variant === 'fishers') {
-    // a hut on stilts over the water, a jetty, a rowing boat and drying nets
-    const hx = w * 0.85;
-    for (const [dx, dz] of [
-      [-0.08, -0.07],
-      [0.08, -0.07],
-      [-0.08, 0.07],
-      [0.08, 0.07],
-    ])
-      k.add(CYL, '#5a3a22', mat(hx + dx!, 0.04, dz!, 0, 0, 0, 0.01, 0.16, 0.01));
-    k.add(BOX, '#8a6a44', mat(hx, 0.12, 0, 0, 0, 0, 0.2, 0.015, 0.18));
-    k.add(BOX, '#b08a5a', mat(hx, 0.19, 0, 0, 0, 0, 0.16, 0.12, 0.14), 0.05, r);
-    k.add(BOX, '#7a4a2a', mat(hx, 0.27, 0, 0, 0, 0.5, 0.11, 0.015, 0.17));
-    k.add(BOX, '#7a4a2a', mat(hx, 0.27, 0, 0, 0, -0.5, 0.11, 0.015, 0.17));
-    k.add(BOX, '#8a6a44', mat(hx + 0.22, 0.1, 0, 0, 0, 0, 0.26, 0.012, 0.06));
-    k.add(hullGeom(), '#6b4426', mat(hx + 0.26, 0.0, 0.12, 0, 0.3, 0, 0.45, 0.6, 0.45), 0.06, r);
-    k.add(BOX, '#d8cfb8', mat(-w * 0.2, 0.09, w * 0.2, 0, 0.6, 0, 0.16, 0.1, 0.006));
-    k.add(CYL, '#5a3a22', mat(-w * 0.2 - 0.07, 0.07, w * 0.2 - 0.05, 0, 0, 0, 0.008, 0.14, 0.008));
+    // A fisher's hut on stilts out over the water (owner 2026-12-01: the old shack didn't read): plank walls,
+    // a peaked roof, a door with a lantern, windows, a walkway back to the beach, a ladder, and a boat tied up.
+    const hx = w * 1.02;
+    const wood = '#8a6a44';
+    const dark = '#5a3a22';
+    const wall = '#a57a4c';
+    const deckY = 0.12;
+    for (const dx of [-0.11, 0, 0.11])
+      for (const dz of [-0.09, 0.09]) k.add(CYL, dark, mat(hx + dx, 0.02, dz, 0, 0, 0, 0.011, 0.2, 0.011)); // stilts into the water
+    k.add(BOX, wood, mat(hx, deckY, 0, 0, 0, 0, 0.27, 0.014, 0.22)); // deck
+    for (let i = 0; i < 5; i++)
+      k.add(BOX, '#7a5c3a', mat(hx - 0.11 + i * 0.055, deckY + 0.0075, 0, 0, 0, 0, 0.003, 0.002, 0.22));
+    // the hut: walls with plank lines, so it reads as wood from far off
+    const wy = deckY + 0.062;
+    k.add(BOX, wall, mat(hx - 0.02, wy, 0, 0, 0, 0, 0.17, 0.11, 0.15), 0.03, r);
+    for (let i = 0; i < 4; i++) {
+      const y = deckY + 0.02 + i * 0.027;
+      k.add(BOX, '#8d6640', mat(hx - 0.02, y, 0.0755, 0, 0, 0, 0.17, 0.003, 0.002));
+      k.add(BOX, '#8d6640', mat(hx - 0.02, y, -0.0755, 0, 0, 0, 0.17, 0.003, 0.002));
+      k.add(BOX, '#8d6640', mat(hx + 0.0655, y, 0, 0, 0, 0, 0.002, 0.003, 0.15));
+    }
+    // door facing the open sea, a warm lantern beside it, and a window each side
+    k.add(BOX, dark, mat(hx + 0.066, deckY + 0.045, 0.02, 0, 0, 0, 0.004, 0.075, 0.042));
+    k.add(BOX, '#d4a73a', mat(hx + 0.069, deckY + 0.045, 0.035, 0, 0, 0, 0.003, 0.006, 0.006)); // handle
+    for (const z of [1, -1]) {
+      k.add(BOX, '#efe2c4', mat(hx - 0.03, deckY + 0.075, z * 0.076, 0, 0, 0, 0.05, 0.042, 0.003)); // frame
+      k.add(BOX, '#2c4a5a', mat(hx - 0.03, deckY + 0.075, z * 0.0772, 0, 0, 0, 0.04, 0.032, 0.002)); // glass
+    }
+    // peaked roof: two panels meeting at a ridge, gable ends filled, with an overhang
+    const top = wy + 0.055;
+    const rise = 0.06;
+    const half = 0.097;
+    const slope = Math.atan2(rise, half);
+    const len = Math.hypot(rise, half) + 0.01;
+    for (const z of [1, -1])
+      k.add(
+        BOX,
+        '#8e3b2a',
+        mat(hx - 0.02, top + rise / 2 + 0.006, (z * half) / 2, z * slope, 0, 0, 0.21, 0.012, len),
+        0.04,
+        r,
+      );
+    k.add(BOX, wall, mat(hx - 0.02, top, 0, Math.PI / 4, 0, 0, 0.168, rise * Math.SQRT2, rise * Math.SQRT2));
+    k.add(BOX, '#6e2c20', mat(hx - 0.02, top + rise + 0.008, 0, 0, 0, 0, 0.215, 0.01, 0.012)); // ridge
+    // a barrel and a crate on the deck
+    k.add(CYL, '#7a4f2c', mat(hx + 0.1, deckY + 0.028, -0.075, 0, 0, 0, 0.022, 0.042, 0.022));
+    k.add(BOX, '#9a7650', mat(hx + 0.1, deckY + 0.022, 0.08, 0, 0.4, 0, 0.04, 0.03, 0.035));
+    // walkway back to the beach, on its own posts
+    const from = w * 0.62;
+    const to = hx - 0.135;
+    k.add(BOX, wood, mat((from + to) / 2, deckY - 0.004, 0, 0, 0, 0, to - from, 0.012, 0.06));
+    for (const x of [from + 0.03, (from + to) / 2])
+      for (const z of [-0.03, 0.03]) k.add(CYL, dark, mat(x, 0.05, z, 0, 0, 0, 0.008, 0.14, 0.008));
+    // a ladder down to the water and the boat tied beside it
+    for (const z of [-0.025, 0.025])
+      k.add(CYL, dark, mat(hx + 0.14, 0.06, -0.04 + z, 0, 0, 0.15, 0.005, 0.15, 0.005));
+    for (let i = 0; i < 4; i++)
+      k.add(
+        CYL,
+        dark,
+        mat(hx + 0.137 + i * 0.006, 0.01 + i * 0.03, -0.04, Math.PI / 2, 0, 0, 0.004, 0.05, 0.004),
+      );
+    k.add(hullGeom(), '#6b4426', mat(hx + 0.2, 0.0, -0.12, 0, 0.2, 0, 0.45, 0.6, 0.45), 0.06, r);
+    k.add(CYL, '#c8b98a', mat(hx + 0.16, 0.04, -0.08, 0.9, 0, 0.4, 0.002, 0.1, 0.002)); // mooring rope
+    // drying net strung between two poles on the beach
+    const nx = -w * 0.2;
+    const nz = w * 0.2;
+    const na = 0.6;
+    k.add(BOX, '#d8cfb8', mat(nx, 0.1, nz, 0, na, 0, 0.16, 0.08, 0.004));
+    for (const side of [-1, 1])
+      k.add(
+        CYL,
+        dark,
+        mat(
+          nx + side * 0.085 * Math.cos(na),
+          0.08,
+          nz - side * 0.085 * Math.sin(na),
+          0,
+          0,
+          0,
+          0.007,
+          0.16,
+          0.007,
+        ),
+      );
     palm(k, r, -w * 0.15, -w * 0.15);
+    // the lantern glows (it uses the lighthouse lamp's glow)
+    const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.016, 0.012), glow);
+    lantern.position.set(hx + 0.074, deckY + 0.09, -0.012);
+    g.add(lantern);
   }
   if (variant === 'wreck') {
     // an old ship run aground, tilted, with a broken mast and a chest on the sand
@@ -246,7 +319,7 @@ export function createSeascape(centre: THREE.Vector3, inner: number, seed: numbe
     },
     tick(t: number) {
       jim?.tick(t);
-      const fish = islets[0]?.userData.fish as THREE.Mesh | undefined;
+      const fish = islets[0]?.userData.fish as THREE.Object3D | undefined;
       if (fish) {
         const k = (t % 7) / 0.9; // a short arc every 7 seconds
         fish.visible = k < 1;

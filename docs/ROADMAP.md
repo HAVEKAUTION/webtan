@@ -202,8 +202,8 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Remove "Jimbob" text bottom right (now a note with a heart on a post by his jetty, always facing the camera); instead a small note with a heart on his island, readable at max zoom
 
 **D. World and models:**
-- [ ] Redo all 3D models that don't read well (the little water shacks first)
-- [ ] Jimbob fix: short black buzz cut (not receding), brown shirt, Adidas-style 3-stripe shorts (no logo), pack of cigarettes, maybe a 6-pack of beer; fix the broken cast; real fishing with a proper fish
+- [x] Redo all 3D models that don't read well (the little water shacks first; D128)
+- [x] Jimbob fix: short black buzz cut (not receding), brown shirt, Adidas-style 3-stripe shorts (no logo), pack of cigarettes, maybe a 6-pack of beer; fix the broken cast; real fishing with a proper fish
 - [ ] Water: higher-detail water and waves breaking on the shore
 - [ ] Ships: stop endless circling; idea: on a port trade a ship sails in and picks up/delivers the goods
 

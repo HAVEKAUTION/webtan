@@ -1,8 +1,9 @@
 /**
  * Jimbob: in memory of the owner's good friend who loved fishing (D75). He is in every game, at the end of the
- * jetty on the fishing-paradise islet, always with the boys. Modelled as the owner remembers him: a rough
- * three-day growth, black track pants with white stripes down the sides, a brown-ish t-shirt, a small pack of
- * cigarettes beside him. He casts now and then, and once in a while lands a fish into his bucket.
+ * jetty on the fishing-paradise islet, always with the boys. Modelled as the owner remembers him (2026-12-01): a
+ * short black buzz cut, a rough three-day growth, a brown t-shirt, black shorts with three white stripes down the
+ * sides (no logo), a pack of cigarettes and a six-pack beside him. He reels in, casts, waits, and once in a while
+ * lands a real fish into his bucket.
  * Every fifth click he says "egg".
  *
  * Local frame: he sits facing +x with his legs over the edge; the water surface is at y = WATER.
@@ -20,41 +21,86 @@ const ROD_LEN = 0.28;
 const REST = -0.95; // rod angle from upright, leaning out over the water
 const CYCLE = 26; // seconds between casts
 const PIVOT = new THREE.Vector3(0.035, 0.09, 0.03);
+/** His bucket, on the jetty beside him; a caught fish drops in here. */
+const BUCKET_AT = new THREE.Vector3(-0.045, 0, -0.032);
 
 function body(material: THREE.Material): THREE.Mesh | null {
   const k = new Kit();
   const skin = '#e0b08a';
-  const pants = '#16161a';
-  const shirt = '#7d5a3c';
-  // legs: black track pants over the edge, white side stripes, then bare ankles and shoes
-  k.add(BOX, pants, mat(0, 0.035, 0, 0, 0, 0, 0.05, 0.032, 0.064)); // seat
+  const shorts = '#16161a';
+  const shirt = '#6e4a2c';
+  const white = '#f2f2f2';
+  k.add(BOX, shorts, mat(0, 0.035, 0, 0, 0, 0, 0.05, 0.032, 0.064)); // seat
   for (const z of [-0.017, 0.017]) {
-    k.add(BOX, pants, mat(0.035, 0.032, z, 0, 0, 0, 0.042, 0.024, 0.024)); // thigh
-    k.add(BOX, pants, mat(0.058, -0.008, z, 0, 0, 0, 0.022, 0.062, 0.022)); // shin
-    const side = z > 0 ? 0.0115 : -0.0115;
-    for (const dy of [-0.004, 0, 0.004]) {
-      k.add(BOX, '#f2f2f2', mat(0.058 + dy, -0.006, z + side, 0, 0, 0, 0.0016, 0.058, 0.002));
-      k.add(BOX, '#f2f2f2', mat(0.035, 0.032 + dy, z + side, 0, 0, 0, 0.04, 0.0016, 0.002));
-    }
-    k.add(BOX, '#2a2a2a', mat(0.064, -0.044, z, 0, 0, 0, 0.034, 0.014, 0.026)); // shoe
+    // black shorts to the knee, three white stripes down the outside; bare shins over the edge; dark slides
+    k.add(BOX, shorts, mat(0.033, 0.032, z, 0, 0, 0, 0.046, 0.026, 0.026)); // thigh
+    const side = z > 0 ? 0.0132 : -0.0132;
+    for (const dy of [-0.006, 0, 0.006])
+      k.add(BOX, white, mat(0.033, 0.032 + dy, z + side, 0, 0, 0, 0.044, 0.0018, 0.0012));
+    k.add(BOX, skin, mat(0.058, -0.006, z, 0, 0, 0, 0.018, 0.056, 0.018)); // shin
+    k.add(BOX, '#232326', mat(0.064, -0.038, z, 0, 0, 0, 0.032, 0.008, 0.022)); // slide
   }
-  // brown-ish t-shirt, arms
+  // brown t-shirt and sleeves, arms out to the rod
   k.add(BOX, shirt, mat(-0.004, 0.086, 0, 0, 0, -0.1, 0.042, 0.07, 0.066));
   k.add(BOX, shirt, mat(-0.002, 0.11, 0.038, 0, 0, -0.1, 0.022, 0.022, 0.016)); // sleeve
   k.add(BOX, shirt, mat(-0.002, 0.11, -0.038, 0, 0, -0.1, 0.022, 0.022, 0.016));
   k.add(BOX, skin, mat(0.02, 0.092, 0.036, 0, 0, -0.9, 0.05, 0.013, 0.013)); // forearms to the rod
   k.add(BOX, skin, mat(0.02, 0.092, -0.02, 0.5, 0, -0.9, 0.05, 0.013, 0.013));
-  // head: face, three-day growth on the jaw, short dark hair
+  // head: face, three-day growth on the jaw, a short black buzz cut close to the scalp (full hairline, not receding)
   k.add(SPHERE, skin, mat(0.002, 0.142, 0, 0, 0, 0, 0.024, 0.025, 0.023));
-  k.add(SPHERE, '#5b4a3e', mat(0.008, 0.132, 0, 0, 0, 0, 0.02, 0.013, 0.02)); // stubble
+  k.add(SPHERE, '#4a3c33', mat(0.008, 0.132, 0, 0, 0, 0, 0.0205, 0.013, 0.0205)); // stubble
   k.add(SPHERE, skin, mat(0.016, 0.142, 0, 0, 0, 0, 0.012, 0.012, 0.012)); // nose/cheeks over the stubble line
-  k.add(SPHERE, '#3a2c22', mat(-0.004, 0.156, 0, 0, 0, 0, 0.023, 0.013, 0.023)); // hair
-  // beside him: a small pack of cigarettes (plain, no brand), the tackle box and the bucket
-  k.add(BOX, '#f1ede4', mat(-0.03, 0.006, 0.05, 0, 0.5, 0, 0.022, 0.01, 0.014));
-  k.add(BOX, '#8a2a22', mat(-0.03, 0.0115, 0.05, 0, 0.5, 0, 0.0222, 0.002, 0.0142));
-  k.add(BOX, '#2f6b3a', mat(-0.07, 0.016, 0.07, 0, 0.3, 0, 0.05, 0.03, 0.035));
-  k.add(CYL, '#8a8f96', mat(-0.06, 0.022, -0.06, 0, 0, 0, 0.022, 0.045, 0.022));
+  k.add(SPHERE, '#121110', mat(-0.003, 0.148, 0, 0, 0, 0, 0.0248, 0.018, 0.0238)); // buzz cut
+  // on the jetty behind him: cigarettes (plain, no brand), a six-pack, his bucket and tackle box
+  k.add(BOX, '#f1ede4', mat(-0.034, 0.0065, 0.032, 0, 0.5, 0, 0.026, 0.012, 0.016));
+  k.add(BOX, '#8a2a22', mat(-0.034, 0.0128, 0.032, 0, 0.5, 0, 0.0262, 0.002, 0.0162));
+  k.add(BOX, '#8a6a44', mat(-0.075, 0.004, 0.024, 0, 0, 0, 0.044, 0.008, 0.03)); // six-pack carrier
+  for (let i = 0; i < 3; i++)
+    for (const dz of [-0.0072, 0.0072]) {
+      const x = -0.09 + i * 0.0145;
+      k.add(CYL, '#c9ced4', mat(x, 0.012, 0.024 + dz, 0, 0, 0, 0.0065, 0.02, 0.0065)); // can
+      k.add(CYL, '#2f7a4a', mat(x, 0.013, 0.024 + dz, 0, 0, 0, 0.0067, 0.007, 0.0067)); // label band
+    }
+  k.add(CYL, '#8a8f96', mat(BUCKET_AT.x, 0.02, BUCKET_AT.z, 0, 0, 0, 0.019, 0.04, 0.019)); // bucket
+  k.add(CYL, '#2c4a5a', mat(BUCKET_AT.x, 0.039, BUCKET_AT.z, 0, 0, 0, 0.016, 0.002, 0.016)); // water in it
+  k.add(BOX, '#2f6b3a', mat(-0.12, 0.016, -0.018, 0, 0.3, 0, 0.045, 0.03, 0.032)); // tackle box
   return k.build(material);
+}
+
+/** A real fish (owner: "a proper fish"): a body with a darker back, a forked tail and fins. Nose along +x. */
+export function makeFish(length = 0.045): THREE.Group {
+  const g = new THREE.Group();
+  const belly = new THREE.MeshStandardMaterial({ color: '#c9d6dc', metalness: 0.45, roughness: 0.35 });
+  const back = new THREE.MeshStandardMaterial({ color: '#4d6f63', metalness: 0.3, roughness: 0.45 });
+  const fin = new THREE.MeshStandardMaterial({ color: '#7c8f86', side: THREE.DoubleSide });
+  const L = length;
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), belly);
+  body.scale.set(L * 0.42, L * 0.17, L * 0.11);
+  g.add(body);
+  const top = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), back);
+  top.scale.set(L * 0.41, L * 0.16, L * 0.112);
+  top.position.y = L * 0.012;
+  g.add(top);
+  const tri = (pts: number[]) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    geo.computeVertexNormals();
+    return new THREE.Mesh(geo, fin);
+  };
+  // forked tail
+  g.add(tri([-L * 0.36, 0, 0, -L * 0.6, L * 0.17, 0, -L * 0.5, 0, 0]));
+  g.add(tri([-L * 0.36, 0, 0, -L * 0.5, 0, 0, -L * 0.6, -L * 0.17, 0]));
+  // dorsal and belly fins
+  g.add(tri([L * 0.08, L * 0.15, 0, -L * 0.14, L * 0.15, 0, -L * 0.06, L * 0.27, 0]));
+  g.add(tri([-L * 0.04, -L * 0.14, 0, -L * 0.16, -L * 0.13, 0, -L * 0.12, -L * 0.22, 0]));
+  // eyes
+  const eye = new THREE.MeshStandardMaterial({ color: '#111' });
+  for (const z of [-1, 1]) {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(L * 0.03, 6, 4), eye);
+    e.position.set(L * 0.3, L * 0.035, z * L * 0.085);
+    g.add(e);
+  }
+  return g;
 }
 
 function bubbleSprite(text: string): THREE.Sprite {
@@ -123,11 +169,7 @@ export function createJimbob(material: THREE.Material): Jimbob {
     new THREE.MeshStandardMaterial({ color: '#e0452f' }),
   );
   group.add(bobber);
-  const fish = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 8, 6),
-    new THREE.MeshStandardMaterial({ color: '#a9c2d0', metalness: 0.4, roughness: 0.35 }),
-  );
-  fish.scale.set(0.022, 0.009, 0.009);
+  const fish = makeFish(0.05);
   fish.visible = false;
   group.add(fish);
 
@@ -152,7 +194,9 @@ export function createJimbob(material: THREE.Material): Jimbob {
   const tip = new THREE.Vector3();
   const spot = (cycle: number) =>
     new THREE.Vector3(0.24 + hash(cycle) * 0.12, WATER + 0.006, -0.06 + hash(cycle + 7) * 0.14);
-  const BUCKET = new THREE.Vector3(-0.06, 0.06, -0.06);
+  const BUCKET = new THREE.Vector3(BUCKET_AT.x, 0.06, BUCKET_AT.z);
+  const hang = new THREE.Vector3();
+  const under = new THREE.Vector3();
   let speech: { sprite: THREE.Sprite; until: number } | null = null;
   let now = 0;
 
@@ -168,40 +212,65 @@ export function createJimbob(material: THREE.Material): Jimbob {
     },
     tick(t: number) {
       now = t;
+      // One cycle (owner 2026-12-01: "his cast is broken"): the float hangs under the rod tip, he swings back and
+      // casts, it lands and floats, then he reels it in across the water and lifts it to hang again. One cycle
+      // in four a fish bites: the rod jerks up, the fish comes out of the water on the line and into the bucket.
+      // Nothing ever jumps from one place to another.
       const cycle = Math.floor(t / CYCLE);
       const p = t - cycle * CYCLE;
-      const catching = cycle % 4 === 3; // roughly one cast in four ends with a fish
-      const prev = spot(cycle - 1);
+      const catching = cycle % 4 === 3;
       const next = spot(cycle);
+      const reel = catching ? 14.6 : 21; // when he starts bringing it in
+      const LIFT = 2.4; // seconds dragging it across the water, then a second lifting it out
 
-      // rod angle: cast (swing back, whip forward), rest with small twitches, lift when a fish bites
+      // rod angle: cast (swing back, whip forward), rest with small twitches, raised while reeling and holding
       let angle = REST + Math.sin(t * 1.7) * 0.03;
       if (p < 1.4)
         angle = REST + smooth(0, 0.5, p) * 1.25 - smooth(0.5, 0.75, p) * 1.45 + smooth(0.75, 1.4, p) * 0.2;
-      if (catching) angle += smooth(14.6, 15.1, p) * 0.6 - smooth(18, 19, p) * 0.6;
+      else
+        angle +=
+          smooth(reel, reel + (catching ? 0.4 : 1.5), p) * 0.5 - smooth(CYCLE - 1.4, CYCLE - 0.1, p) * 0.5;
       rod.rotation.z = angle;
       tip.set(PIVOT.x - Math.sin(angle) * ROD_LEN, PIVOT.y + Math.cos(angle) * ROD_LEN, PIVOT.z);
+      hang.set(tip.x + Math.sin(t * 2.1) * 0.006, tip.y - 0.06, tip.z);
+      under.set(tip.x - 0.03, WATER + 0.006, tip.z);
 
-      // bobber: flies out on the cast, floats and bobs, dips when a fish bites
-      if (p < 0.75) bobber.position.lerpVectors(prev, tip, smooth(0, 0.6, p));
-      else if (p < 1.6) {
+      if (p < 0.75) {
+        // hanging from the tip while he swings back and forward
+        bobber.position.copy(hang);
+      } else if (p < 1.6) {
+        // released: flies out on an arc and lands
         const k = smooth(0.75, 1.6, p);
-        bobber.position.lerpVectors(tip, next, k);
+        bobber.position.lerpVectors(hang, next, k);
         bobber.position.y += Math.sin(k * Math.PI) * 0.12;
-      } else {
+      } else if (p < reel) {
+        // floating, bobbing; a bite pulls it under a few times
         bobber.position.copy(next);
         bobber.position.y += Math.sin(t * 2.3) * 0.004;
-        if (catching && p > 13.6 && p < 14.6) bobber.position.y -= Math.abs(Math.sin((p - 13.6) * 9)) * 0.012;
+        if (catching && p > 13.6) bobber.position.y -= Math.abs(Math.sin((p - 13.6) * 9)) * 0.012;
+      } else if (p < reel + LIFT) {
+        // reeled in across the water toward him
+        bobber.position.lerpVectors(next, under, smooth(reel, reel + LIFT, p));
+        bobber.position.y += Math.sin(t * 6) * 0.002;
+      } else {
+        // lifted out, then hangs from the tip until the next cast
+        bobber.position.lerpVectors(under, hang, smooth(reel + LIFT, reel + LIFT + 1, p));
       }
 
-      // the catch: a fish rides up the line and drops into the bucket
-      fish.visible = catching && p > 14.8 && p < 18.2;
+      // the catch: hooked under the float, out of the water, wriggling, then into the bucket
+      const inBucket = reel + LIFT + 2.6;
+      fish.visible = catching && p > reel + 0.2 && p < inBucket + 0.9;
       if (fish.visible) {
-        const k = smooth(14.8, 16.4, p);
-        const k2 = smooth(16.6, 18, p);
-        fish.position.lerpVectors(next, tip, k).lerp(BUCKET, k2);
-        fish.rotation.z = Math.sin(t * 18) * 0.5;
-        bobber.position.copy(fish.position);
+        fish.position.copy(bobber.position);
+        fish.position.y -= 0.03;
+        fish.rotation.set(0, 0, -Math.PI / 2 + Math.sin(t * 16) * 0.35); // nose up on the hook
+        if (p > inBucket) {
+          const k = smooth(inBucket, inBucket + 0.8, p);
+          fish.position.lerp(BUCKET, k);
+          // round his side (the bucket is behind him), not through him
+          fish.position.z -= Math.sin(k * Math.PI) * 0.09;
+          fish.position.y += Math.sin(k * Math.PI) * 0.03 - k * 0.02;
+        }
       }
 
       // the line hangs from the tip to the bobber with a little sag
