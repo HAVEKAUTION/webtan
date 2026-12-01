@@ -149,13 +149,13 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Dice modes for the host: Random (default) / Balanced (36-card deck, reshuffle at 12, fewer repeats) — engine variant with tests
 - [x] Provable fairness: every client adds a seed; server reveals its seed after the game; the win screen re-checks it
 - [ ] Lobby info settings: optional card tracker, hide bank card counts
-- [ ] Bots: answer trades instantly, never feed the leader; Hard level
+- [x] Bots: answer trades instantly, never feed the leader (D134); Hard level improvements are in the Later list
 - [x] 1v1 preset (15 VP, 9-card discard limit, friendly robber) as a starting point for Duo Mode tuning: RULES §1.9, "2 (duel)" in local and online setup (D103)
 
 ## O1 — Online rooms + hosting (next after M4)
 - [x] Server hosts many rooms keyed by id (invite code now, Discord instance id later); empty rooms expire
 - [x] Invite link/code flow in the menu ("Create table" / "Join with code"); host settings as in the LAN lobby
-- [ ] Deploy: one HTTPS host serving client + WebSocket; health check; logs per room (ready: Dockerfile, /healthz, internet mode, D116; waiting on the owner picking a host, docs/DEPLOY.md)
+- [x] Deploy: one HTTPS host serving client + WebSocket; health check; logs per room (home server, D135) (ready: Dockerfile, /healthz, internet mode, D116; waiting on the owner picking a host, docs/DEPLOY.md)
 - [x] Reconnect by player identity (not just browser id); stand-in bot already covers drops (D57); signed-in players are their account at the table (D132)
 - [x] Guard every localStorage use (iframes may block it)
 - [x] Turn clock for online rooms (research backlog item) and server action rate limits (D87 flood guard, D98 per-address limits, D101-D102, D124 turn clock and idle stand-in)
@@ -172,7 +172,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Discord opens the normal main menu; "Play with this channel" first under Online (D137)
 - [x] Profile and progress inside Discord (Bearer session header) (D137)
 - [ ] Check PIP, phones and a friend joining (App Testers) in a real client
-- [ ] Owner: create the Discord application (team), URL mappings, client secret in the server environment
+- [x] Owner: create the Discord application, URL mappings, client secret in the server environment (D135/D136)
 
 **Owner test:** launch Webtan from a voice channel with a friend on the team and play.
 
@@ -214,7 +214,7 @@ Ordered by the report's priorities. Done items are ticked.
 
 **E. Accounts and branding:**
 - [x] Passkeys from another device fail on plain http: works once behind https (`pnpm share`); say so in the UI
-- [ ] Sign in with Discord (and Discord presence later), ties into O2
+- [x] Sign in with Discord, with presence (D133)
 - [x] Browser icon: a "W" in the style of IconReference.png (owner likes the current colour)
 
 Owner liked: replays, the matches tab, unlocks.
@@ -265,14 +265,14 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] **Custom maps**: pick island size with a slider, merged with the biome/world generator (owner 2026-11-30). Done so far: Island setting (automatic, standard 19, large 30) with every biome and map kind, local and online (D104); a free-size slider needs more shapes
 - [ ] **Ranked AFK penalties**: leaving or idling in ranked games costs a large rating drop and escalating temporary bans (owner 2026-11-30)
 - [x] Anti-stall and anti-dupe hardening before public play: turn clock, server-side action rate limits; resources are already checked by engine invariants and fuzzing (owner 2026-11-30); `pnpm cheat-smoke` tries 19 cheats
-- [ ] `apps/server`: multiple rooms, invite codes (done, D86), internet hosting (still to do; the LAN single-room server exists since M3, D39)
+- [x] `apps/server`: multiple rooms, invite codes (done, D86), internet hosting (done, D135; the LAN single-room server exists since M3, D39)
 - [ ] Optimistic UI for deterministic actions
-- [ ] Hosting + static client (itch.io or similar for the client)
+- [x] Hosting + static client (the server serves both, D135)
 - [x] **Private rooms with friends** (top online priority for the owner): invite link/code, mix of humans and bots
 - [ ] Accounts (simple: name + login link) and a **friends list**: add by code, see who is online, invite to a room (owner 2026-11-30, D49)
 - [ ] Larger 5–6 player island so three Duo teams can play
 - [ ] Chat + quick emotes in online games
-- [ ] Server-side dice: commit-reveal seed so no client (or the host) can rig rolls
+- [x] Server-side dice: commit-reveal seed so no client (or the host) can rig rolls (provable fairness, D96)
 - [ ] Anti-collusion basics for public games (later; private rooms are trusted)
 - [ ] Opt-in, anonymous game-log collection to train more human-like bots (not stronger ones) — only with clear consent
 
@@ -287,3 +287,11 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] Friends list (server done: apps/server/src/accounts/friends.ts)
 - [ ] Server-side dice, anti-collusion, log collection
 - [ ] Extra board themes
+
+## Scaling (owner 2026-12-02: "not strictly for me and my friends, I would like to scale this")
+- [ ] Back up the code off the PC (private GitHub repo, free) and the server's accounts database (nightly copy)
+- [ ] Before inviting strangers or asking Discord to list the app publicly: move the server to Cloudflare Workers +
+      Durable Objects (free tier; one Durable Object per table, global, no home internet or Funnel limits), keep
+      the home server as a test copy. Needs apps/server ported (rooms → Durable Objects, accounts → D1/SQLite)
+- [ ] Discord app review (verification) so anyone can launch it, not only App Testers
+- [ ] Load test: many tables at once against the new host
