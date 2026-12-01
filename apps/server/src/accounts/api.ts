@@ -368,7 +368,7 @@ export class AccountApi {
   }
 }
 
-function readJson(req: IncomingMessage): Promise<Record<string, unknown> | null> {
+export function readJson(req: IncomingMessage): Promise<Record<string, unknown> | null> {
   return new Promise((resolve) => {
     let size = 0;
     const chunks: Buffer[] = [];

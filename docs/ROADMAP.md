@@ -163,10 +163,10 @@ Ordered by the report's priorities. Done items are ticked.
 **Owner test:** play a game with a friend on another network using an invite link.
 
 ## O2 — Discord Activity (docs/DISCORD.md)
-- [ ] Discord mode switches on only inside Discord; normal web version unchanged
-- [ ] Discord sign-in (authorize → server token swap → authenticate); identity = Discord user
-- [ ] One room per Activity instance; lobby fills from the participants list
-- [ ] Picture-in-picture view, safe areas, phone orientation, 2D fallback / hardware-acceleration prompt
+- [x] Discord mode switches on only inside Discord; normal web version unchanged (D133)
+- [x] Discord sign-in (authorize → server token swap → authenticate); identity = Discord user (D133)
+- [x] One room per Activity instance; lobby fills itself (everyone auto-sits) (D133)
+- [x] Picture-in-picture view, safe areas, phone orientation, 2D fallback / hardware-acceleration prompt (D133; needs checking in a real Discord client)
 - [ ] Owner: create the Discord application (team), URL mappings, client secret in the server environment
 
 **Owner test:** launch Webtan from a voice channel with a friend on the team and play.

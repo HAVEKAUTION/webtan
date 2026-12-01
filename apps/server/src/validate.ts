@@ -23,7 +23,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return typeof m.clientId === 'string' &&
         typeof m.name === 'string' &&
         typeof m.protocol === 'number' &&
-        (m.room === undefined || typeof m.room === 'string')
+        (m.room === undefined || typeof m.room === 'string') &&
+        (m.session === undefined || (typeof m.session === 'string' && m.session.length <= 100))
         ? (m as ClientMessage)
         : null;
     case 'sit':

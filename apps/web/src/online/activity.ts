@@ -3,6 +3,7 @@
  * a broad guess from the device's time zone, never its location. The visitor id is random and anonymous; the server
  * forgets it after two minutes (apps/server/src/activity.ts).
  */
+import { apiBase } from '../discord/discord';
 import { useEffect, useState } from 'react';
 
 export type Region = 'oce' | 'asia' | 'eu' | 'africa' | 'na' | 'sa';
@@ -63,7 +64,7 @@ export function useActivity(): Activity | null {
     const region = myRegion();
     let alive = true;
     const check = () =>
-      fetch(`/api/activity?region=${region}&v=${visitorId()}`)
+      fetch(`${apiBase()}/api/activity?region=${region}&v=${visitorId()}`)
         .then((r) => (r.ok ? (r.json() as Promise<Omit<Activity, 'region'>>) : null))
         .then((d) => alive && setA(d && typeof d.online === 'number' ? { ...d, region } : null))
         .catch(() => alive && setA(null));

@@ -97,7 +97,11 @@ export interface LobbyState {
 
 export type ClientMessage =
   /** `room`: a join code, 'new' to open a new table, or absent for the LAN table. */
-  | { t: 'hello'; clientId: string; name: string; protocol: number; room?: string }
+  /**
+   * `room`: a join code, 'new', or 'discord:<instanceId>' (the table for a Discord Activity). `session`: a sign-in
+   * token, for pages where cookies may be blocked (inside Discord).
+   */
+  | { t: 'hello'; clientId: string; name: string; protocol: number; room?: string; session?: string }
   | { t: 'sit'; seat: number }
   | { t: 'stand' }
   /** Pick your seat's colour; if another seat has it, the two swap. */

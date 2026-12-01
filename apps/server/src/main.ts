@@ -22,7 +22,8 @@ import { PerKeyLimit, RateLimit } from './rateLimit';
 import { parseClientMessage } from './validate';
 import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
 import { AccountStore } from './accounts/store';
-import { AccountApi, COOKIE, readCookie } from './accounts/api';
+import { AccountApi, COOKIE, readCookie, readJson } from './accounts/api';
+import { DiscordAuth, readDiscordConfig } from './accounts/discord';
 import { Friends } from './accounts/friends';
 import { Activity } from './activity';
 
@@ -40,6 +41,7 @@ if (process.env.E2E_FRESH === '1')
 const accounts = new AccountStore(join(dataDir, 'accounts.db'));
 setInterval(() => accounts.sweep(), 3_600_000).unref();
 const api = new AccountApi();
+const discord = new DiscordAuth(readDiscordConfig(process.env), accounts, (raw) => cleanName(raw));
 const friends = new Friends(accounts.db);
 const activity = new Activity();
 const port = Number(process.env.PORT ?? 8787);
@@ -55,18 +57,30 @@ const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
 };
 
+/** Paths through Discord's proxy may keep its "/.proxy" prefix; the game is the same either way. */
+function stripProxy(url: string | undefined): string {
+  const u = url ?? '/';
+  return u.startsWith('/.proxy/') ? u.slice(7) : u;
+}
+
 const server = createServer((req, res) => {
+  req.url = stripProxy(req.url);
   const ip = clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for'], config.trustProxy);
-  api
-    .handle(req, res, {
-      store: accounts,
-      ip,
-      trustProxy: config.trustProxy,
-      friends,
-      activity,
-      playing: () => rooms.playing(),
-      publicOrigin: config.publicOrigin,
-    })
+  discord
+    .handle(req, res, ip, () => readJson(req))
+    .then((handled) =>
+      handled
+        ? true
+        : api.handle(req, res, {
+            store: accounts,
+            ip,
+            trustProxy: config.trustProxy,
+            friends,
+            activity,
+            playing: () => rooms.playing(),
+            publicOrigin: config.publicOrigin,
+          }),
+    )
     .then((handled) => {
       if (!handled) serveFile(req, res);
     })
@@ -123,7 +137,12 @@ function flush() {
 
 const rooms = new Rooms(saveLog);
 // 64 KB is far more than any real message; anything bigger is junk or an attack.
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
+// Discord's proxy may pass its "/.proxy" prefix through (docs/DISCORD.md): the same table either way
+const wss = new WebSocketServer({
+  server,
+  maxPayload: 64 * 1024,
+  verifyClient: ({ req }: { req: IncomingMessage }) => stripProxy(req.url) === '/ws',
+});
 
 /** Per-address limits: concurrent connections, and how fast one address may open new tables. */
 const MAX_CONNECTIONS_PER_IP = 24;
@@ -199,7 +218,16 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         return ws.close();
       }
       if (m.room === undefined || m.room === null) target = rooms.lan();
-      else if (m.room === 'new') {
+      else if (m.room.startsWith('discord:')) {
+        // a Discord Activity: everyone who launched it together gets the same table
+        const instance = m.room.slice(8);
+        const made = /^[\w-]{1,100}$/.test(instance) ? rooms.forInstance(instance) : null;
+        if (!made) {
+          send({ t: 'noRoom', message: 'Could not open a table for this activity. Try launching it again.' });
+          return ws.close();
+        }
+        target = made.room;
+      } else if (m.room === 'new') {
         if (!creations.take(ip)) {
           send({
             t: 'noRoom',
@@ -228,7 +256,7 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
       if (token.length < 8) return fail('Bad hello.');
       // printable characters only, trimmed, at most 20
       // signed in: the account's (already checked) name; otherwise whatever they typed, checked here
-      const account = accounts.session(readCookie(req, COOKIE));
+      const account = accounts.session(readCookie(req, COOKIE)) ?? accounts.session(m.session);
       // signed in, you are your account on any device; otherwise this tab's token
       clientId = account ? accountSeatId(account.id) : publicId(token);
       const name = account ? account.name : cleanName(String(m.name ?? ''));

@@ -2823,3 +2823,28 @@ html.calm .your-turn {
   margin: 0 0.3rem;
   opacity: 0.7;
 }
+
+/* Discord (discord/discord.ts). Phones: keep clear of notches and bars (Discord sets these). */
+html.discord body {
+  padding: var(--discord-safe-area-inset-top, 0px) var(--discord-safe-area-inset-right, 0px)
+    var(--discord-safe-area-inset-bottom, 0px) var(--discord-safe-area-inset-left, 0px);
+  box-sizing: border-box;
+}
+/* Picture-in-picture: Discord shrinks the game into a small corner window while you chat. Keep the board, the
+   player banners and whose turn it is; tuck away everything you'd play with (open the full view to play). */
+@media (max-height: 340px) {
+  .rail,
+  .costs-card,
+  .tip-bubble,
+  .handbar,
+  .actions,
+  .your-turn {
+    display: none !important;
+  }
+}
+.discord-join {
+  text-align: center;
+}
+.discord-join .error {
+  color: #ffc2b0;
+}

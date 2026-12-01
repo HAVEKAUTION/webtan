@@ -85,11 +85,16 @@ export class NetSession extends Emitter implements Session {
   constructor(
     private name: string,
     private room: string = 'LAN',
+    /**
+     * Discord (discord/discord.ts): `base` is the proxy prefix for our server, `session` the sign-in token sent in
+     * hello (cookies may be blocked there), `autoSit` takes the first free seat so the lobby fills by itself.
+     */
+    private opts: { base?: string; session?: string; autoSit?: boolean } = {},
   ) {
     super();
     try {
       localStorage.setItem(NAME_KEY, name);
-      if (room !== 'new') sessionStorage.setItem(AT_TABLE_KEY, room);
+      if (room !== 'new' && !room.startsWith('discord:')) sessionStorage.setItem(AT_TABLE_KEY, room);
     } catch {
       // storage blocked (e.g. some iframes): no auto-rejoin after a reload
     }
@@ -98,7 +103,7 @@ export class NetSession extends Emitter implements Session {
 
   private connect() {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${location.host}/ws`);
+    const ws = new WebSocket(`${proto}://${location.host}${this.opts.base ?? ''}/ws`);
     this.ws = ws;
     this.status = 'connecting';
     this.emit();
@@ -110,6 +115,7 @@ export class NetSession extends Emitter implements Session {
         name: this.name,
         protocol: PROTOCOL_VERSION,
         ...(this.room === 'LAN' ? {} : { room: this.room }),
+        ...(this.opts.session ? { session: this.opts.session } : {}),
       });
       this.emit();
     };
@@ -126,6 +132,13 @@ export class NetSession extends Emitter implements Session {
       case 'lobby':
         this.lobby = m.lobby;
         this.me = m.you;
+        if (this.opts.autoSit && !m.lobby.started) {
+          // once: someone who stands up on purpose stays standing
+          const mine = m.lobby.seats.some((s) => s.clientId === m.you);
+          const free = m.lobby.seats.findIndex((s) => s.kind === 'human' && !s.clientId);
+          if (mine) this.opts.autoSit = false;
+          else if (free >= 0) this.sit(free);
+        }
         {
           // a new commitment (the next game): add our own randomness to it, once
           const c = m.lobby.fairness.commit;

@@ -75,6 +75,10 @@ export class AccountStore {
         account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
         expires INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS discord_links (
+        discord_id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL UNIQUE REFERENCES accounts(id) ON DELETE CASCADE
+      );
       CREATE INDEX IF NOT EXISTS passkeys_account ON passkeys(account_id);
       CREATE INDEX IF NOT EXISTS sessions_account ON sessions(account_id);
     `);
@@ -165,6 +169,37 @@ export class AccountStore {
 
   setCounter(id: string, counter: number) {
     this.db.prepare('UPDATE passkeys SET counter = ? WHERE id = ?').run(counter, id);
+  }
+
+  // ---------- Discord (discord.ts)
+
+  /**
+   * The account linked to a Discord user, made on their first visit (no passkey: Discord vouches for them). Its
+   * recovery code is never shown: they get back in through Discord. The name follows their Discord name.
+   */
+  discordAccount(discordId: string, name: string): Account {
+    const row = this.db
+      .prepare('SELECT account_id FROM discord_links WHERE discord_id = ?')
+      .get(discordId) as { account_id: string } | undefined;
+    if (row) {
+      const a = this.get(row.account_id);
+      if (a) {
+        if (a.name !== name) this.setName(a.id, name);
+        return { ...a, name };
+      }
+    }
+    const id = token(16);
+    let friendCode = code(8);
+    while (this.db.prepare('SELECT 1 FROM accounts WHERE friend_code = ?').get(friendCode))
+      friendCode = code(8);
+    const created = this.now();
+    this.db
+      .prepare('INSERT INTO accounts (id, name, friend_code, created, recovery_hash) VALUES (?, ?, ?, ?, ?)')
+      .run(id, name, friendCode, created, sha(token()));
+    this.db
+      .prepare('INSERT OR REPLACE INTO discord_links (discord_id, account_id) VALUES (?, ?)')
+      .run(discordId, id);
+    return { id, name, friendCode, created, profile: {} };
   }
 
   // ---------- sessions

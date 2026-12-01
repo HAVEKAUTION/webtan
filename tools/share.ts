@@ -8,6 +8,8 @@
  * One-time setup (docs/DEPLOY.md): in the Tailscale admin page, turn on HTTPS certificates and allow Funnel.
  */
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const PORT = Number(process.env.PORT ?? 8787);
 const say = (s: string) => process.stdout.write(`\n[share] ${s}\n`);
@@ -41,10 +43,34 @@ const stop = () => {
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 
+/**
+ * Discord (docs/DISCORD.md): the app's id and secret live in data/discord.env on this computer only (data/ is never
+ * committed), as two lines: DISCORD_CLIENT_ID=... and DISCORD_CLIENT_SECRET=...
+ */
+function discordEnv(): Record<string, string> {
+  const file = join(process.cwd(), 'data', 'discord.env');
+  if (!existsSync(file)) return {};
+  const out: Record<string, string> = {};
+  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const m = /^\s*(DISCORD_CLIENT_ID|DISCORD_CLIENT_SECRET)\s*=\s*(\S+)\s*$/.exec(line);
+    if (m) out[m[1]!] = m[2]!;
+  }
+  if (out.DISCORD_CLIENT_ID && out.DISCORD_CLIENT_SECRET) say('Discord is switched on (data/discord.env).');
+  else say('data/discord.env needs both DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET: Discord stays off.');
+  return out;
+}
+
 const server = spawn('pnpm', ['--filter', '@webtan/server', 'start'], {
   stdio: 'inherit',
   shell: true,
-  env: { ...process.env, PORT: String(PORT), PUBLIC: '1', TRUST_PROXY: '1', PUBLIC_ORIGIN: origin },
+  env: {
+    ...process.env,
+    ...discordEnv(),
+    PORT: String(PORT),
+    PUBLIC: '1',
+    TRUST_PROXY: '1',
+    PUBLIC_ORIGIN: origin,
+  },
 });
 children.push(server);
 server.on('exit', (code) => {

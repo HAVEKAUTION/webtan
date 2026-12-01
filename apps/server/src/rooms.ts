@@ -88,6 +88,22 @@ export class Rooms {
     return { code, room: this.add(code) };
   }
 
+  private instances = new Map<string, string>();
+
+  /**
+   * The table for a Discord Activity instance (everyone who launched it together shares one instanceId): made on
+   * the first join, the same table for everyone after. Null when the server is full.
+   */
+  forInstance(instanceId: string): { code: string; room: Room } | null {
+    const known = this.instances.get(instanceId);
+    const room = known ? this.get(known) : null;
+    if (known && room) return { code: known, room };
+    const made = this.create();
+    if (made) this.instances.set(instanceId, made.code);
+    for (const [k, c] of this.instances) if (!this.get(c)) this.instances.delete(k); // tidy expired tables
+    return made;
+  }
+
   /** Call after anyone joins or leaves, so empty tables start (or stop) their expiry clock. */
   touch(code: string) {
     const r = this.rooms.get(code);

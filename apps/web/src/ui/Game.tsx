@@ -1,4 +1,5 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
+import { isDiscord, setPresence } from '../discord/discord';
 import {
   lazy,
   Suspense,
@@ -245,6 +246,22 @@ export function Game({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  // inside Discord: "Turn 12 · 7 points" on your profile (discord.ts); nothing on the web
+  const presenceSeat = snap ? actingSeat(snap) : null;
+  const presenceTurn = snap?.view.turn.number ?? 0;
+  const presencePoints =
+    snap && presenceSeat !== null ? (snap.view.players[presenceSeat]?.publicPoints ?? null) : null;
+  const presenceOver = snap?.view.winner !== null && snap?.view.winner !== undefined;
+  useEffect(() => {
+    if (!isDiscord() || !presenceTurn) return;
+    if (presenceOver) setPresence('Playing Webtan', 'Game over');
+    else
+      setPresence(
+        `Playing Webtan · turn ${presenceTurn}`,
+        presencePoints === null ? undefined : `${presencePoints} points`,
+      );
+  }, [presenceTurn, presencePoints, presenceOver]);
 
   if (!snap) return <div className="center-msg">Waiting for the game…</div>;
   const { view, seats } = snap;

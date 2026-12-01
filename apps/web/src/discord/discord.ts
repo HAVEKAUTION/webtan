@@ -1,0 +1,77 @@
+/**
+ * Webtan as a Discord Activity (docs/DISCORD.md, O2). Switches on only when Discord opens the page (it adds
+ * frame_id and instance_id to the address); the normal web version never loads any of this.
+ *
+ * Inside Discord every request goes through Discord's proxy, which reaches our server under "/.proxy".
+ * Sign-in: the SDK asks Discord for a one-time code, our server swaps it for an access token (the client secret
+ * stays on the server, accounts/discord.ts) and signs the player in to their Webtan account, then the SDK is told
+ * who they are. Everyone who launched the Activity together shares an instanceId, which is their table.
+ */
+import type { DiscordSDK } from '@discord/embedded-app-sdk';
+
+const params = () => new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+
+/** True when Discord is running the page. */
+export function isDiscord(): boolean {
+  const p = params();
+  return p.has('frame_id') && p.has('instance_id');
+}
+
+/** Prefix for our own server's paths: Discord's proxy inside Discord, nothing on the web. */
+export const apiBase = () => (isDiscord() ? '/.proxy' : '');
+
+export interface DiscordStart {
+  name: string;
+  /** Webtan sign-in token: sent when joining a table (cookies may be blocked inside Discord). */
+  session: string;
+  instanceId: string;
+  sdk: DiscordSDK;
+}
+
+let sdkRef: DiscordSDK | null = null;
+
+/** Connect to Discord and sign in. Throws a message for the player when something fails. */
+export async function startDiscord(): Promise<DiscordStart> {
+  const config = await fetch(`${apiBase()}/api/discord/config`).catch(() => null);
+  const { clientId } = ((await config?.json().catch(() => null)) ?? {}) as { clientId?: string };
+  if (!config?.ok || !clientId) throw new Error("This server isn't set up for Discord yet.");
+  const { DiscordSDK } = await import('@discord/embedded-app-sdk');
+  const sdk = new DiscordSDK(clientId);
+  await sdk.ready();
+  const { code } = await sdk.commands.authorize({
+    client_id: clientId,
+    response_type: 'code',
+    state: '',
+    prompt: 'none',
+    scope: ['identify'],
+  });
+  const r = await fetch(`${apiBase()}/api/discord/token`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ code }),
+  });
+  const body = (await r.json().catch(() => ({}))) as {
+    access_token?: string;
+    session?: string;
+    name?: string;
+    error?: string;
+  };
+  if (!r.ok || !body.access_token || !body.session) throw new Error(body.error ?? 'Discord sign-in failed.');
+  await sdk.commands.authenticate({ access_token: body.access_token });
+  sdkRef = sdk;
+  // phones: the board reads best sideways
+  void sdk.commands.setOrientationLockState?.({ lock_state: 3 }).catch(() => {});
+  return { name: body.name ?? 'Player', session: body.session, instanceId: sdk.instanceId, sdk };
+}
+
+/** Ask Discord to turn on hardware acceleration (shown when the 3D board can't start). */
+export function askForAcceleration() {
+  void sdkRef?.commands.encourageHardwareAcceleration().catch(() => {});
+}
+
+/** "Playing Webtan: turn 12, 7 points" on the player's Discord profile. Best effort: ignored if refused. */
+export function setPresence(details: string, state?: string) {
+  void sdkRef?.commands
+    .setActivity({ activity: { type: 0, details, ...(state ? { state } : {}) } })
+    .catch(() => {});
+}

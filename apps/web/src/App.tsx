@@ -7,6 +7,8 @@ import { Game } from './ui/Game';
 import { Lobby, NewLocalGame } from './ui/Menus';
 import { MainMenu } from './ui/MainMenu';
 import { ProfileScreen } from './ui/profile/ProfileScreen';
+import { apiBase, isDiscord } from './discord/discord';
+import { DiscordJoin } from './discord/DiscordJoin';
 
 type Screen =
   | { kind: 'menu' }
@@ -14,17 +16,20 @@ type Screen =
   | { kind: 'local'; session: LocalSession }
   | { kind: 'net'; session: NetSession }
   | { kind: 'theatre'; session: ReplaySession }
-  | { kind: 'profile' };
+  | { kind: 'profile' }
+  | { kind: 'discord' };
 
 export default function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>(() => {
+    if (isDiscord()) return { kind: 'discord' };
     const table = wasAtTable();
     return table ? { kind: 'net', session: new NetSession(savedName(), table) } : { kind: 'menu' };
   });
   const toMenu = () => {
     if (screen.kind === 'local' || screen.kind === 'net' || screen.kind === 'theatre') screen.session.close();
-    setScreen({ kind: 'menu' });
+    // inside Discord the game is the activity's table: leaving it goes back to joining it
+    setScreen({ kind: isDiscord() ? 'discord' : 'menu' });
   };
   return (
     <CrashOverlay
@@ -53,6 +58,20 @@ export default function App() {
               );
             }
           }}
+        />
+      )}
+      {screen.kind === 'discord' && (
+        <DiscordJoin
+          onJoined={(d) =>
+            setScreen({
+              kind: 'net',
+              session: new NetSession(d.name, `discord:${d.instanceId}`, {
+                base: apiBase(),
+                session: d.session,
+                autoSit: true,
+              }),
+            })
+          }
         />
       )}
       {screen.kind === 'profile' && (
