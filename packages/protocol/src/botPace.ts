@@ -26,7 +26,7 @@ export function botBaseMs(s: GameState, who: PlayerId): number {
     case 'roadBuilding':
       return 1500;
     case 'main':
-      if (s.tradeOffer && who !== s.turn.active) return 2200; // reading someone's offer
+      if (s.tradeOffer && who !== s.turn.active) return 700; // answering an offer: quick, nobody waits on bots
       return 2400; // after the dice settle and the cards land (about 2.5 s), and between builds
     default:
       return 1000;

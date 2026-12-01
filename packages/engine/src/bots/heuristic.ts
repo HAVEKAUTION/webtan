@@ -126,6 +126,13 @@ function bigHandTrade(
   return null;
 }
 
+/** Bots never feed the leader (owner 2026-12-01): whoever is alone in front on 4+ points, or 2 from winning. */
+export function isLeader(view: Pick<PlayerView, 'players' | 'config'>, seat: number): boolean {
+  const theirs = view.players[seat]!.publicPoints;
+  const ahead = view.players.every((q, i) => i === seat || q.publicPoints < theirs);
+  return (ahead && theirs >= 4) || theirs >= view.config.victoryPoints - 2;
+}
+
 /** First bank trade of a plan that makes `cost` affordable using only surplus; 'none' if already affordable. */
 export function tradePlan(
   hand: ResourceCounts,
@@ -198,7 +205,7 @@ export const heuristicBot: Bot = (view, legal, rng) => {
     const spare = RESOURCES.every(
       (r) => offer.get[r] === 0 || hand[r] - offer.get[r] >= (GOAL_COST[goal][r] ?? 0),
     );
-    const leaderish = view.players[offer.from]!.publicPoints >= 8;
+    const leaderish = isLeader(view, offer.from);
     return { type: 'respondTrade', player: p, accept: helps && affordable && spare && !leaderish };
   }
 
