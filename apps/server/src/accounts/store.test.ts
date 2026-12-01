@@ -67,3 +67,25 @@ describe('account store (owner: accounts must be very safe)', () => {
     expect(s.session(b)).toBeNull();
   });
 });
+
+describe('account backups (D138)', () => {
+  it('copies every account into a dated file and keeps only the last few days', async () => {
+    const { mkdtempSync, readdirSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    let t = Date.UTC(2026, 11, 1);
+    const s = new AccountStore(':memory:', () => t);
+    s.discordAccount('12345', 'Backed');
+    const dir = mkdtempSync(join(tmpdir(), 'webtan-bk-'));
+    for (let d = 0; d < 4; d++, t += 86_400_000) s.backup(dir, 3);
+    expect(readdirSync(dir).sort()).toEqual([
+      'accounts-2026-12-02.db',
+      'accounts-2026-12-03.db',
+      'accounts-2026-12-04.db',
+    ]);
+    const copy = new AccountStore(join(dir, 'accounts-2026-12-04.db'));
+    expect(copy.discordAccount('12345', 'Backed').name).toBe('Backed');
+    copy.close();
+    s.close();
+  });
+});

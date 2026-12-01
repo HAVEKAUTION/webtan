@@ -40,6 +40,16 @@ if (process.env.E2E_FRESH === '1')
     rmSync(join(dataDir, f), { force: true });
 const accounts = new AccountStore(join(dataDir, 'accounts.db'));
 setInterval(() => accounts.sweep(), 3_600_000).unref();
+// a copy of every account each day, the last 14 kept, in <data>/backups (D138)
+const backupAccounts = () => {
+  try {
+    accounts.backup(join(config.dataDir, 'backups'));
+  } catch (e) {
+    console.error('Account backup failed:', e);
+  }
+};
+backupAccounts();
+setInterval(backupAccounts, 86_400_000).unref();
 const api = new AccountApi();
 const discord = new DiscordAuth(readDiscordConfig(process.env), accounts, (raw) => cleanName(raw));
 const friends = new Friends(accounts.db);

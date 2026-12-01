@@ -289,8 +289,8 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] Extra board themes
 
 ## Scaling (owner 2026-12-02: "not strictly for me and my friends, I would like to scale this")
-- [ ] Back up the code off the PC (private GitHub repo, free) and the server's accounts database (nightly copy)
-- [ ] Before inviting strangers or asking Discord to list the app publicly: move the server to Cloudflare Workers +
+- [x] Back up the code off the PC (private GitHub repo) and the server's accounts database (daily copy) (D138)
+- [ ] At release time (owner 2026-12-02), before inviting strangers or asking Discord to list the app publicly: move the server to Cloudflare Workers +
       Durable Objects (free tier; one Durable Object per table, global, no home internet or Funnel limits), keep
       the home server as a test copy. Needs apps/server ported (rooms → Durable Objects, accounts → D1/SQLite)
 - [ ] Discord app review (verification) so anyone can launch it, not only App Testers

@@ -9,6 +9,8 @@
  */
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 
 export const SESSION_DAYS = 90;
 const DAY = 86_400_000;
@@ -200,6 +202,26 @@ export class AccountStore {
       .prepare('INSERT OR REPLACE INTO discord_links (discord_id, account_id) VALUES (?, ?)')
       .run(discordId, id);
     return { id, name, friendCode, created, profile: {} };
+  }
+
+  // ---------- backups
+
+  /**
+   * A consistent copy of every account in `dir` (accounts-YYYY-MM-DD.db, one a day, the last `keep` days kept), safe
+   * while players are signed in (SQLite VACUUM INTO). Owner 2026-12-02: back up before scaling.
+   */
+  backup(dir: string, keep = 14): string {
+    mkdirSync(dir, { recursive: true });
+    const day = new Date(this.now()).toISOString().slice(0, 10);
+    const file = join(dir, `accounts-${day}.db`);
+    rmSync(file, { force: true });
+    this.db.prepare('VACUUM INTO ?').run(file);
+    const old = readdirSync(dir)
+      .filter((f) => /^accounts-\d{4}-\d{2}-\d{2}\.db$/.test(f))
+      .sort()
+      .slice(0, -keep);
+    for (const f of old) rmSync(join(dir, f), { force: true });
+    return file;
   }
 
   // ---------- sessions
