@@ -68,6 +68,15 @@ until $DC exec -T webtan node -e "fetch('http://localhost:8080/healthz').then(r=
   sleep 2
 done
 
+say "Opening it to the internet (Tailscale Funnel)..."
+# the same as `pnpm share`; Tailscale remembers it across restarts. If Funnel isn't allowed yet, Tailscale prints a
+# link to allow it: open it, then run 'pnpm server' again.
+if ! $DC exec -T tailscale tailscale funnel --bg --yes 8080; then
+  say "Tailscale would not open it to the internet. Open the link above (if any), allow Funnel, run 'pnpm server' again."
+  exit 1
+fi
+$DC exec -T tailscale tailscale funnel status || true
+
 say "Webtan is running:  https://$host"
 echo "It keeps running when your PC is off, and starts by itself after a reboot or power cut."
 if grep -q '^DISCORD_CLIENT_SECRET=.' data/discord.env; then
