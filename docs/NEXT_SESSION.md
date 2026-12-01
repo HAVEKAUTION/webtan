@@ -1,3 +1,23 @@
+# Next session: start here (updated 2026-12-01)
+
+## Latest state (2026-12-01): read this part first
+
+- **Budget is $0, always** (D123). Hosting: `pnpm host` (Tailscale network, http) or `pnpm share` (public https via
+  Tailscale Funnel; owner must turn on HTTPS Certificates + allow Funnel once). Cloudflare free plan is the
+  always-on path later (needs apps/server ported). Fly.io dropped.
+- **Done:** passkey accounts (D120/D121, e2e/account.spec.ts), name filter (D122), host remove, About pages,
+  main-menu "N online / in region / playing" (apps/web/src/online/activity.ts).
+- **Next: the friends screen.** Server is done and tested: apps/server/src/accounts/friends.ts and the
+  `/api/friends*` endpoints in accounts/api.ts (GET /api/friends; POST add|accept|remove|block|unblock|invite|
+  dismiss with `{code}`; invite also `{table}`). Build a Profile "Friends" tab (signed-in only): your friend code,
+  add by code, incoming/outgoing requests, list with online + "Join" when a friend has a table, invite from the
+  online lobby, block list. Poll GET /api/friends every 30 s while open; show invites as a menu banner.
+  Then: an e2e test with two browser contexts (pattern in e2e/account.spec.ts), DECISIONS row, ROADMAP tick.
+- After that, toward 1.0: other players' showcases in lobby/end screen, opponent-turn animations, profile
+  comments with moderation (RELEASE_PLAN), quick match by region.
+
+---
+
 # Next session: start here (written 2026-11-30)
 
 Read this first, then docs/ROADMAP.md ("Where we are" + "Next up"), docs/DECISIONS.md (D61–D75),
