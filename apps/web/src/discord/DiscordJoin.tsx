@@ -5,7 +5,6 @@ import { webglAvailable } from '../render/webgl';
 
 export function DiscordJoin({ onJoined }: { onJoined: (d: DiscordStart) => void }) {
   const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     document.documentElement.classList.add('discord');
@@ -20,9 +19,9 @@ export function DiscordJoin({ onJoined }: { onJoined: (d: DiscordStart) => void 
     return () => {
       live = false;
     };
-    // run once per attempt
+    // run once
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attempt]);
+  }, []);
   return (
     <div className="menu discord-join" role="status">
       <h1>Webtan</h1>
@@ -31,10 +30,8 @@ export function DiscordJoin({ onJoined }: { onJoined: (d: DiscordStart) => void 
           <p className="error">{error}</p>
           <button
             className="primary"
-            onClick={() => {
-              setError(null);
-              setAttempt((a) => a + 1);
-            }}
+            // Discord's connection can't be opened twice in one page: start the activity afresh
+            onClick={() => location.reload()}
           >
             Try again
           </button>

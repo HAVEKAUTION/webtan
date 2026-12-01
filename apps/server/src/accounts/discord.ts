@@ -67,8 +67,14 @@ export class DiscordAuth {
       return (send(200, { clientId: c.clientId }), true);
     if (req.method !== 'POST' || path !== '/api/discord/token')
       return (send(404, { error: 'Not found.' }), true);
-    // only the Activity itself may sign people in this way
-    if (req.headers.origin !== discordOrigin(c.clientId))
+    // Pages elsewhere may not sign people in this way. Discord's proxy may pass the Activity's origin, or none
+    // (found live, 2026-12-01: the strict check refused real sign-ins). A code only works for our app anyway.
+    const origin = req.headers.origin;
+    if (
+      origin &&
+      origin !== discordOrigin(c.clientId) &&
+      !/^https:\/\/[\w-]+\.discordsays\.com$/.test(origin)
+    )
       return (send(403, { error: 'Wrong origin.' }), true);
     if (!this.limit.take(ip)) return (send(429, { error: 'Too many tries. Wait a few minutes.' }), true);
     const b = (await body()) as { code?: unknown } | null;

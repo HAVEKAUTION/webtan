@@ -68,6 +68,8 @@ describe('Discord sign-in (docs/DISCORD.md O2)', () => {
     expect(
       (await call(auth, 'POST', '/api/discord/token', 'https://evil.example', { code: 'good' })).status,
     ).toBe(403);
+    // Discord's proxy may drop the origin: still fine
+    expect((await call(auth, 'POST', '/api/discord/token', undefined, { code: 'good' })).status).toBe(200);
     expect(
       (await call(auth, 'POST', '/api/discord/token', discordOrigin(config.clientId), { code: 'bad' }))
         .status,

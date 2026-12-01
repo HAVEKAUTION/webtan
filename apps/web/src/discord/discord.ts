@@ -30,26 +30,53 @@ export interface DiscordStart {
 
 let sdkRef: DiscordSDK | null = null;
 
+/** A step that must finish in time; a stall becomes a message naming the step (to tell Claude). */
+function step<T>(name: string, p: Promise<T>, seconds = 20): Promise<T> {
+  return Promise.race([
+    p.catch((e: unknown) => {
+      const why =
+        e instanceof Error
+          ? e.message
+          : typeof e === 'object' && e && 'message' in e
+            ? String(e.message)
+            : '';
+      throw new Error(`${name} failed${why ? `: ${why}` : ''}`);
+    }),
+    new Promise<T>((_, no) =>
+      setTimeout(() => no(new Error(`${name}: Discord did not answer`)), seconds * 1000),
+    ),
+  ]);
+}
+
 /** Connect to Discord and sign in. Throws a message for the player when something fails. */
 export async function startDiscord(): Promise<DiscordStart> {
-  const config = await fetch(`${apiBase()}/api/discord/config`).catch(() => null);
+  const config = await step('Reaching the game server', fetch(`${apiBase()}/api/discord/config`)).catch(
+    () => null,
+  );
   const { clientId } = ((await config?.json().catch(() => null)) ?? {}) as { clientId?: string };
   if (!config?.ok || !clientId) throw new Error("This server isn't set up for Discord yet.");
   const { DiscordSDK } = await import('@discord/embedded-app-sdk');
   const sdk = new DiscordSDK(clientId);
-  await sdk.ready();
-  const { code } = await sdk.commands.authorize({
-    client_id: clientId,
-    response_type: 'code',
-    state: '',
-    prompt: 'none',
-    scope: ['identify'],
-  });
-  const r = await fetch(`${apiBase()}/api/discord/token`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ code }),
-  });
+  await step('Connecting to Discord', sdk.ready());
+  const { code } = await step(
+    'Discord sign-in',
+    sdk.commands.authorize({
+      client_id: clientId,
+      response_type: 'code',
+      state: '',
+      prompt: 'none',
+      scope: ['identify'],
+    }),
+    120, // the player may be reading the Authorize window
+  );
+  const r = await step(
+    'Signing in to Webtan',
+    fetch(`${apiBase()}/api/discord/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code }),
+    }),
+  );
   const body = (await r.json().catch(() => ({}))) as {
     access_token?: string;
     session?: string;
@@ -57,7 +84,7 @@ export async function startDiscord(): Promise<DiscordStart> {
     error?: string;
   };
   if (!r.ok || !body.access_token || !body.session) throw new Error(body.error ?? 'Discord sign-in failed.');
-  await sdk.commands.authenticate({ access_token: body.access_token });
+  await step('Finishing Discord sign-in', sdk.commands.authenticate({ access_token: body.access_token }));
   sdkRef = sdk;
   // phones: the board reads best sideways
   void sdk.commands.setOrientationLockState?.({ lock_state: 3 }).catch(() => {});
