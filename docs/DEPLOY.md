@@ -83,3 +83,12 @@ pnpm --filter @webtan/server start
 ```
 
 Then open http://localhost:8787. To try internet mode, set `PUBLIC=1` before the second command.
+
+## Home server (the owner's Ubuntu box, always on)
+
+`pnpm server` on the PC: asks once for the SSH login (saved in `data/server.txt`), adds an SSH key, sends the
+committed code (`git archive`) to `~/webtan`, and runs `deploy/setup.sh` there. That script asks on the server for
+the Tailscale auth key and the Discord Application ID and Client Secret (kept in `~/webtan/data`, never in chat or
+git). It then starts `compose.yml`: a Tailscale container that serves the game publicly over Funnel at
+`https://webtan.<tailnet>.ts.net`, and the game container. Both restart by themselves. To update, run
+`pnpm server` again.
