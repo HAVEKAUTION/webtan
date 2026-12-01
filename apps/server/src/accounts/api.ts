@@ -58,6 +58,18 @@ export function siteOf(req: IncomingMessage, trustProxy: boolean, publicOrigin: 
   return { origin: `${proto}://${host}`, rpID: host.replace(/:\d+$/, '').replace(/^\[|\]$/g, '') };
 }
 
+/** The parts of a stored profile a player card shows (D144); history and private bits stay out. */
+export function publicCard(profile: unknown): Record<string, unknown> | null {
+  const p = profile as { color?: unknown; showcase?: unknown; progress?: Record<string, unknown> } | null;
+  if (!p || typeof p !== 'object' || !p.progress || typeof p.progress !== 'object') return null;
+  const { xp, stats, achievements, version } = p.progress;
+  return {
+    color: p.color,
+    showcase: p.showcase,
+    progress: { version, xp, stats, achievements, shells: 0, counted: [] },
+  };
+}
+
 export function readCookie(req: IncomingMessage, name: string): string | undefined {
   for (const part of String(req.headers.cookie ?? '').split(';')) {
     const [k, ...v] = part.trim().split('=');
@@ -118,6 +130,18 @@ export class AccountApi {
             ...ctx.activity.counts(isRegion(region) ? region : null),
             playing: ctx.playing(),
           }),
+          true
+        );
+      }
+      // A player's public card (D144): name, colour, showcase and the progress it displays. Never their game
+      // history or anything private. Friend codes are shared openly, so anyone may look one up.
+      const card = /^\/api\/players\/([A-Za-z0-9]{4,12})$/.exec(url.pathname);
+      if (req.method === 'GET' && card) {
+        if (!this.writeLimit.take(`card:${ctx.ip}`)) return (void fail(429, 'Slow down a little.'), true);
+        const a = ctx.store.byFriendCode(card[1]!);
+        if (!a) return (void fail(404, 'No player with that code.'), true);
+        return (
+          void send(200, { name: a.name, friendCode: a.friendCode, card: publicCard(a.profile) }),
           true
         );
       }

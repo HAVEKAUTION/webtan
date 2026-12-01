@@ -283,7 +283,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] Expansion-style modes
 - [ ] Map editor, seed generator, size slider
 - [ ] Ranked mode, AFK penalties
-- [ ] Profiles visible online, comments, loading player cards
+- [x] Profiles visible online: player cards from the lobby and Friends (D144); still to do: comments, cards on the loading screen
 - [x] Friends list: add by code, online, join, invite, block (D139)
 - [ ] Server-side dice, anti-collusion, log collection
 - [ ] Extra board themes

@@ -81,6 +81,35 @@ describe('account endpoints are safe (owner: very safe, secure)', () => {
     expect(await me('Bearer not-a-real-session-token')).toBeNull();
   });
 
+  it("a player's public card shows their showcase and progress, never their game history (D144)", async () => {
+    const { id } = signedUp('Carded');
+    store.setProfile(id, {
+      v: 1,
+      updated: 1,
+      color: 2,
+      showcase: { showcase: { title: 'Island hopper' }, claimed: [] },
+      progress: {
+        version: 1,
+        xp: 1200,
+        shells: 40,
+        stats: { played: 3 },
+        achievements: { a: 'x' },
+        counted: ['g1'],
+      },
+    });
+    const code = store.get(id)!.friendCode;
+    const r = (await (await fetch(`${base}/api/players/${code}`)).json()) as {
+      name: string;
+      card: { color: number; progress: { xp: number; counted: unknown[]; shells: number } };
+    };
+    expect(r.name).toBe('Carded');
+    expect(r.card.color).toBe(2);
+    expect(r.card.progress.xp).toBe(1200);
+    expect(r.card.progress.counted).toEqual([]);
+    expect(r.card.progress.shells).toBe(0);
+    expect((await fetch(`${base}/api/players/NOPE0000`)).status).toBe(404);
+  });
+
   it('refuses requests from other sites and non-JSON bodies', async () => {
     expect((await post('/api/auth/login/options', {}, { origin: 'https://evil.example' })).status).toBe(403);
     const r = await fetch(`${base}/api/auth/login/options`, {

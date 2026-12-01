@@ -82,6 +82,8 @@ export interface LobbyClient {
   name: string;
   connected: boolean;
   seat: number | null;
+  /** Signed-in players: friend code for their public player card (GET /api/players/<code>, D144). */
+  profile?: string;
 }
 
 export interface LobbyState {

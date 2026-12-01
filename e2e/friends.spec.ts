@@ -44,6 +44,12 @@ test('add a friend by code, accept, see them online, invite to a table, join fro
   await ben.getByRole('tab', { name: 'Friends' }).click();
   await ben.getByRole('button', { name: 'Accept' }).click();
   await expect(ben.locator('.fr-list li.online', { hasText: 'Ana Friend' })).toBeVisible();
+  // her player card (D144)
+  await ben.locator('.fr-list li.online').getByRole('button', { name: 'Ana Friend', exact: true }).click();
+  await expect(
+    ben.getByRole('dialog', { name: 'Player card' }).getByRole('heading', { name: 'Ana Friend' }),
+  ).toBeVisible();
+  await ben.getByRole('dialog', { name: 'Player card' }).getByRole('button', { name: 'Close' }).click();
 
   // Ana opens a table and invites Ben from the lobby
   await ana.reload();

@@ -51,6 +51,8 @@ export interface Client {
   eventCursor: number;
   /** Ends this client's connection (used when the host removes them). */
   close?: () => void;
+  /** Signed-in players: their friend code, so others can open their player card (D144). */
+  profile?: string;
 }
 
 /** A player who drops out mid-game gets this long to come back before a bot stands in for them (D57). */
@@ -535,6 +537,7 @@ export class Room {
         name: c.name,
         connected: c.connected,
         seat: this.seatOf(c.id),
+        ...(c.profile ? { profile: c.profile } : {}),
       })),
       options: { ...this.options },
       fairness: {

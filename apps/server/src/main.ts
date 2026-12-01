@@ -278,7 +278,15 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         send({ t: 'noRoom', message: 'That table is full.' });
         return ws.close();
       }
-      room.join({ id: clientId, name, connected: true, send, eventCursor: 0, close: () => ws.close() });
+      room.join({
+        id: clientId,
+        name,
+        connected: true,
+        send,
+        eventCursor: 0,
+        close: () => ws.close(),
+        ...(account ? { profile: account.friendCode } : {}),
+      });
       // friends can see which table you're at (not the LAN table: that one has no code to join with)
       accountId = account?.id ?? null;
       if (accountId && room.code !== LAN_CODE) friends.atTable(accountId, room.code);

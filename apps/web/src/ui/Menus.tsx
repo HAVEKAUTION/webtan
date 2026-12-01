@@ -22,6 +22,7 @@ import { colorById } from './theme';
 import { loadProfile } from '../profile';
 import { account } from '../account/account';
 import { friends } from '../account/friends';
+import { PlayerCard } from './profile/PlayerCard';
 
 const COLOR_NAMES: readonly string[] = PLAYER_COLOR_NAMES;
 
@@ -339,6 +340,8 @@ export function NewLocalGame({
 }
 
 export function Lobby({ session, onBack }: { session: NetSession; onBack: () => void }) {
+  // someone's player card (D144), by friend code
+  const [card, setCard] = useState<string | null>(null);
   useSyncExternalStore(session.subscribe, () => session.lobby);
   useSyncExternalStore(session.subscribe, () => session.status);
   useSyncExternalStore(session.subscribe, () => session.lastError);
@@ -366,6 +369,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
   return (
     <div className="menu">
       <h2>Table</h2>
+      {card && <PlayerCard code={card} onClose={() => setCard(null)} />}
       {lobby.code !== 'LAN' && <TableCode code={lobby.code} />}
       {lobby.code !== 'LAN' && !lobby.started && <InviteFriends table={lobby.code} />}
       <div className="menu-card form">
@@ -382,7 +386,24 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
             )}
             <span className="seat-name">
               {s.kind === 'bot' && <BotIcon size={18} />}
-              {s.kind === 'bot' ? s.name : s.clientId ? s.name : 'Open seat'}
+              {s.kind === 'bot'
+                ? s.name
+                : s.clientId
+                  ? (() => {
+                      const code = lobby.clients.find((c) => c.id === s.clientId)?.profile;
+                      return code ? (
+                        <button
+                          className="link-btn"
+                          title="See their player card"
+                          onClick={() => setCard(code)}
+                        >
+                          {s.name}
+                        </button>
+                      ) : (
+                        s.name
+                      );
+                    })()
+                  : 'Open seat'}
               {s.clientId === me && ' (you)'}
               {s.kind === 'human' && s.clientId && !s.connected && ' (offline)'}
             </span>

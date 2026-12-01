@@ -2,6 +2,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { account } from '../../account/account';
 import { friends, type Friend } from '../../account/friends';
+import { PlayerCard } from './PlayerCard';
 
 export function FriendsTab({
   onJoin,
@@ -157,10 +158,14 @@ function FriendRow({
   run: (p: Promise<string | null>) => Promise<void>;
 }) {
   const [more, setMore] = useState(false);
+  const [card, setCard] = useState(false);
   return (
     <li className={f.online ? 'online' : ''}>
       <span className="fr-dot" aria-hidden />
-      <span className="fr-name">{f.name}</span>
+      <button className="fr-name link-btn" title="See their player card" onClick={() => setCard(true)}>
+        {f.name}
+      </button>
+      {card && <PlayerCard code={f.friendCode} onClose={() => setCard(false)} />}
       <span className="fr-where">{f.table ? `At table ${f.table}` : f.online ? 'Online' : 'Offline'}</span>
       {f.table && (
         <button className="primary" onClick={() => onJoin(f.table!)}>

@@ -1,0 +1,110 @@
+/**
+ * Someone else's player card (D144): their calling card, emblem, name, title, level, four stats and featured
+ * achievements, as they chose them in their profile. Loaded by friend code from GET /api/players/<code>.
+ * What they show is checked against what their progress unlocks (cleanShowcase), as on your own profile.
+ */
+import { useEffect, useState } from 'react';
+import { call } from '../../account/account';
+import { ACHIEVEMENTS, emptyProgress, levelOf, type Progress } from '../../progress/progress';
+import { STAT_NAMES, cleanShowcase, statValue, unlocks, type Showcase } from '../../progress/cosmetics';
+import type { ShowcaseSave } from '../../profile';
+import { CallingCard } from './CallingCard';
+import { Emblem } from './Emblem';
+import { StarIcon } from '../icons';
+import { colorById } from '../theme';
+import './profile.css';
+
+interface Card {
+  name: string;
+  friendCode: string;
+  card: { color?: number; showcase?: ShowcaseSave; progress?: Partial<Progress> } | null;
+}
+
+export function PlayerCard({ code, onClose }: { code: string; onClose: () => void }) {
+  const [data, setData] = useState<Card | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    call<Card>(`/api/players/${encodeURIComponent(code)}`).then(
+      (d) => live && setData(d),
+      (e: unknown) => live && setError(e instanceof Error ? e.message : 'Could not load this player.'),
+    );
+    return () => {
+      live = false;
+    };
+  }, [code]);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [onClose]);
+
+  let body: React.ReactNode = <p className="hint">{error ?? 'Loading…'}</p>;
+  if (data) {
+    const base = emptyProgress();
+    const p = data.card?.progress;
+    const progress: Progress = {
+      ...base,
+      xp: typeof p?.xp === 'number' ? p.xp : 0,
+      stats: { ...base.stats, ...(p?.stats ?? {}) },
+      achievements: p?.achievements && typeof p.achievements === 'object' ? p.achievements : {},
+    };
+    const save = data.card?.showcase;
+    const s: Showcase = cleanShowcase(save?.showcase, progress, unlocks(progress, save?.claimed ?? []));
+    const lv = levelOf(progress.xp);
+    body = (
+      <>
+        <header className="pc-hero">
+          <CallingCard id={s.card} className="pf-hero-card" />
+          <div className="pf-hero-shade" />
+          <div className="pf-identity">
+            <Emblem id={s.emblem} size={72} color={colorById(data.card?.color ?? 0)} />
+            <div className="pf-who">
+              <h2>{data.name}</h2>
+              <div className="pf-title">{s.title}</div>
+              <div className="pf-level">
+                <span className="pf-level-badge">{lv.level}</span>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div className="pf-stat-row">
+          {s.stats.map((k) => (
+            <div key={k} className="pf-stat">
+              <b>{statValue(progress, k)}</b>
+              <small>{STAT_NAMES[k]}</small>
+            </div>
+          ))}
+        </div>
+        {s.featured.length > 0 && (
+          <div className="pf-featured">
+            {s.featured.map((id) => {
+              const a = ACHIEVEMENTS.find((x) => x.id === id);
+              return a ? (
+                <div key={id} className="pf-feat got">
+                  <StarIcon size={22} />
+                  <b>{a.title}</b>
+                </div>
+              ) : null;
+            })}
+          </div>
+        )}
+      </>
+    );
+  }
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div
+        className="dialog player-card"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-label="Player card"
+      >
+        {body}
+        <div className="pick-row">
+          <button onClick={onClose}>Close</button>
+        </div>
+      </div>
+    </div>
+  );
+}

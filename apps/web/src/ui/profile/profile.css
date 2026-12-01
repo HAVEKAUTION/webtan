@@ -780,3 +780,25 @@ html.calm .pf-node.ready {
   background: #6fd07a;
   box-shadow: 0 0 6px #6fd07a;
 }
+
+/* Someone else's player card (PlayerCard.tsx, D144) */
+.player-card {
+  width: min(560px, 94vw);
+  display: grid;
+  gap: 12px;
+}
+.pc-hero {
+  position: relative;
+  min-height: 150px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.pc-hero .pf-identity {
+  position: relative;
+  padding: 12px;
+}
+.pc-hero h2 {
+  margin: 0;
+}
