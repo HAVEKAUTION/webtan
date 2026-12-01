@@ -1,5 +1,13 @@
 # Webtan on Discord (Activity) — constraints and plan
 
+## Status (2026-12-01): live
+Webtan runs as an Activity from the owner's home server (docs/DEPLOY.md, "Home server"; D133–D136). Code:
+apps/web/src/discord/ (detection, SDK sign-in, join screen), apps/server/src/accounts/discord.ts (code swap,
+Discord-linked accounts), `rooms.forInstance` (one table per instance). Portal settings that must stay: Activities
+on, URL mapping `/` → `webtan.tail1d0aed.ts.net`, OAuth2 redirect `https://127.0.0.1`, App Testers for friends
+until Discord's review. Next: the Discord home screen and profile inside Discord (docs/NEXT_SESSION.md).
+
+
 Status: **planning** (owner asked 2026-11-30 to weigh the constraints before going deep). Nothing Discord-specific is
 built yet. Facts below come from Discord's developer docs (docs.discord.com, Activities section: How Activities Work,
 Building an Activity, Networking, Local Development, Multiplayer Experience, Mobile, Layout, Production Readiness,

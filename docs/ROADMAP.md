@@ -1,7 +1,7 @@
 # Roadmap
 
 Each milestone ends with something the owner can run and try. Tick boxes as items land.
-**Current milestone: owner playtest round 3 (below, turn clock bug first) → friends screen → O2 Discord**
+**Current milestone: O2 Discord is LIVE (2026-12-01, home server, D133–D136) → Discord home screen (profile, practice, help) → owner's Later list**
 
 ### Where we are and what comes next (reassessed 2026-11-30; update 2026-12-01 below)
 
@@ -166,7 +166,12 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Discord mode switches on only inside Discord; normal web version unchanged (D133)
 - [x] Discord sign-in (authorize → server token swap → authenticate); identity = Discord user (D133)
 - [x] One room per Activity instance; lobby fills itself (everyone auto-sits) (D133)
-- [x] Picture-in-picture view, safe areas, phone orientation, 2D fallback / hardware-acceleration prompt (D133; needs checking in a real Discord client)
+- [x] Picture-in-picture view, safe areas, phone orientation, 2D fallback / hardware-acceleration prompt (D133; PIP and phone still to check in a real client)
+- [x] Always-on hosting on the owner's home server, `pnpm server` to set up/update (D135)
+- [x] Tested live by the owner: launch from a voice channel, Discord sign-in, shared table, play (D136)
+- [ ] Discord home screen: Play with this channel / Profile / Practice vs bots / How to play (D136 plan)
+- [ ] Profile and progress inside Discord (session token as a header, since cookies are blocked there)
+- [ ] Check PIP, phones and a friend joining (App Testers) in a real client
 - [ ] Owner: create the Discord application (team), URL mappings, client secret in the server environment
 
 **Owner test:** launch Webtan from a voice channel with a friend on the team and play.
@@ -270,3 +275,15 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] Server-side dice: commit-reveal seed so no client (or the host) can rig rolls
 - [ ] Anti-collusion basics for public games (later; private rooms are trusted)
 - [ ] Opt-in, anonymous game-log collection to train more human-like bots (not stronger ones) — only with clear consent
+
+## Later (owner list, 2026-12-01)
+- [ ] Hard bot level improvements
+- [ ] Every card movement animated
+- [ ] Trade panel extras
+- [ ] Expansion-style modes
+- [ ] Map editor, seed generator, size slider
+- [ ] Ranked mode, AFK penalties
+- [ ] Profiles visible online, comments, loading player cards
+- [ ] Friends list (server done: apps/server/src/accounts/friends.ts)
+- [ ] Server-side dice, anti-collusion, log collection
+- [ ] Extra board themes

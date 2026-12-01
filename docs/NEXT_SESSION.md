@@ -1,4 +1,27 @@
-# Next session: start here (updated 2026-12-01)
+# Next session: start here (updated 2026-12-01, late)
+
+## Latest state (2026-12-01, late): Webtan is LIVE on Discord, read this first
+- **Working and tested by the owner in a real Discord client:** launching Webtan from a voice channel's Activities
+  (rocket), Discord sign-in (Authorize), landing in the activity's shared table, playing.
+- **Hosting:** the owner's Ubuntu home server, always on, $0: `https://webtan.tail1d0aed.ts.net` (Docker +
+  Tailscale Funnel, D135). Update it from the PC with `pnpm server` (sends committed code over SSH, rebuilds,
+  restarts; accounts kept). Login saved in data/server.txt; Claude can run `pnpm server` itself.
+- **Discord app:** id 1577161528669642812. Portal settings done: Activities on, URL mapping `/` →
+  `webtan.tail1d0aed.ts.net`, OAuth2 redirect `https://127.0.0.1` (required, or sign-in fails with
+  "Missing redirect_uri"), installed to the owner's account/server. Keys are in ~/webtan/data/discord.env on the
+  server only. Friends must be added under App Testers until Discord reviews the app.
+- **Next (agreed with owner): a Discord home screen** instead of the instant table (D136 plan):
+  1. Big "Play with this channel" (the shared table, shows who is already there), Profile, Practice vs bots,
+     How to play.
+  2. Make profile/progress work inside Discord: cookies are blocked in Discord's frame, so send the Discord session
+     token (already returned by /api/discord/token) as an `Authorization: Bearer` header on /api calls and accept
+     it in accounts/api.ts; cloud-sync progress so Discord and web are the same account.
+  3. Test in Discord with the owner (picture-in-picture, phone, a friend as App Tester).
+- Then the owner's "Later" list in docs/ROADMAP.md ("Later (owner list, 2026-12-01)").
+
+---
+
+# Older notes (2026-12-01)
 
 ## Latest state (2026-12-01): read this part first
 ## Latest (2026-12-01, round 3): owner playtest notes are in docs/ROADMAP.md under "Owner playtest notes, round 3".
