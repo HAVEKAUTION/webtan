@@ -66,6 +66,7 @@ export class BoardScene {
   private clock = new THREE.Timer();
   private raf = 0;
   private boardRef: BoardData | null = null;
+  private boardKeyStr = '';
   private world = new THREE.Group(); // static island
   private piecesG = new THREE.Group();
   private targetsG = new THREE.Group();
@@ -292,7 +293,16 @@ export class BoardScene {
   // ------------------------------------------------------------ dynamic state
 
   update(view: PlayerView, targets: BoardTargets, ghost: Ghost | null, activeColor: string) {
-    if (view.board !== this.boardRef) this.setBoard(view.board);
+    // Online every message brings a fresh copy of the same board: rebuild (and recentre the camera) only for a
+    // really different island, never for a build, a card or a trade (owner 2026-12-01: flashing, camera resets).
+    if (view.board !== this.boardRef) {
+      const key = boardKey(view.board);
+      if (key === this.boardKeyStr) this.boardRef = view.board;
+      else {
+        this.boardKeyStr = key;
+        this.setBoard(view.board);
+      }
+    }
     const now = performance.now();
 
     // pieces: add new ones (dropping in), remove gone ones
@@ -669,10 +679,29 @@ export class BoardScene {
       },
       { passive: false },
     );
-    // Double-click recentres, except on the fisherman: people click him quickly on purpose (owner).
+    // Double-click on open sea recentres. Never on a build spot, tile or piece: placing a piece is two quick
+    // clicks (choose, confirm) and must keep the player's view (owner 2026-12-01). Nor on the fisherman.
     el.addEventListener('dblclick', (e) => {
-      if (!this.onFisher({ x: e.clientX, y: e.clientY })) this.resetView();
+      const p = { x: e.clientX, y: e.clientY };
+      if (this.onFisher(p) || this.pick(p) || this.onIsland(p)) return;
+      this.resetView();
     });
+  }
+
+  /** Where a tile's centre is on screen (client pixels), for the resource cards that fly out of it. */
+  hexScreen(h: number): { x: number; y: number } | null {
+    const p = this.hexPos[h];
+    if (!p) return null;
+    const v = p.clone().project(this.camera);
+    const r = this.renderer.domElement.getBoundingClientRect();
+    return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+  }
+
+  /** Is this screen point over the island's tiles (or the pieces on them)? */
+  private onIsland(p: Pt): boolean {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(this.ndc(p), this.camera);
+    return ray.intersectObjects([...this.tiles, this.piecesG], true).length > 0;
   }
 
   private pick(p: Pt): THREE.Object3D | null {
@@ -872,4 +901,9 @@ export function hudBottom(h: number, w = 1280): number {
   if (h <= 520) return Math.min(70, h * 0.18);
   if (w <= 700) return Math.min(150, h * 0.22);
   return Math.min(125, h * 0.16);
+}
+
+/** What makes two boards the same island: the tiles and the ports (the topology follows from the tiles). */
+export function boardKey(b: BoardData): string {
+  return JSON.stringify([b.hexes, b.ports]);
 }

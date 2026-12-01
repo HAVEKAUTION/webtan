@@ -100,6 +100,7 @@ export function PlayerBanners({
             key={id}
             className={`banner ${active ? 'active' : ''} ${seat.connected ? '' : 'offline'}`}
             data-help={`player:${id}`}
+            data-seat={id}
             style={{ ['--pc' as string]: playerColor(id), ['--pi' as string]: playerInk(id) }}
           >
             <div className="emblem" title={`${points} victory points`}>
@@ -325,14 +326,22 @@ function diceWays(n: number): number {
   return n < 2 || n > 12 ? 0 : 6 - Math.abs(7 - n);
 }
 
+/**
+ * Dice roll chart (owner 2026-12-01: "hard to decipher"). One column per total: the count is written on top,
+ * the solid bar is what was rolled, the shaded box behind it is what average luck would give. The last roll is
+ * outlined and 7 is red. A sentence underneath says in plain words which numbers are running hot or cold.
+ */
 export function DiceStats({
   rolls: all,
   rollsBy,
   names,
+  last = null,
 }: {
   rolls: number[];
   rollsBy: number[][];
   names: (p: number) => string;
+  /** The most recent roll's total, outlined in the chart. */
+  last?: number | null;
 }) {
   const [who, setWho] = useState<number | null>(null);
   const rolls = who === null ? all : (rollsBy[who] ?? all);
@@ -348,7 +357,7 @@ export function DiceStats({
       <div className="panel-title">Dice rolls</div>
       <div className="ds-tabs">
         <button className={who === null ? 'on' : ''} onClick={() => setWho(null)}>
-          Whole game
+          Everyone
         </button>
         {rollsBy.map((_, p) => (
           <button
@@ -362,9 +371,21 @@ export function DiceStats({
         ))}
       </div>
       <div className="ds-summary">
-        {total} {total === 1 ? 'roll' : 'rolls'} · {sevens} {sevens === 1 ? 'seven' : 'sevens'}
+        {total === 0 ? (
+          'No rolls yet.'
+        ) : (
+          <>
+            <b>{total}</b> {total === 1 ? 'roll' : 'rolls'}
+            {who !== null && ` by ${names(who)}`}, <b>{sevens}</b> {sevens === 1 ? 'seven' : 'sevens'}
+            {last !== null && who === null && (
+              <>
+                , last roll <b>{last}</b>
+              </>
+            )}
+          </>
+        )}
       </div>
-      <div className="bars">
+      <div className="bars" role="img" aria-label={luckSentence(rolls, total)}>
         {Array.from({ length: 11 }, (_, i) => {
           const n = i + 2;
           const got = rolls[n] ?? 0;
@@ -372,19 +393,43 @@ export function DiceStats({
           return (
             <div
               key={n}
-              className="bar"
-              title={`${n}: rolled ${got} times, expected about ${expected.toFixed(1)} (${((diceWays(n) / 36) * 100).toFixed(1)}%)`}
+              className={`bar ${n === 7 ? 'seven' : ''} ${who === null && n === last ? 'last' : ''}`}
+              title={`${n}: rolled ${got} ${got === 1 ? 'time' : 'times'}; with average luck about ${expected.toFixed(1)}`}
             >
+              <div className="expected" style={{ height: `${(expected / max) * 100}%` }} />
               <div className="fill" style={{ height: `${(got / max) * 100}%` }} />
-              <div className="expected" style={{ bottom: `${(expected / max) * 100}%` }} />
+              <div className="count" style={{ bottom: `${(got / max) * 100}%` }}>
+                {got > 0 ? got : ''}
+              </div>
               <div className="n">{n}</div>
             </div>
           );
         })}
       </div>
-      <div className="legend">bars: rolled · line: expected</div>
+      <div className="legend">
+        <span className="key-fill" /> rolled <span className="key-exp" /> average luck
+      </div>
+      {total >= 6 && <p className="ds-luck">{luckSentence(rolls, total)}</p>}
     </div>
   );
+}
+
+/** Plain words for the chart: the number most above and most below average luck. */
+export function luckSentence(rolls: number[], total: number): string {
+  if (total === 0) return 'No rolls yet.';
+  let hot = 0;
+  let hotBy = 0;
+  let cold = 0;
+  let coldBy = 0;
+  for (let n = 2; n <= 12; n++) {
+    const d = (rolls[n] ?? 0) - (total * diceWays(n)) / 36;
+    if (d > hotBy) [hot, hotBy] = [n, d];
+    if (d < coldBy) [cold, coldBy] = [n, d];
+  }
+  const parts: string[] = [];
+  if (hotBy >= 1.5) parts.push(`${hot} is coming up more than usual`);
+  if (coldBy <= -1.5) parts.push(`${cold} less than usual`);
+  return parts.length ? `${parts.join(', ')}.` : 'The dice are close to average so far.';
 }
 
 // ---------------------------------------------------------------- costs card

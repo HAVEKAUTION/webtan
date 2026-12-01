@@ -5,7 +5,19 @@
  */
 
 export type Sfx =
-  'place' | 'city' | 'road' | 'dice' | 'card' | 'chime' | 'trade' | 'robber' | 'steal' | 'win' | 'click';
+  | 'place'
+  | 'city'
+  | 'road'
+  | 'dice'
+  | 'card'
+  | 'chime'
+  | 'trade'
+  | 'robber'
+  | 'steal'
+  | 'win'
+  | 'click'
+  | 'turn'
+  | 'offer';
 
 let noiseCache: { ctx: BaseAudioContext; white: AudioBuffer; brown: AudioBuffer } | null = null;
 
@@ -110,9 +122,9 @@ export function playSfx(ctx: AudioContext, out: AudioNode, s: Sfx) {
     case 'dice': {
       // two dice tumbling: a quick flurry of knocks that settles
       let at = t;
-      for (let i = 0; i < 9; i++) {
-        clack(ctx, out, at, 2200 + Math.random() * 1600, 0.55 * (1 - i / 11));
-        at += 0.03 + Math.random() * 0.06 + i * 0.008;
+      for (let i = 0; i < 13; i++) {
+        clack(ctx, out, at, 2200 + Math.random() * 1600, 0.55 * (1 - i / 15));
+        at += 0.04 + Math.random() * 0.06 + i * 0.012;
       }
       return;
     }
@@ -149,6 +161,17 @@ export function playSfx(ctx: AudioContext, out: AudioNode, s: Sfx) {
       return;
     case 'click':
       clack(ctx, out, t, 2600, 0.25);
+      return;
+    case 'turn':
+      // your turn: a warm rising fifth, clear but not a fanfare
+      bell(ctx, out, t, 523, 0.2, 1.1);
+      bell(ctx, out, t + 0.16, 784, 0.22, 1.4);
+      return;
+    case 'offer':
+      // a trade offer for you: a light double knock and a bright note
+      clack(ctx, out, t, 1300, 0.5);
+      clack(ctx, out, t + 0.12, 1300, 0.45);
+      bell(ctx, out, t + 0.24, 880, 0.16, 0.9);
       return;
   }
 }

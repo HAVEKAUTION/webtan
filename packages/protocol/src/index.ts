@@ -146,6 +146,7 @@ export type ServerMessage =
   | { t: 'log'; log: GameLog };
 
 export * from './clock';
+export * from './botPace';
 export * from './sha256';
 export * from './moderation';
 import type { FairnessProof } from './sha256';

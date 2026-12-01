@@ -18,7 +18,7 @@ import {
   type GameState,
   type ResolvedMapDef,
 } from '@webtan/engine';
-import { TurnClock, runTimeouts } from '@webtan/protocol';
+import { TurnClock, botPauseMs, runTimeouts } from '@webtan/protocol';
 import { Emitter, secureSeed, type FeedItem, type SeatInfo, type Session, type Snapshot } from './types';
 
 const SAVE_KEY = 'webtan.save.v1';
@@ -265,17 +265,21 @@ export class LocalSession extends Emitter implements Session {
 
   private scheduleBots() {
     if (this.timer) return;
-    if (this.botToAct() === null) return;
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      const who = this.botToAct();
-      if (who === null) return;
-      const action = BOT_LEVELS[this.botLevel](
-        viewFor(this.state, who),
-        legalActions(this.state, who),
-        this.botRng,
-      );
-      this.dispatch(action);
-    }, this.botDelayMs);
+    const first = this.botToAct();
+    if (first === null) return;
+    this.timer = setTimeout(
+      () => {
+        this.timer = null;
+        const who = this.botToAct();
+        if (who === null) return;
+        const action = BOT_LEVELS[this.botLevel](
+          viewFor(this.state, who),
+          legalActions(this.state, who),
+          this.botRng,
+        );
+        this.dispatch(action);
+      },
+      botPauseMs(this.state, first, this.botDelayMs, Math.random),
+    );
   }
 }

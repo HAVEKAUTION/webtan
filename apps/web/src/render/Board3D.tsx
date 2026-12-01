@@ -1,5 +1,6 @@
 /** React wrapper for the 3D board: same props as the SVG Board, plus its own camera buttons. */
 import { useEffect, useRef, type ReactNode } from 'react';
+import { setHexLocator } from '../ui/flights';
 import type { PlayerView } from '@webtan/engine';
 import type { BoardTargets, Ghost } from '../ui/Board';
 import { CompassIcon } from '../ui/icons';
@@ -50,6 +51,8 @@ export default function Board3D({
     };
   }, []);
 
+  useEffect(() => setHexLocator((h) => scene.current?.hexScreen(h) ?? null), []);
+
   useEffect(() => {
     scene.current?.setHandlers({ onVertex, onEdge, onHex, onVictim, onTile, onMiss });
   }, [onVertex, onEdge, onHex, onVictim, onTile, onMiss]);
@@ -79,7 +82,7 @@ export default function Board3D({
         <button
           className="camera-reset"
           data-help="compass"
-          title="Reset the view (or double-click the sea)"
+          title="Reset the view (or double-click the open sea)"
           onClick={() => s()?.resetView()}
         >
           <CompassIcon size={34} />

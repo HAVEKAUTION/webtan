@@ -1,5 +1,5 @@
 /** Online (local network) session: the server owns the game; we send actions and render our own view. */
-import type { Action, GameLog } from '@webtan/engine';
+import type { Action, GameLog, PlayerView } from '@webtan/engine';
 import {
   PROTOCOL_VERSION,
   type ClientMessage,
@@ -66,6 +66,7 @@ export class NetSession extends Emitter implements Session {
   lobby: LobbyState | null = null;
   private snapshot: Snapshot | null = null;
   private feed: FeedItem[] = [];
+  private board: { key: string; board: PlayerView['board'] } | null = null;
   private error: Snapshot['error'] = null;
   private ws: WebSocket | null = null;
   private version = 0;
@@ -149,8 +150,12 @@ export class NetSession extends Emitter implements Session {
         const now = m.from === 0 && m.events.length > 1 ? 0 : Date.now();
         for (const e of m.events) this.feed.push({ id: this.nextId++, event: e, at: now });
         const legal = m.view.players.map((_, i) => (i === m.mySeat ? m.legal : null));
+        // Every message carries a fresh copy of the board; keep one object while it is the same island so the
+        // screens don't redraw the whole board for each move (owner 2026-12-01: flashing).
+        const key = JSON.stringify([m.view.board.hexes, m.view.board.ports]);
+        if (!this.board || key !== this.board.key) this.board = { key, board: m.view.board };
         this.snapshot = {
-          view: m.view,
+          view: { ...m.view, board: this.board.board },
           legal,
           seats: m.seats,
           mySeat: m.mySeat,

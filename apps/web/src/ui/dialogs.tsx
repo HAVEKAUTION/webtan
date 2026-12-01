@@ -110,6 +110,10 @@ export function BankDialog({
   onClose: () => void;
 }) {
   const [give, setGive] = useState<Resource | null>(null);
+  const [get, setGet] = useState<Resource | null>(null);
+  // Nothing is traded until the Trade button confirms the pair (owner 2026-12-01).
+  const ready =
+    give !== null && get !== null && give !== get && hand[give] >= legal.tradeRates[give] && bank[get] > 0;
   return (
     <div className="overlay" onClick={onClose}>
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
@@ -124,7 +128,10 @@ export function BankDialog({
               key={r}
               className={`res-pick ${give === r ? 'on' : ''}`}
               disabled={hand[r] < legal.tradeRates[r]}
-              onClick={() => setGive(r)}
+              onClick={() => {
+                setGive(r);
+                if (get === r) setGet(null);
+              }}
               title={`${legal.tradeRates[r]} ${RESOURCE_NAME[r]}`}
             >
               <ResourceIcon resource={r} size={30} />
@@ -137,20 +144,40 @@ export function BankDialog({
           {RESOURCES.map((r) => (
             <button
               key={r}
-              className="res-pick"
+              className={`res-pick ${get === r ? 'on' : ''}`}
               disabled={!give || give === r || bank[r] === 0}
-              onClick={() => {
-                if (!give) return;
-                onTrade(give, r);
-                setGive(null);
-              }}
+              onClick={() => setGet(r)}
               title={RESOURCE_NAME[r]}
             >
               <ResourceIcon resource={r} size={30} />
             </button>
           ))}
         </div>
-        <button onClick={onClose}>Done</button>
+        <div className="bank-confirm">
+          {ready ? (
+            <span className="bank-summary">
+              Give {legal.tradeRates[give]} <ResourceIcon resource={give} size={22} /> {RESOURCE_NAME[give]},
+              get 1 <ResourceIcon resource={get} size={22} /> {RESOURCE_NAME[get]}
+            </span>
+          ) : (
+            <span className="hint">Choose what to give, then what to get.</span>
+          )}
+        </div>
+        <div className="pick-row">
+          <button
+            className="primary"
+            disabled={!ready}
+            onClick={() => {
+              if (!ready) return;
+              onTrade(give, get);
+              setGive(null);
+              setGet(null);
+            }}
+          >
+            Trade
+          </button>
+          <button onClick={onClose}>Done</button>
+        </div>
       </div>
     </div>
   );

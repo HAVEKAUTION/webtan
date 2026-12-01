@@ -101,7 +101,7 @@ export function NewLocalGame({
   const [discardLimit, setDiscardLimit] = useState(7);
   const [islandSize, setIslandSize] = useState<IslandChoice>('auto');
   const [dice, setDice] = useState<'random' | 'balanced'>('random');
-  const [delay, setDelay] = useState(700);
+  const [delay, setDelay] = useState(900);
   const [err, setErr] = useState('');
 
   const start = () => {
@@ -150,7 +150,7 @@ export function NewLocalGame({
     robberToll,
     turnSeconds !== 0,
     botLevel !== 'normal',
-    delay !== 700,
+    delay !== 900,
     seed.trim() !== '',
   ].filter(Boolean).length;
   return (
@@ -310,8 +310,8 @@ export function NewLocalGame({
             Bot speed{' '}
             <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
               <option value={1500}>Slow</option>
-              <option value={700}>Normal</option>
-              <option value={250}>Fast</option>
+              <option value={900}>Normal</option>
+              <option value={350}>Fast</option>
               <option value={30}>Instant</option>
             </select>
           </label>
@@ -546,7 +546,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               >
                 <option value={1500}>Slow</option>
                 <option value={900}>Normal</option>
-                <option value={300}>Fast</option>
+                <option value={350}>Fast</option>
                 <option value={60}>Instant</option>
               </select>
             </label>

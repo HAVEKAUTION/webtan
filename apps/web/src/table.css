@@ -164,7 +164,9 @@ html.calm .toast {
   font-weight: bold;
   font-size: 1.05rem;
   color: #3a2a1c;
-  margin-top: 4px;
+  /* sits on the star's body (owner 2026-12-01: the number looked low) */
+  line-height: 1;
+  margin-top: 1px;
 }
 .banner-body {
   flex: 1;
@@ -393,42 +395,96 @@ html.calm .toast {
 
 .dice-stats .bars {
   display: flex;
-  gap: 3px;
-  height: 120px;
+  gap: 4px;
+  height: 130px;
   align-items: flex-end;
-  margin-top: 0.3rem;
-  padding-bottom: 16px;
+  margin-top: 1.1rem;
+  padding-bottom: 20px;
 }
 .dice-stats .bar {
   flex: 1;
   position: relative;
   height: 100%;
 }
-.dice-stats .fill {
+.dice-stats .expected {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(#d47a50, #b5562d);
+  background: #3a2a1c1f;
+  border: 1px dashed #3a2a1c66;
+  border-bottom: none;
   border-radius: 3px 3px 0 0;
 }
-.dice-stats .expected {
+.dice-stats .fill {
   position: absolute;
-  left: -1px;
-  right: -1px;
-  height: 2px;
+  bottom: 0;
+  left: 18%;
+  right: 18%;
+  background: linear-gradient(#d9a24a, #b97a26);
+  border-radius: 3px 3px 0 0;
+}
+.dice-stats .bar.seven .fill {
+  background: linear-gradient(#d4563f, #a8331f);
+}
+.dice-stats .bar.last .fill {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.dice-stats .bar.last .n {
   background: var(--ink);
+  color: #fbf3dc;
+  border-radius: 999px;
+}
+.dice-stats .count {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 .dice-stats .n {
   position: absolute;
-  bottom: -16px;
-  width: 100%;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 1.3rem;
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.dice-stats .bar.seven .n {
+  color: #a8331f;
+}
+.dice-stats .bar.last.seven .n {
+  color: #fbf3dc;
+  background: #a8331f;
 }
 .dice-stats .legend {
-  font-size: 0.72rem;
-  opacity: 0.7;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  opacity: 0.8;
+  margin-top: 0.2rem;
+}
+.dice-stats .key-fill,
+.dice-stats .key-exp {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  background: #c98a36;
+}
+.dice-stats .key-exp {
+  margin-left: 0.5rem;
+  background: #3a2a1c1f;
+  border: 1px dashed #3a2a1c66;
+}
+.dice-stats .ds-luck {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
 }
 
 /* costs card: a parchment card lying on the table, bottom-left */
@@ -1662,7 +1718,7 @@ html.calm .table.explaining [data-help] {
   gap: 0.5rem;
   pointer-events: none;
   z-index: 30;
-  animation: roll-life 1.7s ease-in-out forwards;
+  animation: roll-life 2.9s ease-in-out forwards;
 }
 .roll-dice {
   display: flex;
@@ -1673,13 +1729,13 @@ html.calm .table.explaining [data-help] {
   display: inline-block;
 }
 .roll-show:not(.landed) .roll-die.a {
-  animation: die-tumble 0.18s linear infinite;
+  animation: die-tumble 0.3s linear infinite;
 }
 .roll-show:not(.landed) .roll-die.b {
-  animation: die-tumble 0.22s linear infinite reverse;
+  animation: die-tumble 0.36s linear infinite reverse;
 }
 .roll-show.landed .roll-die {
-  animation: die-land 0.3s ease-out;
+  animation: die-land 0.4s ease-out;
 }
 .roll-caption {
   padding: 0.25rem 0.9rem;
@@ -2358,4 +2414,88 @@ button.danger {
   .table:has(.side-panel, .explain-card, .sound-pop) :is(.costs-card, .camera-controls) {
     visibility: hidden;
   }
+}
+
+/* "Your turn" banner (owner 2026-12-01): slides in under the player banners, then fades; never blocks a click. */
+.your-turn {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  pointer-events: none;
+  padding: 0.55rem 1.6rem;
+  border-radius: 12px;
+  border: 2px solid #3a2a1c;
+  background: linear-gradient(180deg, #f8efd2, #e9d9a8);
+  color: #3a2a1c;
+  font-size: clamp(1.1rem, 2.6vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow);
+  animation: your-turn 2.2s ease-out forwards;
+}
+@keyframes your-turn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  12%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+}
+html.calm .your-turn {
+  animation-name: your-turn-calm;
+}
+@keyframes your-turn-calm {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Bank trade summary above the Trade button (nothing trades until it is pressed). */
+.bank-confirm {
+  min-height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.4rem 0;
+}
+.bank-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+}
+
+/* Resource cards flying from a tile to a banner after a roll (ui/flights.tsx). */
+.flights {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+.flying-card {
+  position: absolute;
+  padding: 3px;
+  border-radius: 6px;
+  background: #fbf3dc;
+  border: 2px solid #3a2a1c;
+  box-shadow: 0 4px 10px #0006;
+  line-height: 0;
+  opacity: 0;
+}
+/* the panel's close button sits top-right: keep the player tabs below it */
+.dice-stats .ds-tabs {
+  margin-top: 0.9rem;
 }

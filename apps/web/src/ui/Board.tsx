@@ -1,5 +1,5 @@
 /** The board (SVG). Reads only the PlayerView; clickable spots come from the engine's LegalSummary. */
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import {
   hexToPixel,
   pips,
@@ -9,6 +9,7 @@ import {
   type Terrain,
 } from '@webtan/engine';
 import { ResourceIcon } from './icons';
+import { setHexLocator } from './flights';
 import { GROUND, TerrainArt } from './terrainArt';
 import { groundLayout, groundUrl } from './groundPaint';
 import { THEME, playerColor } from './theme';
@@ -422,11 +423,26 @@ export function Board({
   ghost,
 }: Props) {
   const g = useMemo(() => geometry(view.board), [view.board]);
+  const svg = useRef<SVGSVGElement>(null);
+  // Tell the flying resource cards where each tile is on screen (ui/flights.tsx).
+  useEffect(
+    () =>
+      setHexLocator((h) => {
+        const el = svg.current;
+        const c = g.hex[h];
+        const m = el?.getScreenCTM();
+        if (!el || !c || !m) return null;
+        const p = new DOMPoint(c.x, c.y).matrixTransform(m);
+        return { x: p.x, y: p.y };
+      }),
+    [g],
+  );
   const victims = new Set(targets.victimVertices ?? []);
   const lastRoll = view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null;
 
   return (
     <svg
+      ref={svg}
       className="board"
       viewBox={`${g.box.x} ${g.box.y} ${g.box.w} ${g.box.h}`}
       role="img"

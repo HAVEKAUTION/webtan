@@ -44,7 +44,8 @@ export function pickShows(
   return { roll, moment };
 }
 
-const ROLL_MS = 1700;
+/** Owner 2026-12-01: a little slower, so the roll can be followed (tumble ~1.2 s, then the result holds). */
+const ROLL_MS = 2900;
 const MOMENT_MS = 2600;
 
 export function TableShow({ feed, names }: { feed: FeedItem[]; names: (p: number) => string }) {
@@ -94,21 +95,28 @@ export function TableShow({ feed, names }: { feed: FeedItem[]; names: (p: number
   );
 }
 
+const TUMBLE_STEPS = 11;
+
 /** Two dice tumbling through random faces, then landing on the roll. */
 function RollShow({ roll }: { roll: Roll }) {
   const [faces, setFaces] = useState<[number, number]>([1 + ((roll.id * 7) % 6), 1 + ((roll.id * 3) % 6)]);
   const [landed, setLanded] = useState(false);
   useEffect(() => {
+    // Faces change quickly at first, then slow down as the dice settle (about 1.2 s in all).
     let n = 0;
-    const id = setInterval(() => {
+    let id: ReturnType<typeof setTimeout>;
+    const step = () => {
       n++;
-      if (n >= 7) {
+      if (n >= TUMBLE_STEPS) {
         setFaces(roll.dice);
         setLanded(true);
-        clearInterval(id);
-      } else setFaces([1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]);
-    }, 70);
-    return () => clearInterval(id);
+        return;
+      }
+      setFaces([1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]);
+      id = setTimeout(step, 60 + n * 12);
+    };
+    id = setTimeout(step, 60);
+    return () => clearTimeout(id);
   }, [roll]);
   return (
     <div

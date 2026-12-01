@@ -179,17 +179,17 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Bot hand sizes: bots hoard cards; make them spend/trade more sensibly (D125)
 
 **B. Turn feel and clarity:**
-- [ ] Bots too fast, even on Normal: human-like pacing per action; a clear "your turn" alert (sound + banner)
-- [ ] Dice animation a little slower
-- [ ] Dice-roll chart is hard to read: redesign so it's clear what happened
-- [ ] Resource cards fly from the producing tile to the player's banner
-- [ ] Bank trades and player trades need a confirm step (offer → confirm), like the big digital versions
-- [ ] Trade sound when a trade happens
-- [ ] Status text uses the card's name: "x is playing Road Building", not "x is placing free roads"
-- [ ] Never reset the camera after placing a building/road (keeps the player's view)
-- [ ] The appear/disappear flashing is back: only flash on a new building or road, never on cards or trades
-- [ ] Move the dev card button: two players clicked it by accident
-- [ ] VP number and star misaligned: raise the number slightly
+- [x] Bots too fast, even on Normal: human-like pacing per action; a clear "your turn" alert (sound + banner)
+- [x] Dice animation a little slower
+- [x] Dice-roll chart is hard to read: redesign so it's clear what happened
+- [x] Resource cards fly from the producing tile to the player's banner
+- [x] Bank trades and player trades need a confirm step (offer → confirm), like the big digital versions
+- [x] Trade sound when a trade happens (already played on trades; added a knock-and-bell for offers to you)
+- [x] Status text uses the card's name: "x is playing Road Building", not "x is placing free roads"
+- [x] Never reset the camera after placing a building/road (keeps the player's view)
+- [x] The appear/disappear flashing is back: only flash on a new building or road, never on cards or trades
+- [x] Move the dev card button: two players clicked it by accident
+- [x] VP number and star misaligned: raise the number slightly
 
 **C. Screens:**
 - [ ] Victory screen: proper layout, the winner's profile banner with calling card, game progress, and a clear way out (back to menu / rematch / replay)

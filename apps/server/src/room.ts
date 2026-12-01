@@ -35,6 +35,7 @@ import {
   type ServerMessage,
   TURN_SECONDS_CHOICES,
   TurnClock,
+  botPauseMs,
   runTimeouts,
   fairSeed,
   sha256,
@@ -471,26 +472,29 @@ export class Room {
     if (this.botTimer || !this.game) return;
     const p = this.botToAct();
     if (p === null) return;
-    this.botTimer = setTimeout(() => {
-      this.botTimer = null;
-      const g = this.game;
-      if (!g) return;
-      const who = this.botToAct();
-      if (who === null) return;
-      let action: Action;
-      try {
-        action = BOT_LEVELS[this.options.botLevel](
-          viewFor(g.state, who),
-          legalActions(g.state, who),
-          this.botRng,
-        );
-      } catch (e) {
-        console.error('Bot crashed:', e);
-        return;
-      }
-      const err = this.apply(action);
-      if (err) console.error(`Bot ${who} made an illegal move (${err}):`, JSON.stringify(action));
-    }, this.options.botDelayMs);
+    this.botTimer = setTimeout(
+      () => {
+        this.botTimer = null;
+        const g = this.game;
+        if (!g) return;
+        const who = this.botToAct();
+        if (who === null) return;
+        let action: Action;
+        try {
+          action = BOT_LEVELS[this.options.botLevel](
+            viewFor(g.state, who),
+            legalActions(g.state, who),
+            this.botRng,
+          );
+        } catch (e) {
+          console.error('Bot crashed:', e);
+          return;
+        }
+        const err = this.apply(action);
+        if (err) console.error(`Bot ${who} made an illegal move (${err}):`, JSON.stringify(action));
+      },
+      botPauseMs(this.game.state, p, this.options.botDelayMs, Math.random),
+    );
   }
 
   // ---------- sending

@@ -44,6 +44,8 @@ const Board3D = lazy(() => import('../render/Board3D'));
 const VIEW_KEY = 'webtan.boardView';
 import { BankDialog, DiscardDialog, OfferPanel, PickDialog, StealDialog, TradeDialog } from './dialogs';
 import { ClockDial, ClockRing } from './TurnTimer';
+import { YourTurn } from './YourTurn';
+import { ResourceFlights } from './flights';
 import { useGameSounds } from '../audio/useGameSounds';
 import { LoadingScreen } from './Brand';
 import { TableShow } from './TableShow';
@@ -79,7 +81,8 @@ import {
 } from './icons';
 import { playerColor, setSeatColors } from './theme';
 
-type BuildMode = 'road' | 'settlement' | 'city' | null;
+/** 'devCard': the Card button was pressed once and waits for the confirming second press (owner 2026-12-01). */
+type BuildMode = 'road' | 'settlement' | 'city' | 'devCard' | null;
 type Dialog = 'bank' | 'trade' | 'yearOfPlenty' | 'monopoly' | null;
 type Panel = 'log' | 'stats' | null;
 
@@ -286,7 +289,7 @@ export function Game({
         : 'road'
       : phase.kind === 'roadBuilding'
         ? 'road'
-        : phase.kind === 'main'
+        : phase.kind === 'main' && build !== 'devCard'
           ? build
           : null;
   const onMiss =
@@ -396,6 +399,19 @@ export function Game({
           {statusLine(view, legal, names, seat, session.mode === 'local')}
           <ClockDial clock={snap.clock} />
         </div>
+        <ResourceFlights feed={snap.feed} view={view} />
+        {session.mode !== 'replay' && (
+          <YourTurn
+            view={view}
+            legal={legal}
+            seat={seat}
+            owner={
+              session.mode === 'local' && seats.filter((x) => x.kind === 'human').length >= 2 && seat !== null
+                ? `${names(seat)}'s`
+                : 'Your'
+            }
+          />
+        )}
         {toast && <div className="error-toast">{toast}</div>}
         {tipsShown && !toast && !panel && !soundOpen && !explaining && session.mode !== 'replay' && (
           <TipBubble
@@ -524,7 +540,12 @@ export function Game({
               </>
             )}
             {panel === 'stats' && (
-              <DiceStats rolls={view.stats.rolls} rollsBy={view.stats.rollsBy} names={names} />
+              <DiceStats
+                rolls={view.stats.rolls}
+                rollsBy={view.stats.rollsBy}
+                names={names}
+                last={view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null}
+              />
             )}
           </aside>
         )}
@@ -697,7 +718,12 @@ export function Game({
                 me={youAre(session, snap.mySeat, seats)}
                 names={seats.map((x) => x.name)}
               />
-              <DiceStats rolls={view.stats.rolls} rollsBy={view.stats.rollsBy} names={names} />
+              <DiceStats
+                rolls={view.stats.rolls}
+                rollsBy={view.stats.rollsBy}
+                names={names}
+                last={view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null}
+              />
               <div className="pick-row">
                 {session instanceof LocalSession && onRematch && (
                   <button onClick={() => onRematch(session.rematch())}>Rematch on this island</button>
@@ -774,15 +800,17 @@ function statusLine(
     case 'moveRobber':
       return mine
         ? `${who}: move the robber to a glowing tile, or let fate decide`
-        : `${who} is moving the robber`;
+        : ph.source === 'knight'
+          ? `${who} is playing a Knight`
+          : `${who} is moving the robber`;
     case 'steal':
       return mine ? `${who}: choose who to rob` : `${who} is choosing who to rob`;
     case 'main':
       return mine ? `${who}: build, trade, or end your turn` : `${who}'s turn`;
     case 'roadBuilding':
       return mine
-        ? `${who}: place ${ph.remaining} free road${ph.remaining > 1 ? 's' : ''}`
-        : `${who} is placing free roads`;
+        ? `Road Building: place ${ph.remaining} road${ph.remaining > 1 ? 's' : ''}`
+        : `${who} is playing Road Building`;
     case 'gameOver':
       return view.winner !== null ? `${names(view.winner)} won the game` : 'Game over';
   }
@@ -844,6 +872,22 @@ function ActionBar({
       {main && (
         <>
           <div className="act-group">
+            {/* First and away from Trade / End turn, and two presses to buy: players bought cards by accident. */}
+            <ActionButton
+              label={build === 'devCard' ? 'Buy?' : 'Card'}
+              help="devcard"
+              title={
+                build === 'devCard'
+                  ? 'Press again to buy a development card (1 Wool, 1 Grain, 1 Ore)'
+                  : 'Buy a development card'
+              }
+              on={build === 'devCard'}
+              disabled={!legal.canBuyDevCard}
+              onClick={() =>
+                build === 'devCard' ? act({ type: 'buyDevCard', player: seat }) : toggle('devCard')
+              }
+              icon={<ScrollIcon size={34} />}
+            />
             <ActionButton
               label="Road"
               help="road"
@@ -870,14 +914,6 @@ function ActionBar({
               disabled={legal.cityVertices.length === 0}
               onClick={() => toggle('city')}
               icon={<CityIcon size={34} />}
-            />
-            <ActionButton
-              label="Card"
-              help="devcard"
-              title="Buy a development card"
-              disabled={!legal.canBuyDevCard}
-              onClick={() => act({ type: 'buyDevCard', player: seat })}
-              icon={<ScrollIcon size={34} />}
             />
           </div>
           <TradeButton
