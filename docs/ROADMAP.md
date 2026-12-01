@@ -199,7 +199,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] How to Play: pages feel empty; better layout with pictures
 - [ ] Achievements per isle/biome for a completionist goal
 - [x] XP too easy (D127): reduce XP for games with bots; settle the XP system before friends use it
-- [ ] Remove "Jimbob" text bottom right; instead a small note with a heart on his island, readable at max zoom
+- [x] Remove "Jimbob" text bottom right (now a note with a heart on a post by his jetty, always facing the camera); instead a small note with a heart on his island, readable at max zoom
 
 **D. World and models:**
 - [ ] Redo all 3D models that don't read well (the little water shacks first)

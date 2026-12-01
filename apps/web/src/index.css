@@ -437,9 +437,6 @@ code {
   pointer-events: none;
   text-shadow: 0 1px 3px #000;
 }
-.home-dedication {
-  font-style: italic;
-}
 .home-panel .field {
   display: flex;
   flex-direction: column;

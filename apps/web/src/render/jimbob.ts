@@ -220,3 +220,53 @@ export function createJimbob(material: THREE.Material): Jimbob {
     },
   };
 }
+
+/**
+ * A little note pinned to a post by his jetty (owner 2026-12-01: the dedication belongs on his island, not in a
+ * corner of the menu). Drawn large on a canvas so it stays sharp at the closest zoom.
+ */
+export function dedicationNote(): THREE.Group {
+  const g = new THREE.Group();
+  const c = document.createElement('canvas');
+  c.width = 768;
+  c.height = 512;
+  const x = c.getContext('2d')!;
+  // parchment with a darker edge
+  x.fillStyle = '#f6ecd0';
+  x.strokeStyle = '#8a6a44';
+  x.lineWidth = 14;
+  x.beginPath();
+  x.roundRect(10, 10, 748, 492, 26);
+  x.fill();
+  x.stroke();
+  x.fillStyle = '#3a2a1c';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.font = 'italic bold 72px Georgia, serif';
+  x.fillText('For Jimbob', 384, 120);
+  x.font = 'italic bold 58px Georgia, serif';
+  x.fillText('gone fishing.', 384, 215);
+  x.fillText('Always with the boys.', 384, 295);
+  // a hand-drawn heart
+  x.fillStyle = '#c0392b';
+  x.beginPath();
+  const hx = 384;
+  const hy = 375;
+  x.moveTo(hx, hy + 70);
+  x.bezierCurveTo(hx - 90, hy + 10, hx - 60, hy - 50, hx, hy - 10);
+  x.bezierCurveTo(hx + 60, hy - 50, hx + 90, hy + 10, hx, hy + 70);
+  x.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  // The card always turns to the camera (islets are turned at random, so a flat sign would often face away).
+  const card = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
+  card.scale.set(0.2, 0.133, 1);
+  card.position.set(0, 0.2, 0);
+  g.add(card);
+  const wood = new THREE.MeshStandardMaterial({ color: '#6b4a2b', roughness: 0.9 });
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.15, 0.014), wood);
+  post.position.y = 0.075;
+  g.add(post);
+  return g;
+}

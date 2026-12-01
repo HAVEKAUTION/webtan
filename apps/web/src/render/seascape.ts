@@ -3,7 +3,7 @@
  * that circle the island and bob on the swell, and a few tiny islets with palms and rocks. Decoration only.
  */
 import * as THREE from 'three';
-import { createJimbob, type Jimbob } from './jimbob';
+import { createJimbob, dedicationNote, type Jimbob } from './jimbob';
 import { createRig, windAt, type Rig } from './sails';
 import { Kit, mat, rng, roughen } from './kit';
 
@@ -120,6 +120,11 @@ function islet(seed: number, variant: Variant, material: THREE.Material, glow: T
     jim.group.position.set(jx + 0.3, 0.066, 0);
     g.add(jim.group);
     g.userData.jimbob = jim;
+    // the dedication, on a little post at the land end of his jetty (D75)
+    const note = dedicationNote();
+    note.position.set(jx - 0.08, 0.05, -0.14);
+    note.rotation.y = 0.35;
+    g.add(note);
     // a fish that jumps in the bay now and then
     const fish = new THREE.Mesh(
       new THREE.SphereGeometry(1, 7, 5),

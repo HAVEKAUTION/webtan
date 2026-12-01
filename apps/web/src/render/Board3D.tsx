@@ -42,6 +42,8 @@ export default function Board3D({
     const el = host.current!;
     const s = new BoardScene(el);
     scene.current = s;
+    // dev only: lets the browser console (and automated checks) move the camera
+    if (import.meta.env.DEV) (window as unknown as { __webtanScene?: BoardScene }).__webtanScene = s;
     const ro = new ResizeObserver(() => s.resize());
     ro.observe(el);
     return () => {

@@ -166,7 +166,6 @@ export function MainMenu({
             Fair play
           </button>
         </span>
-        <span className="home-dedication">For Jimbob, gone fishing. Always with the boys.</span>
       </footer>
       {about && <About initial={about} onClose={() => setAbout(null)} />}
     </div>
