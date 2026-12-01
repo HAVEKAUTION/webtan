@@ -4,7 +4,22 @@
  * menu ("How to play") and from the game's side rail.
  */
 import { Fragment, useState, type ReactNode } from 'react';
-import { CityIcon, DevCardIcon, DieFace, ResourceIcon, RoadIcon, SettlementIcon, StarIcon } from './icons';
+import {
+  BankIcon,
+  BookIcon,
+  CityIcon,
+  DevCardIcon,
+  DieFace,
+  EndTurnIcon,
+  KnightIcon,
+  LargestArmyIcon,
+  LongestRoadIcon,
+  ResourceIcon,
+  RoadIcon,
+  SettlementIcon,
+  StarIcon,
+  TradeIcon,
+} from './icons';
 import { RESOURCE_NAME } from './theme';
 
 interface Chapter {
@@ -12,6 +27,42 @@ interface Chapter {
   title: string;
   body: ReactNode;
 }
+
+/** A picture card for short chapters: an icon, a bold line, and a sentence. */
+function HbCard({ icon, big, text }: { icon: ReactNode; big: string; text: string }) {
+  return (
+    <div className="hb-card">
+      <span className="hb-card-icon">{icon}</span>
+      <b>{big}</b>
+      <span>{text}</span>
+    </div>
+  );
+}
+
+/** Each chapter's picture and one-line lead, shown in the page header (owner 2026-12-01: pages felt empty). */
+const ART: Record<string, { icon: ReactNode; lead: string }> = {
+  goal: { icon: <StarIcon size={44} />, lead: 'First to the target score wins.' },
+  land: { icon: <ResourceIcon resource="grain" size={44} />, lead: 'Five resources, one per kind of land.' },
+  setup: {
+    icon: <SettlementIcon size={44} />,
+    lead: 'Two settlements and two roads each, before the first roll.',
+  },
+  placing: { icon: <RoadIcon size={44} />, lead: 'Two road lengths apart, and joined to your roads.' },
+  turn: { icon: <DieFace value={6} size={40} />, lead: 'Roll, trade and build, end your turn.' },
+  odds: { icon: <DieFace value={5} size={40} />, lead: 'Some numbers come up far more often than others.' },
+  robber: { icon: <KnightIcon size={44} />, lead: 'A 7 wakes the robber.' },
+  build: { icon: <CityIcon size={44} />, lead: 'What each piece costs.' },
+  trade: { icon: <TradeIcon size={44} />, lead: 'With other players, the bank, or a harbour.' },
+  dev: {
+    icon: <DevCardIcon card="monopoly" size={44} />,
+    lead: 'Five kinds of card, bought for wool, grain and ore.',
+  },
+  awards: { icon: <LongestRoadIcon size={44} />, lead: 'Two awards worth 2 points each.' },
+  win: { icon: <StarIcon size={44} />, lead: 'How the game ends.' },
+  house: { icon: <BookIcon size={44} />, lead: 'Optional rules the host can switch on.' },
+  keys: { icon: <EndTurnIcon size={44} />, lead: 'Play without the mouse.' },
+  words: { icon: <BankIcon size={44} />, lead: 'What the game means by some words.' },
+};
 
 /** A tiny board: three hexes meeting at a corner, with marked corners and edges. */
 function Diagram({
@@ -145,14 +196,28 @@ export const CHAPTERS: Chapter[] = [
     body: (
       <>
         <p>
-          You are settling a new island. Build roads, settlements and cities, trade for what you lack, and be
-          the first to reach the target score (usually 10 points) <b>on your own turn</b>.
+          You are settling a new island. Build, trade and grow, and be the first to reach the target score
+          (usually <b>10 points</b>) <b>on your own turn</b>.
         </p>
-        <ul>
-          <li>Settlement: 1 point. City: 2 points.</li>
-          <li>Longest Road and Largest Army: 2 points each while you hold them.</li>
-          <li>Victory Point development cards: 1 point each (kept secret until you win).</li>
-        </ul>
+        <div className="hb-cards">
+          <HbCard icon={<SettlementIcon size={40} />} big="1 point" text="each settlement" />
+          <HbCard icon={<CityIcon size={40} />} big="2 points" text="each city" />
+          <HbCard
+            icon={<LongestRoadIcon size={40} />}
+            big="2 points"
+            text="Longest Road, while you hold it"
+          />
+          <HbCard
+            icon={<LargestArmyIcon size={40} />}
+            big="2 points"
+            text="Largest Army, while you hold it"
+          />
+          <HbCard
+            icon={<DevCardIcon card="victoryPoint" size={40} />}
+            big="1 point"
+            text="each Victory Point card (kept secret)"
+          />
+        </div>
       </>
     ),
   },
@@ -192,11 +257,24 @@ export const CHAPTERS: Chapter[] = [
     body: (
       <>
         <p>
-          Everyone places a settlement and a road next to it, in turn order; then everyone places a second
-          pair in <b>reverse</b> order, so the last player places twice in a row. Your second settlement gives
-          you one of each resource from the tiles around it, so you start with a few cards.
+          Everyone places a settlement and a road next to it, in turn order. Then everyone places a second
+          pair in <b>reverse</b> order, so the last player places twice in a row.
         </p>
-        <p>The distance rule (next chapter) applies from the very first settlement.</p>
+        <div className="hb-order" aria-label="Placing order with four players: 1, 2, 3, 4, then 4, 3, 2, 1">
+          {[1, 2, 3, 4].map((n) => (
+            <span key={`a${n}`}>{n}</span>
+          ))}
+          <i>then</i>
+          {[4, 3, 2, 1].map((n) => (
+            <span key={`b${n}`} className="second">
+              {n}
+            </span>
+          ))}
+        </div>
+        <p>
+          Your <b>second</b> settlement gives you one card from each tile around it, so you start with a few
+          cards. The distance rule (next chapter) applies from the very first settlement.
+        </p>
       </>
     ),
   },
@@ -243,18 +321,30 @@ export const CHAPTERS: Chapter[] = [
     id: 'turn',
     title: 'Your turn',
     body: (
-      <ol>
-        <li>
-          <b>Roll the dice.</b> Every tile showing the total produces for the buildings around it (one card
-          per settlement, two per city). You may play one development card before rolling, usually a Knight.
-        </li>
-        <li>
-          <b>Trade and build</b> in any order, as often as you can afford.
-        </li>
-        <li>
-          <b>End your turn.</b>
-        </li>
-      </ol>
+      <>
+        <div className="hb-steps">
+          <HbCard
+            icon={
+              <span className="hb-dice">
+                <DieFace value={4} size={30} />
+                <DieFace value={3} size={30} />
+              </span>
+            }
+            big="1. Roll"
+            text="Every tile showing the total pays the buildings around it: one card per settlement, two per city."
+          />
+          <HbCard
+            icon={<TradeIcon size={40} />}
+            big="2. Trade and build"
+            text="In any order, as often as you can afford."
+          />
+          <HbCard icon={<EndTurnIcon size={40} />} big="3. End your turn" text="The next player rolls." />
+        </div>
+        <p className="hb-tip">
+          You may play one development card per turn, even before rolling (usually a Knight, to move the
+          robber off your tile first).
+        </p>
+      </>
     ),
   },
   {
@@ -457,10 +547,19 @@ export const CHAPTERS: Chapter[] = [
     id: 'win',
     title: 'Winning',
     body: (
-      <p>
-        <StarIcon size={24} /> The moment you reach the target score on your own turn, counting hidden Victory
-        Point cards, you win. The game shows everyone the story of the match.
-      </p>
+      <>
+        <div className="hb-cards">
+          <HbCard
+            icon={<StarIcon size={44} />}
+            big="Reach the target on your turn"
+            text="Hidden Victory Point cards count. The moment you get there, you win: no need to wait."
+          />
+        </div>
+        <p>
+          The game then shows everyone the results: the standings, the story of the match, the dice and what
+          you earned. You can watch the whole game again in the Theatre.
+        </p>
+      </>
     ),
   },
   {
@@ -544,8 +643,17 @@ export function HelpBook({ onClose, start = 'goal' }: { onClose: () => void; sta
           ))}
         </nav>
         <article className="hb-page">
-          <h3>{ch.title}</h3>
-          {ch.body}
+          <header className="hb-head">
+            <span className="hb-head-icon">{ART[ch.id]?.icon}</span>
+            <div>
+              <small>
+                Chapter {i + 1} of {CHAPTERS.length}
+              </small>
+              <h3>{ch.title}</h3>
+              {ART[ch.id] && <p className="hb-lead">{ART[ch.id]!.lead}</p>}
+            </div>
+          </header>
+          <div className="hb-body">{ch.body}</div>
           <div className="hb-turn">
             <button disabled={i === 0} onClick={() => setAt(CHAPTERS[i - 1]!.id)}>
               Previous

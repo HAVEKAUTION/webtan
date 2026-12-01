@@ -196,7 +196,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Voyage track: game-like (arrows each side, glowing progress line under it), less web-page
 - [x] Featured stats: show the choosable stats so players know what they can pick
 - [x] Statistics page: calmer, plain words, easier to read
-- [ ] How to Play: pages feel empty; better layout with pictures
+- [x] How to Play: pages feel empty; better layout with pictures
 - [ ] Achievements per isle/biome for a completionist goal
 - [x] XP too easy (D127): reduce XP for games with bots; settle the XP system before friends use it
 - [x] Remove "Jimbob" text bottom right (now a note with a heart on a post by his jetty, always facing the camera); instead a small note with a heart on his island, readable at max zoom

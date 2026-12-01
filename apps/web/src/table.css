@@ -2722,3 +2722,104 @@ html.calm .your-turn {
   margin-top: 0.35rem;
   opacity: 0.8;
 }
+
+/* help book: a picture header per chapter, readable column, picture cards (owner 2026-12-01: pages felt empty) */
+.hb-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.8rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 2px solid #3a2a1c22;
+}
+.hb-head-icon {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: radial-gradient(circle at 40% 35%, #fffaf0, #e7d6a6);
+  border: 2px solid #3a2a1c;
+  box-shadow: 0 4px 10px #0002;
+}
+.hb-head small {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+  opacity: 0.65;
+}
+.hb-head h3 {
+  margin: 0.1rem 0 0;
+}
+.hb-lead {
+  margin: 0.15rem 0 0;
+  font-style: italic;
+  opacity: 0.8;
+}
+.hb-body {
+  max-width: 40rem;
+}
+.hb-cards,
+.hb-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0.8rem 0;
+}
+.hb-steps {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.hb-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 0.9rem 0.6rem;
+  border-radius: 12px;
+  background: #fffaf0;
+  border: 1px solid #3a2a1c2e;
+  box-shadow: 0 2px 6px #0001;
+}
+.hb-card-icon {
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+}
+.hb-card b {
+  font-size: 1.05rem;
+}
+.hb-card span {
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+.hb-dice {
+  display: inline-flex;
+  gap: 4px;
+}
+.hb-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0.8rem 0;
+}
+.hb-order span {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  background: #e7d6a6;
+  border: 2px solid #3a2a1c;
+}
+.hb-order span.second {
+  background: #3a2a1c;
+  color: #f3e6c8;
+}
+.hb-order i {
+  margin: 0 0.3rem;
+  opacity: 0.7;
+}
