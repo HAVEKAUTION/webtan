@@ -204,7 +204,7 @@ Ordered by the report's priorities. Done items are ticked.
 **D. World and models:**
 - [x] Redo all 3D models that don't read well (the little water shacks first; D128)
 - [x] Jimbob fix: short black buzz cut (not receding), brown shirt, Adidas-style 3-stripe shorts (no logo), pack of cigarettes, maybe a 6-pack of beer; fix the broken cast; real fishing with a proper fish
-- [ ] Water: higher-detail water and waves breaking on the shore
+- [x] Water: higher-detail water and waves breaking on the shore (D130)
 - [x] Ships: stop endless circling; idea: on a port trade a ship sails in and picks up/delivers the goods (D129)
 
 **E. Accounts and branding:**
