@@ -252,8 +252,10 @@ export class BoardScene {
       this.world.add(s);
       this.signs.push(s);
       const side = new THREE.Vector3(-out.z, 0, out.x);
-      const moor = end.clone().addScaledVector(out, 0.35).addScaledVector(side, 0.5);
-      moorings.push({ port: i, x: moor.x, z: moor.z });
+      // beyond the pier's end and a little to one side, so a ship (about 1.25 long) never sits on the pier or
+      // its sign; it lies bow out to sea, in line with the pier
+      const moor = end.clone().addScaledVector(out, 1.0).addScaledVector(side, 0.3);
+      moorings.push({ port: i, x: moor.x, z: moor.z, heading: Math.atan2(-out.z, out.x) });
     });
 
     // ocean

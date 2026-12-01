@@ -298,6 +298,8 @@ export interface Mooring {
   port: number;
   x: number;
   z: number;
+  /** Which way a ship lies when tied up there (rotation.y). */
+  heading: number;
 }
 
 export function createSeascape(
@@ -318,7 +320,7 @@ export function createSeascape(
     harbours: moorings.map((m) => {
       const dx = m.x - centre.x;
       const dz = m.z - centre.z;
-      return { port: m.port, ang: Math.atan2(dz, dx), rad: Math.hypot(dx, dz) };
+      return { port: m.port, ang: Math.atan2(dz, dx), rad: Math.hypot(dx, dz), heading: m.heading };
     }),
   };
   const ships = ['#c0392b', '#2e6fd8', '#e0a030'].map((c, i) => {

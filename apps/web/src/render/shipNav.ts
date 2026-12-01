@@ -17,6 +17,8 @@ export interface Spot {
 export interface Harbour extends Spot {
   /** Index into the board's ports. */
   port: number;
+  /** Which way a ship lies when tied up (rotation.y), in line with the pier; turned to while waiting. */
+  heading?: number;
 }
 
 export interface ShipNav extends Spot {
@@ -111,6 +113,8 @@ export function stepShip(s: ShipNav, sea: Sea, dt: number, pace: number, rand: (
   if (s.wait > 0) {
     s.wait -= dt;
     s.speed = 0;
+    const lie = sea.harbours.find((h) => h.port === s.target.harbour)?.heading;
+    if (lie !== undefined) s.heading += Math.max(-0.8 * dt, Math.min(0.8 * dt, angleTo(s.heading, lie)));
     if (s.wait <= 0) s.target = nextTarget(sea, rand, s);
     return;
   }

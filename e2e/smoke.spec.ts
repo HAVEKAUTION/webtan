@@ -5,6 +5,11 @@ import { setupSave } from './support/midgame';
 test('a 4-bot game plays to the end', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  // a shader that fails to compile only logs an error (the sea went blank once, 2026-12-01)
+  page.on('console', (m) => {
+    if (m.type() === 'error' && /Shader Error|not compiled/.test(m.text()))
+      errors.push(m.text().slice(0, 300));
+  });
 
   await page.goto('/');
   await expect(page.getByText('Settle the island')).toBeVisible();
@@ -51,6 +56,11 @@ test('pass-and-play covers the screen between two humans', async ({ page }) => {
 test('a 6-bot game on the large island plays to the end', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  // a shader that fails to compile only logs an error (the sea went blank once, 2026-12-01)
+  page.on('console', (m) => {
+    if (m.type() === 'error' && /Shader Error|not compiled/.test(m.text()))
+      errors.push(m.text().slice(0, 300));
+  });
   await page.goto('/');
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: 'New game' }).click();

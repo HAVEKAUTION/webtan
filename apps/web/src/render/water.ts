@@ -28,7 +28,7 @@ float swellShape(float x) { return smoothstep(0.0, 0.13, x) * pow(1.0 - x, 2.2);
 float swellSize(float sd) { return smoothstep(2.2, 0.55, sd) * smoothstep(-0.02, 0.3, sd); }
 `;
 
-const vertex = /* glsl */ `
+export const vertex = /* glsl */ `
 uniform float uTime;
 uniform vec2 uCentres[${MAX_HEXES}];
 uniform int uCount;
@@ -109,7 +109,7 @@ void main() {
 }
 `;
 
-const fragment = /* glsl */ `
+export const fragment = /* glsl */ `
 uniform float uTime;
 uniform float uShore;
 uniform vec3 uDeep;
@@ -169,11 +169,11 @@ void main() {
   float size = swellSize(sd);
   float breaking = smoothstep(1.0, 0.45, sd) * size;
   // sections of each crest break at different moments, so the foam is patchy, never a ring round the island
-  float patch = smoothstep(0.32, 0.68, fbm(p * 2.2 + vec2(uTime * 0.13, -uTime * 0.09) + x * 1.7));
+  float breakMask = smoothstep(0.32, 0.68, fbm(p * 2.2 + vec2(uTime * 0.13, -uTime * 0.09) + x * 1.7));
   float lip = smoothstep(0.015, 0.08, x) * (1.0 - smoothstep(0.1, 0.34, x));
   float ahead = smoothstep(0.78, 0.93, x) * (1.0 - smoothstep(0.95, 1.0, x)) * 0.45;
   float lace = smoothstep(0.55, 0.78, fbm(p * 6.0 + vec2(x * 3.0, uTime * 0.1))) * (1.0 - smoothstep(0.12, 0.65, x));
-  float whitewater = breaking * patch * (lip * (0.45 + 0.55 * churn) + ahead * churn + lace * 0.5);
+  float whitewater = breaking * breakMask * (lip * (0.45 + 0.55 * churn) + ahead * churn + lace * 0.5);
   // a churning band right against the beach, and the edge of each run-up
   float edge = 1.0 - smoothstep(0.0, 0.06 + 0.07 * churn, shoreDist);
   float crest = smoothstep(0.045, 0.07, vOpen) * 0.2 * smoothstep(0.55, 0.85, noise(p * 5.0)) * (1.0 - smoothstep(1.5, 4.0, shoreDist));
