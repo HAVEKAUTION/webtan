@@ -210,7 +210,7 @@ Ordered by the report's priorities. Done items are ticked.
 **E. Accounts and branding:**
 - [ ] Passkeys from another device fail on plain http: works once behind https (`pnpm share`); say so in the UI
 - [ ] Sign in with Discord (and Discord presence later), ties into O2
-- [ ] Browser icon: a "W" in the style of IconReference.png (owner likes the current colour)
+- [x] Browser icon: a "W" in the style of IconReference.png (owner likes the current colour)
 
 Owner liked: replays, the matches tab, unlocks.
 

@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 20 20">
-  <polygon points="0,-9.2 8,-4.6 8,4.6 0,9.2 -8,4.6 -8,-4.6" fill="#e0a040" stroke="#3a2a1c" stroke-width="1.6"/>
-  <polygon points="0,-5 4.3,-2.5 4.3,2.5 0,5 -4.3,2.5 -4.3,-2.5" fill="#f4d58a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18.4 -18.1 96.8 96.8">
+  <!-- Webtan: a W made of island tiles on the old gold tile (our own drawing; colours from THEME) -->
+  <rect x="-16.9" y="-16.6" width="93.8" height="93.8" rx="19.4" fill="#e0a040" stroke="#3a2a1c" stroke-width="3"/>
+  <g stroke="#1d140c" stroke-width="3.4" stroke-linejoin="round">
+    <polygon points="10.0,0.0 5.0,8.7 -5.0,8.7 -10.0,0.0 -5.0,-8.7 5.0,-8.7" fill="#2F6B3A"/>
+    <polygon points="10.0,17.3 5.0,26.0 -5.0,26.0 -10.0,17.3 -5.0,8.7 5.0,8.7" fill="#F4EBD0"/>
+    <polygon points="10.0,34.6 5.0,43.3 -5.0,43.3 -10.0,34.6 -5.0,26.0 5.0,26.0" fill="#C4683F"/>
+    <polygon points="10.0,52.0 5.0,60.6 -5.0,60.6 -10.0,52.0 -5.0,43.3 5.0,43.3" fill="#8A8F98"/>
+    <polygon points="25.0,60.6 20.0,69.3 10.0,69.3 5.0,60.6 10.0,52.0 20.0,52.0" fill="#8CC152"/>
+    <polygon points="40.0,17.3 35.0,26.0 25.0,26.0 20.0,17.3 25.0,8.7 35.0,8.7" fill="#F4EBD0"/>
+    <polygon points="40.0,34.6 35.0,43.3 25.0,43.3 20.0,34.6 25.0,26.0 35.0,26.0" fill="#2F6B3A"/>
+    <polygon points="40.0,52.0 35.0,60.6 25.0,60.6 20.0,52.0 25.0,43.3 35.0,43.3" fill="#C4683F"/>
+    <polygon points="55.0,60.6 50.0,69.3 40.0,69.3 35.0,60.6 40.0,52.0 50.0,52.0" fill="#8CC152"/>
+    <polygon points="70.0,0.0 65.0,8.7 55.0,8.7 50.0,0.0 55.0,-8.7 65.0,-8.7" fill="#C4683F"/>
+    <polygon points="70.0,17.3 65.0,26.0 55.0,26.0 50.0,17.3 55.0,8.7 65.0,8.7" fill="#8A8F98"/>
+    <polygon points="70.0,34.6 65.0,43.3 55.0,43.3 50.0,34.6 55.0,26.0 65.0,26.0" fill="#F4EBD0"/>
+    <polygon points="70.0,52.0 65.0,60.6 55.0,60.6 50.0,52.0 55.0,43.3 65.0,43.3" fill="#2F6B3A"/>
+  </g>
 </svg>
