@@ -5,7 +5,16 @@
  *
  * Shells never buy anything that changes play (D70): they are for cosmetics only.
  */
-import { replay, totalPoints, type GameEvent, type GameLog, type GameState } from '@webtan/engine';
+import {
+  BIOME_IDS,
+  isBiomeId,
+  replay,
+  totalPoints,
+  type BiomeId,
+  type GameEvent,
+  type GameLog,
+  type GameState,
+} from '@webtan/engine';
 
 export interface Achievement {
   id: string;
@@ -31,7 +40,24 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'champion', title: 'Island champion', how: 'Win 10 games.' },
   { id: 'quickWin', title: 'Fair winds', how: 'Win in 40 turns or fewer.' },
   { id: 'fullHouse', title: 'Full house', how: 'Win a game against 3 other players.' },
+  // one for each kind of island, and one for winning on them all (owner 2026-12-01: a completionist goal)
+  { id: 'win_standard', title: 'Home waters', how: 'Win on the Temperate isle.' },
+  { id: 'win_badlands', title: 'Sun-scorched', how: 'Win on the Sunbaked badlands.' },
+  { id: 'win_jungle', title: 'Through the canopy', how: 'Win in the Deep jungle.' },
+  { id: 'win_highlands', title: 'Iron will', how: 'Win on the Iron highlands.' },
+  { id: 'win_plains', title: 'Golden harvest', how: 'Win on the Golden plains.' },
+  { id: 'islandHopper', title: 'Island hopper', how: 'Win on all five kinds of island.' },
 ];
+
+/**
+ * Which kind of island a game was played on, from its map's id (maps/generate.ts names them "<biome>-..." or
+ * "large-<biome>-..."); any other map counts as the Temperate isle.
+ */
+export function biomeOf(log: GameLog): BiomeId {
+  const parts = log.map.id.split('-');
+  const id = parts[0] === 'large' ? parts[1] : parts[0];
+  return id && isBiomeId(id) ? id : 'standard';
+}
 
 export interface Stats {
   played: number;
@@ -209,6 +235,9 @@ export function assessGame(
   if (stats.wins >= 10) earned.add('champion');
   if (won && g.turns <= 40) earned.add('quickWin');
   if (won && state.players.length >= 4) earned.add('fullHouse');
+  if (won) earned.add(`win_${biomeOf(log)}`);
+  if (BIOME_IDS.every((b) => earned.has(`win_${b}`) || before.achievements[`win_${b}`]))
+    earned.add('islandHopper');
   const unlocked = ACHIEVEMENTS.filter((a) => earned.has(a.id) && !before.achievements[a.id]);
 
   const weight = gameWeight(opponents);

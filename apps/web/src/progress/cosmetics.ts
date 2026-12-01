@@ -102,6 +102,12 @@ export const ACHIEVEMENT_REWARDS: Record<string, Reward> = {
   champion: { kind: 'title', id: 'Island champion' },
   quickWin: { kind: 'emblem', id: 'knight' },
   fullHouse: { kind: 'emblem', id: 'trade' },
+  win_standard: { kind: 'title', id: 'Home islander' },
+  win_badlands: { kind: 'title', id: 'Sun-scorched' },
+  win_jungle: { kind: 'title', id: 'Canopy walker' },
+  win_highlands: { kind: 'title', id: 'Iron-willed' },
+  win_plains: { kind: 'title', id: 'Harvest keeper' },
+  islandHopper: { kind: 'title', id: 'Island hopper' },
 };
 
 /** What everyone starts with. */

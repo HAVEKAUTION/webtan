@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { heuristicBot, playBotGame, replay } from '@webtan/engine';
-import { applyResult, assessGame, emptyProgress, gameWeight, levelOf, placements } from './progress';
+import { applyResult, assessGame, biomeOf, emptyProgress, gameWeight, levelOf, placements } from './progress';
 
 const game = playBotGame({
   seed: 'progress-1',
@@ -64,5 +64,35 @@ describe('XP by opponents applied to a real game', () => {
     const fromAchievements = people.unlocked.length * 50;
     expect(bots.xp - fromAchievements).toBe(Math.round((people.xp - fromAchievements) * 0.5));
     expect(bots.weight).toBe(0.5);
+  });
+});
+
+describe('achievements for each kind of island (owner 2026-12-01: a completionist goal)', () => {
+  const on = (id: string) => ({ ...game.log, map: { ...game.log.map, id } });
+  const winner = replay(game.log).state.winner!;
+
+  it('reads the island kind from the map', () => {
+    expect(biomeOf(on('jungle-randomConstrained-abc'))).toBe('jungle');
+    expect(biomeOf(on('large-highlands-classic-abc'))).toBe('highlands');
+    expect(biomeOf(on('classic'))).toBe('standard');
+    expect(biomeOf(on('randomConstrained-abc'))).toBe('standard');
+  });
+
+  it('winning on an island earns its achievement; losers get nothing for it', () => {
+    const won = assessGame(on('badlands-randomConstrained-x'), winner, emptyProgress())!;
+    expect(won.unlocked.map((a) => a.id)).toContain('win_badlands');
+    const loser = placements(replay(game.log).state)[1]!;
+    const lost = assessGame(on('badlands-randomConstrained-x'), loser, emptyProgress())!;
+    expect(lost.unlocked.map((a) => a.id)).not.toContain('win_badlands');
+  });
+
+  it('the fifth kind of island completes Island hopper', () => {
+    const before = emptyProgress();
+    for (const b of ['standard', 'badlands', 'jungle', 'highlands'])
+      before.achievements[`win_${b}`] = '2026-12-01';
+    const r = assessGame(on('plains-randomConstrained-x'), winner, before)!;
+    expect(r.unlocked.map((a) => a.id)).toEqual(expect.arrayContaining(['win_plains', 'islandHopper']));
+    const notYet = assessGame(on('jungle-randomConstrained-x'), winner, emptyProgress())!;
+    expect(notYet.unlocked.map((a) => a.id)).not.toContain('islandHopper');
   });
 });
