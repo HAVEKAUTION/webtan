@@ -274,13 +274,76 @@
   border-radius: 6px;
   border: 1px solid #3a2a1c55;
 }
-.pf-stat-pick {
+.pf-stat-slots {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.pf-stat-slot,
+.pf-stat-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0.6rem 0.3rem;
+  border-radius: 10px;
+  border: 2px solid #3a2a1c40;
+  background: #fffaf0;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.pf-stat-slot {
+  border-style: dashed;
+}
+.pf-stat-slot.on {
+  border: 3px solid #c98f2e;
+  background: #fff3d1;
+  box-shadow: 0 0 0 3px #f0cf6a55;
+}
+.pf-stat-slot small {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  opacity: 0.7;
+}
+.pf-stat-slot b,
+.pf-stat-tile b {
+  font-size: 1.35rem;
+}
+.pf-stat-slot span,
+.pf-stat-tile span {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.pf-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   gap: 8px;
 }
-.pf-stat-pick select {
-  min-width: 0;
+.pf-stat-tile:hover {
+  border-color: #c98f2e;
+  transform: translateY(-1px);
+}
+.pf-stat-tile.used {
+  background: #3a2a1c14;
+}
+.pf-slot-tag {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 1.2rem;
+  height: 1.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #c98f2e;
+  color: #fff;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
 }
 
 /* voyage */
@@ -293,51 +356,112 @@
 .pf-voyage-head .hint {
   margin: 0;
 }
+/* game-like track (owner 2026-12-01): dark reward cards, arrows each side, a glowing progress line beneath */
+.pf-track-wrap {
+  position: relative;
+  padding: 0 44px;
+}
 .pf-track {
   list-style: none;
   margin: 0;
-  padding: 6px 2px 14px;
+  padding: 12px 2px 20px;
   display: flex;
-  gap: 10px;
+  gap: 0;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.pf-track::-webkit-scrollbar {
+  display: none;
+}
+.pf-track-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 38px;
+  height: 64px;
+  border-radius: 10px;
+  border: 2px solid #c98f2e;
+  background: linear-gradient(#22343d, #0f1d23);
+  color: #f0cf6a;
+  font-size: 2rem;
+  line-height: 1;
+  box-shadow: 0 0 12px #f0cf6a44;
+  cursor: pointer;
+}
+.pf-track-arrow:hover {
+  box-shadow: 0 0 18px #f0cf6a99;
+}
+.pf-track-arrow.left {
+  left: 0;
+}
+.pf-track-arrow.right {
+  right: 0;
 }
 .pf-node {
+  position: relative;
   flex: none;
-  width: 156px;
+  width: 164px;
+  margin-right: 12px;
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 10px 8px;
-  border-radius: 14px;
-  background: var(--parchment);
-  color: var(--ink);
-  border: 2px solid #3a2a1c;
+  padding: 12px 8px 30px;
+  border-radius: 12px;
+  background: linear-gradient(170deg, #26404a, #11222a 70%);
+  color: #f4ebd0;
+  border: 2px solid #4a6470;
+  box-shadow:
+    inset 0 1px 0 #ffffff1a,
+    0 6px 14px #0007;
 }
 .pf-node.ahead {
-  opacity: 0.6;
+  filter: saturate(0.5) brightness(0.8);
 }
 .pf-node.ready {
-  border-color: #c98f2e;
-  box-shadow: 0 0 0 3px #f0cf6a88;
+  border-color: #f0cf6a;
+  box-shadow:
+    0 0 0 2px #f0cf6a55,
+    0 0 22px #f0cf6a66;
+  animation: pf-ready 2.4s ease-in-out infinite;
+}
+@keyframes pf-ready {
+  50% {
+    box-shadow:
+      0 0 0 2px #f0cf6a88,
+      0 0 30px #f0cf6aaa;
+  }
+}
+html.calm .pf-node.ready {
+  animation: none;
 }
 .pf-node.got {
-  background: #e7efd9;
+  border-color: #7cc46a;
 }
 .pf-node-level {
+  min-width: 2rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #0b171c;
+  border: 1px solid #f0cf6a88;
+  color: #f0cf6a;
   font-weight: bold;
   font-size: 0.85rem;
+  text-align: center;
 }
 .pf-node-art {
   display: grid;
   place-items: center;
   width: 100%;
-  height: 62px;
+  height: 66px;
+  border-radius: 8px;
+  background: radial-gradient(circle, #f0cf6a33, transparent 70%);
 }
 .pf-node-name {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   text-align: center;
   min-height: 2em;
 }
@@ -346,7 +470,26 @@
   align-items: center;
   gap: 4px;
   font-size: 0.78rem;
-  opacity: 0.8;
+  opacity: 0.85;
+}
+/* the progress line: one segment under each card, joined across the gaps */
+.pf-node-line {
+  position: absolute;
+  left: 0;
+  right: -12px;
+  bottom: 9px;
+  height: 6px;
+  background: #0b171c;
+  border-top: 1px solid #ffffff14;
+}
+.pf-node:last-child .pf-node-line {
+  right: 0;
+}
+.pf-node-line i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #c98f2e, #f0cf6a);
+  box-shadow: 0 0 10px #f0cf6acc;
 }
 .pf-title-art {
   padding: 0.3rem 0.6rem;
@@ -527,4 +670,44 @@
   background: var(--parchment);
   padding: 0.5rem 0.8rem;
   border-radius: 10px;
+}
+
+/* statistics: plain sentence, then labelled tiles with pictures */
+.pf-stats-intro p {
+  margin: 0.2rem 0;
+  font-size: 1.05rem;
+}
+.pf-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.pf-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 0.7rem 0.4rem;
+  border-radius: 12px;
+  background: #fffaf0;
+  border: 1px solid #3a2a1c26;
+}
+.pf-tile-icon {
+  line-height: 0;
+  margin-bottom: 2px;
+}
+.pf-tile b {
+  font-size: 1.5rem;
+}
+.pf-tile span {
+  font-size: 0.82rem;
+  opacity: 0.85;
+}
+/* "Fourth or lower" and "4 (33%)" need room on the statistics tab */
+.pf-stats .pv-finishes > div {
+  grid-template-columns: 8.5rem 1fr 4.5rem;
+}
+.pf-stats .pv-finishes > div > span:last-child {
+  white-space: nowrap;
 }

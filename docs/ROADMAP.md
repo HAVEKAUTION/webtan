@@ -193,9 +193,9 @@ Ordered by the report's priorities. Done items are ticked.
 
 **C. Screens:**
 - [x] Victory screen (ui/Victory.tsx): proper layout, the winner's profile banner with calling card, game progress, and a clear way out (back to menu / rematch / replay)
-- [ ] Voyage track: game-like (arrows each side, glowing progress line under it), less web-page
-- [ ] Featured stats: show the choosable stats so players know what they can pick
-- [ ] Statistics page: calmer, plain words, easier to read
+- [x] Voyage track: game-like (arrows each side, glowing progress line under it), less web-page
+- [x] Featured stats: show the choosable stats so players know what they can pick
+- [x] Statistics page: calmer, plain words, easier to read
 - [ ] How to Play: pages feel empty; better layout with pictures
 - [ ] Achievements per isle/biome for a completionist goal
 - [x] XP too easy (D127): reduce XP for games with bots; settle the XP system before friends use it

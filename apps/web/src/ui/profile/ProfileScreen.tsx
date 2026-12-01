@@ -36,7 +36,18 @@ import { sound } from '../../audio/sound';
 import { CallingCard } from './CallingCard';
 import { Emblem } from './Emblem';
 import { ColorPicker } from '../Menus';
-import { CheckIcon, StarIcon } from '../icons';
+import {
+  CheckIcon,
+  CityIcon,
+  KnightIcon,
+  LargestArmyIcon,
+  LongestRoadIcon,
+  RoadIcon,
+  ScrollIcon,
+  SettlementIcon,
+  StarIcon,
+  TradeIcon,
+} from '../icons';
 import { colorById } from '../theme';
 import './profile.css';
 
@@ -179,6 +190,7 @@ function ProfileBody({
         {tab === 'voyage' && (
           <VoyageTab
             level={lv.level}
+            into={lv.into / lv.need}
             claimed={save.claimed}
             onClaim={(levels) => {
               store({ ...save, claimed: [...new Set([...save.claimed, ...levels])].sort((a, b) => a - b) });
@@ -347,21 +359,57 @@ function ShowcaseTab({
         ))}
       </Picker>
 
-      <section className="pf-panel">
-        <h2>Featured stats</h2>
-        <div className="pf-stat-pick">
-          {showcase.stats.map((k, slot) => (
-            <select key={slot} value={k} onChange={(e) => setStat(slot, e.target.value as StatKey)}>
-              {STAT_KEYS.map((s) => (
-                <option key={s} value={s}>
-                  {STAT_NAMES[s]}
-                </option>
-              ))}
-            </select>
-          ))}
-        </div>
-      </section>
+      <FeaturedStats progress={progress} chosen={showcase.stats} onSet={setStat} />
     </div>
+  );
+}
+
+/**
+ * Featured stats (owner 2026-12-01: show the stats you could pick). The slots up top; every stat below as a
+ * tile with your current value. Choose a slot, then a tile, and the tile goes into that slot.
+ */
+function FeaturedStats({
+  progress,
+  chosen,
+  onSet,
+}: {
+  progress: ReturnType<typeof loadProgress>;
+  chosen: StatKey[];
+  onSet: (slot: number, key: StatKey) => void;
+}) {
+  const [slot, setSlot] = useState(0);
+  return (
+    <section className="pf-panel">
+      <h2>Featured stats</h2>
+      <p className="hint">Choose a slot, then the stat to show in it.</p>
+      <div className="pf-stat-slots">
+        {chosen.map((k, i) => (
+          <button key={i} className={`pf-stat-slot ${slot === i ? 'on' : ''}`} onClick={() => setSlot(i)}>
+            <small>Slot {i + 1}</small>
+            <b>{statValue(progress, k)}</b>
+            <span>{STAT_NAMES[k]}</span>
+          </button>
+        ))}
+      </div>
+      <div className="pf-stat-grid">
+        {STAT_KEYS.map((k) => {
+          const inSlot = chosen.indexOf(k);
+          return (
+            <button
+              key={k}
+              className={`pf-stat-tile ${inSlot >= 0 ? 'used' : ''}`}
+              onClick={() => onSet(slot, k)}
+              aria-label={`${STAT_NAMES[k]}: ${statValue(progress, k)}${inSlot >= 0 ? `, in slot ${inSlot + 1}` : ''}`}
+              title={inSlot >= 0 ? `Showing in slot ${inSlot + 1}` : `Show in slot ${slot + 1}`}
+            >
+              <b>{statValue(progress, k)}</b>
+              <span>{STAT_NAMES[k]}</span>
+              {inSlot >= 0 && <i className="pf-slot-tag">{inSlot + 1}</i>}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -423,10 +471,13 @@ function RewardArt({ r }: { r: Reward }) {
 
 function VoyageTab({
   level,
+  into,
   claimed,
   onClaim,
 }: {
   level: number;
+  /** How far into the current level (0..1), for the progress line. */
+  into: number;
   claimed: number[];
   onClaim: (levels: number[]) => void;
 }) {
@@ -437,8 +488,17 @@ function VoyageTab({
   useEffect(() => {
     const el = track.current?.querySelector<HTMLElement>('.pf-node.ready, .pf-node.ahead');
     if (el && track.current)
-      track.current.scrollLeft = Math.max(0, el.offsetLeft - track.current.offsetLeft - 14);
+      track.current.scrollLeft = Math.max(0, el.offsetLeft - track.current.offsetLeft - 60);
   }, []);
+  const scrollBy = (dir: number) =>
+    track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.8, behavior: 'smooth' });
+  // The line under the cards: full up to your level, then part of the way to the next reward.
+  const fill = (v: { level: number }, i: number) => {
+    const prev = i === 0 ? 1 : VOYAGE[i - 1]!.level;
+    if (level >= v.level) return 1;
+    if (level < prev) return 0;
+    return Math.min(1, (level - prev + into) / (v.level - prev));
+  };
   return (
     <div className="pf-voyage">
       <section className="pf-panel pf-voyage-head">
@@ -455,34 +515,45 @@ function VoyageTab({
           </button>
         )}
       </section>
-      <ol className="pf-track" ref={track}>
-        {VOYAGE.map((v) => {
-          const got = claimed.includes(v.level) && v.level <= level;
-          const can = v.level <= level && !got;
-          return (
-            <li key={v.level} className={`pf-node ${got ? 'got' : can ? 'ready' : 'ahead'}`}>
-              <span className="pf-node-level">Level {v.level}</span>
-              <div className="pf-node-art">
-                <RewardArt r={v.reward} />
-              </div>
-              <span className="pf-node-name">{rewardName(v.reward)}</span>
-              {got ? (
-                <span className="pf-node-state">
-                  <CheckIcon size={16} /> Claimed
+      <div className="pf-track-wrap">
+        <button className="pf-track-arrow left" aria-label="Earlier rewards" onClick={() => scrollBy(-1)}>
+          ‹
+        </button>
+        <ol className="pf-track" ref={track}>
+          {VOYAGE.map((v, i) => {
+            const got = claimed.includes(v.level) && v.level <= level;
+            const can = v.level <= level && !got;
+            return (
+              <li key={v.level} className={`pf-node ${got ? 'got' : can ? 'ready' : 'ahead'}`}>
+                <span className="pf-node-level">{v.level}</span>
+                <div className="pf-node-art">
+                  <RewardArt r={v.reward} />
+                </div>
+                <span className="pf-node-name">{rewardName(v.reward)}</span>
+                {got ? (
+                  <span className="pf-node-state">
+                    <CheckIcon size={16} /> Claimed
+                  </span>
+                ) : can ? (
+                  <button className="primary" onClick={() => onClaim([v.level])}>
+                    Claim
+                  </button>
+                ) : (
+                  <span className="pf-node-state">
+                    {v.level - level === 1 ? 'Next level' : `${v.level - level} levels to go`}
+                  </span>
+                )}
+                <span className="pf-node-line" aria-hidden>
+                  <i style={{ width: `${fill(v, i) * 100}%` }} />
                 </span>
-              ) : can ? (
-                <button className="primary" onClick={() => onClaim([v.level])}>
-                  Claim
-                </button>
-              ) : (
-                <span className="pf-node-state">
-                  {v.level - level === 1 ? 'Next level' : `${v.level - level} levels to go`}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+              </li>
+            );
+          })}
+        </ol>
+        <button className="pf-track-arrow right" aria-label="Later rewards" onClick={() => scrollBy(1)}>
+          ›
+        </button>
+      </div>
     </div>
   );
 }
@@ -528,6 +599,10 @@ function AchievementsTab({ got }: { got: Record<string, string> }) {
 
 // ------------------------------------------------------------------ statistics
 
+/**
+ * Statistics (owner 2026-12-01: "very in your face with weird writing and data"). A plain sentence first, then
+ * a few labelled tiles with pictures: how games finished, a typical game, and all-time totals.
+ */
 function StatsTab({
   progress,
   recent,
@@ -544,83 +619,122 @@ function StatsTab({
         <p className="hint">Finish a game to start your record. Games against bots count too.</p>
       </section>
     );
+  const per = Object.fromEntries(sum.perGame.map((x) => [x.label, x.value]));
+  const finishNames: Record<string, string> = {
+    '1st': 'Won',
+    '2nd': 'Second',
+    '3rd': 'Third',
+    '4th+': 'Fourth or lower',
+  };
   return (
     <div className="pf-stats">
-      <section className="pf-panel">
-        <h2>Record</h2>
-        <div className="pf-stat-row">
-          {(['games', 'wins', 'winRate', 'avgPoints'] as const).map((k) => (
-            <div key={k} className="pf-stat">
-              <b>{statValue(progress, k)}</b>
-              <small>{STAT_NAMES[k]}</small>
-            </div>
-          ))}
-        </div>
+      <section className="pf-panel pf-stats-intro">
+        <p>
+          You have played <b>{s.played}</b> {s.played === 1 ? 'game' : 'games'} and won <b>{s.wins}</b> (
+          {sum.winRate}%). You usually finish with about <b>{sum.avgPoints}</b> points.
+        </p>
         {sum.style && (
           <p className="hint">
-            Play style: <b>{sum.style}</b> · Level title: {titleFor(levelOf(progress.xp).level)}
+            Your play style: <b>{sum.style}</b>. {STYLE_WHY[sum.style] ?? ''} Level title:{' '}
+            {titleFor(levelOf(progress.xp).level)}.
           </p>
         )}
       </section>
+
       <section className="pf-panel">
-        <h2>How your games finished</h2>
+        <h2>How your games ended</h2>
         <div className="pv-finishes">
           {sum.finishes.map((f) => (
             <div key={f.label}>
-              <span>{f.label}</span>
+              <span>{finishNames[f.label] ?? f.label}</span>
               <i>
                 <em style={{ width: `${f.pct}%` }} />
               </i>
-              <span>{f.count}</span>
+              <span>
+                {f.count} <small>({f.pct}%)</small>
+              </span>
             </div>
           ))}
         </div>
         {sum.form.length > 0 && (
           <div className="pv-form">
-            <span>Recent form</span>
+            <span>
+              Your last {sum.form.length === 1 ? 'game' : `${sum.form.length} games`}, newest first:
+            </span>
             {sum.form.map((f, i) => (
-              <b key={i} className={f.placement === 1 ? 'win' : ''}>
+              <b
+                key={i}
+                className={f.placement === 1 ? 'win' : ''}
+                title={`Finished ${ORDINAL[f.placement - 1] ?? f.placement} of ${f.players}`}
+              >
                 {ORDINAL[f.placement - 1] ?? f.placement}
               </b>
             ))}
-            {sum.bestRecent !== null && <small>best {sum.bestRecent} points</small>}
           </div>
         )}
       </section>
+
       <section className="pf-panel">
-        <h2>Per game</h2>
-        <dl className="pv-stats">
-          {sum.perGame.map((x) => (
-            <div key={x.label} style={{ display: 'contents' }}>
-              <dt>{x.label}</dt>
-              <dd>{x.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <h2>In a typical game you…</h2>
+        <div className="pf-tiles">
+          <StatTile icon={<RoadIcon size={30} />} value={per['Roads']} label="roads built" />
+          <StatTile
+            icon={<SettlementIcon size={30} />}
+            value={per['Settlements']}
+            label="settlements built"
+          />
+          <StatTile icon={<CityIcon size={30} />} value={per['Cities']} label="cities built" />
+          <StatTile
+            icon={<ScrollIcon size={30} />}
+            value={per['Development cards']}
+            label="development cards bought"
+          />
+          <StatTile icon={<KnightIcon size={30} />} value={per['Knights played']} label="Knights played" />
+          <StatTile icon={<TradeIcon size={30} />} value={per['Trades']} label="trades with players" />
+        </div>
       </section>
+
       <section className="pf-panel">
         <h2>All time</h2>
-        <dl className="pv-stats">
-          <dt>Settlements / cities / roads built</dt>
-          <dd>
-            {s.settlements} / {s.cities} / {s.roads}
-          </dd>
-          <dt>Development cards / Knights played</dt>
-          <dd>
-            {s.devCards} / {s.knights}
-          </dd>
-          <dt>Trades with players</dt>
-          <dd>{s.trades}</dd>
-          <dt>Longest Road / Largest Army at the end</dt>
-          <dd>
-            {s.longestRoads} / {s.largestArmies}
-          </dd>
-          <dt>Cards stolen / lost to robbers</dt>
-          <dd>
-            {s.stolen} / {s.robbed}
-          </dd>
-        </dl>
+        <div className="pf-tiles">
+          <StatTile icon={<SettlementIcon size={30} />} value={s.settlements} label="settlements" />
+          <StatTile icon={<CityIcon size={30} />} value={s.cities} label="cities" />
+          <StatTile icon={<RoadIcon size={30} />} value={s.roads} label="roads" />
+          <StatTile
+            icon={<LongestRoadIcon size={30} />}
+            value={s.longestRoads}
+            label="games ended holding Longest Road"
+          />
+          <StatTile
+            icon={<LargestArmyIcon size={30} />}
+            value={s.largestArmies}
+            label="games ended holding Largest Army"
+          />
+          <StatTile
+            icon={<KnightIcon size={30} />}
+            value={s.stolen}
+            label="cards you stole with the robber"
+          />
+          <StatTile icon={<KnightIcon size={30} />} value={s.robbed} label="cards robbers took from you" />
+        </div>
       </section>
+    </div>
+  );
+}
+
+const STYLE_WHY: Record<string, string> = {
+  'Road builder': 'You build more roads than most players.',
+  'City planner': 'You lean on cities more than most players.',
+  'Card player': 'You buy and play more development cards than most players.',
+  Trader: 'You trade with other players more than most.',
+};
+
+function StatTile({ icon, value, label }: { icon: ReactNode; value: ReactNode; label: string }) {
+  return (
+    <div className="pf-tile">
+      <span className="pf-tile-icon">{icon}</span>
+      <b>{value}</b>
+      <span>{label}</span>
     </div>
   );
 }
