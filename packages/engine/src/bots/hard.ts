@@ -22,7 +22,7 @@ import {
 } from '../types';
 import type { PlayerView } from '../view';
 import { me, missing, myHand, vertexScore, type Bot } from './common';
-import { heuristicBot } from './heuristic';
+import { answerAnyOffer, heuristicBot } from './heuristic';
 
 /** How much each resource is worth early on (roads and settlements first, then cities). */
 const EARLY_WEIGHT: Record<Resource, number> = { lumber: 1.15, brick: 1.15, wool: 0.9, grain: 1.05, ore: 1 };
@@ -182,6 +182,7 @@ export const hardBot: Bot = (view, legal, rng) => {
     return { type: 'buildSettlement', player: p, vertex: top };
   }
 
+  if (legal.canRespondToTrade && view.tradeOffer!.getAny) return answerAnyOffer(view, p);
   if (legal.canRespondToTrade) {
     const offer = view.tradeOffer!;
     const near = threat(view, offer.from) >= vp - 2.5;

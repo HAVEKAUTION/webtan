@@ -27,7 +27,14 @@ export type GameEvent =
   | { type: 'YearOfPlentyTaken'; player: PlayerId; resources: ResourceCounts }
   | { type: 'MonopolyTaken'; player: PlayerId; resource: Resource; total: number }
   | { type: 'BankTraded'; player: PlayerId; give: Resource; giveCount: number; get: Resource }
-  | { type: 'TradeProposed'; player: PlayerId; give: ResourceCounts; get: ResourceCounts; to: PlayerId[] }
+  | {
+      type: 'TradeProposed';
+      player: PlayerId;
+      give: ResourceCounts;
+      get: ResourceCounts;
+      to: PlayerId[];
+      getAny?: number;
+    }
   | { type: 'TradeResponded'; player: PlayerId; accept: boolean }
   | { type: 'TradeCountered'; player: PlayerId; give: ResourceCounts; get: ResourceCounts }
   | { type: 'TradeCompleted'; from: PlayerId; with: PlayerId; give: ResourceCounts; get: ResourceCounts }

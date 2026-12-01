@@ -691,8 +691,8 @@ export function Game({
             hand={hand}
             names={names}
             onClose={() => setDialog(null)}
-            onPropose={(give, get, to) => {
-              act({ type: 'proposeTrade', player: seat, give, get, to });
+            onPropose={(give, get, to, getAny) => {
+              act({ type: 'proposeTrade', player: seat, give, get, to, ...(getAny ? { getAny } : {}) });
               setDialog(null);
             }}
           />

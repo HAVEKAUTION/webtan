@@ -196,18 +196,25 @@ export function TradeDialog({
   seat: number;
   hand: ResourceCounts;
   names: (p: number) => string;
-  onPropose: (give: ResourceCounts, get: ResourceCounts, to: number[]) => void;
+  onPropose: (give: ResourceCounts, get: ResourceCounts, to: number[], getAny?: number) => void;
   onClose: () => void;
-  /** Counter-offer mode: starts from the offer turned around, and goes back only to its maker. */
-  counterTo?: { from: number; give: ResourceCounts; get: ResourceCounts };
+  /**
+   * Counter-offer mode: starts from the offer turned around, and goes back only to its maker. For an "N for
+   * anything" offer (D142) you pick exactly N cards to give.
+   */
+  counterTo?: { from: number; give: ResourceCounts; get: ResourceCounts; getAny?: number };
 }) {
   const others = counterTo ? [counterTo.from] : view.turnOrder.filter((p) => p !== seat);
   const [give, setGive] = useState(counterTo ? { ...counterTo.get } : emptyCounts());
   const [get, setGet] = useState(counterTo ? { ...counterTo.give } : emptyCounts());
   const [to, setTo] = useState<number[]>(others);
+  // "N for anything" (D142): ask for N cards and let them choose which
+  const [any, setAny] = useState(0);
+  const mustGive = counterTo?.getAny ?? 0;
   const ok =
     totalCards(give) > 0 &&
-    totalCards(get) > 0 &&
+    (any > 0 || totalCards(get) > 0) &&
+    (!mustGive || totalCards(give) === mustGive) &&
     to.length > 0 &&
     RESOURCES.every((r) => !(give[r] && get[r]));
   return (
@@ -216,10 +223,44 @@ export function TradeDialog({
         <h3 className="with-icon">
           <TradeIcon size={28} /> {counterTo ? `Counter-offer to ${names(counterTo.from)}` : 'Offer a trade'}
         </h3>
-        <div className="label">You give</div>
+        <div className="label">
+          You give
+          {mustGive > 0 && ` (they asked for ${mustGive} card${mustGive > 1 ? 's' : ''} of your choice)`}
+        </div>
         <Counter counts={give} setCounts={setGive} max={hand} />
         <div className="label">You want</div>
-        <Counter counts={get} setCounts={setGet} />
+        {any > 0 ? (
+          <div className="any-ask">
+            <b>
+              {any} card{any > 1 ? 's' : ''} of anything
+            </b>
+            <span className="hint">they choose which</span>
+            <button className="mini" disabled={any <= 1} onClick={() => setAny(any - 1)} aria-label="Fewer">
+              −
+            </button>
+            <button className="mini" disabled={any >= 4} onClick={() => setAny(any + 1)} aria-label="More">
+              +
+            </button>
+            <button className="mini" onClick={() => setAny(0)}>
+              Name the cards instead
+            </button>
+          </div>
+        ) : (
+          <>
+            <Counter counts={get} setCounts={setGet} />
+            {!counterTo && (
+              <button
+                className="link-btn"
+                onClick={() => {
+                  setAny(1);
+                  setGet(emptyCounts());
+                }}
+              >
+                Ask for anything instead
+              </button>
+            )}
+          </>
+        )}
         {!counterTo && <div className="label">Offer to</div>}
         <div className="pick-row" hidden={!!counterTo}>
           {others.map((p) => (
@@ -234,7 +275,11 @@ export function TradeDialog({
           ))}
         </div>
         <div className="pick-row">
-          <button className="primary" disabled={!ok} onClick={() => onPropose(give, get, to)}>
+          <button
+            className="primary"
+            disabled={!ok}
+            onClick={() => onPropose(give, any > 0 ? emptyCounts() : get, to, any > 0 ? any : undefined)}
+          >
             {counterTo ? 'Send counter-offer' : 'Send offer'}
           </button>
           <button onClick={onClose}>Cancel</button>
@@ -269,6 +314,9 @@ export function OfferPanel({
   // From the reader's side: what *you* would receive / pay.
   const youGet = mine ? o.get : o.give;
   const youPay = mine ? o.give : o.get;
+  const anyText = o.getAny
+    ? `${o.getAny} card${o.getAny > 1 ? 's' : ''} of ${mine ? 'anything' : 'your choice'}`
+    : '';
   // A hint only (the engine still decides): you can't accept an offer you can't pay for.
   const hand = view.players[seat]?.resources;
   const canPay = !hand || RESOURCES.every((r) => (hand[r] ?? 0) >= (youPay[r] ?? 0));
@@ -277,13 +325,13 @@ export function OfferPanel({
       <div className="offer-title">{mine ? 'Your offer' : `Offer from ${names(o.from)}`}</div>
       <div className="offer-line plus">
         <span>+</span>
-        <RichText text={cardsText(youGet)} size={28} />
+        {mine && anyText ? <i>{anyText}</i> : <RichText text={cardsText(youGet)} size={28} />}
       </div>
       <div className="offer-line minus">
         <span>−</span>
-        <RichText text={cardsText(youPay)} size={28} />
+        {!mine && anyText ? <i>{anyText}</i> : <RichText text={cardsText(youPay)} size={28} />}
       </div>
-      {legal.canRespondToTrade && (
+      {legal.canRespondToTrade && o.getAny ? (
         <div className="offer-buttons">
           <button
             className="icon-btn"
@@ -292,17 +340,32 @@ export function OfferPanel({
           >
             <CrossIcon size={30} />
           </button>
-          <button
-            className="icon-btn"
-            title={canPay ? 'Accept' : "You don't have the cards for this"}
-            disabled={!canPay}
-            onClick={() => act({ type: 'respondTrade', player: seat, accept: true })}
-          >
-            <CheckIcon size={30} />
+          <button className="primary mini" onClick={() => setCountering(true)}>
+            Choose cards to give
           </button>
         </div>
+      ) : (
+        legal.canRespondToTrade && (
+          <div className="offer-buttons">
+            <button
+              className="icon-btn"
+              title="Decline"
+              onClick={() => act({ type: 'respondTrade', player: seat, accept: false })}
+            >
+              <CrossIcon size={30} />
+            </button>
+            <button
+              className="icon-btn"
+              title={canPay ? 'Accept' : "You don't have the cards for this"}
+              disabled={!canPay}
+              onClick={() => act({ type: 'respondTrade', player: seat, accept: true })}
+            >
+              <CheckIcon size={30} />
+            </button>
+          </div>
+        )
       )}
-      {!mine && o.to.includes(seat) && legal.phase === 'main' && (
+      {!mine && o.to.includes(seat) && legal.phase === 'main' && !o.getAny && (
         <button className="mini counter-btn" onClick={() => setCountering(true)}>
           {o.responses[seat] === 'countered' ? 'Change counter-offer' : 'Counter-offer'}
         </button>
@@ -313,7 +376,7 @@ export function OfferPanel({
           seat={seat}
           hand={hand}
           names={names}
-          counterTo={{ from: o.from, give: o.give, get: o.get }}
+          counterTo={{ from: o.from, give: o.give, get: o.get, getAny: o.getAny }}
           onClose={() => setCountering(false)}
           onPropose={(give, get) => {
             act({ type: 'counterTrade', player: seat, give, get });

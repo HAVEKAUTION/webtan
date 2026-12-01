@@ -23,7 +23,15 @@ export type Action =
   | { type: 'playRoadBuilding'; player: PlayerId }
   | { type: 'playYearOfPlenty'; player: PlayerId; resources: Resource[] }
   | { type: 'playMonopoly'; player: PlayerId; resource: Resource }
-  | { type: 'proposeTrade'; player: PlayerId; give: ResourceCounts; get: ResourceCounts; to: PlayerId[] }
+  /** `getAny`: "N cards of anything" (RULES §7.3): `get` is empty and each addressee answers with a counter. */
+  | {
+      type: 'proposeTrade';
+      player: PlayerId;
+      give: ResourceCounts;
+      get: ResourceCounts;
+      to: PlayerId[];
+      getAny?: number;
+    }
   | { type: 'respondTrade'; player: PlayerId; accept: boolean }
   | { type: 'confirmTrade'; player: PlayerId; with: PlayerId }
   /** Answer an offer with your own terms (what you give / what you get). */

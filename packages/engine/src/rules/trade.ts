@@ -39,8 +39,16 @@ export function offerError(
   give: ResourceCounts,
   get: ResourceCounts,
   to: PlayerId[],
+  getAny = 0,
 ) {
-  if (totalCards(give) === 0 || totalCards(get) === 0) {
+  if (getAny > 0) {
+    // "N for anything": the other side names their cards in a counter-offer
+    if (getAny > 4) return ruleError('BAD_TRADE', 'Ask for at most 4 cards of anything.');
+    if (totalCards(get) !== 0)
+      return ruleError('BAD_TRADE', 'Ask for anything, or for named cards, not both.');
+    if (totalCards(give) === 0)
+      return ruleError('BAD_TRADE', 'Both sides of a trade must include at least one card.');
+  } else if (totalCards(give) === 0 || totalCards(get) === 0) {
     return ruleError('BAD_TRADE', 'Both sides of a trade must include at least one card.');
   }
   if (RESOURCES.some((r) => give[r] > 0 && get[r] > 0)) {
@@ -57,7 +65,7 @@ export function offerError(
 export const proposeTrade: Handler<'proposeTrade'> = (s, a, ctx) => {
   const e = requireMain(s, a.player, 'trade');
   if (e) return e;
-  const err = offerError(s, a.player, a.give, a.get, a.to);
+  const err = offerError(s, a.player, a.give, a.get, a.to, a.getAny ?? 0);
   if (err) return err;
   cancelOffer(s, ctx, 'replaced');
   const to = a.to.slice().sort((x, y) => x - y);
@@ -66,9 +74,17 @@ export const proposeTrade: Handler<'proposeTrade'> = (s, a, ctx) => {
     give: { ...a.give },
     get: { ...a.get },
     to,
+    ...(a.getAny ? { getAny: a.getAny } : {}),
     responses: Object.fromEntries(to.map((p) => [p, 'pending' as const])),
   };
-  ctx.events.push({ type: 'TradeProposed', player: a.player, give: { ...a.give }, get: { ...a.get }, to });
+  ctx.events.push({
+    type: 'TradeProposed',
+    player: a.player,
+    give: { ...a.give },
+    get: { ...a.get },
+    to,
+    ...(a.getAny ? { getAny: a.getAny } : {}),
+  });
 };
 
 export const respondTrade: Handler<'respondTrade'> = (s, a, ctx) => {
@@ -76,6 +92,11 @@ export const respondTrade: Handler<'respondTrade'> = (s, a, ctx) => {
     return ruleError('NO_TRADE_OFFER', 'There is no open trade offer.');
   if (!s.tradeOffer.to.includes(a.player))
     return ruleError('NOT_OFFERED_TO_YOU', 'That offer is not for you.');
+  if (a.accept && s.tradeOffer.getAny)
+    return ruleError(
+      'BAD_TRADE',
+      "They asked for anything: say which cards you'd give with a counter-offer.",
+    );
   if (a.accept && !hasCards(player(s, a.player).resources, s.tradeOffer.get)) {
     return ruleError('NOT_ENOUGH_CARDS', "You don't have the cards they're asking for.");
   }
@@ -111,6 +132,11 @@ export const counterTrade: Handler<'counterTrade'> = (s, a, ctx) => {
   if (!offer.to.includes(a.player)) return ruleError('NOT_OFFERED_TO_YOU', 'That offer is not for you.');
   const err = offerError(s, a.player, a.give, a.get, [offer.from]);
   if (err) return err;
+  if (offer.getAny && totalCards(a.give) !== offer.getAny)
+    return ruleError(
+      'BAD_TRADE',
+      `They asked for ${offer.getAny} card${offer.getAny > 1 ? 's' : ''} of anything.`,
+    );
   offer.responses[a.player] = 'countered';
   offer.counters = { ...offer.counters, [a.player]: { give: { ...a.give }, get: { ...a.get } } };
   ctx.events.push({ type: 'TradeCountered', player: a.player, give: { ...a.give }, get: { ...a.get } });

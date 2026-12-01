@@ -91,6 +91,8 @@ export interface TradeOffer {
   give: ResourceCounts;
   get: ResourceCounts;
   to: PlayerId[];
+  /** "N cards of anything" (RULES §7.3): addressees answer with a counter-offer naming what they give. */
+  getAny?: number;
   responses: Partial<Record<PlayerId, 'pending' | 'accepted' | 'declined' | 'countered'>>;
   /** Counter-offers (RULES §7.3), in the counter-offerer's terms: what *they* give and get. */
   counters?: Partial<Record<PlayerId, { give: ResourceCounts; get: ResourceCounts }>>;

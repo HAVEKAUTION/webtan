@@ -79,7 +79,19 @@ export function normaliseAction(s: GameState, raw: unknown): Action | RuleError 
       const get = parseCounts(a.get);
       if (!give || !get) return bad('trade counts');
       if (!Array.isArray(a.to) || !a.to.every((p) => isIndex(p, nPlayers))) return bad('to');
-      return { type: 'proposeTrade', player, give, get, to: (a.to as number[]).slice() };
+      if (
+        a.getAny !== undefined &&
+        !(Number.isInteger(a.getAny) && (a.getAny as number) >= 1 && (a.getAny as number) <= 4)
+      )
+        return bad('getAny');
+      return {
+        type: 'proposeTrade',
+        player,
+        give,
+        get,
+        to: (a.to as number[]).slice(),
+        ...(a.getAny !== undefined ? { getAny: a.getAny as number } : {}),
+      };
     }
     case 'respondTrade':
       if (typeof a.accept !== 'boolean') return bad('accept');

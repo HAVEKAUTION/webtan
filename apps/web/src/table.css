@@ -2901,3 +2901,12 @@ html.discord body {
   min-height: 30px;
   padding-right: 40px;
 }
+
+/* "N for anything" ask (TradeDialog, D142) */
+.any-ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+}

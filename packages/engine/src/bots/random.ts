@@ -26,7 +26,8 @@ export const randomBot: Bot = (view, legal, rng) => {
   if (legal.canRespondToTrade) {
     const offer = view.tradeOffer!;
     const canPay = RESOURCES.every((r) => hand[r] >= offer.get[r]);
-    return { type: 'respondTrade', player: p, accept: canPay && rng.int(2) === 0 };
+    // "anything" offers need a counter naming cards: the random bot just says no
+    return { type: 'respondTrade', player: p, accept: !offer.getAny && canPay && rng.int(2) === 0 };
   }
   if (view.turn.active !== p) throw new Error('randomBot asked to act out of turn');
 

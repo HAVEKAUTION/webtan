@@ -179,6 +179,9 @@ decline; the active player then confirms with exactly one accepting opponent.
   (they must hold the cards they would give; same shape rules). The offerer may take any counter-offer as it
   stands while both still hold the cards; doing so completes the trade and closes the offer. Countering again
   replaces your previous counter.
+- "N for anything" (owner list 2026-12-01, D142): the active player may offer cards and ask for 1 to 4 cards of
+  anything instead of naming them. Addressees can't simply accept: they answer with a counter-offer that gives
+  exactly that many cards (any kinds) for the offered cards, or decline; the offerer takes the counter they like.
 - Offers are cancelled when the active player builds, plays a card, proposes a new offer, or ends the turn.
 - Both sides must still hold the cards at confirmation time.
 

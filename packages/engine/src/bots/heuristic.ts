@@ -126,6 +126,30 @@ function bigHandTrade(
   return null;
 }
 
+/**
+ * "N for anything" (RULES §7.3, D142): if the offered cards help, counter with the cards this bot can best spare
+ * (its biggest piles, never what it needs for its next build, never what is offered); otherwise decline.
+ */
+export function answerAnyOffer(view: PlayerView, p: number): Action {
+  const offer = view.tradeOffer!;
+  const n = offer.getAny ?? 1;
+  const hand = myHand(view);
+  const goal = GOAL_COST[chooseGoal(view, p)];
+  const helps = RESOURCES.some((r) => offer.give[r] > 0 && hand[r] < (goal[r] ?? 0));
+  const decline: Action = { type: 'respondTrade', player: p, accept: false };
+  if (!helps || isLeader(view, offer.from)) return decline;
+  const spare = { ...hand };
+  for (const r of RESOURCES) spare[r] = offer.give[r] > 0 ? 0 : Math.max(0, hand[r] - (goal[r] ?? 0));
+  const give = emptyCounts();
+  for (let k = 0; k < n; k++) {
+    const r = RESOURCES.reduce((best, x) => (spare[x] > spare[best] ? x : best), RESOURCES[0]!);
+    if (spare[r] <= 0) return decline;
+    spare[r]--;
+    give[r]++;
+  }
+  return { type: 'counterTrade', player: p, give, get: { ...offer.give } };
+}
+
 /** Bots never feed the leader (owner 2026-12-01): whoever is alone in front on 4+ points, or 2 from winning. */
 export function isLeader(view: Pick<PlayerView, 'players' | 'config'>, seat: number): boolean {
   const theirs = view.players[seat]!.publicPoints;
@@ -196,6 +220,7 @@ export const heuristicBot: Bot = (view, legal, rng) => {
   if (legal.discardCount > 0)
     return { type: 'discard', player: p, resources: discardLargest(hand, legal.discardCount) };
 
+  if (legal.canRespondToTrade && view.tradeOffer!.getAny) return answerAnyOffer(view, p);
   if (legal.canRespondToTrade) {
     const offer = view.tradeOffer!;
     const goal = chooseGoal(view, p);
