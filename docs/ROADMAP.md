@@ -144,7 +144,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Replay theatre with scrubber (D54); live per-player dice stats (D53); dice chart at game end (D57)
 - [x] Trade blocking per player / all (D52); Accept disabled for offers you can't pay (D57)
 - [x] Turn clock: one budget per turn, never refilled (D124; replaced D101's time bank); short timers for discards and robbing; after 3 missed turns in a row a bot stands in online until "I'm back" (D102). Off by default (timer setting "none")
-- [ ] Every resource transfer visible: bank/harbour trades and steals animate cards between banner and bank
+- [x] Every resource transfer visible: bank/harbour trades and steals animate cards between banner and bank (D141)
 - [ ] Trade panel 2.0: counter-offers (done), harbour rates printed on your cards (done, D105); still to do: "1 for anything" offers, others joining a counter (one offer at a time already caps open offers)
 - [x] Dice modes for the host: Random (default) / Balanced (36-card deck, reshuffle at 12, fewer repeats) — engine variant with tests
 - [x] Provable fairness: every client adds a seed; server reveals its seed after the game; the win screen re-checks it
@@ -278,7 +278,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 
 ## Later (owner list, 2026-12-01)
 - [ ] Hard bot level improvements
-- [ ] Every card movement animated
+- [x] Every card movement animated (D141)
 - [ ] Trade panel extras
 - [ ] Expansion-style modes
 - [ ] Map editor, seed generator, size slider

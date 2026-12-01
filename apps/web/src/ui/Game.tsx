@@ -49,6 +49,7 @@ import { ClockDial, ClockRing } from './TurnTimer';
 import { YourTurn } from './YourTurn';
 import { Victory } from './Victory';
 import { ResourceFlights } from './flights';
+import { CardMoves } from './CardFlights';
 import { useGameSounds } from '../audio/useGameSounds';
 import { LoadingScreen } from './Brand';
 import { TableShow } from './TableShow';
@@ -421,6 +422,7 @@ export function Game({
           <ClockDial clock={snap.clock} />
         </div>
         <ResourceFlights feed={snap.feed} view={view} />
+        <CardMoves feed={snap.feed} />
         {session.mode !== 'replay' && (
           <YourTurn
             view={view}

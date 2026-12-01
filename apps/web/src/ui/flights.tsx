@@ -3,13 +3,13 @@
  * see who got what). Purely visual: driven by fresh events, never delays the game, skipped with calm motion.
  * The board that is showing (3D or flat) registers how to find a tile on screen.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { TERRAIN_RESOURCE, type GameEvent, type PlayerView, type Resource } from '@webtan/engine';
 import type { FeedItem } from '../session/types';
 import { ResourceIcon } from './icons';
 import { calmMotion } from './motion';
 
-type Pt = { x: number; y: number };
+export type Pt = { x: number; y: number };
 let locateHex: ((hex: number) => Pt | null) | null = null;
 
 /** The showing board says where a tile's centre is on screen (client pixels); null when it is not showing. */
@@ -106,24 +106,45 @@ export function ResourceFlights({ feed, view }: { feed: FeedItem[]; view: Player
   return (
     <div className="flights" aria-hidden>
       {live.map((f) => (
-        <FlyingCard key={f.id} f={f} />
+        <FlyingCard key={f.id} from={f.from} to={f.to} delay={f.delay} rise>
+          <ResourceIcon resource={f.resource} size={30} />
+        </FlyingCard>
       ))}
     </div>
   );
 }
 
-function FlyingCard({ f }: { f: Live }) {
+/**
+ * One card flying from one screen point to another. `rise`: up out of a tile first (production); otherwise a
+ * plain arc (trades, steals, payments).
+ */
+export function FlyingCard({
+  from,
+  to,
+  delay,
+  rise = false,
+  ms = FLY_MS,
+  children,
+}: {
+  from: Pt;
+  to: Pt;
+  delay: number;
+  rise?: boolean;
+  ms?: number;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const dx = f.to.x - f.from.x;
-    const dy = f.to.y - f.from.y;
-    // up out of the tile, then an arc to the banner, shrinking as it lands
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
     el.animate(
       [
         { transform: 'translate(-50%, -50%) scale(0.6)', opacity: 0 },
-        { transform: 'translate(-50%, -110%) scale(1.15)', opacity: 1, offset: 0.2 },
+        rise
+          ? { transform: 'translate(-50%, -110%) scale(1.15)', opacity: 1, offset: 0.2 }
+          : { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.12 },
         {
           transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.45 - 40}px)) scale(1)`,
           opacity: 1,
@@ -131,12 +152,12 @@ function FlyingCard({ f }: { f: Live }) {
         },
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.5)`, opacity: 0.2 },
       ],
-      { duration: FLY_MS, delay: f.delay, easing: 'ease-in-out', fill: 'both' },
+      { duration: ms, delay, easing: 'ease-in-out', fill: 'both' },
     );
-  }, [f]);
+  }, [from, to, delay, rise, ms]);
   return (
-    <div ref={ref} className="flying-card" style={{ left: f.from.x, top: f.from.y }}>
-      <ResourceIcon resource={f.resource} size={30} />
+    <div ref={ref} className="flying-card" style={{ left: from.x, top: from.y }}>
+      {children}
     </div>
   );
 }
