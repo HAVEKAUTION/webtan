@@ -1,7 +1,7 @@
 /** Profile > Account: create, sign in, recover, add a passkey, sign out, delete. Plain words throughout. */
 import { useState, useSyncExternalStore } from 'react';
 import { cleanDisplayName } from '@webtan/protocol';
-import { account, passkeysAvailable } from '../../account/account';
+import { account, passkeyProblem } from '../../account/account';
 import { loadProfile } from '../../profile';
 
 export function AccountTab() {
@@ -43,7 +43,8 @@ export function AccountTab() {
       />
     );
 
-  const can = passkeysAvailable();
+  const problem = passkeyProblem();
+  const can = problem === null;
   return (
     <div className="pf-account">
       <section className="pf-panel">
@@ -57,12 +58,7 @@ export function AccountTab() {
           No password and no email. You sign in with a passkey: your device's own lock (face, fingerprint or
           PIN). We never see it.
         </p>
-        {!can && (
-          <p className="error">
-            Passkeys need a secure page (one starting with https://). Open Webtan from its public address to
-            create an account.
-          </p>
-        )}
+        {problem && <p className="error">{problem}</p>}
       </section>
       <CreateAccount
         disabled={!can || busy}

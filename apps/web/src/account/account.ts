@@ -18,9 +18,32 @@ export interface OwnAccount {
 export type AccountState =
   { status: 'loading' | 'offline' } | { status: 'out' } | { status: 'in'; account: OwnAccount };
 
-/** Passkeys need a secure page (https, or localhost) and a browser that has them. */
-export function passkeysAvailable(): boolean {
-  return typeof window !== 'undefined' && window.isSecureContext && 'PublicKeyCredential' in window;
+const SHARE_TIP = 'On the computer running Webtan, run pnpm share and open the https:// address it prints.';
+
+/**
+ * Why passkeys can't work on this page, in plain words, or null if they can (owner 2026-12-01: passkeys failed when
+ * the game was opened from another device over plain http). Browsers only allow passkeys on https pages (localhost
+ * is the one exception) and never on a bare number address like 192.168.1.20.
+ */
+export function passkeyBlocker(page: { secure: boolean; host: string; hasPasskeys: boolean }): string | null {
+  const ip = /^\d+\.\d+\.\d+\.\d+$/.test(page.host) || page.host.includes(':');
+  if (!page.secure)
+    return `Passkeys only work on a secure page (one starting with https://). This page is plain http, which is normal when you open the game from another device on your network. ${SHARE_TIP}`;
+  if (ip && page.host !== '127.0.0.1' && page.host !== '::1')
+    return `Passkeys don't work on a number address like ${page.host}. ${SHARE_TIP}`;
+  if (!page.hasPasskeys)
+    return "This browser can't use passkeys. Try an up-to-date Chrome, Edge, Safari or Firefox.";
+  return null;
+}
+
+/** passkeyBlocker for the page you are on. */
+export function passkeyProblem(): string | null {
+  if (typeof window === 'undefined') return null;
+  return passkeyBlocker({
+    secure: window.isSecureContext,
+    host: window.location.hostname.replace(/^\[|\]$/g, ''),
+    hasPasskeys: 'PublicKeyCredential' in window,
+  });
 }
 
 class ApiError extends Error {}
@@ -48,9 +71,18 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 /** Cancelling the phone's passkey prompt is not an error worth shouting about. */
 function friendly(e: unknown): string {
   if (e instanceof ApiError) return e.message;
+  return passkeyErrorText(e);
+}
+
+/** A browser's passkey error, in plain words. */
+export function passkeyErrorText(e: unknown): string {
   const name = (e as { name?: string })?.name;
-  if (name === 'NotAllowedError' || name === 'AbortError') return 'Cancelled.';
+  if (name === 'AbortError') return 'Cancelled.';
+  if (name === 'NotAllowedError')
+    return 'The passkey window was closed or timed out, so nothing changed. Press the button to try again.';
   if (name === 'InvalidStateError') return 'This device already has a passkey for that account.';
+  if (name === 'SecurityError') return passkeyProblem() ?? `This address can't use passkeys. ${SHARE_TIP}`;
+  if (name === 'NotSupportedError') return "This browser or device can't make passkeys.";
   return e instanceof Error ? e.message : 'Something went wrong.';
 }
 
