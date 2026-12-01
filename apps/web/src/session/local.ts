@@ -198,6 +198,11 @@ export class LocalSession extends Emitter implements Session {
     this.clock.stop();
   }
 
+  /** The bots' skill at this table. */
+  get level(): BotLevel {
+    return this.botLevel;
+  }
+
   setBotDelay(ms: number) {
     this.botDelayMs = ms;
   }

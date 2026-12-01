@@ -122,6 +122,25 @@ export function levelOf(xp: number): { level: number; into: number; need: number
 export const PLACE_XP = [100, 50, 20, 10, 10, 10];
 export const PLACE_SHELLS = [30, 10, 0, 0, 0, 0];
 export const ACHIEVEMENT_XP = 50;
+
+/**
+ * How much a game counts toward XP and shells, by who you played (owner 2026-12-01: "levelling is a little too
+ * easy ... a bot in the game should reduce the XP"). Each opponent is worth a share; the game is worth the
+ * average. People online count fully; a second person on your own device a bit less (it is easy to play both
+ * seats); bots by how hard they are. Achievements are not scaled: each is earned once.
+ */
+export type Opponent = 'online' | 'sameDevice' | 'easy' | 'normal' | 'hard';
+export const OPPONENT_WEIGHT: Record<Opponent, number> = {
+  online: 1,
+  sameDevice: 0.6,
+  easy: 0.3,
+  normal: 0.5,
+  hard: 0.7,
+};
+export function gameWeight(opponents: Opponent[]): number {
+  if (!opponents.length) return 1;
+  return opponents.reduce((s, o) => s + OPPONENT_WEIGHT[o], 0) / opponents.length;
+}
 export const ACHIEVEMENT_SHELLS = 10;
 
 export interface GameResult {
@@ -133,6 +152,8 @@ export interface GameResult {
   winner: number;
   xp: number;
   shells: number;
+  /** How much this game counted (gameWeight): 1 against people online. */
+  weight: number;
   unlocked: Achievement[];
   stats: Stats;
   turns: number;
@@ -149,7 +170,12 @@ export function placements(s: GameState): number[] {
 }
 
 /** What this finished game is worth to seat `me`. `before` is the progress so far (for lifetime achievements). */
-export function assessGame(log: GameLog, me: number, before: Progress): GameResult | null {
+export function assessGame(
+  log: GameLog,
+  me: number,
+  before: Progress,
+  opponents: Opponent[] = [],
+): GameResult | null {
   const { state, events } = replay(log);
   if (state.winner === null) return null;
   const order = placements(state);
@@ -185,8 +211,11 @@ export function assessGame(log: GameLog, me: number, before: Progress): GameResu
   if (won && state.players.length >= 4) earned.add('fullHouse');
   const unlocked = ACHIEVEMENTS.filter((a) => earned.has(a.id) && !before.achievements[a.id]);
 
-  const xp = (PLACE_XP[placement - 1] ?? 10) + points * 5 + unlocked.length * ACHIEVEMENT_XP;
-  const shells = (PLACE_SHELLS[placement - 1] ?? 0) + unlocked.length * ACHIEVEMENT_SHELLS;
+  const weight = gameWeight(opponents);
+  const xp =
+    Math.round(((PLACE_XP[placement - 1] ?? 10) + points * 5) * weight) + unlocked.length * ACHIEVEMENT_XP;
+  const shells =
+    Math.round((PLACE_SHELLS[placement - 1] ?? 0) * weight) + unlocked.length * ACHIEVEMENT_SHELLS;
   return {
     key: gameKey(log),
     placement,
@@ -196,6 +225,7 @@ export function assessGame(log: GameLog, me: number, before: Progress): GameResu
     winner: state.winner,
     xp,
     shells,
+    weight,
     unlocked,
     stats,
     turns: g.turns,

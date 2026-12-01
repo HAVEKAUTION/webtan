@@ -198,7 +198,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [ ] Statistics page: calmer, plain words, easier to read
 - [ ] How to Play: pages feel empty; better layout with pictures
 - [ ] Achievements per isle/biome for a completionist goal
-- [ ] XP too easy: reduce XP for games with bots; settle the XP system before friends use it
+- [x] XP too easy (D127): reduce XP for games with bots; settle the XP system before friends use it
 - [ ] Remove "Jimbob" text bottom right; instead a small note with a heart on his island, readable at max zoom
 
 **D. World and models:**

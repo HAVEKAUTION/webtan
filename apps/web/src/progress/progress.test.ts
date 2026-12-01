@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { heuristicBot, playBotGame, replay } from '@webtan/engine';
-import { applyResult, assessGame, emptyProgress, levelOf, placements } from './progress';
+import { applyResult, assessGame, emptyProgress, gameWeight, levelOf, placements } from './progress';
 
 const game = playBotGame({
   seed: 'progress-1',
@@ -41,5 +41,28 @@ describe('profile progress', () => {
     expect(applyResult(p1, r, '2026-12-02')).toBe(p1);
     const again = assessGame(game.log, winner, p1)!;
     expect(again.unlocked.map((a) => a.id)).not.toContain('firstWin');
+  });
+});
+
+describe('XP by opponents (owner 2026-12-01: levelling too easy with bots)', () => {
+  it('people online count fully, bots by skill, a second person on this device a bit less', () => {
+    expect(gameWeight([])).toBe(1);
+    expect(gameWeight(['online', 'online', 'online'])).toBe(1);
+    expect(gameWeight(['normal', 'normal', 'normal'])).toBe(0.5);
+    expect(gameWeight(['easy'])).toBeLessThan(gameWeight(['hard']));
+    expect(gameWeight(['sameDevice'])).toBeLessThan(1);
+    expect(gameWeight(['online', 'normal'])).toBe(0.75);
+  });
+});
+
+describe('XP by opponents applied to a real game', () => {
+  it('the same win is worth half the placement XP against Normal bots; achievements stay whole', () => {
+    const game = playBotGame({ seed: 'xp-weight', bots: [heuristicBot] });
+    const winner = replay(game.log).state.winner!;
+    const people = assessGame(game.log, winner, emptyProgress(), ['online', 'online', 'online'])!;
+    const bots = assessGame(game.log, winner, emptyProgress(), ['normal', 'normal', 'normal'])!;
+    const fromAchievements = people.unlocked.length * 50;
+    expect(bots.xp - fromAchievements).toBe(Math.round((people.xp - fromAchievements) * 0.5));
+    expect(bots.weight).toBe(0.5);
   });
 });

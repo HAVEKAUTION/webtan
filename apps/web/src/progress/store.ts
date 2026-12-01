@@ -10,6 +10,7 @@ import {
   emptyProgress,
   gameKey,
   type GameResult,
+  type Opponent,
   type Progress,
   type RecentGame,
 } from './progress';
@@ -63,10 +64,11 @@ export function recordGame(
   log: GameLog,
   me: number,
   names: string[],
+  opponents: Opponent[] = [],
 ): { result: GameResult; progress: Progress } | null {
   const before = loadProgress();
   if (before.counted.includes(gameKey(log))) return null;
-  const result = assessGame(log, me, before);
+  const result = assessGame(log, me, before, opponents);
   if (!result) return null;
   const date = new Date().toISOString();
   const progress = applyResult(before, result, date);

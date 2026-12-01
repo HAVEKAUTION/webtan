@@ -26,13 +26,13 @@ import { NetSession } from '../session/net';
 import { verifyFairness } from '@webtan/protocol';
 import { beginnerTip } from './tips';
 import { myRates } from './rates';
-import { levelOf } from '../progress/progress';
+import { levelOf, type Opponent } from '../progress/progress';
 import { recordGame } from '../progress/store';
 import { loadProfile } from '../profile';
 import type { SeatInfo } from '../session/types';
 import { ReplaySession } from '../session/replay';
 import { LocalSession } from '../session/local';
-import { replay } from '@webtan/engine';
+import { replay, type BotLevel } from '@webtan/engine';
 import { gameStory } from './story';
 import type { Session, Snapshot } from '../session/types';
 import { TheatreBar } from './Theatre';
@@ -707,6 +707,7 @@ export function Game({
                 session={session}
                 me={youAre(session, snap.mySeat, seats)}
                 names={seats.map((x) => x.name)}
+                opponents={opponentsOf(session, seats, youAre(session, snap.mySeat, seats) ?? -1)}
               />
             }
             dice={
@@ -1092,7 +1093,30 @@ function youAre(session: Session, mySeat: number | null, seats: SeatInfo[]): num
 }
 
 /** XP and any achievements this game earned you (counted once, even if the win screen reopens). */
-function ProgressGain({ session, me, names }: { session: Session; me: number | null; names: string[] }) {
+/** Who you played against, for the XP weighting (progress.ts gameWeight). */
+function opponentsOf(session: Session, seats: SeatInfo[], me: number): Opponent[] {
+  const level: BotLevel =
+    session instanceof LocalSession
+      ? session.level
+      : session instanceof NetSession
+        ? (session.lobby?.options.botLevel ?? 'normal')
+        : 'normal';
+  return seats.flatMap((s, i): Opponent[] =>
+    i === me ? [] : [s.kind === 'bot' ? level : session.mode === 'net' ? 'online' : 'sameDevice'],
+  );
+}
+
+function ProgressGain({
+  session,
+  me,
+  names,
+  opponents,
+}: {
+  session: Session;
+  me: number | null;
+  names: string[];
+  opponents: Opponent[];
+}) {
   const [gain, setGain] = useState<ReturnType<typeof recordGame>>(null);
   useEffect(() => {
     if (me === null) return;
@@ -1100,7 +1124,7 @@ function ProgressGain({ session, me, names }: { session: Session; me: number | n
     session
       .getLog()
       .then((log) => {
-        const r = recordGame(log, me, names);
+        const r = recordGame(log, me, names, opponents);
         if (live && r) setGain(r);
       })
       .catch(() => {});
@@ -1126,6 +1150,12 @@ function ProgressGain({ session, me, names }: { session: Session; me: number | n
       <div className="xp-bar" title={`${lv.into} / ${lv.need} XP to the next level`}>
         <i style={{ width: `${(100 * lv.into) / lv.need}%` }} />
       </div>
+      {result.weight < 1 && (
+        <small className="gain-weight">
+          This game counted {Math.round(result.weight * 100)}%: games against bots (and a second player on the
+          same device) earn less than games against people online. Achievements always count in full.
+        </small>
+      )}
       {result.unlocked.map((a) => {
         const r = ACHIEVEMENT_REWARDS[a.id];
         return (
