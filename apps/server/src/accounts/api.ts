@@ -43,6 +43,8 @@ export interface ApiContext {
   activity: Activity;
   /** Players seated at running games right now. */
   playing: () => number;
+  /** A player's ranked record (D148), shown on their player card. */
+  rankedOf?: (accountId: string) => { rating: number; games: number; wins: number };
 }
 
 /** The site's own origin and passkey "relying party" id, which must match what the browser shows. */
@@ -141,7 +143,12 @@ export class AccountApi {
         const a = ctx.store.byFriendCode(card[1]!);
         if (!a) return (void fail(404, 'No player with that code.'), true);
         return (
-          void send(200, { name: a.name, friendCode: a.friendCode, card: publicCard(a.profile) }),
+          void send(200, {
+            name: a.name,
+            friendCode: a.friendCode,
+            card: publicCard(a.profile),
+            ...(ctx.rankedOf ? { ranked: ctx.rankedOf(a.id) } : {}),
+          }),
           true
         );
       }

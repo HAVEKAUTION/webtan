@@ -17,6 +17,7 @@ import {
   legalActions,
   newLog,
   seedRng,
+  totalPoints,
   viewFor,
   DEFAULT_CONFIG,
   type Action,
@@ -31,6 +32,7 @@ import {
   PLAYER_COLOR_NAMES,
   type LobbySeat,
   type LobbyState,
+  type RankedSeatResult,
   type RoomOptions,
   type ServerMessage,
   TURN_SECONDS_CHOICES,
@@ -41,6 +43,7 @@ import {
   sha256,
   type FairnessProof,
 } from '@webtan/protocol';
+import { placements } from './ranked/rating';
 
 export interface Client {
   id: string;
@@ -53,6 +56,33 @@ export interface Client {
   close?: () => void;
   /** Signed-in players: their friend code, so others can open their player card (D144). */
   profile?: string;
+  /** Signed-in players: their account (ranked games, D148). Never sent to other clients. */
+  accountId?: string;
+}
+
+/** What a table needs from the ranked records (ranked/store.ts), so Room stays free of the database. */
+export interface RankedHooks {
+  check(accountIds: string[], names: string[]): string | null;
+  record(
+    code: string,
+    seats: { accountId: string; place: number; won: boolean; abandoned: boolean }[],
+  ): { before: number; after: number }[];
+}
+
+/** The rules a ranked game must use (D148): the standard game, nothing that changes the odds. */
+export function rankedProblem(o: RoomOptions): string | null {
+  if (o.playerCount !== 3 && o.playerCount !== 4) return 'Ranked games are for 3 or 4 players.';
+  if (o.victoryPoints !== 10) return 'Ranked games are played to 10 points.';
+  if (
+    o.discardLimit !== 7 ||
+    o.robberSteal !== 'choose' ||
+    o.robberToll ||
+    o.friendlyRobber ||
+    o.dice !== 'random'
+  )
+    return 'Ranked games use the standard rules (no house rules).';
+  if (o.turnSeconds === 0) return 'Ranked games need a turn timer.';
+  return null;
 }
 
 /** A player who drops out mid-game gets this long to come back before a bot stands in for them (D57). */
@@ -124,10 +154,15 @@ export class Room {
     if (this.idle.delete(p)) this.broadcast();
   }
 
+  /** Ranked game in progress (D148): the account at each seat, and whether its result is counted yet. */
+  private ranked: { accounts: string[]; done: boolean } | null = null;
+  private rankedResult: RankedSeatResult[] | null = null;
+
   constructor(
     private onLog: (log: GameLog & { names: string[] }, gameId: number) => void,
     /** The table's join code (rooms.ts); "LAN" for the local-network table. */
     readonly code = 'LAN',
+    private rankedHooks: RankedHooks | null = null,
   ) {
     this.resetSeats();
   }
@@ -199,6 +234,8 @@ export class Room {
     if (target === clientId) return "You can't remove yourself.";
     const c = this.clients.get(target);
     if (!c) return 'That person has already left.';
+    if (this.ranked && !this.ranked.done && this.seatOf(target) !== null)
+      return "Players can't be removed from a ranked game (the timer and bots cover anyone who stops playing).";
     this.removed.add(target);
     const seat = this.seatOf(target);
     if (seat !== null) {
@@ -344,6 +381,11 @@ export class Room {
     if (!(TURN_SECONDS_CHOICES as readonly number[]).includes(next.turnSeconds)) return 'Bad turn timer.';
     if (typeof next.cardTracker !== 'boolean' || typeof next.showBank !== 'boolean')
       return 'Unknown table info option.';
+    if (typeof next.ranked !== 'boolean') return 'Unknown ranked option.';
+    if (next.ranked && (!this.rankedHooks || this.code === 'LAN'))
+      return 'Ranked games are only on the online server.';
+    // ranked tables keep the card tracker off: remembering cards is part of the skill (D145)
+    if (next.ranked) next.cardTracker = false;
     next.botDelayMs = Math.min(5000, Math.max(0, next.botDelayMs));
     this.options = next;
     this.resetSeats();
@@ -356,6 +398,23 @@ export class Room {
     if (this.game) return 'Already started.';
     const empty = this.seats.findIndex((s) => s.kind === 'human' && !s.clientId);
     if (empty >= 0) return `Seat ${empty + 1} is open: someone must sit there, or make it a bot.`;
+    let rankedAccounts: string[] | null = null;
+    if (this.options.ranked) {
+      const why = rankedProblem(this.options);
+      if (why) return why;
+      if (this.seats.some((s) => s.kind !== 'human'))
+        return 'Ranked games have no bots: every seat a person.';
+      const accts = this.seats.map((s) => this.clients.get(s.clientId!)?.accountId);
+      const missing = accts.findIndex((a) => !a);
+      if (missing >= 0) return `${this.seats[missing]!.name} must be signed in to play ranked.`;
+      if (new Set(accts).size !== accts.length) return 'One account is sitting in two seats.';
+      rankedAccounts = accts as string[];
+      const banned = this.rankedHooks!.check(
+        rankedAccounts,
+        this.seats.map((s) => s.name),
+      );
+      if (banned) return banned;
+    }
     this.clock.newGame();
     // D33/D96: the seed mixes the server's committed secret (OS random) with every seated player's own random
     // string, so neither the server nor any player could have chosen it.
@@ -393,6 +452,8 @@ export class Room {
     this.timeouts.clear();
     this.idle.clear();
     this.game = { state: createGame(config, map, seed), log: newLog(config, map, seed), events: [] };
+    this.ranked = rankedAccounts ? { accounts: rankedAccounts, done: false } : null;
+    this.rankedResult = null;
     this.lastProof = proof;
     for (const c of this.clients.values()) c.eventCursor = 0;
     this.broadcast();
@@ -402,6 +463,7 @@ export class Room {
 
   backToLobby(clientId: string): string | null {
     if (clientId !== this.hostId) return 'Only the host can end the game.';
+    if (this.ranked && !this.ranked.done) return 'A ranked game plays to the end.';
     if (this.botTimer) clearTimeout(this.botTimer);
     this.botTimer = null;
     this.game = null;
@@ -439,9 +501,52 @@ export class Room {
     g.log.actions.push(action);
     g.events.push(...r.events);
     this.onLog({ ...g.log, names: this.seats.map((s) => s.name) }, this.gameId);
+    if (g.state.winner !== null) this.finishRanked();
     this.broadcast();
     this.scheduleBots();
     return null;
+  }
+
+  /** Seats a bot is playing for right now: dropped past the grace time, AFK, or gone. */
+  private standIns(): Set<number> {
+    const now = Date.now();
+    const out = new Set<number>();
+    this.seats.forEach((s, p) => {
+      const away = this.awaySince.get(p);
+      const c = s.clientId ? this.clients.get(s.clientId) : undefined;
+      if (this.idle.has(p) || (away !== undefined && now - away >= STAND_IN_AFTER_MS) || !c?.connected)
+        out.add(p);
+    });
+    return out;
+  }
+
+  /**
+   * Counts a ranked game (D148): when someone wins, or when the table is thrown away unfinished (everyone left).
+   * Places come from the points on the board; anyone a bot is playing for at that moment abandoned.
+   */
+  finishRanked() {
+    const g = this.game;
+    if (!g || !this.ranked || this.ranked.done || !this.rankedHooks) return;
+    this.ranked.done = true;
+    const abandoned = this.standIns();
+    const points = this.seats.map((_, p) => totalPoints(g.state, p));
+    const place = placements(points, g.state.winner, abandoned);
+    const seats = this.ranked.accounts.map((accountId, p) => ({
+      accountId,
+      place: place[p]!,
+      won: g.state.winner === p,
+      abandoned: abandoned.has(p),
+    }));
+    const r = this.rankedHooks.record(this.code, seats);
+    this.rankedResult = seats.map((s, p) => ({
+      seat: p,
+      name: this.seats[p]!.name,
+      place: s.place,
+      before: r[p]!.before,
+      after: r[p]!.after,
+      abandoned: s.abandoned,
+    }));
+    if (!this.disposed) this.broadcast();
   }
 
   /** Runs the turn clock only while a person (not a bot or a stand-in) is being waited on. */
@@ -540,6 +645,7 @@ export class Room {
         ...(c.profile ? { profile: c.profile } : {}),
       })),
       options: { ...this.options },
+      rankedResult: this.rankedResult,
       fairness: {
         commit: this.commit,
         // the secret is revealed only once its game is over (or abandoned)

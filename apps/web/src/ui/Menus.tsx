@@ -368,7 +368,20 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
   const o = lobby.options;
   return (
     <div className="menu">
-      <h2>Table</h2>
+      <h2>
+        Table{' '}
+        {lobby.options.ranked && (
+          <span className="ranked-badge" title="Rated game: every seat a signed-in person, standard rules">
+            Ranked
+          </span>
+        )}
+      </h2>
+      {lobby.options.ranked && (
+        <p className="hint">
+          Ranked: everyone must be signed in and no seat can be a bot. Leaving or going AFK places you last
+          and gives a short ranked cooldown.
+        </p>
+      )}
       {card && <PlayerCard code={card} onClose={() => setCard(null)} />}
       {lobby.code !== 'LAN' && <TableCode code={lobby.code} />}
       {lobby.code !== 'LAN' && !lobby.started && <InviteFriends table={lobby.code} />}
@@ -526,6 +539,16 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               >
                 <option value="no">No</option>
                 <option value="yes">Yes (they can't be robbed)</option>
+              </select>
+            </label>
+            <label title="Ranked: every seat a signed-in person, standard rules, a turn timer. The server rates the result; leaving or going AFK places you last and gives a short ranked cooldown.">
+              Ranked{' '}
+              <select
+                value={o.ranked ? 'yes' : 'no'}
+                onChange={(e) => session.setOptions({ ranked: e.target.value === 'yes' })}
+              >
+                <option value="no">No (casual)</option>
+                <option value="yes">Yes (rated, standard rules)</option>
               </select>
             </label>
             <label title="Card tracker: everyone can open a panel showing what each player is probably holding, worked out from what the whole table saw">

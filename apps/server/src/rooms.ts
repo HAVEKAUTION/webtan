@@ -4,7 +4,7 @@
  */
 import { createHash, randomInt } from 'node:crypto';
 import type { GameLog } from '@webtan/engine';
-import { Room } from './room';
+import { Room, type RankedHooks } from './room';
 
 /** No 0/O, 1/I/L: codes are read out loud and typed on phones. */
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -49,6 +49,7 @@ export class Rooms {
   constructor(
     private onLog: (code: string, log: GameLog & { names: string[] }, gameId: number) => void,
     private now: () => number = Date.now,
+    private ranked: RankedHooks | null = null,
   ) {
     this.sweeper = setInterval(() => this.sweep(), 60_000);
     this.sweeper.unref?.();
@@ -117,6 +118,8 @@ export class Rooms {
     for (const [code, r] of this.rooms) {
       if (code === LAN_CODE) continue;
       if (r.emptySince !== null && t - r.emptySince >= EMPTY_ROOM_TTL_MS) {
+        // everyone left an unfinished ranked game: count it (they all abandoned), so leaving never dodges a loss
+        r.room.finishRanked();
         r.room.dispose();
         this.rooms.delete(code);
       }
@@ -130,7 +133,7 @@ export class Rooms {
   }
 
   private add(code: string): Room {
-    const room = new Room((log, gameId) => this.onLog(code, log, gameId), code);
+    const room = new Room((log, gameId) => this.onLog(code, log, gameId), code, this.ranked);
     this.rooms.set(code, { room, emptySince: this.now() });
     return room;
   }

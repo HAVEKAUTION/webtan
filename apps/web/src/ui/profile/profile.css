@@ -802,3 +802,8 @@ html.calm .pf-node.ready {
 .pc-hero h2 {
   margin: 0;
 }
+
+.pc-ranked {
+  text-align: center;
+  font-size: 0.95rem;
+}

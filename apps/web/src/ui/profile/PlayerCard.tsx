@@ -18,6 +18,8 @@ interface Card {
   name: string;
   friendCode: string;
   card: { color?: number; showcase?: ShowcaseSave; progress?: Partial<Progress> } | null;
+  /** Counted by the server from ranked games (D148). */
+  ranked?: { rating: number; games: number; wins: number };
 }
 
 export function PlayerCard({ code, onClose }: { code: string; onClose: () => void }) {
@@ -76,6 +78,12 @@ export function PlayerCard({ code, onClose }: { code: string; onClose: () => voi
             </div>
           ))}
         </div>
+        {data.ranked && data.ranked.games > 0 && (
+          <div className="pc-ranked">
+            Ranked rating <b>{data.ranked.rating}</b> · {data.ranked.games} game
+            {data.ranked.games > 1 ? 's' : ''}, {data.ranked.wins} won
+          </div>
+        )}
         {s.featured.length > 0 && (
           <div className="pf-featured">
             {s.featured.map((id) => {

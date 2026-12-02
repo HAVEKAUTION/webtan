@@ -53,6 +53,7 @@ import { CardMoves } from './CardFlights';
 import { useGameSounds } from '../audio/useGameSounds';
 import { LoadingScreen } from './Brand';
 import { TableShow } from './TableShow';
+import { RankedResult } from './RankedResult';
 import { sound } from '../audio/sound';
 import { CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
@@ -743,12 +744,15 @@ export function Game({
             me={youAre(session, snap.mySeat, seats)}
             story={<GameStory session={session} names={names} />}
             progress={
-              <ProgressGain
-                session={session}
-                me={youAre(session, snap.mySeat, seats)}
-                names={seats.map((x) => x.name)}
-                opponents={opponentsOf(session, seats, youAre(session, snap.mySeat, seats) ?? -1)}
-              />
+              <>
+                <RankedResult session={session} me={youAre(session, snap.mySeat, seats)} />
+                <ProgressGain
+                  session={session}
+                  me={youAre(session, snap.mySeat, seats)}
+                  names={seats.map((x) => x.name)}
+                  opponents={opponentsOf(session, seats, youAre(session, snap.mySeat, seats) ?? -1)}
+                />
+              </>
             }
             dice={
               <DiceStats

@@ -21,6 +21,7 @@ import { LAN_CODE, Rooms, accountSeatId, normaliseCode, publicId } from './rooms
 import { PerKeyLimit, RateLimit } from './rateLimit';
 import { parseClientMessage } from './validate';
 import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
+import { RankedStore } from './ranked/store';
 import { AccountStore } from './accounts/store';
 import { AccountApi, COOKIE, readCookie, readJson } from './accounts/api';
 import { DiscordAuth, readDiscordConfig } from './accounts/discord';
@@ -88,6 +89,10 @@ const server = createServer((req, res) => {
             friends,
             activity,
             playing: () => rooms.playing(),
+            rankedOf: (id) => {
+              const r = ranked.get(id);
+              return { rating: r.rating, games: r.games, wins: r.wins };
+            },
             publicOrigin: config.publicOrigin,
           }),
     )
@@ -145,7 +150,11 @@ function flush() {
   });
 }
 
-const rooms = new Rooms(saveLog);
+const ranked = new RankedStore(accounts.db);
+const rooms = new Rooms(saveLog, Date.now, {
+  check: (ids, names) => ranked.check(ids, names),
+  record: (code, seats) => ranked.record(code, seats),
+});
 // 64 KB is far more than any real message; anything bigger is junk or an attack.
 // Discord's proxy may pass its "/.proxy" prefix through (docs/DISCORD.md): the same table either way
 const wss = new WebSocketServer({
@@ -285,7 +294,7 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         send,
         eventCursor: 0,
         close: () => ws.close(),
-        ...(account ? { profile: account.friendCode } : {}),
+        ...(account ? { profile: account.friendCode, accountId: account.id } : {}),
       });
       // friends can see which table you're at (not the LAN table: that one has no code to join with)
       accountId = account?.id ?? null;

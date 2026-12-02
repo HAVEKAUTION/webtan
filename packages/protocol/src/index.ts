@@ -47,6 +47,11 @@ export interface RoomOptions {
   cardTracker: boolean;
   /** Table info (D140): how many cards the bank has left. */
   showBank: boolean;
+  /**
+   * Ranked (D148): every seat a signed-in person, standard rules, a turn timer; the server rates the result and
+   * anyone a bot is playing for at the end (left or AFK) places last and gets a ranked cooldown.
+   */
+  ranked: boolean;
 }
 
 export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
@@ -65,6 +70,7 @@ export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   turnSeconds: 90,
   cardTracker: false,
   showBank: true,
+  ranked: false,
 };
 
 export interface LobbySeat {
@@ -101,6 +107,18 @@ export interface LobbyState {
    * sends their random string; `last` reveals the previous game's secret once that game is over.
    */
   fairness: { commit: string; last: FairnessProof | null };
+  /** The last ranked game's result per seat (D148), once it is over. */
+  rankedResult?: RankedSeatResult[] | null;
+}
+
+export interface RankedSeatResult {
+  seat: number;
+  name: string;
+  place: number;
+  before: number;
+  after: number;
+  /** Left or AFK at the end: placed last and given a ranked cooldown. */
+  abandoned: boolean;
 }
 
 export type ClientMessage =
