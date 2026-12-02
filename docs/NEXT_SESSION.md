@@ -9,6 +9,7 @@ boats apart, trade desk redesign, ranked tables + AFK penalties, leaderboard). N
 2. Server-counted XP/achievements (today only ratings are server-side; XP is counted on each device).
 3. Seasons (reset/decay), and a rating on lobby names.
 4. Map editor, seed generator and size slider; extra board themes; expansion-style modes (owner's taste needed).
+Before launch: wipe all accounts (owner), and add "Sign in with Discord" on the website so one identity works everywhere (D153).
 Owner to retest: 3D dice, the trade desk (incl. a bot's offer to you), a ranked game with 3-4 signed-in friends.
 
 ## Latest state (2026-12-01, late): Webtan is LIVE on Discord, read this first

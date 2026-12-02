@@ -807,3 +807,14 @@ html.calm .pf-node.ready {
   text-align: center;
   font-size: 0.95rem;
 }
+
+/* how you're connected (AccountTab Connection) */
+.pf-conn {
+  border-left: 6px solid #8a8f98;
+}
+.pf-conn.ok {
+  border-left-color: #3d8a2e;
+}
+.pf-conn.off {
+  border-left-color: #c0392b;
+}

@@ -102,13 +102,18 @@ export async function startDiscord(): Promise<DiscordStart> {
   // pop-out (they fall back to lock_state), so Discord drew black bars. Now: sideways only for a phone's full
   // view; everything else unlocked so the game fills whatever space Discord gives it. 1 = unlocked, 3 = landscape.
   const phone = new URLSearchParams(location.search).get('platform') === 'mobile';
-  void sdk.commands
-    .setOrientationLockState?.({
-      lock_state: phone ? 3 : 1,
-      picture_in_picture_lock_state: 1,
-      grid_lock_state: 1,
-    })
-    .catch(() => {});
+  // never let this cosmetic request break a sign-in that already worked (some platforms refuse it outright)
+  try {
+    void Promise.resolve(
+      sdk.commands.setOrientationLockState?.({
+        lock_state: phone ? 3 : 1,
+        picture_in_picture_lock_state: 1,
+        grid_lock_state: 1,
+      }),
+    ).catch(() => {});
+  } catch {
+    /* ignored */
+  }
   signedIn = { name: body.name ?? 'Player', session: body.session, instanceId: sdk.instanceId, sdk };
   return signedIn;
 }

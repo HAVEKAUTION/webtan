@@ -2,6 +2,54 @@
 import { useState, useSyncExternalStore } from 'react';
 import { cleanDisplayName } from '@webtan/protocol';
 import { account, passkeyProblem } from '../../account/account';
+import { isDiscord } from '../../discord/discord';
+
+/**
+ * How you're connected (owner 2026-12-02: passkeys inside Discord and separate PC / phone accounts were confusing).
+ * Two ways in, and they are two different accounts:
+ *  - inside Discord: your Discord account, signed in automatically on any device (passkeys can't open there);
+ *  - on the website: a passkey, which belongs to this web address and the devices that hold it.
+ */
+function Connection({ name }: { name: string | null }) {
+  const host = location.host;
+  if (isDiscord())
+    return (
+      <section className={`pf-panel pf-conn ${name ? 'ok' : 'off'}`}>
+        <h2>{name ? `Connected through Discord as ${name}` : 'Not connected'}</h2>
+        {name ? (
+          <p className="hint">
+            Inside Discord your Webtan account is your Discord account: the same on your computer and your
+            phone, signed in automatically whenever you open Webtan in Discord. Nothing to set up.
+          </p>
+        ) : (
+          <>
+            <p className="hint">
+              Inside Discord you sign in with your Discord account, automatically when the game opens. That
+              didn't work this time. Close the activity and start it again; if it keeps failing, tell us what
+              the first screen says.
+            </p>
+            <button className="primary" onClick={() => location.reload()}>
+              Try again
+            </button>
+          </>
+        )}
+        <p className="hint">Passkeys can't be used inside Discord, so you won't see them here.</p>
+      </section>
+    );
+  return (
+    <section className={`pf-panel pf-conn ${name ? 'ok' : 'off'}`}>
+      <h2>{name ? `Signed in on this website as ${name}` : 'Not signed in on this website'}</h2>
+      <p className="hint">
+        On the website you sign in with a passkey. A passkey belongs to this web address (<b>{host}</b>) and
+        to the devices that hold it: one made on another address, or on a phone that doesn't sync with this
+        device, won't show up here. Use your recovery code to sign in anywhere.
+      </p>
+      <p className="hint">
+        Playing inside Discord uses your Discord account instead, which is a separate Webtan account for now.
+      </p>
+    </section>
+  );
+}
 import { loadProfile } from '../../profile';
 
 export function AccountTab() {
@@ -36,17 +84,22 @@ export function AccountTab() {
     );
   if (state.status === 'in')
     return (
-      <SignedIn
-        name={state.account.name}
-        friendCode={state.account.friendCode}
-        created={state.account.created}
-      />
+      <>
+        <Connection name={state.account.name} />
+        <SignedIn
+          name={state.account.name}
+          friendCode={state.account.friendCode}
+          created={state.account.created}
+        />
+      </>
     );
+  if (isDiscord()) return <Connection name={null} />;
 
   const problem = passkeyProblem();
   const can = problem === null;
   return (
     <div className="pf-account">
+      <Connection name={null} />
       <section className="pf-panel">
         <h2>Why have an account?</h2>
         <ul className="pf-why">
@@ -224,17 +277,20 @@ function SignedIn({ name, friendCode, created }: { name: string; friendCode: str
           Member since {new Date(created).toLocaleDateString()}. Your profile, Voyage and stats are kept in
           step across your devices.
         </p>
-        <div className="pf-row">
-          <button disabled={busy} onClick={() => void run(() => account.addPasskey(), 'Passkey added.')}>
-            Add a passkey on this device
-          </button>
-          <button disabled={busy} onClick={() => void run(() => account.signOut())}>
-            Sign out
-          </button>
-          <button disabled={busy} onClick={() => void run(() => account.signOut(true))}>
-            Sign out everywhere
-          </button>
-        </div>
+        {/* inside Discord there's nothing to manage: Discord signs you in every time */}
+        {!isDiscord() && (
+          <div className="pf-row">
+            <button disabled={busy} onClick={() => void run(() => account.addPasskey(), 'Passkey added.')}>
+              Add a passkey on this device
+            </button>
+            <button disabled={busy} onClick={() => void run(() => account.signOut())}>
+              Sign out
+            </button>
+            <button disabled={busy} onClick={() => void run(() => account.signOut(true))}>
+              Sign out everywhere
+            </button>
+          </div>
+        )}
         {msg && <p className={msg.endsWith('added.') ? 'hint' : 'error'}>{msg}</p>}
       </section>
       <section className="pf-panel">
