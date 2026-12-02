@@ -398,7 +398,7 @@ export function Game({
         )}
 
         <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
-        <TableShow feed={snap.feed} names={names} />
+        <TableShow feed={snap.feed} names={names} boardDice={use3d} />
         {session.mode === 'local' &&
           seat !== null &&
           seat !== cleared &&

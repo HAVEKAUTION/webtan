@@ -11,8 +11,8 @@ import { CardBackIcon, ResourceIcon } from './icons';
 import { calmMotion } from './motion';
 import type { Resource } from '@webtan/engine';
 
-const FLY_MS = 700;
-const STAGGER_MS = 80;
+const FLY_MS = 1000; // was 700: "slightly too quick" (owner 2026-12-02)
+const STAGGER_MS = 130;
 
 function placeAt(p: Place): Pt | null {
   if (p === 'bank') return { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };

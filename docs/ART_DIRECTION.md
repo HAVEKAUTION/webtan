@@ -69,8 +69,11 @@ billboarded, so they lie on the board but stay legible). Font: an OFL serif/slab
 - Producing hexes on a roll: brief bright pulse + resource icon rising from the hex to the receiving pieces.
 
 ## Dice
-Two physical-looking dice (rounded cubes with pips) tumbling onto a small tray beside the board. The *result is decided
-by the engine first*; the animation just lands on the right faces (pre-computed rotation). Max 700 ms, skippable.
+Two ivory cubes with ink pips (the one in red) tossed onto the board from the camera's side, toward the middle of
+the view (`render/dice3d.ts`, colours in `THEME.dice`). The *result is decided by the engine first*; the toss is
+scripted to settle on the rolled faces (about 1.3 s), they rest a moment and fade. They grow with zoom-out like the
+number tokens. Nothing waits for them. Still motion or the 2D board: the flat dice in the corner and the roll banner
+instead. (Owner 2026-12-02: the flat spinning dice were bland.)
 
 ## Palette (starting values; tune in `theme.ts`)
 | Token | Hex |
@@ -103,3 +106,21 @@ touching game code:
 Warm parchment cards, rounded corners, subtle drop shadows, wood-grain accents (CSS gradients, no images needed).
 Resource icons drawn as simple SVGs we make (log, brick, wool tuft, wheat sheaf, ore chunk). Clear type
 (OFL fonts, e.g. a rounded sans for UI plus a slab for numbers).
+
+## Jimbob (memorial, permanent: D75)
+
+The one place that describes him; change it here when the owner asks for a change.
+
+- **Where:** his own fishing islet in every game and on the main menu, sitting at the end of a jetty.
+- **Him:** short black buzz cut, three-day stubble, brown t-shirt, black shorts with three white side stripes
+  (no logo).
+- **On the jetty:** a plain cigarette pack (no brand), a six-pack of red cans with a white band (his West End;
+  no lettering or logo), his bucket and a tackle box.
+- **Fishing:** one continuous cast loop (nothing teleports); now and then he lands a real fish (body, darker back,
+  forked tail, fins) and swings it into the bucket.
+- **Nearby:** the fisher's hut on stilts with a moored boat.
+- **The note:** a small card on a post by his jetty: "For Jimbob, gone fishing. Always with the boys." with a red
+  heart. Kept small on purpose: readable only at the closest zoom. The same words are in Credits.
+- **Click:** every fifth click on him shows a bubble saying "egg".
+- **Code:** `apps/web/src/render/jimbob.ts`; check models close up with `apps/web/model-preview.html` (dev only).
+

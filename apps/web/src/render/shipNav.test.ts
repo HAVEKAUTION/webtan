@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { callShip, newShip, stepShip, type Sea } from './shipNav';
+import { callShip, keepApart, newShip, stepShip, type Sea } from './shipNav';
 
 function rand(seed: number) {
   let a = seed;
@@ -63,5 +63,27 @@ describe('ships (owner 2026-12-01: stop endless circling, sail in on a harbour t
     }
     expect(rads.size).toBeGreaterThan(2); // its distance from the island changes
     expect(stops).toBeGreaterThan(0); // and it calls at a harbour now and then
+  });
+  it('ships never sail through each other, even when all are called to the same harbours (owner 2026-12-02)', () => {
+    const r = rand(9);
+    const ships = [newShip(sea, r), newShip(sea, r), newShip(sea, r)];
+    const taken = (port: number) => ships.some((o) => o.target.harbour === port);
+    let closest = Infinity;
+    for (let f = 0; f < 6000; f++) {
+      if (f % 400 === 0) callShip(ships, sea, (f / 400) % 3);
+      for (const s of ships) stepShip(s, sea, 1 / 30, 1, r, taken);
+      keepApart(ships, sea, 1.5);
+      for (let i = 0; i < 3; i++)
+        for (let j = i + 1; j < 3; j++) {
+          const a = ships[i]!;
+          const b = ships[j]!;
+          const d = Math.hypot(
+            Math.cos(a.ang) * a.rad - Math.cos(b.ang) * b.rad,
+            Math.sin(a.ang) * a.rad - Math.sin(b.ang) * b.rad,
+          );
+          if (f > 0) closest = Math.min(closest, d);
+        }
+    }
+    expect(closest).toBeGreaterThan(1.4);
   });
 });

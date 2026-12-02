@@ -1757,13 +1757,18 @@ html.calm .table.explaining [data-help] {
 .roll-caption b.seven {
   color: #c23b2a;
 }
+/* spins about its own centre (it used to orbit an off-centre point: "a weird axis", owner 2026-12-02) */
 @keyframes die-tumble {
   from {
-    transform: rotate(0deg) translateY(-6px);
+    transform: translateY(-6px) rotate(0deg);
   }
   to {
-    transform: rotate(360deg) translateY(-6px);
+    transform: translateY(-6px) rotate(360deg);
   }
+}
+/* with dice on the board, the caption sits above them instead of on top of them */
+.roll-show.board-dice {
+  top: 22%;
 }
 @keyframes die-land {
   0% {

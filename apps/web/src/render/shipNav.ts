@@ -57,10 +57,17 @@ export function openWater(sea: Sea, rand: () => number) {
 }
 
 /** Somewhere new to go: mostly open water, sometimes a harbour visit of its own. */
-function nextTarget(sea: Sea, rand: () => number, from: ShipNav): ShipNav['target'] {
+function nextTarget(
+  sea: Sea,
+  rand: () => number,
+  from: ShipNav,
+  taken: (port: number) => boolean,
+): ShipNav['target'] {
   if (sea.harbours.length && rand() < 0.3) {
     const h = sea.harbours[Math.floor(rand() * sea.harbours.length)]!;
-    if (h.port !== from.target.harbour) return { ang: h.ang, rad: h.rad, harbour: h.port, called: false };
+    // never to a harbour another ship is tied up at or making for (they would sit on top of each other)
+    if (h.port !== from.target.harbour && !taken(h.port))
+      return { ang: h.ang, rad: h.rad, harbour: h.port, called: false };
   }
   return openWater(sea, rand);
 }
@@ -109,13 +116,20 @@ export function callShip(ships: ShipNav[], sea: Sea, port: number): number {
 }
 
 /** Move one ship on by dt seconds. `pace` scales speed (the wind). */
-export function stepShip(s: ShipNav, sea: Sea, dt: number, pace: number, rand: () => number) {
+export function stepShip(
+  s: ShipNav,
+  sea: Sea,
+  dt: number,
+  pace: number,
+  rand: () => number,
+  taken: (port: number) => boolean = () => false,
+) {
   if (s.wait > 0) {
     s.wait -= dt;
     s.speed = 0;
     const lie = sea.harbours.find((h) => h.port === s.target.harbour)?.heading;
     if (lie !== undefined) s.heading += Math.max(-0.8 * dt, Math.min(0.8 * dt, angleTo(s.heading, lie)));
-    if (s.wait <= 0) s.target = nextTarget(sea, rand, s);
+    if (s.wait <= 0) s.target = nextTarget(sea, rand, s, taken);
     return;
   }
   const v = 0.32 * pace;
@@ -147,6 +161,50 @@ export function stepShip(s: ShipNav, sea: Sea, dt: number, pace: number, rand: (
       s.speed = 0;
       s.loaded = !s.loaded; // picks up or delivers the goods
       s.target = { ...s.target, called: false };
-    } else s.target = nextTarget(sea, rand, s);
+    } else s.target = nextTarget(sea, rand, s, taken);
   }
+}
+
+/**
+ * Ships never sail through each other (owner 2026-12-02). Any two closer than `gap` (centre to centre) are eased
+ * apart along the line between them; a ship tied up at a harbour stays put and the other gives way. A push never
+ * takes a ship in toward the island past where it already was, so it can't be shoved ashore.
+ */
+export function keepApart(ships: ShipNav[], sea: Sea, gap: number) {
+  for (let i = 0; i < ships.length; i++)
+    for (let j = i + 1; j < ships.length; j++) {
+      const a = ships[i]!;
+      const b = ships[j]!;
+      const ax = Math.cos(a.ang) * a.rad;
+      const az = Math.sin(a.ang) * a.rad;
+      const bx = Math.cos(b.ang) * b.rad;
+      const bz = Math.sin(b.ang) * b.rad;
+      let dx = bx - ax;
+      let dz = bz - az;
+      let d = Math.hypot(dx, dz);
+      if (d >= gap) continue;
+      if (d < 1e-6) {
+        // exactly on top of each other: split them sideways
+        dx = -Math.sin(a.ang);
+        dz = Math.cos(a.ang);
+        d = 1;
+      }
+      const ux = dx / d;
+      const uz = dz / d;
+      const over = gap - Math.min(d, gap);
+      const aFixed = a.wait > 0;
+      const bFixed = b.wait > 0;
+      if (aFixed && bFixed) continue;
+      const shareA = aFixed ? 0 : bFixed ? 1 : 0.5;
+      const shareB = 1 - shareA;
+      move(a, sea, ax - ux * over * shareA, az - uz * over * shareA);
+      move(b, sea, bx + ux * over * shareB, bz + uz * over * shareB);
+    }
+}
+
+function move(s: ShipNav, sea: Sea, x: number, z: number) {
+  const rad = Math.hypot(x, z);
+  s.ang = Math.atan2(z, x);
+  // pushed inward only as far as open water allows (or not at all if it was already closer in)
+  s.rad = Math.max(rad, Math.min(s.rad, sea.island + sea.clear));
 }

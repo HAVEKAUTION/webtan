@@ -25,6 +25,7 @@ import { buildProps } from './props';
 import { groundLayout, paintGround } from '../ui/groundPaint';
 import { createWater } from './water';
 import { calmMotion } from '../ui/motion';
+import { Dice3D } from './dice3d';
 import { createSeascape, type Mooring, type Seascape } from './seascape';
 
 // Owner: a gentler rise, so the sea can wash up over the beach and the piers.
@@ -94,6 +95,8 @@ export class BoardScene {
   private litRing: THREE.Mesh | null = null;
   private glow: { hexes: number[]; start: number } | null = null;
   private lastRollKey = '';
+  /** Dice tossed onto the board on each roll (dice3d.ts). */
+  private dice3d = new Dice3D();
   private firstUpdate = true;
   private radius = 3;
   private centre = new THREE.Vector3();
@@ -135,7 +138,7 @@ export class BoardScene {
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.02;
     this.scene.add(sun);
-    this.scene.add(this.world, this.piecesG, this.targetsG);
+    this.scene.add(this.world, this.piecesG, this.targetsG, this.dice3d.group);
 
     this.bindInput();
     this.resize();
@@ -387,6 +390,15 @@ export class BoardScene {
     const rollKey = dice ? `${view.turn.number}:${dice[0]}:${dice[1]}` : '';
     if (rollKey && rollKey !== this.lastRollKey && !this.firstUpdate) {
       const total = dice![0] + dice![1];
+      if (!calmMotion())
+        this.dice3d.toss(
+          dice!,
+          this.target,
+          this.camera.position,
+          TOP,
+          now,
+          THREE.MathUtils.clamp(0.4 + this.dist * 0.08, 1, 2.2),
+        );
       this.glow = {
         hexes: view.board.hexes.flatMap((h, i) => (h.number === total && i !== view.robberHex ? [i] : [])),
         start: now,
@@ -865,6 +877,7 @@ export class BoardScene {
     const pulse = calm ? 1.08 : 1 + Math.sin(t * 5.5) * 0.12;
     for (const p of this.pulsing) p.scale.setScalar(pulse * ((p.userData.base as number | undefined) ?? 1));
 
+    this.dice3d.tick(performance.now());
     this.anims = this.anims.filter((a) => {
       const k = Math.min(1, (now - a.start) / a.ms);
       if (a.hop) {

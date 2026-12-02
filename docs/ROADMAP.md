@@ -118,7 +118,7 @@ Recommended order:
 - [x] Hand cards spotlight on hover (D69)
 - [x] Counter-offers in player trades (D72)
 - [x] Fix: banner +/- chips flashing (D74)
-- [x] Memorial fisherman on the fishing-paradise islet, every game (D75)
+- [x] Jimbob, the memorial fisherman, in every game (D75; the full description lives in ART_DIRECTION.md, "Jimbob")
 - [x] Turn timer with ring, safe timeout step, host setting (D73)
 - [x] Action area and hand redesign: round tokens, Trade menu, free-floating fanned cards (D62)
 - [x] Colour-blind palette, keyboard shortcuts, settings persistence
@@ -204,11 +204,9 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] How to Play: pages feel empty; better layout with pictures
 - [x] Achievements per isle/biome for a completionist goal (D131)
 - [x] XP too easy (D127): reduce XP for games with bots; settle the XP system before friends use it
-- [x] Remove "Jimbob" text bottom right (now a note with a heart on a post by his jetty, always facing the camera); instead a small note with a heart on his island, readable at max zoom
 
 **D. World and models:**
 - [x] Redo all 3D models that don't read well (the little water shacks first; D128)
-- [x] Jimbob fix: short black buzz cut (not receding), brown shirt, Adidas-style 3-stripe shorts (no logo), pack of cigarettes, maybe a 6-pack of beer; fix the broken cast; real fishing with a proper fish
 - [x] Water: higher-detail water and waves breaking on the shore (D130)
 - [x] Ships: stop endless circling; idea: on a port trade a ship sails in and picks up/delivers the goods (D129)
 
@@ -225,7 +223,6 @@ Owner liked: replays, the matches tab, unlocks.
 - [x] Main menu: Solo / Online / Settings + profile icon; calm animated island background (random isles, ships, Jimbob fishing)
 - [x] Loading screen: "Webtan." wordmark with a letter or the full stop built from hexagons
 - [x] Music (owner's "Seaside Hymn" for the isles) + generated ambience (waves, wind gusts, distant seagull) + effects (building, dice, cards)
-- [x] Jimbob (the memorial fisherman, D75) modelled as the owner remembers him: 3-day stubble, black track pants with white side stripes, brown-ish t-shirt, a small cigarette pack beside him; he casts now and then and rarely catches a fish
 - [x] Build feedback: clicking a spot you can't build on says why ("too close to another settlement", "needs one of your roads"...)
 
 **Profiles and progression (needs accounts, after O1):**
@@ -252,7 +249,6 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [x] Proper main menu (online-first like the big web clients: Play online / Create table / Join code / Play vs bots, profile name + colour, settings), local options folded into it
 - [x] Explain mode: while on, everything clickable (tiles, ports, roads, settlements, cities, buttons) glows/pulses
 - [x] Ships: sails that fill and flap with the wind, heel and wake, so they move like sailing boats
-- [x] Fisherman fishes: twitching line, occasional cast, rare catch into his bucket (D75)
 - [x] Sound: Web Audio-generated effects + CC0 packs; music playlists per biome (owner may bring AI-made tracks), see docs/NEXT_SESSION.md
 - [ ] "Soul" pass after the main menu: sound + music, living island, big moments, personality (docs/NEXT_SESSION.md)
 

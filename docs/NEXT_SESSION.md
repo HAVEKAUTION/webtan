@@ -107,11 +107,7 @@ variants (owner's house robber, split tiles, 5-6 players, expansion-style modes)
 
 ## Owner's requests from 2026-11-30 (items 1-2 done)
 
-1. **Fisherman comes alive** (D75, memorial, permanent). His rod should really fish: the line twitches, now and
-   then he casts (rod swings back, line arcs out, bobber lands with a ring), and rarely he catches a fish
-   (rod bends, a fish lifts out of the water into his bucket). Keep it subtle and rare enough to be a nice
-   surprise. Every 5th click still says "egg". (Done this session: double-clicking him no longer recentres the
-   camera.)
+1. Jimbob: done; see ART_DIRECTION.md, "Jimbob".
 2. **Proper main menu**, online-first, like the big web clients: Play online / Create a table / Join with a
    code / Play against bots, your name + colour remembered, settings in one place, the island slowly turning in
    the background. Local options fold into it. Must still work fully offline.

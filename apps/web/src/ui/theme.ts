@@ -22,6 +22,8 @@ export const THEME = {
   highlight: '#fff6a8',
   /** Corners you can't build on (beginner tips): a dark ink cross on cream, unlike any player colour. */
   blocked: '#4a3524',
+  /** The dice tossed onto the board (dice3d.ts): ivory with ink pips, a red one. */
+  dice: { body: '#f6efe0', edge: '#d9ccb0', pip: '#2a2018', one: '#b3202a' },
 };
 
 export const RESOURCE_NAME: Record<Resource, string> = {

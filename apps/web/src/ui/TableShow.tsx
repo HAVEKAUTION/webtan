@@ -3,6 +3,7 @@
  * and big moments (a 7, Longest Road, Largest Army) sweep across in a banner. Overlays only: they never block
  * input or delay the game, and they skip themselves when the next one arrives.
  */
+import { calmMotion } from './motion';
 import { useEffect, useRef, useState } from 'react';
 import type { FeedItem } from '../session/types';
 import { DieFace } from './icons';
@@ -48,7 +49,16 @@ export function pickShows(
 const ROLL_MS = 2900;
 const MOMENT_MS = 2600;
 
-export function TableShow({ feed, names }: { feed: FeedItem[]; names: (p: number) => string }) {
+export function TableShow({
+  feed,
+  names,
+  boardDice = false,
+}: {
+  feed: FeedItem[];
+  names: (p: number) => string;
+  /** The 3D board tosses real dice (dice3d.ts): show only the caption, once they have landed. */
+  boardDice?: boolean;
+}) {
   const [roll, setRoll] = useState<Roll | null>(null);
   const [moment, setMoment] = useState<Moment | null>(null);
   const seen = useRef<number | null>(null);
@@ -80,7 +90,7 @@ export function TableShow({ feed, names }: { feed: FeedItem[]; names: (p: number
 
   return (
     <>
-      {roll && <RollShow key={roll.id} roll={roll} />}
+      {roll && <RollShow key={roll.id} roll={roll} boardDice={boardDice && !calmMotion()} />}
       {moment && (
         <div
           key={moment.id}
@@ -98,7 +108,7 @@ export function TableShow({ feed, names }: { feed: FeedItem[]; names: (p: number
 const TUMBLE_STEPS = 11;
 
 /** Two dice tumbling through random faces, then landing on the roll. */
-function RollShow({ roll }: { roll: Roll }) {
+function RollShow({ roll, boardDice }: { roll: Roll; boardDice: boolean }) {
   const [faces, setFaces] = useState<[number, number]>([1 + ((roll.id * 7) % 6), 1 + ((roll.id * 3) % 6)]);
   const [landed, setLanded] = useState(false);
   useEffect(() => {
@@ -120,19 +130,21 @@ function RollShow({ roll }: { roll: Roll }) {
   }, [roll]);
   return (
     <div
-      className={`roll-show ${landed ? 'landed' : ''}`}
+      className={`roll-show ${landed ? 'landed' : ''} ${boardDice ? 'board-dice' : ''}`}
       style={{ ['--rc' as string]: roll.color }}
       aria-hidden
     >
-      <div className="roll-dice">
-        <span className="roll-die a">
-          <DieFace value={faces[0]} size={72} />
-        </span>
-        <span className="roll-die b">
-          <DieFace value={faces[1]} size={72} />
-        </span>
-      </div>
-      <div className="roll-caption">
+      {!boardDice && (
+        <div className="roll-dice">
+          <span className="roll-die a">
+            <DieFace value={faces[0]} size={72} />
+          </span>
+          <span className="roll-die b">
+            <DieFace value={faces[1]} size={72} />
+          </span>
+        </div>
+      )}
+      <div className="roll-caption" hidden={boardDice && !landed}>
         {roll.who} rolled <b className={roll.total === 7 ? 'seven' : ''}>{roll.total}</b>
       </div>
     </div>

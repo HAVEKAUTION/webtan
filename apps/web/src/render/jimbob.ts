@@ -58,8 +58,10 @@ function body(material: THREE.Material): THREE.Mesh | null {
   for (let i = 0; i < 3; i++)
     for (const dz of [-0.0072, 0.0072]) {
       const x = -0.09 + i * 0.0145;
-      k.add(CYL, '#c9ced4', mat(x, 0.012, 0.024 + dz, 0, 0, 0, 0.0065, 0.02, 0.0065)); // can
-      k.add(CYL, '#2f7a4a', mat(x, 0.013, 0.024 + dz, 0, 0, 0, 0.0067, 0.007, 0.0067)); // label band
+      // red cans with a white band, as his West End (owner 2026-12-02); no lettering or logo
+      k.add(CYL, '#b3202a', mat(x, 0.012, 0.024 + dz, 0, 0, 0, 0.0065, 0.02, 0.0065)); // can
+      k.add(CYL, '#f2efe8', mat(x, 0.013, 0.024 + dz, 0, 0, 0, 0.0067, 0.004, 0.0067)); // band
+      k.add(CYL, '#c9ced4', mat(x, 0.0222, 0.024 + dz, 0, 0, 0, 0.0058, 0.0012, 0.0058)); // lid
     }
   k.add(CYL, '#8a8f96', mat(BUCKET_AT.x, 0.02, BUCKET_AT.z, 0, 0, 0, 0.019, 0.04, 0.019)); // bucket
   k.add(CYL, '#2c4a5a', mat(BUCKET_AT.x, 0.039, BUCKET_AT.z, 0, 0, 0, 0.016, 0.002, 0.016)); // water in it
@@ -330,12 +332,13 @@ export function dedicationNote(): THREE.Group {
   tex.anisotropy = 4;
   // The card always turns to the camera (islets are turned at random, so a flat sign would often face away).
   const card = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
-  card.scale.set(0.2, 0.133, 1);
-  card.position.set(0, 0.2, 0);
+  // small on purpose (owner 2026-12-02): readable only at the closest zoom
+  card.scale.set(0.09, 0.06, 1);
+  card.position.set(0, 0.115, 0);
   g.add(card);
   const wood = new THREE.MeshStandardMaterial({ color: '#6b4a2b', roughness: 0.9 });
-  const post = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.15, 0.014), wood);
-  post.position.y = 0.075;
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.09, 0.009), wood);
+  post.position.y = 0.045;
   g.add(post);
   return g;
 }

@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { createJimbob, dedicationNote, makeFish, type Jimbob } from './jimbob';
-import { callShip, newShip, stepShip, type Sea } from './shipNav';
+import { callShip, keepApart, newShip, stepShip, type Sea } from './shipNav';
 import { createRig, windAt, type Rig } from './sails';
 import { Kit, mat, rng, roughen } from './kit';
 
@@ -376,11 +376,18 @@ export function createSeascape(
       const dt = Math.min(0.1, Math.max(0, t - last));
       last = t;
       const wind = windAt(t);
+      const navs = ships.map((x) => x.nav);
+      const taken = (port: number) => navs.some((o) => o.target.harbour === port);
       for (const sh of ships) {
         const n = sh.nav;
         const push = Math.cos(wind.dir - n.heading);
         // faster in the gusts and with the wind behind, slower beating into it
-        stepShip(n, sea, dt, 0.55 + 0.9 * wind.strength * (0.6 + 0.4 * push), shipR);
+        stepShip(n, sea, dt, 0.55 + 0.9 * wind.strength * (0.6 + 0.4 * push), shipR, taken);
+      }
+      // hulls are about 1.3 long at this scale: keep centres 1.5 apart so they never overlap
+      keepApart(navs, sea, 1.5);
+      for (const sh of ships) {
+        const n = sh.nav;
         const { heel } = sh.rig.update(t, n.heading, n.speed * 0.12 * wind.strength);
         sh.cargo.visible = n.loaded;
         sh.s.position.set(
