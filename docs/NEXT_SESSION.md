@@ -1,203 +1,203 @@
-# Next session: start here (updated 2026-12-03)
-
-
-## Start here: docs/RELEASE_PLAN.md (the launch list, in order)
-
-## 2026-12-03: where things stand
-
-Done (D158-D167): counter-offer desk fixed; games survive restarts/deploys; Sign in with Discord on the website;
-ranked matchmaking queue; server-counted XP/achievements on player cards; report a player + owner reports panel;
-`pnpm fuzz:all` (every core; a million games ~50 min); close-to-winning horn; vote to pause; wind on trees, wheat
+# Next session: start here (updated 2026-12-03)
+
+
+## Start here: docs/RELEASE_PLAN.md (the launch list, in order)
+
+## 2026-12-03: where things stand
+
+Done (D158-D167): counter-offer desk fixed; games survive restarts/deploys; Sign in with Discord on the website;
+ranked matchmaking queue; server-counted XP/achievements on player cards; report a player + owner reports panel;
+`pnpm fuzz:all` (every core; a million games ~50 min); close-to-winning horn; vote to pause; wind on trees, wheat
 and windmills; RULES §11.3 stalemate (found by the million-game run).
 Later the same day (D168-D173): browser crash reports to the server log; `pnpm load-test`; quick chat (set phrases,
 mute); anti-collusion flags in the owner's reports panel; Multiplayer menu with Open tables (Public table in the
-lobby); guided first game for newcomers; distinct build sounds.
-
-Owner actions waiting:
-1. Discord portal > OAuth2 > Redirects: add `https://webtan.tail1d0aed.ts.net/api/discord/callback` (D160).
-2. After the account wipe, send your friend code: it goes in `OWNER_FRIEND_CODES` in `~/webtan/data/webtan.env`
-   on the server (then `pnpm server`), which turns on the Player reports panel for you (D163).
-3. Phone screenshots for the layout pass (RELEASE_PLAN 1.7); Discord listing (1.8).
-
-Next to build, in order: phone layout pass (needs screenshots), load test many tables (1.9), uptime alert + browser
-error reports (2.3), quick chat (2.4), anti-collusion flags (2.5), guided first game (2.6), the menu shape
-(Solo > Campaign/Bots, Multiplayer > Open tables/Code/Ranked) once those exist, then campaign/lore (with the
-owner, carefully) and expansions.
-
-## 2026-12-02 (late): where things stand
-
-Done today: D142-D149 (N-for-anything trades, Hard bots 34%, player cards, tracker off by default, 3D dice,
-boats apart, trade desk redesign, ranked tables + AFK penalties, leaderboard). Next for competitive play, in order:
-1. Matchmaking queue for ranked (join a queue, the server seats 4 by rating) so ranked doesn't need a host.
-2. Server-counted XP/achievements (today only ratings are server-side; XP is counted on each device).
-3. Seasons (reset/decay), and a rating on lobby names.
-4. Map editor, seed generator and size slider; extra board themes; expansion-style modes (owner's taste needed).
-Before launch: wipe all accounts (owner), and add "Sign in with Discord" on the website so one identity works everywhere (D153).
-Owner to retest: 3D dice, the trade desk (incl. a bot's offer to you), a ranked game with 3-4 signed-in friends.
-
-## Latest state (2026-12-01, late): Webtan is LIVE on Discord, read this first
-- **Working and tested by the owner in a real Discord client:** launching Webtan from a voice channel's Activities
-  (rocket), Discord sign-in (Authorize), landing in the activity's shared table, playing.
-- **Hosting:** the owner's Ubuntu home server, always on, $0: `https://webtan.tail1d0aed.ts.net` (Docker +
-  Tailscale Funnel, D135). Update it from the PC with `pnpm server` (sends committed code over SSH, rebuilds,
-  restarts; accounts kept). Login saved in data/server.txt; Claude can run `pnpm server` itself.
-- **Discord app:** id 1577161528669642812. Portal settings done: Activities on, URL mapping `/` →
-  `webtan.tail1d0aed.ts.net`, OAuth2 redirect `https://127.0.0.1` (required, or sign-in fails with
-  "Missing redirect_uri"), installed to the owner's account/server. Keys are in ~/webtan/data/discord.env on the
-  server only. Friends must be added under App Testers until Discord reviews the app.
-- **Done 2026-12-02 (D137):** Discord opens the normal menu (Play with this channel), profile works in Discord,
-  motion Full by default, calmer robber targets, Full screen button. **Superseded plan below:** a Discord home screen instead of the instant table (D136 plan):
-  1. Big "Play with this channel" (the shared table, shows who is already there), Profile, Practice vs bots,
-     How to play.
-  2. Make profile/progress work inside Discord: cookies are blocked in Discord's frame, so send the Discord session
-     token (already returned by /api/discord/token) as an `Authorization: Bearer` header on /api calls and accept
-     it in accounts/api.ts; cloud-sync progress so Discord and web are the same account.
-  3. Test in Discord with the owner (picture-in-picture, phone, a friend as App Tester).
-- Then the owner's "Later" list in docs/ROADMAP.md ("Later (owner list, 2026-12-01)").
-
----
-
-# Older notes (2026-12-01)
-
-## Latest state (2026-12-01): read this part first
-## Latest (2026-12-01, round 3): owner playtest notes are in docs/ROADMAP.md under "Owner playtest notes, round 3".
-Start with A (turn clock extra-time bug, discard on 7), then B. The friends screen below comes after.
-
-
-- **Budget is $0, always** (D123). Hosting: `pnpm host` (Tailscale network, http) or `pnpm share` (public https via
-  Tailscale Funnel; owner must turn on HTTPS Certificates + allow Funnel once). Cloudflare free plan is the
-  always-on path later (needs apps/server ported). Fly.io dropped.
-- **Done:** passkey accounts (D120/D121, e2e/account.spec.ts), name filter (D122), host remove, About pages,
-  main-menu "N online / in region / playing" (apps/web/src/online/activity.ts).
-- **Next: the friends screen.** Server is done and tested: apps/server/src/accounts/friends.ts and the
-  `/api/friends*` endpoints in accounts/api.ts (GET /api/friends; POST add|accept|remove|block|unblock|invite|
-  dismiss with `{code}`; invite also `{table}`). Build a Profile "Friends" tab (signed-in only): your friend code,
-  add by code, incoming/outgoing requests, list with online + "Join" when a friend has a table, invite from the
-  online lobby, block list. Poll GET /api/friends every 30 s while open; show invites as a menu banner.
-  Then: an e2e test with two browser contexts (pattern in e2e/account.spec.ts), DECISIONS row, ROADMAP tick.
-- After that, toward 1.0: other players' showcases in lobby/end screen, opponent-turn animations, profile
-  comments with moderation (RELEASE_PLAN), quick match by region.
-
----
-
-# Next session: start here (written 2026-11-30)
-
-Read this first, then docs/ROADMAP.md ("Where we are" + "Next up"), docs/DECISIONS.md (D61–D75),
-docs/STRATEGY.md and docs/DISCORD.md.
-
-## Polish and release prep, 2026-12-01 evening (latest; read this first)
-
-Owner asked for a tips switch, crossed-out corners, no overlaps, a full-screen profile with a rewards track, a look at
-every doc, a player's-eye pass, and the start of online release. Done (D112-D118), committed, check (302) and e2e (22)
-green:
-- Tips tick box (Settings and the in-game Game menu on Esc); crossed-out corners in setup and when building (D112).
-- No overlaps: one bottom row, own bands for notes/status/tip; layout audit at 6 sizes, also while bots play (D113).
-- Profile screen with tabs and the free Voyage track (D114, D115). Shells hidden.
-- Hosting ready (D116): Dockerfile, PUBLIC/TRUST_PROXY/LOG_DIR, /healthz. docs/DEPLOY.md, docs/RELEASE_PLAN.md.
-- Menu music "The Governor's Court" (D117). New game screen folded to basics + More options (D118).
-- Waiting on the owner: pick a host; the public name; accounts in or out (RELEASE_PLAN section 7).
-- Next for me: RELEASE_PLAN stage 1 list (host removes a player, credits page, privacy note), then opponent-turn
-  animations.
-
-## Owner playtest fixes 2026-12-01 (earlier)
-
-Owner asked for exits everywhere, working volume, phone fixes, a living ocean on phones, finer zoom, a richer
-profile and a whole-game assessment. Done (D106-D111), all committed, check/e2e green:
-- Knight is always your choice; chance only on a 7 (D106, engine 0.3.0).
-- Close button + Esc on every panel; in-game sound panel with sliders; music volume via Web Audio (D107).
-- Phone layout: seat setup, profile button, one-line tips, compact banner moments (D108).
-- Zoom: + and - keys, finer wheel, closer view, pan out to Jimbob's islet when zoomed in (D109).
-- Motion setting (Follow device / Full / Still): Reduce Motion on phones was freezing the sea (D110).
-- Richer profile: player card, title, play style, finishes, form, per-game averages (D111).
-- docs/upgrade/ASSESSMENT.md: scores per area, what's left, release checklist. Next, in its order: hosting,
-  opponent-turn animations, split ui/Game.tsx, 3D colours into the Theme.
-- Ask the owner: does the sea move on their phone with Motion set to Full? (Only emulation-tested.)
-
-## Overnight 2026-12-01
-
-Done overnight (D86–D105), all committed; `pnpm check` (276 tests), `pnpm e2e` (6), `pnpm fuzz` (2,000 games),
-`pnpm lan-smoke` and `pnpm cheat-smoke` (19/19) green:
-- Online tables with join codes (D86), security pass (secret reconnect tokens, hidden seed, message validation, per-address
-  limits, reconnect race fix: D87, D95, D98), provably fair dice (D96).
-- Rule book (D88), friendly robber (D89), XP/levels/achievements/recent games (D90), Hard bots (D91), colour-blind palette
-  (D92), pass-and-play curtain (D93), beginner tips (D94).
-- 5–6 players on a large island (D97), duel preset for 2 players (D103), island size setting (D104), harbour rates on
-  your cards (D105). Docs (README, TESTING, SETUP, ARCHITECTURE, UX, roadmap header) brought up to date.
-- Watch: one `pnpm e2e` run had a single failure that 21 repeat runs could not reproduce (timing flake in one of the
-  six tests). If it recurs, run with `--repeat-each=5` and read test-results/ for which one.
-- Turn timer time bank (D101) and idle stand-in with "I'm back" (D102).
-- Upgrade-pack audit items: damaged saves set aside with a message (D99), reduce-motion calms the 3D board (D99), keyboard and
-  screen-reader placement on the flat board, focus ring, contrast fixes (D100), clean console (favicon, Three deprecations).
-
-Next, in order: remaining roadmap items worth doing before hosting (player cards while loading, trade panel 2.0, map
-editor / custom map sizes, split tiles), then deploy (one HTTPS host), then Discord, then expansions.
-docs/upgrade/PRO_UPGRADE_PROMPTS.md stays uncommitted; its useful parts are being applied as ordinary audit work (D98–D100).
-
-## Update 2026-12-01 (earlier)
-
-Done: sound + music (D76), Jimbob modelled and fishing (D77), build feedback (D78), main menu + profile + wordmark/loading screen (D79).
-Next, in order: explain-mode glow on everything clickable; sailing ships; the soul pass (living island, big moments);
-watchable opponent turns; online tables (then profiles/stats/achievements/XP/match history, see ROADMAP wishlist); the game
-variants (owner's house robber, split tiles, 5-6 players, expansion-style modes). docs/upgrade/PRO_UPGRADE_PROMPTS.md is last of all.
-
-## Owner's requests from 2026-11-30 (items 1-2 done)
-
-1. Jimbob: done; see ART_DIRECTION.md, "Jimbob".
-2. **Proper main menu**, online-first, like the big web clients: Play online / Create a table / Join with a
-   code / Play against bots, your name + colour remembered, settings in one place, the island slowly turning in
-   the background. Local options fold into it. Must still work fully offline.
-3. **Explain mode glow**: while it is on, everything clickable pulses: tiles, ports, roads, settlements,
-   cities, number tokens, banners, buttons.
-4. **Ships that sail**: sails fill and flap with the wind, the hull heels and leaves a wake, speed varies with
-   the gusts. Split the sail from the merged hull mesh so it can animate.
-5. **"Soul" pass after the main menu** (owner: "it feels like it is missing something... some form of soul").
-   See below.
-
-## The "soul" pass: what's missing and the plan
-
-The game is correct, readable and good-looking, but it doesn't yet feel *alive* or *personal*. The gap is
-mostly sound, life on the island, and moments. Suggested pieces, in order of impact:
-
-- **Sound**: the biggest gap by far. Soft ambient sea and birds; wooden clacks for placing pieces; dice rattle
-  and tumble; a coin/rustle for cards; warm chimes for points; a short fanfare for the win. Volume and mute in
-  settings. Our own or CC0-licensed sounds only.
-- **Music**: one or two calm acoustic loops (folk/guitar) that duck under game sounds.
-- **The island lives**: sheep wander and graze, windmills turn with the wind, smoke from kilns and cities,
-  birds over the sea, the fisherman fishing. A gentle day/evening light shift over a long game.
-- **Moments**: rolling a 7 darkens the sky for a second; Longest Road / Largest Army get a banner sweep; the
-  winner's pieces glow and fireworks over the island; the final screen tells the game's story (biggest trade,
-  unluckiest number, who robbed whom most).
-- **Personality**: bots with names and small quips (in the log/emotes), a friendly tone in all text, tiny
-  surprises (the fisherman, a whale breaching rarely, a seagull stealing a fish).
-- **Tactile UI**: cards slide from the tile to your hand when produced, buttons press like wood, sounds on hover.
-
-## Then, as agreed
-
-Watchable opponent turns (M4), O1 online tables + hosting, O2 Discord, M5 polish (game-over screen, help book,
-colour-blind palette, settings memory, browser test). Money rule: never paywall play (D70).
-
-## Housekeeping
-
-- Never commit `TradeOfferPLUSOtherUIREFIMAGE.png` or `catan-tile-ref.jpg` (third-party images, reference only).
-- The owner often has `pnpm dev` running already; use their server on :5173 rather than starting another.
-- Testing a new local game overwrites the owner's save: back up `webtan.save.v1` in localStorage first and restore it.
-
-## Sound and music plan (owner 2026-11-30: no money spent)
-
-**Sound effects: free, two sources.**
-- Made in code with the Web Audio API: waves and wind (filtered noise), wooden clacks, dice rattle, card
-  rustle, chimes and the win fanfare. No files, no licences, tiny download, and every sound can be tuned.
-- CC0 (public-domain) packs for anything code can't make well: Kenney.nl audio packs, Freesound (CC0 filter
-  only), OpenGameArt (CC0 only). Record each file's source and licence in `docs/CREDITS.md`.
-
-**Music: owner's idea, a mood per island type.**
-- Each biome/map gets its own playlist (temperate isle, desert, jungle, frozen, and so on), chosen from the
-  board's biome with a crossfade. The code is ready for any number of tracks per biome.
-- The owner wants AI-made tracks (e.g. Suno) with a twist inspired by favourite bands. Rules for that:
-  - Never use the original board game's name in titles, prompts or files (IP rule). Describe the mood and
-    the genre ("90s grunge, heavy and slow"), not "a version of <band>": many tools block artist names, and
-    copying a specific band's sound or songs is a legal grey area.
-  - Check the tool's terms before shipping. Some free tiers only allow non-commercial use and keep ownership,
-    and a public game with donations may not count as non-commercial. Keep a note of the plan and terms used
-    for each track in docs/CREDITS.md.
-- Settings: separate volumes for music and effects, mute, and "music off" by default on phones.
+lobby); guided first game for newcomers; distinct build sounds.
+
+Owner actions waiting:
+1. Discord portal > OAuth2 > Redirects: add `https://webtan.tail1d0aed.ts.net/api/discord/callback` (D160).
+2. After the account wipe, send your friend code: it goes in `OWNER_FRIEND_CODES` in `~/webtan/data/webtan.env`
+   on the server (then `pnpm server`), which turns on the Player reports panel for you (D163).
+3. Phone screenshots for the layout pass (RELEASE_PLAN 1.7); Discord listing (1.8).
+
+Next to build, in order: phone layout pass (needs screenshots), load test many tables (1.9), uptime alert + browser
+error reports (2.3), quick chat (2.4), anti-collusion flags (2.5), guided first game (2.6), the menu shape
+(Solo > Campaign/Bots, Multiplayer > Open tables/Code/Ranked) once those exist, then campaign/lore (with the
+owner, carefully) and expansions.
+
+## 2026-12-02 (late): where things stand
+
+Done today: D142-D149 (N-for-anything trades, Hard bots 34%, player cards, tracker off by default, 3D dice,
+boats apart, trade desk redesign, ranked tables + AFK penalties, leaderboard). Next for competitive play, in order:
+1. Matchmaking queue for ranked (join a queue, the server seats 4 by rating) so ranked doesn't need a host.
+2. Server-counted XP/achievements (today only ratings are server-side; XP is counted on each device).
+3. Seasons (reset/decay), and a rating on lobby names.
+4. Map editor, seed generator and size slider; extra board themes; expansion-style modes (owner's taste needed).
+Before launch: wipe all accounts (owner), and add "Sign in with Discord" on the website so one identity works everywhere (D153).
+Owner to retest: 3D dice, the trade desk (incl. a bot's offer to you), a ranked game with 3-4 signed-in friends.
+
+## Latest state (2026-12-01, late): Webtan is LIVE on Discord, read this first
+- **Working and tested by the owner in a real Discord client:** launching Webtan from a voice channel's Activities
+  (rocket), Discord sign-in (Authorize), landing in the activity's shared table, playing.
+- **Hosting:** the owner's Ubuntu home server, always on, $0: `https://webtan.tail1d0aed.ts.net` (Docker +
+  Tailscale Funnel, D135). Update it from the PC with `pnpm server` (sends committed code over SSH, rebuilds,
+  restarts; accounts kept). Login saved in data/server.txt; Claude can run `pnpm server` itself.
+- **Discord app:** id 1577161528669642812. Portal settings done: Activities on, URL mapping `/` →
+  `webtan.tail1d0aed.ts.net`, OAuth2 redirect `https://127.0.0.1` (required, or sign-in fails with
+  "Missing redirect_uri"), installed to the owner's account/server. Keys are in ~/webtan/data/discord.env on the
+  server only. Friends must be added under App Testers until Discord reviews the app.
+- **Done 2026-12-02 (D137):** Discord opens the normal menu (Play with this channel), profile works in Discord,
+  motion Full by default, calmer robber targets, Full screen button. **Superseded plan below:** a Discord home screen instead of the instant table (D136 plan):
+  1. Big "Play with this channel" (the shared table, shows who is already there), Profile, Practice vs bots,
+     How to play.
+  2. Make profile/progress work inside Discord: cookies are blocked in Discord's frame, so send the Discord session
+     token (already returned by /api/discord/token) as an `Authorization: Bearer` header on /api calls and accept
+     it in accounts/api.ts; cloud-sync progress so Discord and web are the same account.
+  3. Test in Discord with the owner (picture-in-picture, phone, a friend as App Tester).
+- Then the owner's "Later" list in docs/ROADMAP.md ("Later (owner list, 2026-12-01)").
+
+---
+
+# Older notes (2026-12-01)
+
+## Latest state (2026-12-01): read this part first
+## Latest (2026-12-01, round 3): owner playtest notes are in docs/ROADMAP.md under "Owner playtest notes, round 3".
+Start with A (turn clock extra-time bug, discard on 7), then B. The friends screen below comes after.
+
+
+- **Budget is $0, always** (D123). Hosting: `pnpm host` (Tailscale network, http) or `pnpm share` (public https via
+  Tailscale Funnel; owner must turn on HTTPS Certificates + allow Funnel once). Cloudflare free plan is the
+  always-on path later (needs apps/server ported). Fly.io dropped.
+- **Done:** passkey accounts (D120/D121, e2e/account.spec.ts), name filter (D122), host remove, About pages,
+  main-menu "N online / in region / playing" (apps/web/src/online/activity.ts).
+- **Next: the friends screen.** Server is done and tested: apps/server/src/accounts/friends.ts and the
+  `/api/friends*` endpoints in accounts/api.ts (GET /api/friends; POST add|accept|remove|block|unblock|invite|
+  dismiss with `{code}`; invite also `{table}`). Build a Profile "Friends" tab (signed-in only): your friend code,
+  add by code, incoming/outgoing requests, list with online + "Join" when a friend has a table, invite from the
+  online lobby, block list. Poll GET /api/friends every 30 s while open; show invites as a menu banner.
+  Then: an e2e test with two browser contexts (pattern in e2e/account.spec.ts), DECISIONS row, ROADMAP tick.
+- After that, toward 1.0: other players' showcases in lobby/end screen, opponent-turn animations, profile
+  comments with moderation (RELEASE_PLAN), quick match by region.
+
+---
+
+# Next session: start here (written 2026-11-30)
+
+Read this first, then docs/ROADMAP.md ("Where we are" + "Next up"), docs/DECISIONS.md (D61–D75),
+docs/STRATEGY.md and docs/DISCORD.md.
+
+## Polish and release prep, 2026-12-01 evening (latest; read this first)
+
+Owner asked for a tips switch, crossed-out corners, no overlaps, a full-screen profile with a rewards track, a look at
+every doc, a player's-eye pass, and the start of online release. Done (D112-D118), committed, check (302) and e2e (22)
+green:
+- Tips tick box (Settings and the in-game Game menu on Esc); crossed-out corners in setup and when building (D112).
+- No overlaps: one bottom row, own bands for notes/status/tip; layout audit at 6 sizes, also while bots play (D113).
+- Profile screen with tabs and the free Voyage track (D114, D115). Shells hidden.
+- Hosting ready (D116): Dockerfile, PUBLIC/TRUST_PROXY/LOG_DIR, /healthz. docs/DEPLOY.md, docs/RELEASE_PLAN.md.
+- Menu music "The Governor's Court" (D117). New game screen folded to basics + More options (D118).
+- Waiting on the owner: pick a host; the public name; accounts in or out (RELEASE_PLAN section 7).
+- Next for me: RELEASE_PLAN stage 1 list (host removes a player, credits page, privacy note), then opponent-turn
+  animations.
+
+## Owner playtest fixes 2026-12-01 (earlier)
+
+Owner asked for exits everywhere, working volume, phone fixes, a living ocean on phones, finer zoom, a richer
+profile and a whole-game assessment. Done (D106-D111), all committed, check/e2e green:
+- Knight is always your choice; chance only on a 7 (D106, engine 0.3.0).
+- Close button + Esc on every panel; in-game sound panel with sliders; music volume via Web Audio (D107).
+- Phone layout: seat setup, profile button, one-line tips, compact banner moments (D108).
+- Zoom: + and - keys, finer wheel, closer view, pan out to Jimbob's islet when zoomed in (D109).
+- Motion setting (Follow device / Full / Still): Reduce Motion on phones was freezing the sea (D110).
+- Richer profile: player card, title, play style, finishes, form, per-game averages (D111).
+- docs/upgrade/ASSESSMENT.md: scores per area, what's left, release checklist. Next, in its order: hosting,
+  opponent-turn animations, split ui/Game.tsx, 3D colours into the Theme.
+- Ask the owner: does the sea move on their phone with Motion set to Full? (Only emulation-tested.)
+
+## Overnight 2026-12-01
+
+Done overnight (D86–D105), all committed; `pnpm check` (276 tests), `pnpm e2e` (6), `pnpm fuzz` (2,000 games),
+`pnpm lan-smoke` and `pnpm cheat-smoke` (19/19) green:
+- Online tables with join codes (D86), security pass (secret reconnect tokens, hidden seed, message validation, per-address
+  limits, reconnect race fix: D87, D95, D98), provably fair dice (D96).
+- Rule book (D88), friendly robber (D89), XP/levels/achievements/recent games (D90), Hard bots (D91), colour-blind palette
+  (D92), pass-and-play curtain (D93), beginner tips (D94).
+- 5–6 players on a large island (D97), duel preset for 2 players (D103), island size setting (D104), harbour rates on
+  your cards (D105). Docs (README, TESTING, SETUP, ARCHITECTURE, UX, roadmap header) brought up to date.
+- Watch: one `pnpm e2e` run had a single failure that 21 repeat runs could not reproduce (timing flake in one of the
+  six tests). If it recurs, run with `--repeat-each=5` and read test-results/ for which one.
+- Turn timer time bank (D101) and idle stand-in with "I'm back" (D102).
+- Upgrade-pack audit items: damaged saves set aside with a message (D99), reduce-motion calms the 3D board (D99), keyboard and
+  screen-reader placement on the flat board, focus ring, contrast fixes (D100), clean console (favicon, Three deprecations).
+
+Next, in order: remaining roadmap items worth doing before hosting (player cards while loading, trade panel 2.0, map
+editor / custom map sizes, split tiles), then deploy (one HTTPS host), then Discord, then expansions.
+docs/upgrade/PRO_UPGRADE_PROMPTS.md stays uncommitted; its useful parts are being applied as ordinary audit work (D98–D100).
+
+## Update 2026-12-01 (earlier)
+
+Done: sound + music (D76), Jimbob modelled and fishing (D77), build feedback (D78), main menu + profile + wordmark/loading screen (D79).
+Next, in order: explain-mode glow on everything clickable; sailing ships; the soul pass (living island, big moments);
+watchable opponent turns; online tables (then profiles/stats/achievements/XP/match history, see ROADMAP wishlist); the game
+variants (owner's house robber, split tiles, 5-6 players, expansion-style modes). docs/upgrade/PRO_UPGRADE_PROMPTS.md is last of all.
+
+## Owner's requests from 2026-11-30 (items 1-2 done)
+
+1. Jimbob: done; see ART_DIRECTION.md, "Jimbob".
+2. **Proper main menu**, online-first, like the big web clients: Play online / Create a table / Join with a
+   code / Play against bots, your name + colour remembered, settings in one place, the island slowly turning in
+   the background. Local options fold into it. Must still work fully offline.
+3. **Explain mode glow**: while it is on, everything clickable pulses: tiles, ports, roads, settlements,
+   cities, number tokens, banners, buttons.
+4. **Ships that sail**: sails fill and flap with the wind, the hull heels and leaves a wake, speed varies with
+   the gusts. Split the sail from the merged hull mesh so it can animate.
+5. **"Soul" pass after the main menu** (owner: "it feels like it is missing something... some form of soul").
+   See below.
+
+## The "soul" pass: what's missing and the plan
+
+The game is correct, readable and good-looking, but it doesn't yet feel *alive* or *personal*. The gap is
+mostly sound, life on the island, and moments. Suggested pieces, in order of impact:
+
+- **Sound**: the biggest gap by far. Soft ambient sea and birds; wooden clacks for placing pieces; dice rattle
+  and tumble; a coin/rustle for cards; warm chimes for points; a short fanfare for the win. Volume and mute in
+  settings. Our own or CC0-licensed sounds only.
+- **Music**: one or two calm acoustic loops (folk/guitar) that duck under game sounds.
+- **The island lives**: sheep wander and graze, windmills turn with the wind, smoke from kilns and cities,
+  birds over the sea, the fisherman fishing. A gentle day/evening light shift over a long game.
+- **Moments**: rolling a 7 darkens the sky for a second; Longest Road / Largest Army get a banner sweep; the
+  winner's pieces glow and fireworks over the island; the final screen tells the game's story (biggest trade,
+  unluckiest number, who robbed whom most).
+- **Personality**: bots with names and small quips (in the log/emotes), a friendly tone in all text, tiny
+  surprises (the fisherman, a whale breaching rarely, a seagull stealing a fish).
+- **Tactile UI**: cards slide from the tile to your hand when produced, buttons press like wood, sounds on hover.
+
+## Then, as agreed
+
+Watchable opponent turns (M4), O1 online tables + hosting, O2 Discord, M5 polish (game-over screen, help book,
+colour-blind palette, settings memory, browser test). Money rule: never paywall play (D70).
+
+## Housekeeping
+
+- Never commit `TradeOfferPLUSOtherUIREFIMAGE.png` or `catan-tile-ref.jpg` (third-party images, reference only).
+- The owner often has `pnpm dev` running already; use their server on :5173 rather than starting another.
+- Testing a new local game overwrites the owner's save: back up `webtan.save.v1` in localStorage first and restore it.
+
+## Sound and music plan (owner 2026-11-30: no money spent)
+
+**Sound effects: free, two sources.**
+- Made in code with the Web Audio API: waves and wind (filtered noise), wooden clacks, dice rattle, card
+  rustle, chimes and the win fanfare. No files, no licences, tiny download, and every sound can be tuned.
+- CC0 (public-domain) packs for anything code can't make well: Kenney.nl audio packs, Freesound (CC0 filter
+  only), OpenGameArt (CC0 only). Record each file's source and licence in `docs/CREDITS.md`.
+
+**Music: owner's idea, a mood per island type.**
+- Each biome/map gets its own playlist (temperate isle, desert, jungle, frozen, and so on), chosen from the
+  board's biome with a crossfade. The code is ready for any number of tracks per biome.
+- The owner wants AI-made tracks (e.g. Suno) with a twist inspired by favourite bands. Rules for that:
+  - Never use the original board game's name in titles, prompts or files (IP rule). Describe the mood and
+    the genre ("90s grunge, heavy and slow"), not "a version of <band>": many tools block artist names, and
+    copying a specific band's sound or songs is a legal grey area.
+  - Check the tool's terms before shipping. Some free tiers only allow non-commercial use and keep ownership,
+    and a public game with donations may not count as non-commercial. Keep a note of the plan and terms used
+    for each track in docs/CREDITS.md.
+- Settings: separate volumes for music and effects, mute, and "music off" by default on phones.

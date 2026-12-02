@@ -34,6 +34,8 @@ pnpm replay <file>  # replay an exported game log headlessly, print final state 
 pnpm e2e            # browser smoke tests (builds the app; uses the installed Chrome)
 pnpm lan-smoke      # two clients play a full game against a running server (pnpm host)
 pnpm cheat-smoke    # a hostile client tries 19 cheats against a running server
+pnpm reports        # pull new player bug reports + crash logs from the live server into bug-reports/
+pnpm load-test      # many tables at once against a server (local only, see the file's header)
 pnpm typecheck
 pnpm lint
 pnpm check          # typecheck + lint + test (run before declaring any task done)
@@ -75,6 +77,8 @@ pnpm check          # typecheck + lint + test (run before declaring any task don
 The owner will paste things like a debug log JSON, a console error, or "the robber did X".
 
 1. If it's a game log, save it to `bug-reports/YYYY-MM-DD-short-name.json`.
+   Reports sent from the game arrive with `pnpm reports` (already saved; `pnpm reports status <id> fixed` after the fix).
+   They may hold account names: never commit them; a regression test copies only the game log.
 2. Reproduce with `pnpm replay`. If it's a visual/UI bug, reproduce the state with the log, then inspect.
 3. Write a failing test first (engine: replay-based regression test in `packages/engine/test/regressions/`).
 4. Fix, run `pnpm check`, tell the owner what was wrong in one or two plain sentences, and what to retest.

@@ -63,7 +63,7 @@ Goal: a tester presses one button; the bug arrives where Claude can reproduce an
 2. **The server stores it** in `data/bugs/` (size- and rate-limited like the error reports, D168) and, if the
    owner has set a Discord webhook (a secret in `data/webtan.env`, never in chat or git), posts a short summary to
    #bug-reports so testers see it was received.
-3. **`pnpm bugs`** (to build) fetches new reports from the server over SSH into `bug-reports/`, one file each,
+3. **`pnpm reports`** (to build) fetches new reports from the server over SSH into `bug-reports/`, one file each,
    named by date and a short title. Then the normal bug loop in CLAUDE.md: replay, failing test, fix, `pnpm check`,
    deploy.
 4. **Status back to the tester:** the owner marks a report fixed (or Claude does via the same command); the

@@ -12,3 +12,9 @@ e2e-data/
 
 # owner's local reference images and source files: never committed (third-party screenshots)
 refs/
+
+# player bug reports and crash logs pulled by `pnpm reports` (may hold account names: never commit; copy only the
+# game log into a regression test)
+bug-reports/*-bug-*.json
+bug-reports/crashes/
+bug-reports/.pulled.json

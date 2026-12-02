@@ -6,6 +6,7 @@ import { NetSession } from '../session/net';
 import { useState } from 'react';
 import type { Session } from '../session/types';
 import { CloseButton } from './CloseButton';
+import { BugReport } from './BugReport';
 import { FullScreenButton } from './FullScreen';
 import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch } from './SettingsControls';
 
@@ -23,6 +24,7 @@ export function GameMenu({
   onLeave: () => void;
 }) {
   const [msg, setMsg] = useState('');
+  const [bug, setBug] = useState(false);
   const leaveNote =
     session.mode === 'local'
       ? 'Your game is saved: Continue from the main menu.'
@@ -83,11 +85,24 @@ export function GameMenu({
         <section className="game-menu-row">
           <button onClick={onRules}>How to play</button>
           <FullScreenButton />
+          <button
+            onClick={() => setBug(true)}
+            title="Tell us what went wrong; this game's record goes with it"
+          >
+            Report a bug
+          </button>
           <button onClick={copyLog} title="A record of this game, to send with a bug report">
             Copy game log
           </button>
         </section>
         {msg && <p className="hint">{msg}</p>}
+        {bug && (
+          <BugReport
+            where={`game:${session.mode}`}
+            getLog={async () => ({ ...(await session.getLog()), names })}
+            onClose={() => setBug(false)}
+          />
+        )}
         <section className="game-menu-leave">
           <button className="danger" onClick={onLeave}>
             {session.mode === 'replay' ? 'Close the replay' : 'Leave game'}

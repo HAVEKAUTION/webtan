@@ -17,6 +17,7 @@ import { account } from '../account/account';
 import { friends } from '../account/friends';
 import { Leaderboard } from './Leaderboard';
 import { OpenTables } from './OpenTables';
+import { BugReport } from './BugReport';
 import { FirstGameOffer, firstGameOffered } from './FirstGame';
 import type { LocalSession } from '../session/local';
 
@@ -98,6 +99,7 @@ export function MainMenu({
   const [panel, setPanel] = useState<Panel>(() => (discordStart() ? 'online' : null));
   const [book, setBook] = useState(false);
   const [about, setAbout] = useState<AboutTab | null>(null);
+  const [bug, setBug] = useState(false);
   const [profile] = useState<Profile>(loadProfile);
   const [emblem] = useState(() => {
     const p = loadProgress();
@@ -205,10 +207,15 @@ export function MainMenu({
           ·{' '}
           <button className="foot-link" onClick={() => setAbout('conduct')}>
             Fair play
+          </button>{' '}
+          ·{' '}
+          <button className="foot-link" onClick={() => setBug(true)}>
+            Report a bug
           </button>
         </span>
       </footer>
       {about && <About initial={about} onClose={() => setAbout(null)} />}
+      {bug && <BugReport where="menu" onClose={() => setBug(false)} />}
     </div>
   );
 }

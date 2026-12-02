@@ -10,7 +10,7 @@ DC="$D compose"
 $DC version >/dev/null 2>&1 || DC="${D%docker}docker-compose"
 
 mkdir -p data/webtan data/tailscale-state
-touch data/tailscale.env data/discord.env data/webtan.env
+touch data/tailscale.env data/discord.env data/webtan.env data/site.env
 chmod 600 data/tailscale.env data/discord.env
 
 if [ -z "$(ls -A data/tailscale-state 2>/dev/null)" ] && ! grep -q '^TS_AUTHKEY=.' data/tailscale.env; then
@@ -56,7 +56,11 @@ if [ -z "$host" ]; then
   : > data/tailscale.env
   exit 1
 fi
-printf 'PUBLIC_ORIGIN=https://%s\nTRUST_PROXY=1\n' "$host" > data/webtan.env
+# the site's address goes in its own file, rewritten each deploy; data/webtan.env is the owner's (owner friend
+# codes, bug webhook) and is never overwritten (it used to be, which would have wiped those settings)
+printf 'PUBLIC_ORIGIN=https://%s\nTRUST_PROXY=1\n' "$host" > data/site.env
+sed -i '/^PUBLIC_ORIGIN=/d; /^TRUST_PROXY=/d' data/webtan.env
+chmod 600 data/webtan.env
 
 say "Building and starting Webtan (a few minutes the first time)..."
 $DC up -d --build webtan

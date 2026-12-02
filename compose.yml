@@ -17,7 +17,8 @@ services:
     # shares Tailscale's network: Tailscale passes https traffic to the game on port 8080
     network_mode: service:tailscale
     env_file:
-      - data/webtan.env
+      - data/site.env # written by deploy/setup.sh each deploy
+      - data/webtan.env # the owner's own settings, never overwritten
       - data/discord.env
     volumes:
       - ./data/webtan:/data

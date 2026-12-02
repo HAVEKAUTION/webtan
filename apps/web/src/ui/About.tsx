@@ -88,6 +88,14 @@ function Privacy() {
         If you create an account, we store your display name, your profile (showcase, progress and stats),
         your friends list and your sign-in keys. Sign-in uses passkeys, so we never see or store a password.
         You can delete your account at any time from your profile; that removes everything above for good.
+        Signing in with Discord stores only your Discord id and display name, nothing else from Discord.
+      </p>
+      <h4>Bug and crash reports</h4>
+      <p>
+        If the game crashes, it sends the error message, your browser type and the app version, nothing else.
+        If you send a bug report, we get what you wrote, your device type, screen size and, if you ticked it,
+        a record of that game (names and moves). If you're signed in, the report is linked to your account so
+        a fix can earn you a reward; your name is only shown with it if you said we may contact you.
       </p>
       <h4>Cookies</h4>
       <p>One cookie keeps you signed in, if you have an account. Nothing else.</p>

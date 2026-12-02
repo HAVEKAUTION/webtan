@@ -26,7 +26,8 @@
     "e2e": "playwright test",
     "bench-bots": "tsx tools/bench-bots.ts",
     "fuzz:all": "tsx tools/fuzz-all.ts",
-    "load-test": "tsx apps/server/src/load-test.ts"
+    "load-test": "tsx apps/server/src/load-test.ts",
+    "reports": "tsx tools/reports.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -8,6 +8,7 @@
  * Other computers on the same network open http://<this computer's IP>:8787
  * On the internet, see hosting.ts for the settings (PUBLIC, TRUST_PROXY, LOG_DIR, LOG_KEEP_DAYS) and docs/DEPLOY.md.
  */
+import { BugReports } from './bugReports';
 import { handleClientError } from './clientErrors';
 import { Reports, lopsidedTrades, readOwners } from './accounts/reports';
 import { applyResult, assessGame, emptyProgress, type Progress } from '@webtan/protocol/progress';
@@ -121,6 +122,7 @@ const server = createServer((req, res) => {
             leaderboard: () => ranked.top(),
             reports,
             owners,
+            bugs,
             queue: {
               join: (id, name) => {
                 const why = rankedCheck([id], [name]);
@@ -225,6 +227,8 @@ const matchmaker = new Matchmaker((ids) => {
 setInterval(() => matchmaker.tick(Date.now()), 2_000).unref();
 // Running tables survive a restart or deploy (RELEASE_PLAN 1.3, D159): written every few seconds and at
 // shutdown, read back at start-up; players reconnect to their own seats.
+// bug reports (D179): files in data/bugs; a summary to Discord when the owner set BUG_WEBHOOK_URL
+const bugs = new BugReports(dataDir, process.env.BUG_WEBHOOK_URL?.trim() || null);
 const roomsFile = join(dataDir, 'rooms.json');
 if (process.env.E2E_FRESH === '1') rmSync(roomsFile, { force: true });
 function saveRooms() {

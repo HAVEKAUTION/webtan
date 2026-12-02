@@ -7,6 +7,7 @@
  * - names pass the same filter as everywhere else.
  */
 import type { Reports } from './reports';
+import type { BugReports } from '../bugReports';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import {
@@ -55,6 +56,8 @@ export interface ApiContext {
   /** Player reports (D163) and the accounts that may act on them. */
   reports?: Reports;
   owners?: Set<string>;
+  /** Bug reports from players (D179). */
+  bugs?: BugReports;
   /** Ranked matchmaking (D161). */
   queue?: {
     join: (accountId: string, name: string) => string | null;
@@ -151,6 +154,16 @@ export class AccountApi {
           owners: ctx.owners ?? new Set(),
           take: (k) => this.writeLimit.take(k),
           body: () => readJson(req),
+        }))
+      )
+        return true;
+      if (
+        ctx.bugs &&
+        (await ctx.bugs.handle(req, res, {
+          me,
+          ip: ctx.ip,
+          owners: ctx.owners ?? new Set(),
+          body: (max) => readJson(req, max),
         }))
       )
         return true;
@@ -457,13 +470,13 @@ export class AccountApi {
   }
 }
 
-export function readJson(req: IncomingMessage): Promise<Record<string, unknown> | null> {
+export function readJson(req: IncomingMessage, max = MAX_BODY): Promise<Record<string, unknown> | null> {
   return new Promise((resolve) => {
     let size = 0;
     const chunks: Buffer[] = [];
     req.on('data', (c: Buffer) => {
       size += c.length;
-      if (size > MAX_BODY) {
+      if (size > max) {
         resolve(null);
         req.destroy();
       } else chunks.push(c);

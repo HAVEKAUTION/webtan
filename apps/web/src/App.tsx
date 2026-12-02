@@ -1,4 +1,5 @@
 import { Component, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { BugReport } from './ui/BugReport';
 import { reportError } from './errorReports';
 import { webSignInResult } from './ui/profile/AccountTab';
 import { loadProfile, saveProfile } from './profile';
@@ -153,9 +154,9 @@ function NetScreen({
 /** Any render crash shows the log so the owner can paste it (TESTING.md bug loop). */
 class CrashOverlay extends Component<
   { children: ReactNode; session: Session | null; onReset: () => void },
-  { error: Error | null; log: string }
+  { error: Error | null; log: string; report: boolean }
 > {
-  override state = { error: null as Error | null, log: '' };
+  override state = { error: null as Error | null, log: '', report: false };
   static getDerivedStateFromError(error: Error) {
     return { error };
   }
@@ -170,8 +171,20 @@ class CrashOverlay extends Component<
     if (!this.state.error) return this.props.children;
     return (
       <div className="menu">
-        <h2>Something broke 😬</h2>
-        <p>Please copy everything in the box below and paste it to Claude.</p>
+        <h2>Something broke</h2>
+        <p>Sorry about that. Sending a report helps us fix it: this game's record goes with it.</p>
+        <button className="primary" onClick={() => this.setState({ report: true })}>
+          Report this
+        </button>
+        {this.state.report && (
+          <BugReport
+            where="crash"
+            prefill={`Crash: ${this.state.error.message}`}
+            getLog={this.state.log ? async () => JSON.parse(this.state.log) as unknown : undefined}
+            onClose={() => this.setState({ report: false })}
+          />
+        )}
+        <p className="hint">Or copy everything in the box below and send it to us.</p>
         <textarea
           readOnly
           className="crash"
@@ -180,7 +193,7 @@ class CrashOverlay extends Component<
         />
         <button
           onClick={() => {
-            this.setState({ error: null, log: '' });
+            this.setState({ error: null, log: '', report: false });
             this.props.onReset();
           }}
         >

@@ -1,90 +1,90 @@
-# Release plan (owner 2026-12-02: "add everything mentioned so we know what to do going ahead")
-
-The single list of what stands between today's game and a public launch. ROADMAP.md "Before full release" has
-the same items as checkboxes; tick them there and keep this file's notes in step. Decisions go in DECISIONS.md.
-
-**Platforms at launch:** the website (computer and phone) and Discord (computer and phone). The local-network
-table is for our own testing only (D156).
-
-## 1. Must have, in this order
-
-1. **One account everywhere.** Add "Sign in with Discord" on the website (Discord OAuth in the browser), so one
-   Discord identity works in a browser and inside Discord, on PC and phone. Passkey accounts stay for people
-   without Discord.
-   - Owner: add the redirect URL `https://<site>/api/discord/callback` in the Discord portal (OAuth2 > Redirects).
-   - Done when: signing in with Discord on the website and opening the activity in Discord show the same friend
-     code, friends, profile and rating.
-2. **Fresh start.** When the account work is final, wipe every test account, rating, friend and match (owner's
-   call, D153). Take a backup first (`backups/` already keeps 14 days).
-3. **Games survive a server restart or deploy.** Today every deploy ends all running games. Save each running
-   table (its log, seats, options, clock) to disk on every action and restore it at start-up; clients reconnect
-   to the same table automatically.
-   - Done when: deploying in the middle of a 4-player online game resumes it for everyone within seconds.
-4. **Ranked matchmaking queue.** "Play ranked" joins a queue; the server seats 3-4 signed-in players of similar
-   rating (the range widens the longer you wait) on standard rules, no host. Leaving the queue is free; leaving the
-   game is the existing AFK penalty (D148).
-5. **Server-counted XP and achievements.** The server counts XP, stats and achievements from the games it runs, so
-   levels and showcases on player cards can't be faked (ratings already are, D148). Solo games keep counting on
-   the device, marked as solo.
-6. **Report a player.** From a player card or the end-of-game screen: reason (name, cheating, abuse, other) and
-   optional note. Stored on the server; a simple owner-only page lists reports, with "hide name" and "ban from
-   ranked" actions.
-7. **Phone layout pass** from the owner's screenshots (safe areas done, D152): cards, trade desk, offer card and
-   menus at phone sizes, portrait and landscape.
-8. **Discord listing.** Set the activity public in the portal, fill in the App Directory details (description,
-   images, tags), and make sure Supported Platforms includes iOS and Android.
-9. **Launch hosting.** (Load test done on the dev PC, D175: 300 tables fine; repeat on the home server.) Load-test many tables at once on the home server; if it copes, keep it; otherwise move to
-   Cloudflare's free tier ($0 always, see memory). Uptime alert either way (see 2.3).
-
-## 2. Also before launch
-
-1. **Name and look check.** See section 4. Decide on the name before anything public.
-2. **Age and privacy.** 13+ (Discord's own minimum). Privacy page lists exactly what is stored (already in About >
-   Privacy; add Discord sign-in: Discord id and display name only). A short terms page (fair play, no cheating,
-   we can remove abusive names, the game is free and provided as is).
-3. **Know when it breaks.** (Browser error reports done, D168; uptime alert waits for the owner.) An uptime check that alerts the owner if the site is down (a free service or a cron on
-   the server). Browser errors sent to the server log, with no personal data, so we see crashes before players
-   report them.
-4. **Quick chat for browser players.** (Done, D169.) They have no Discord voice. Set phrases and emotes only ("Nice!", "Anyone
-   have ore?", "Good game"), so there is nothing to moderate. Mute per player.
-5. **Anti-collusion in ranked.** (Done, D170.) Flag pairs of accounts who trade one-sidedly with each other across several ranked
-   games; flags go to the report page for the owner to judge. Never automatic bans.
-6. **A stranger's first game.** (Done, D172.) A short guided first turn (place a settlement, a road, roll, build) for someone who
-   has never played this kind of game; skippable, offered once.
-7. **docs/upgrade/PRO_UPGRADE_PROMPTS.md, selectively,** after the must-haves, in its own session (it is token-heavy):
-   Phase 4 (full technical audit), Phase 9 (performance), Phase 10 (release readiness), Phase 11 (fresh-eyes
-   review). Phases 1-3 and 7 are mostly covered by our docs (STRATEGY, ART_DIRECTION, ROADMAP).
-
-## 2a. Owner's list, 2026-12-03
-
-Before launch:
-- **Counter-offers in trading are broken** (owner): analyse the whole offer / counter / accept flow online and
-  offline, fix it, and make it robust against disconnects (fixed first, see DECISIONS).
-- **Stalemate rule** (D167, found by the million-game run): done, RULES §11.3.
-- **Vote to pause**, in casual and ranked: any player asks, everyone else votes; the turn clock stops while
-  paused; a pause has a time limit (e.g. 5 min) and a per-player limit so it can't be used to stall ranked.
-- **Build alerts:** a distinct sound when anyone builds a road, settlement or city, plus a stronger "warning"
-  sting (like a real-time strategy game's alert) when someone reaches 8 or more points, so you know a player
-  is close to winning.
-- **Wind:** the sea already moves; the same wind should sway tree leaves, wheat and turn the windmills, gently,
-  in step with the sea's wind direction. Cheap to do in the shaders; off with still motion.
-- **Mass simulation:** run hundreds of thousands to millions of bot games against the engine in parallel
-  (`pnpm fuzz` scaled out over every CPU core, overnight), checking every invariant; plus online simulation:
-  many bot clients over real WebSockets against a test server (browser and Discord paths share the same
-  protocol; the Discord path adds only the proxy prefix and token sign-in, which the e2e tests cover).
-- **Menu shape:** Solo → Campaign / Bots; Multiplayer → Open tables / Table code / Ranked. (Done D171, Campaign button waits for the campaign.)
-- **Final icons** for the website and Discord, made at the end when the look is settled.
-
-After launch, carefully (owner: "so we don't produce straight-up AI slop"):
-- **Campaign and lore:** a solo campaign of islands with named places, characters and a story that grows into
-  the expansions; characters give emblems, banners and calling cards their meaning. Needs a proper writing pass
-  with the owner (names, tone, characters) before any building: a short lore bible first, reviewed by the owner.
-- **Expansions:** each with its own rules (written in our own words), board theme, achievements and calling
-  cards.
-- **Better models:** review every model (sheep, trees, ships, buildings, windmill, Jimbob) against 3-6 real
-  reference photos of the same thing and rebuild the weak ones; or proper hand-made models later if the owner
-  decides to.
-
+# Release plan (owner 2026-12-02: "add everything mentioned so we know what to do going ahead")
+
+The single list of what stands between today's game and a public launch. ROADMAP.md "Before full release" has
+the same items as checkboxes; tick them there and keep this file's notes in step. Decisions go in DECISIONS.md.
+
+**Platforms at launch:** the website (computer and phone) and Discord (computer and phone). The local-network
+table is for our own testing only (D156).
+
+## 1. Must have, in this order
+
+1. **One account everywhere.** Add "Sign in with Discord" on the website (Discord OAuth in the browser), so one
+   Discord identity works in a browser and inside Discord, on PC and phone. Passkey accounts stay for people
+   without Discord.
+   - Owner: add the redirect URL `https://<site>/api/discord/callback` in the Discord portal (OAuth2 > Redirects).
+   - Done when: signing in with Discord on the website and opening the activity in Discord show the same friend
+     code, friends, profile and rating.
+2. **Fresh start.** When the account work is final, wipe every test account, rating, friend and match (owner's
+   call, D153). Take a backup first (`backups/` already keeps 14 days).
+3. **Games survive a server restart or deploy.** Today every deploy ends all running games. Save each running
+   table (its log, seats, options, clock) to disk on every action and restore it at start-up; clients reconnect
+   to the same table automatically.
+   - Done when: deploying in the middle of a 4-player online game resumes it for everyone within seconds.
+4. **Ranked matchmaking queue.** "Play ranked" joins a queue; the server seats 3-4 signed-in players of similar
+   rating (the range widens the longer you wait) on standard rules, no host. Leaving the queue is free; leaving the
+   game is the existing AFK penalty (D148).
+5. **Server-counted XP and achievements.** The server counts XP, stats and achievements from the games it runs, so
+   levels and showcases on player cards can't be faked (ratings already are, D148). Solo games keep counting on
+   the device, marked as solo.
+6. **Report a player.** From a player card or the end-of-game screen: reason (name, cheating, abuse, other) and
+   optional note. Stored on the server; a simple owner-only page lists reports, with "hide name" and "ban from
+   ranked" actions.
+7. **Phone layout pass** from the owner's screenshots (safe areas done, D152): cards, trade desk, offer card and
+   menus at phone sizes, portrait and landscape.
+8. **Discord listing.** Set the activity public in the portal, fill in the App Directory details (description,
+   images, tags), and make sure Supported Platforms includes iOS and Android.
+9. **Launch hosting.** (Load test done on the dev PC, D175: 300 tables fine; repeat on the home server.) Load-test many tables at once on the home server; if it copes, keep it; otherwise move to
+   Cloudflare's free tier ($0 always, see memory). Uptime alert either way (see 2.3).
+
+## 2. Also before launch
+
+1. **Name and look check.** See section 4. Decide on the name before anything public.
+2. **Age and privacy.** 13+ (Discord's own minimum). Privacy page lists exactly what is stored (already in About >
+   Privacy; add Discord sign-in: Discord id and display name only). A short terms page (fair play, no cheating,
+   we can remove abusive names, the game is free and provided as is).
+3. **Know when it breaks.** (Browser error reports done, D168; uptime alert waits for the owner.) An uptime check that alerts the owner if the site is down (a free service or a cron on
+   the server). Browser errors sent to the server log, with no personal data, so we see crashes before players
+   report them.
+4. **Quick chat for browser players.** (Done, D169.) They have no Discord voice. Set phrases and emotes only ("Nice!", "Anyone
+   have ore?", "Good game"), so there is nothing to moderate. Mute per player.
+5. **Anti-collusion in ranked.** (Done, D170.) Flag pairs of accounts who trade one-sidedly with each other across several ranked
+   games; flags go to the report page for the owner to judge. Never automatic bans.
+6. **A stranger's first game.** (Done, D172.) A short guided first turn (place a settlement, a road, roll, build) for someone who
+   has never played this kind of game; skippable, offered once.
+7. **docs/upgrade/PRO_UPGRADE_PROMPTS.md, selectively,** after the must-haves, in its own session (it is token-heavy):
+   Phase 4 (full technical audit), Phase 9 (performance), Phase 10 (release readiness), Phase 11 (fresh-eyes
+   review). Phases 1-3 and 7 are mostly covered by our docs (STRATEGY, ART_DIRECTION, ROADMAP).
+
+## 2a. Owner's list, 2026-12-03
+
+Before launch:
+- **Counter-offers in trading are broken** (owner): analyse the whole offer / counter / accept flow online and
+  offline, fix it, and make it robust against disconnects (fixed first, see DECISIONS).
+- **Stalemate rule** (D167, found by the million-game run): done, RULES §11.3.
+- **Vote to pause**, in casual and ranked: any player asks, everyone else votes; the turn clock stops while
+  paused; a pause has a time limit (e.g. 5 min) and a per-player limit so it can't be used to stall ranked.
+- **Build alerts:** a distinct sound when anyone builds a road, settlement or city, plus a stronger "warning"
+  sting (like a real-time strategy game's alert) when someone reaches 8 or more points, so you know a player
+  is close to winning.
+- **Wind:** the sea already moves; the same wind should sway tree leaves, wheat and turn the windmills, gently,
+  in step with the sea's wind direction. Cheap to do in the shaders; off with still motion.
+- **Mass simulation:** run hundreds of thousands to millions of bot games against the engine in parallel
+  (`pnpm fuzz` scaled out over every CPU core, overnight), checking every invariant; plus online simulation:
+  many bot clients over real WebSockets against a test server (browser and Discord paths share the same
+  protocol; the Discord path adds only the proxy prefix and token sign-in, which the e2e tests cover).
+- **Menu shape:** Solo → Campaign / Bots; Multiplayer → Open tables / Table code / Ranked. (Done D171, Campaign button waits for the campaign.)
+- **Final icons** for the website and Discord, made at the end when the look is settled.
+
+After launch, carefully (owner: "so we don't produce straight-up AI slop"):
+- **Campaign and lore:** a solo campaign of islands with named places, characters and a story that grows into
+  the expansions; characters give emblems, banners and calling cards their meaning. Needs a proper writing pass
+  with the owner (names, tone, characters) before any building: a short lore bible first, reviewed by the owner.
+- **Expansions:** each with its own rules (written in our own words), board theme, achievements and calling
+  cards.
+- **Better models:** review every model (sheep, trees, ships, buildings, windmill, Jimbob) against 3-6 real
+  reference photos of the same thing and rebuild the weak ones; or proper hand-made models later if the owner
+  decides to.
+
 ## 2c. Owner's list, 2026-12-03 (later): beta, polish, community
 
 The owner's review (D178): the game is feature rich; what it needs now is **polish into one consistent style**,
@@ -96,7 +96,7 @@ beta starts; rewards during it.
 - Owner: a Webtan Discord server (channels, roles, AutoMod) and posts in a few communities to find 10-30 testers.
 - **In-game "Report a bug"** (game menu and crash screen): description plus the game log, device and version
   attached automatically, no personal data; stored on the server, posted to #bug-reports by a webhook.
-- **`pnpm bugs`**: fetch new reports and crash logs from the server into `bug-reports/`, then the normal bug loop.
+- **`pnpm reports`**: fetch new reports and crash logs from the server into `bug-reports/`, then the normal bug loop.
 - **Tester rewards:** Founding Tester and Bug Hunter calling cards (and maybe a beta island theme), granted by the
   server, never sold or given again. Needs server-side cosmetic grants.
 
@@ -135,52 +135,52 @@ beta starts; rewards during it.
 - Redundancy: start with a cold standby on a friend's machine fed by the nightly backup; Cloudflare port before a
   big public launch.
 
-## 2b. Opening the code (owner: "open for transparency")
-
-Opening the repository does not make cheating easier (see SECURITY.md: the server decides everything and never
-sends hidden information). Before making it public:
-- Run PRO_UPGRADE_PROMPTS Phase 4 (security audit) and fix what it finds.
-- Check git history for anything that shouldn't be public (no secrets were ever committed; `data/` and `refs/` are
-  ignored; owner reference screenshots are kept out on purpose).
-- Choose a licence. Options: **all rights reserved, source visible** (transparency, nobody may reuse it), a
-  **non-commercial licence** such as PolyForm Noncommercial (others may learn from and tinker with it, not sell it),
-  or **MIT** (anyone may do anything, including clones). Recommendation: source visible or PolyForm Noncommercial.
-- Turn on GitHub private security advisories so holes are reported privately.
-
-## 3. After launch (nice to have)
-
-- **Open-table list** (done, D171). Tables *waiting to start* that the host marks Public, to find a game with strangers.
-  Spectating only in casual games, public view only (hands are already hidden from watchers), never in ranked, or
-  ranked only on a delay of several minutes, so nobody can feed live information to a player (D155).
-- Ranked seasons (soft reset each season, a badge for the last season's rank); rating shown by lobby names.
-- Map editor, seed generator and island size slider.
-- Extra board themes; expansion-style modes (owner's taste on which ones).
-- Profile comments (friends only, with report); player cards on the loading screen; others joining a counter-offer.
-
-## 4. Originality and take-down risk (not legal advice)
-
-What the law protects, roughly (US and similar):
-- **Game rules and mechanics are not protected by copyright.** Anyone may make a game where you build on a hex
-  island, trade five resources and race to 10 points. Many such games exist.
-- **Copyright protects expression:** artwork, illustrations, rulebook text, card designs, music, code. A DMCA
-  take-down needs copied expression. We use none: the board, pieces and cards are procedural or our own drawings,
-  the rules are written in our own words, the music and sounds are our own or openly licensed. **DMCA risk for the
-  game as it stands is low.**
-- **Trademarks protect names and logos.** We never use the original game's name or logo (CLAUDE.md hard rule).
-- **"Look and feel" can matter.** In *Tetris Holding v. Xio* (2012) a clone lost because it copied Tetris's visual
-  look closely, not its rules. So the game should look like *Webtan*, not like a copy of a particular product.
-
-Where we stand and what to do:
-- **Lowest risk already:** own art, own wording, generic resource names (Lumber, Brick, Wool, Grain, Ore are plain
-  English), no reference images copied (owner screenshots are layout inspiration only, D147).
-- **Owner's decision (2026-12-02): the name stays Webtan** (D157). Noted risk below, accepted.
-- **The name is the one real question.** "Webtan" rhymes with the original's name, and a trademark owner could
-  argue it trades on theirs. Before launch, consider a name that stands on its own (for example something about
-  islands, harbours or voyages), and check it isn't already a game's trademark. Decide this before the Discord
-  listing, since renaming later is harder.
-- **Keep the look distinct:** our island biomes, our own themes, the living sea and Jimbob, our UI. Avoid copying
-  any app's screen layout element for element.
-- **If a take-down notice ever arrives:** don't panic and don't argue in public. Read exactly what it claims, remove
-  or change that item quickly, and get advice from an IP lawyer before replying if it goes beyond a single item.
-- Small free fan-made games mostly get a polite request first, but that is a pattern, not a promise. For anything
-  with money involved (ads, paid features), get a short consultation with an IP lawyer first.
+## 2b. Opening the code (owner: "open for transparency")
+
+Opening the repository does not make cheating easier (see SECURITY.md: the server decides everything and never
+sends hidden information). Before making it public:
+- Run PRO_UPGRADE_PROMPTS Phase 4 (security audit) and fix what it finds.
+- Check git history for anything that shouldn't be public (no secrets were ever committed; `data/` and `refs/` are
+  ignored; owner reference screenshots are kept out on purpose).
+- Choose a licence. Options: **all rights reserved, source visible** (transparency, nobody may reuse it), a
+  **non-commercial licence** such as PolyForm Noncommercial (others may learn from and tinker with it, not sell it),
+  or **MIT** (anyone may do anything, including clones). Recommendation: source visible or PolyForm Noncommercial.
+- Turn on GitHub private security advisories so holes are reported privately.
+
+## 3. After launch (nice to have)
+
+- **Open-table list** (done, D171). Tables *waiting to start* that the host marks Public, to find a game with strangers.
+  Spectating only in casual games, public view only (hands are already hidden from watchers), never in ranked, or
+  ranked only on a delay of several minutes, so nobody can feed live information to a player (D155).
+- Ranked seasons (soft reset each season, a badge for the last season's rank); rating shown by lobby names.
+- Map editor, seed generator and island size slider.
+- Extra board themes; expansion-style modes (owner's taste on which ones).
+- Profile comments (friends only, with report); player cards on the loading screen; others joining a counter-offer.
+
+## 4. Originality and take-down risk (not legal advice)
+
+What the law protects, roughly (US and similar):
+- **Game rules and mechanics are not protected by copyright.** Anyone may make a game where you build on a hex
+  island, trade five resources and race to 10 points. Many such games exist.
+- **Copyright protects expression:** artwork, illustrations, rulebook text, card designs, music, code. A DMCA
+  take-down needs copied expression. We use none: the board, pieces and cards are procedural or our own drawings,
+  the rules are written in our own words, the music and sounds are our own or openly licensed. **DMCA risk for the
+  game as it stands is low.**
+- **Trademarks protect names and logos.** We never use the original game's name or logo (CLAUDE.md hard rule).
+- **"Look and feel" can matter.** In *Tetris Holding v. Xio* (2012) a clone lost because it copied Tetris's visual
+  look closely, not its rules. So the game should look like *Webtan*, not like a copy of a particular product.
+
+Where we stand and what to do:
+- **Lowest risk already:** own art, own wording, generic resource names (Lumber, Brick, Wool, Grain, Ore are plain
+  English), no reference images copied (owner screenshots are layout inspiration only, D147).
+- **Owner's decision (2026-12-02): the name stays Webtan** (D157). Noted risk below, accepted.
+- **The name is the one real question.** "Webtan" rhymes with the original's name, and a trademark owner could
+  argue it trades on theirs. Before launch, consider a name that stands on its own (for example something about
+  islands, harbours or voyages), and check it isn't already a game's trademark. Decide this before the Discord
+  listing, since renaming later is harder.
+- **Keep the look distinct:** our island biomes, our own themes, the living sea and Jimbob, our UI. Avoid copying
+  any app's screen layout element for element.
+- **If a take-down notice ever arrives:** don't panic and don't argue in public. Read exactly what it claims, remove
+  or change that item quickly, and get advice from an IP lawyer before replying if it goes beyond a single item.
+- Small free fan-made games mostly get a polite request first, but that is a pattern, not a promise. For anything
+  with money involved (ads, paid features), get a short consultation with an IP lawyer first.
