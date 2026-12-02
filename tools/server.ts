@@ -72,9 +72,15 @@ function ensureKey(login: string) {
 function upload(login: string): Promise<void> {
   say('Sending the game to the server...');
   return new Promise((resolve, reject) => {
-    const archive = spawn('git', ['archive', '--format=tar.gz', 'HEAD'], {
-      stdio: ['ignore', 'pipe', 'inherit'],
-    });
+    // BUILD_ID: the commit, for the build id on every page and report (the archive has no .git; vite.config.ts)
+    const id = execFileSync('git', ['rev-parse', '--short', 'HEAD']).toString().trim();
+    const archive = spawn(
+      'git',
+      ['archive', '--format=tar.gz', `--add-virtual-file=BUILD_ID:${id}`, 'HEAD'],
+      {
+        stdio: ['ignore', 'pipe', 'inherit'],
+      },
+    );
     const ssh = spawn('ssh', [login, 'mkdir -p ~/webtan && tar xzf - -C ~/webtan'], {
       stdio: ['pipe', 'inherit', 'inherit'],
     });

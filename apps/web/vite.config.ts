@@ -26,7 +26,12 @@ function buildId(): string {
     }
     return hash ? `${hash.slice(0, 7)} ${date}` : date;
   } catch {
-    return date;
+    // a deploy archive has no .git, but carries BUILD_ID (tools/server.ts)
+    try {
+      return `${readFileSync(resolve(__dirname, '../../BUILD_ID'), 'utf8').trim()} ${date}`;
+    } catch {
+      return date;
+    }
   }
 }
 process.env.VITE_APP_VERSION ??= buildId();
