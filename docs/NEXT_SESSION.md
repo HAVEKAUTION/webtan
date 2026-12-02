@@ -1,5 +1,16 @@
 # Next session: start here (updated 2026-12-01, late)
 
+
+## 2026-12-02 (late): where things stand
+
+Done today: D142-D149 (N-for-anything trades, Hard bots 34%, player cards, tracker off by default, 3D dice,
+boats apart, trade desk redesign, ranked tables + AFK penalties, leaderboard). Next for competitive play, in order:
+1. Matchmaking queue for ranked (join a queue, the server seats 4 by rating) so ranked doesn't need a host.
+2. Server-counted XP/achievements (today only ratings are server-side; XP is counted on each device).
+3. Seasons (reset/decay), and a rating on lobby names.
+4. Map editor, seed generator and size slider; extra board themes; expansion-style modes (owner's taste needed).
+Owner to retest: 3D dice, the trade desk (incl. a bot's offer to you), a ranked game with 3-4 signed-in friends.
+
 ## Latest state (2026-12-01, late): Webtan is LIVE on Discord, read this first
 - **Working and tested by the owner in a real Discord client:** launching Webtan from a voice channel's Activities
   (rocket), Discord sign-in (Authorize), landing in the activity's shared table, playing.
