@@ -17,7 +17,8 @@ export type CardId =
   | 'robber'
   | 'legend'
   | 'founder'
-  | 'bugHunter';
+  | 'bugHunter'
+  | 'chart';
 export type EmblemId =
   | 'settlement'
   | 'road'
@@ -47,6 +48,7 @@ export const CARDS: Record<CardId, string> = {
   legend: 'Island legend',
   founder: 'First voyage',
   bugHunter: "Bug hunter's lamp",
+  chart: 'First chart',
 };
 
 export const EMBLEMS: Record<EmblemId, string> = {
@@ -133,6 +135,7 @@ export const ACHIEVEMENT_REWARDS: Record<string, Reward> = {
   win_highlands: { kind: 'title', id: 'Iron-willed' },
   win_plains: { kind: 'title', id: 'Harvest keeper' },
   islandHopper: { kind: 'title', id: 'Island hopper' },
+  graduate: { kind: 'card', id: 'chart' },
 };
 
 /** What everyone starts with. */

@@ -6,6 +6,7 @@
  * - per-address limits on sign-in and recovery attempts;
  * - names pass the same filter as everywhere else.
  */
+import { DEVICE_ACHIEVEMENTS } from '@webtan/protocol/progress';
 import type { Reports } from './reports';
 import type { BugReports } from '../bugReports';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -91,16 +92,33 @@ export function publicCard(
   counted?: unknown,
   grants: readonly string[] = [],
 ): Record<string, unknown> | null {
-  const p = profile as { color?: unknown; showcase?: unknown } | null;
+  const p = profile as { color?: unknown; showcase?: unknown; progress?: { achievements?: unknown } } | null;
   const c = counted as Record<string, unknown> | null | undefined;
   if (!p || typeof p !== 'object') return null;
+  // the few achievements only the device can know (the offline guided game), taken from the uploaded profile
+  const fromDevice: Record<string, unknown> = {};
+  const devAch = p.progress?.achievements;
+  if (devAch && typeof devAch === 'object')
+    for (const id of DEVICE_ACHIEVEMENTS) {
+      const d = (devAch as Record<string, unknown>)[id];
+      if (typeof d === 'string' && d.length < 40) fromDevice[id] = d;
+    }
   if (!c || typeof c !== 'object')
-    return { color: p.color, showcase: p.showcase, progress: null, counted: 'server', grants };
+    return {
+      color: p.color,
+      showcase: p.showcase,
+      progress: Object.keys(fromDevice).length
+        ? { xp: 0, achievements: fromDevice, shells: 0, counted: [] }
+        : null,
+      counted: 'server',
+      grants,
+    };
   const { xp, stats, achievements, version } = c;
+  const all = { ...fromDevice, ...(achievements as Record<string, unknown> | undefined) };
   return {
     color: p.color,
     showcase: p.showcase,
-    progress: { version, xp, stats, achievements, shells: 0, counted: [] },
+    progress: { version, xp, stats, achievements: all, shells: 0, counted: [] },
     grants,
   };
 }

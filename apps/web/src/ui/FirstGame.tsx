@@ -9,6 +9,7 @@ import { LocalSession, clearSave } from '../session/local';
 import { secureSeed, type SeatInfo } from '../session/types';
 import { loadProfile } from '../profile';
 import { tips } from './prefs';
+import { markGuided } from '../progress/store';
 
 const OFFERED_KEY = 'webtan.firstGameOffered';
 
@@ -44,6 +45,7 @@ export function guidedSession(): LocalSession {
   const config = { ...DEFAULT_CONFIG, playerCount: 3 };
   tips.set(true);
   clearSave();
+  markGuided(seed); // finishing this game earns "Learned the ropes" and the First chart card
   return LocalSession.create(
     config,
     generateMap('randomConstrained', seed, { biome: 'standard', size: mapSizeFor(3) }),

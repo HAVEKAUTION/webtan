@@ -156,6 +156,22 @@ function swish(ctx: AudioContext, out: AudioNode, t: number, level = 0.25, len =
   n.start(t, Math.random(), len + 0.05);
 }
 
+/** Foam washing back up the sand: soft, falling in brightness, never a rising hiss. */
+function foam(ctx: AudioContext, out: AudioNode, t: number, level: number) {
+  const n = noiseSource(ctx, 'white');
+  const f = ctx.createBiquadFilter();
+  f.type = 'lowpass';
+  f.Q.value = 0.4;
+  f.frequency.setValueAtTime(2200, t);
+  f.frequency.exponentialRampToValueAtTime(600, t + 2.6);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(level, t + 0.5);
+  g.gain.setTargetAtTime(0.0001, t + 0.7, 0.6);
+  n.connect(f).connect(g).connect(out);
+  n.start(t, Math.random(), 3);
+}
+
 export function playSfx(ctx: AudioContext, out: AudioNode, s: Sfx) {
   const t = ctx.currentTime + 0.01;
   switch (s) {
@@ -292,14 +308,15 @@ export function startAmbience(ctx: AudioContext, out: AudioNode): () => void {
   sea.start();
   const wave = () => {
     const t = ctx.currentTime;
-    const peak = 0.45 + Math.random() * 0.3;
+    // owner 2026-12-04: the waves were too loud, a "shhhwoooosh". Gentler swells that open the filter only a little
+    const peak = 0.26 + Math.random() * 0.14;
     // swell up, then ebb away: smooth curves from wherever the last wave left off
-    glide(seaGain.gain, peak, t, 0.8);
-    seaGain.gain.setTargetAtTime(0.12, t + 2.4, 1.5);
-    glide(lp.frequency, 1100, t, 0.8);
-    lp.frequency.setTargetAtTime(420, t + 2.4, 1.3);
-    // the crash: a soft hiss of foam at the top of the swell
-    later(2300, () => swish(ctx, out, ctx.currentTime, 0.07 + Math.random() * 0.05, 1.8));
+    glide(seaGain.gain, peak, t, 1);
+    seaGain.gain.setTargetAtTime(0.1, t + 2.6, 1.8);
+    glide(lp.frequency, 680 + Math.random() * 120, t, 1);
+    lp.frequency.setTargetAtTime(400, t + 2.6, 1.6);
+    // the foam as the wave breaks and washes back: brightest first, then duller and quieter (it used to rise)
+    later(2400, () => foam(ctx, out, ctx.currentTime, 0.022 + Math.random() * 0.014));
     later(6500 + Math.random() * 4000, wave);
   };
   wave();

@@ -47,7 +47,16 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'win_highlands', title: 'Iron will', how: 'Win on the Iron highlands.' },
   { id: 'win_plains', title: 'Golden harvest', how: 'Win on the Golden plains.' },
   { id: 'islandHopper', title: 'Island hopper', how: 'Win on all five kinds of island.' },
+  // owner 2026-12-04: finishing the tutorial earns a calling card. Earned on the device (the game record doesn't
+  // say it was the guided game), so it is one of DEVICE_ACHIEVEMENTS.
+  { id: 'graduate', title: 'Learned the ropes', how: 'Finish the guided first game.' },
 ];
+
+/**
+ * Achievements a device may report about itself: harmless, cosmetic, and impossible for the server to see (the
+ * guided first game is played offline). Everything else on a public card is counted by the server (D162).
+ */
+export const DEVICE_ACHIEVEMENTS = ['graduate'] as const;
 
 /**
  * Which kind of island a game was played on, from its map's id (maps/generate.ts names them "<biome>-..." or

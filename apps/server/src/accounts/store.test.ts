@@ -123,4 +123,14 @@ describe('server-counted progress (D162)', () => {
     s.delete(id);
     expect(s.allGrants()).toEqual([]);
   });
+
+  it('a public card shows the tutorial achievement from the device, and nothing else the device claims (D191)', () => {
+    const profile = { progress: { achievements: { graduate: '2026-12-04', champion: '2026-12-04' } } };
+    const card = publicCard(profile, { xp: 10, achievements: { firstWin: 'x' } }) as {
+      progress: { achievements: Record<string, string> };
+    };
+    expect(card.progress.achievements).toEqual({ graduate: '2026-12-04', firstWin: 'x' });
+    const before = publicCard(profile, null) as { progress: { achievements: Record<string, string> } };
+    expect(before.progress.achievements).toEqual({ graduate: '2026-12-04' });
+  });
 });

@@ -4,6 +4,7 @@
  */
 import type { GameLog } from '@webtan/engine';
 import {
+  ACHIEVEMENTS,
   RECENT_LIMIT,
   applyResult,
   assessGame,
@@ -71,6 +72,11 @@ export function recordGame(
   const result = assessGame(log, me, before, opponents);
   if (!result) return null;
   const date = new Date().toISOString();
+  // the guided first game (FirstGame.tsx marks its seed): finishing it earns "Learned the ropes" (owner 2026-12-04)
+  if (log.seed === guidedSeed() && !before.achievements.graduate) {
+    const a = ACHIEVEMENTS.find((x) => x.id === 'graduate');
+    if (a) result.unlocked = [...result.unlocked, a];
+  }
   const progress = applyResult(before, result, date);
   save(PROGRESS_KEY, progress);
 
@@ -89,4 +95,23 @@ export function recordGame(
   while (recent.length && !save(RECENT_KEY, recent)) recent = recent.slice(0, -1);
   notifyChanged();
   return { result, progress };
+}
+
+const GUIDED_KEY = 'webtan.guidedSeed';
+
+/** Remember which game is the guided first game, so finishing it can earn its reward. */
+export function markGuided(seed: string) {
+  try {
+    localStorage.setItem(GUIDED_KEY, seed);
+  } catch {
+    /* private mode: no reward this time */
+  }
+}
+
+function guidedSeed(): string | null {
+  try {
+    return localStorage.getItem(GUIDED_KEY);
+  } catch {
+    return null;
+  }
 }

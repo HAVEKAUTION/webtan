@@ -375,6 +375,73 @@ function scene(id: CardId, g: (n: string) => string): ReactNode {
           <path d="M410 68 L226 102 L300 148 L428 70 Z" fill="#ffe9a8" opacity="0.12" />
         </>
       );
+    case 'chart':
+      // First chart (finishing the guided first game, D191): an old sea chart, a dotted course to a small island,
+      // a compass rose
+      return (
+        <>
+          <rect width="600" height="150" fill="#e9d9b0" />
+          <rect x="8" y="8" width="584" height="134" fill="none" stroke="#8a6a44" strokeWidth="2" />
+          <rect
+            x="14"
+            y="14"
+            width="572"
+            height="122"
+            fill="none"
+            stroke="#8a6a44"
+            strokeWidth="1"
+            opacity="0.6"
+          />
+          {Array.from({ length: 9 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${60 + i * 60} 14 L${60 + i * 60} 136`}
+              stroke="#8a6a44"
+              strokeWidth="0.6"
+              opacity="0.25"
+            />
+          ))}
+          {[50, 100].map((y) => (
+            <path key={y} d={`M14 ${y} L586 ${y}`} stroke="#8a6a44" strokeWidth="0.6" opacity="0.25" />
+          ))}
+          <path
+            d="M70 112 Q150 40 250 84 T420 62"
+            fill="none"
+            stroke="#b5562d"
+            strokeWidth="3"
+            strokeDasharray="2 9"
+            strokeLinecap="round"
+          />
+          <path d="M60 104 L80 120 M80 104 L60 120" stroke="#b5562d" strokeWidth="3" strokeLinecap="round" />
+          <g transform="translate(450 70)">
+            <path
+              d="M-46 6 Q-40 -18 -12 -20 Q8 -34 30 -18 Q52 -12 48 6 Q40 22 10 20 Q-20 26 -46 6 Z"
+              fill="#9cbf6a"
+              stroke="#6b4a2a"
+              strokeWidth="2"
+            />
+            <path d="M-6 -8 L0 -22 L6 -8 Z" fill="#6b4a2a" />
+            <circle cx="16" cy="2" r="4" fill="#b5562d" />
+          </g>
+          <g transform="translate(160 108)" stroke="#6b4a2a" fill="#6b4a2a">
+            <circle r="18" fill="none" strokeWidth="1.5" />
+            <path d="M0 -26 L5 0 L0 26 L-5 0 Z" strokeWidth="0" />
+            <path d="M-26 0 L0 -4 L26 0 L0 4 Z" strokeWidth="0" opacity="0.6" />
+            <circle r="2.5" fill="#e9d9b0" strokeWidth="0" />
+          </g>
+          <text
+            x="300"
+            y="134"
+            textAnchor="middle"
+            fontFamily="Fraunces, Georgia, serif"
+            fontSize="13"
+            fill="#6b4a2a"
+            fontStyle="italic"
+          >
+            here be settlers
+          </text>
+        </>
+      );
     case 'legend':
       return (
         <>

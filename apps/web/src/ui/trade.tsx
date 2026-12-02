@@ -98,11 +98,18 @@ export function TradeDialog({
   const [to, setTo] = useState<number[]>(others);
   const [any, setAny] = useState(0);
   const mustGive = counterTo?.getAny ?? 0;
+  // Peek at the board (owner 2026-12-04): the desk slides down out of the way so you can look at the island, and a
+  // tab brings it back exactly as you left it. Esc while peeking brings it back instead of closing.
+  const [peek, setPeek] = useState(false);
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (peek) setPeek(false);
+      else onClose();
+    };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
-  }, [onClose]);
+  }, [onClose, peek]);
   const ok =
     totalCards(give) > 0 &&
     (any > 0 || totalCards(get) > 0) &&
@@ -112,16 +119,29 @@ export function TradeDialog({
   const add = (c: ResourceCounts, set: (c: ResourceCounts) => void, r: Resource, d: number) =>
     set({ ...c, [r]: Math.max(0, c[r] + d) });
   return (
-    <div className="desk-shade" onClick={onClose}>
+    <div className={`desk-shade ${peek ? 'peeking' : ''}`} onClick={() => !peek && onClose()}>
+      {peek && (
+        <button className="desk-return" onClick={() => setPeek(false)}>
+          <TradeIcon size={20} /> Back to the trade
+        </button>
+      )}
       <section
         className="trade-desk"
         role="dialog"
+        aria-hidden={peek || undefined}
         aria-label={counterTo ? 'Counter-offer' : 'Offer a trade'}
         onClick={(e) => e.stopPropagation()}
       >
         <header className="desk-head">
           <TradeIcon size={26} />
           <h3>{counterTo ? `Counter-offer to ${names(counterTo.from)}` : 'Offer a trade'}</h3>
+          <button
+            className="desk-peek"
+            title="Slide the trade down to look at the board; your offer stays as it is"
+            onClick={() => setPeek(true)}
+          >
+            Look at the board
+          </button>
         </header>
         <div className="desk-row">
           <div className="desk-label minus">

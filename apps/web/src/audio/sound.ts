@@ -93,7 +93,7 @@ class SoundSystem {
     const s = this.settings;
     const on = s.muted ? 0 : 1;
     if (this.fx) this.fx.gain.value = s.effects * on;
-    if (this.amb) this.amb.gain.value = s.ambience * 0.8 * on;
+    if (this.amb) this.amb.gain.value = s.ambience * 0.6 * on; // sits under the game sounds (owner 2026-12-04)
     if (this.musicGain) {
       this.musicGain.gain.cancelScheduledValues(0); // a fade cut short must not leave the music silent
       this.musicGain.gain.value = Math.min(1, s.music * on);

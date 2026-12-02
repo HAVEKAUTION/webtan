@@ -926,6 +926,9 @@ button.mini {
   z-index: 10;
 }
 .dialog {
+  /* dark ink always: on the main menu the page text is cream, and dialogs inherited it (owner 2026-12-04: the
+     Terms page was unreadable, cream on cream) */
+  color: var(--ink);
   background: linear-gradient(170deg, #f8efd5, #eadcb7);
   border: 2px solid #8a6a44;
   border-radius: 16px;
@@ -3454,4 +3457,57 @@ html.calm .your-turn {
   font-size: 0.75rem;
   padding: 0 6px;
   min-height: 0;
+}
+
+/* Peek at the board from the trade desk (owner 2026-12-04): the desk slides down, the board is free to look at and
+   move, a tab brings the desk back as it was. */
+.trade-desk {
+  transition: translate 0.28s ease-out;
+}
+.desk-shade {
+  transition: background 0.28s;
+}
+.desk-shade.peeking {
+  background: transparent;
+  pointer-events: none;
+}
+.desk-shade.peeking .trade-desk {
+  translate: 0 calc(100% + 40vh);
+}
+.desk-head .desk-peek {
+  margin-left: auto;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+}
+.desk-return {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(12px + var(--safe-b, 0px));
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  border: 2px solid #1d140c;
+  background: #2f2216f2;
+  color: #fdf3d8;
+  font-weight: 800;
+  box-shadow: 0 8px 20px #000a;
+  pointer-events: auto;
+  animation: desk-return-in 0.25s ease-out;
+}
+@keyframes desk-return-in {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trade-desk,
+  .desk-shade {
+    transition: none;
+  }
 }

@@ -1,0 +1,23 @@
+import { expect, test } from '@playwright/test';
+
+/** Owner 2026-12-04: the Terms page (and its neighbours) opened from the menu was cream text on cream paper. */
+test('About pages from Settings are readable: dark text on the light page', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('webtan.firstGameOffered', '1'));
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Settings/ }).click();
+  for (const tab of ['Terms', 'Privacy', 'Fair play', 'Credits']) {
+    await page.locator('.settings-links').getByRole('button', { name: tab }).click();
+    const dialog = page.getByRole('dialog', { name: 'About Webtan' });
+    await expect(dialog).toBeVisible();
+    const lum = await dialog
+      .locator('.about-body p')
+      .first()
+      .evaluate((el) => {
+        const [r, g, b] = getComputedStyle(el).color.match(/\d+/g)!.map(Number);
+        return (0.2126 * r! + 0.7152 * g! + 0.0722 * b!) / 255;
+      });
+    expect(lum, `${tab} text brightness`).toBeLessThan(0.35);
+    await dialog.locator('.close-x').click();
+    await expect(dialog).toBeHidden();
+  }
+});
