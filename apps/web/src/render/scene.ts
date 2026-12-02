@@ -3,6 +3,7 @@
  * pieces that drop in, and a camera you can pan, zoom, tilt and turn with mouse, trackpad or touch.
  * Reads only what the UI passes in (PlayerView + highlights); clicks are reported back, never applied here.
  */
+import { uiSize } from '../uiScale';
 import { addWind, sailSpeed, tickWind, type WindUniforms } from './wind';
 import * as THREE from 'three';
 import type { Board as BoardData, PlayerView } from '@webtan/engine';
@@ -585,7 +586,8 @@ export class BoardScene {
     const fov = (this.camera.fov * Math.PI) / 180;
     const h = this.container.clientHeight || 1;
     const w = this.container.clientWidth || 1;
-    const free = this.attract ? 1 : (h - hudTop(h, w) - hudBottom(h, w)) / h;
+    const z = uiSize.zoom; // a bigger interface takes more of the screen (D190)
+    const free = this.attract ? 1 : (h - z * (hudTop(h, w) + hudBottom(h, w))) / h;
     const fitV = this.radius / Math.tan(fov / 2) / free;
     const freeW = this.attract ? 1 : (w - hudLeft(h, w)) / w;
     const fitH = this.radius / (Math.tan(fov / 2) * this.camera.aspect) / freeW;
@@ -894,7 +896,15 @@ export class BoardScene {
       // In a game the top band holds the banners, status and tip, the bottom band your cards and the actions:
       // centre the island in the space between them.
       // On a phone the tool rail covers a strip on the left too (owner's screenshots 2026-12-03): shift right by half.
-      this.camera.setViewOffset(w, h, -hudLeft(h, w) / 2, -(hudTop(h, w) - hudBottom(h, w)) / 2, w, h);
+      const z = uiSize.zoom;
+      this.camera.setViewOffset(
+        w,
+        h,
+        (-z * hudLeft(h, w)) / 2,
+        (-z * (hudTop(h, w) - hudBottom(h, w))) / 2,
+        w,
+        h,
+      );
     } else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.placeCamera();

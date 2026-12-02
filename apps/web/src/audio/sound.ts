@@ -7,6 +7,7 @@
  */
 import type { GameEvent } from '@webtan/engine';
 import { playSfx, startAmbience, type Sfx } from './synth';
+import { MusicDeck } from './musicDeck';
 
 export interface SoundSettings {
   /** 0..1 each */
@@ -41,6 +42,9 @@ class SoundSystem {
   private amb: GainNode | null = null;
   private stopAmb: (() => void) | null = null;
   private wantAmbience = false;
+  /** Seamless looping music (two cross-fading players, musicDeck.ts); null until the first tap. */
+  private deck: MusicDeck | null = null;
+  /** Fallback when Web Audio can't take the music: one plain looping player. */
   private music: HTMLAudioElement | null = null;
   /**
    * Music volume goes through Web Audio: phones (iOS Safari) ignore HTMLAudioElement.volume, which made the music
@@ -81,6 +85,7 @@ class SoundSystem {
     this.apply();
     if (this.wantAmbience) this.ambience(true);
     if (this.wantMusic) this.playMusic(this.wantMusic);
+    this.deck?.prime(); // inside the first tap: lets the spare player start by itself later (phones)
     return this.ctx;
   }
 
@@ -108,10 +113,15 @@ class SoundSystem {
       // not saved, still applied
     }
     this.apply();
-    if (this.music && this.settings.music > 0 && !this.settings.muted && this.music.paused)
-      void this.music.play().catch(() => {});
-    if (this.music && (this.settings.music === 0 || this.settings.muted) && !this.music.paused)
-      this.music.pause();
+    const audible = this.settings.music > 0 && !this.settings.muted;
+    if (audible && this.wantMusic) {
+      if (this.deck) this.deck.play(this.wantMusic);
+      else if (this.music?.paused) void this.music.play().catch(() => {});
+    }
+    if (!audible) {
+      this.deck?.pause();
+      this.music?.pause();
+    }
     if (this.ctx?.state === 'suspended') void this.ctx.resume();
     for (const fn of this.listeners) fn();
   }
@@ -140,69 +150,32 @@ class SoundSystem {
   private playMusic(src: string | null) {
     this.wantMusic = src;
     if (!src) {
+      this.deck?.pause();
       this.music?.pause();
       return;
     }
     if (!this.ctx) return; // starts on the first click
-    if (!this.music) {
-      this.music = new Audio();
-      this.music.loop = true;
-      this.music.preload = 'auto';
-      // a loop shouldn't jump from the last note to the first (owner 2026-12-03, "rough"): fade out over the last
-      // two seconds, and back in after the restart
-      const el = this.music;
-      let fading = false;
-      el.addEventListener('timeupdate', () => {
-        const g = this.musicGain;
-        if (!g || !this.ctx || !Number.isFinite(el.duration)) return;
-        const left = el.duration - el.currentTime;
-        if (!fading && left < 2.2 && left > 0) {
-          fading = true;
-          const t = this.ctx.currentTime;
-          g.gain.cancelScheduledValues(t);
-          g.gain.setValueAtTime(g.gain.value, t);
-          g.gain.linearRampToValueAtTime(0.0001, t + Math.max(0.3, left - 0.1));
-        } else if (fading && el.currentTime < 1) {
-          fading = false;
-          const t = this.ctx.currentTime;
-          const target = Math.min(1, this.settings.music * (this.settings.muted ? 0 : 1));
-          g.gain.cancelScheduledValues(t);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(target, t + 1.5);
-        }
-      });
+    const audible = this.settings.music > 0 && !this.settings.muted;
+    if (!this.deck && !this.music) {
       try {
-        const src = this.ctx.createMediaElementSource(this.music);
         this.musicGain = this.ctx.createGain();
-        src.connect(this.musicGain);
         this.musicGain.connect(this.out ?? this.ctx.destination);
-        this.music.volume = 1;
+        this.deck = new MusicDeck(this.ctx, this.musicGain);
       } catch {
-        this.musicGain = null; // falls back to element volume
+        this.deck = null;
+        this.musicGain = null;
+        this.music = new Audio();
+        this.music.loop = true;
       }
+      this.apply();
     }
-    if (!this.music.src.endsWith(src)) {
-      // a different track: fade the old one out briefly instead of cutting it off
-      const g = this.musicGain;
-      if (g && this.ctx && !this.music.paused) {
-        const t = this.ctx.currentTime;
-        g.gain.cancelScheduledValues(t);
-        g.gain.setValueAtTime(g.gain.value, t);
-        g.gain.linearRampToValueAtTime(0, t + 0.6);
-        const el = this.music;
-        setTimeout(() => {
-          if (this.wantMusic !== src) return;
-          g.gain.cancelScheduledValues(0);
-          el.src = src;
-          this.apply();
-          if (this.settings.music > 0 && !this.settings.muted) void el.play().catch(() => {});
-        }, 620);
-        return;
-      }
-      this.music.src = src;
+    if (this.deck) {
+      if (audible) this.deck.play(src);
+      return;
     }
-    this.apply();
-    if (this.settings.music > 0 && !this.settings.muted) void this.music.play().catch(() => {});
+    const el = this.music!;
+    if (!el.src.endsWith(src)) el.src = src;
+    if (audible) void el.play().catch(() => {});
   }
 }
 

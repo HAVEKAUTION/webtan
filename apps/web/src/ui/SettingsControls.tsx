@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react';
 import { sound, type SoundSettings } from '../audio/sound';
 import { motion, type MotionChoice as MotionChoiceT } from './motion';
 import { tips } from './prefs';
+import { USER_MAX, USER_MIN, uiSize } from '../uiScale';
 import { COLORBLIND_PLAYERS, colorBlind, colorById, setColorBlind } from './theme';
 import { useState } from 'react';
 
@@ -96,5 +97,32 @@ export function TipsSwitch() {
     <label className="check" title="Hints about what you can do, and marks on corners where you can't build">
       <input type="checkbox" checked={on} onChange={(e) => tips.set(e.target.checked)} /> Beginner tips
     </label>
+  );
+}
+
+/** Interface size (owner 2026-12-04): bigger or smaller menus and HUD, on top of the size picked for this screen. */
+export function UiSizeSlider() {
+  const user = useSyncExternalStore(uiSize.subscribe, () => uiSize.user);
+  const zoom = useSyncExternalStore(uiSize.subscribe, () => uiSize.zoom);
+  return (
+    <div className="field">
+      <label className="slider">
+        <span>Interface size</span>
+        <input
+          type="range"
+          min={USER_MIN}
+          max={USER_MAX}
+          step={0.05}
+          value={user}
+          onChange={(e) => uiSize.set(Number(e.target.value))}
+        />
+        <span className="slider-val">{Math.round(user * 100)}</span>
+      </label>
+      {user > 1 && zoom < user - 0.04 && (
+        <p className="hint">
+          This screen is at its biggest: there isn't room for more without things overlapping.
+        </p>
+      )}
+    </div>
   );
 }

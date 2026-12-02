@@ -1096,3 +1096,13 @@ body {
     animation: none;
   }
 }
+
+/* Interface size (uiScale.ts, D190): menus and HUD magnified as layers; the board itself is not. --ui-zoom is set
+   from the screen size and the player's slider, within what each layout has room for. */
+.table > :not(.board3d):not(.camera-viewport),
+.home > :not(.menu-backdrop),
+.profile-screen,
+.menu,
+body > .desk-shade {
+  zoom: var(--ui-zoom, 1);
+}

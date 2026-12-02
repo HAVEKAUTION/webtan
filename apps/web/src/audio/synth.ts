@@ -304,61 +304,29 @@ export function startAmbience(ctx: AudioContext, out: AudioNode): () => void {
   };
   wave();
 
-  // wind
-  const air = noiseSource(ctx, 'white', true);
-  const bp = ctx.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.frequency.value = 600;
-  bp.Q.value = 0.7;
+  // wind (owner 2026-12-04: the old wind "sounds off": a hissy white-noise band whose pitch slid up, so it
+  // whistled). Now a soft, low breath under the sea: brown noise through a low-pass, slow swells, never a whistle.
+  // The synthesised seagulls are gone too (beepy); a recorded CC0 gull can come with the sound pass (D188).
+  const air = noiseSource(ctx, 'brown', true);
+  const lpAir = ctx.createBiquadFilter();
+  lpAir.type = 'lowpass';
+  lpAir.frequency.value = 320;
+  lpAir.Q.value = 0.3;
   const airGain = ctx.createGain();
-  airGain.gain.value = 0.01;
-  air.connect(bp).connect(airGain).connect(out);
+  airGain.gain.value = 0.015;
+  air.connect(lpAir).connect(airGain).connect(out);
   air.start();
   const gust = () => {
     const t = ctx.currentTime;
-    const peak = 0.04 + Math.random() * 0.06;
-    const up = 2 + Math.random() * 2;
+    const peak = 0.03 + Math.random() * 0.03;
+    const up = 3 + Math.random() * 3;
     glide(airGain.gain, peak, t, up / 3);
-    airGain.gain.setTargetAtTime(0.01, t + up, 1.5 + Math.random());
-    glide(bp.frequency, 700 + Math.random() * 400, t, 1);
-    later(9000 + Math.random() * 14000, gust);
+    airGain.gain.setTargetAtTime(0.015, t + up, 2.5 + Math.random());
+    glide(lpAir.frequency, 360 + Math.random() * 120, t, 2);
+    lpAir.frequency.setTargetAtTime(320, t + up, 3);
+    later(12000 + Math.random() * 16000, gust);
   };
-  later(3000, gust);
-
-  // a distant seagull, two or three cries
-  const gull = () => {
-    const pan = ctx.createStereoPanner();
-    pan.pan.value = Math.random() * 1.6 - 0.8;
-    pan.connect(out);
-    const cries = 2 + Math.floor(Math.random() * 2);
-    for (let i = 0; i < cries; i++) {
-      const t = ctx.currentTime + i * (0.35 + Math.random() * 0.1);
-      const o = ctx.createOscillator();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(1500, t);
-      o.frequency.exponentialRampToValueAtTime(950, t + 0.28);
-      const vib = ctx.createOscillator();
-      vib.frequency.value = 28;
-      const vibAmt = ctx.createGain();
-      vibAmt.gain.value = 40;
-      vib.connect(vibAmt).connect(o.frequency);
-      const f = ctx.createBiquadFilter();
-      f.type = 'bandpass';
-      f.frequency.value = 1400;
-      f.Q.value = 2;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.035, t + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-      o.connect(f).connect(g).connect(pan);
-      o.start(t);
-      vib.start(t);
-      o.stop(t + 0.32);
-      vib.stop(t + 0.32);
-    }
-    later(25000 + Math.random() * 45000, gull);
-  };
-  later(12000, gull);
+  later(4000, gust);
 
   return () => {
     for (const t of timers) clearTimeout(t);

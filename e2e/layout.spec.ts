@@ -153,3 +153,35 @@ for (const s of SIZES) {
     await ctx.close();
   });
 }
+
+// Interface size at its biggest (owner 2026-12-04, D190): each screen's limit must still leave room for everything.
+for (const s of SIZES) {
+  test(`nothing overlaps at the biggest interface size: ${s.name}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: s.width, height: s.height },
+      hasTouch: !!s.touch,
+      isMobile: s.name.startsWith('phone'),
+    });
+    const page = await ctx.newPage();
+    const save = midgameSave();
+    await page.addInitScript((sv) => {
+      localStorage.setItem('webtan.save.v1', JSON.stringify(sv));
+      localStorage.setItem('webtan.uiSize', '1.4');
+    }, save);
+    await page.goto('/');
+    await page.getByRole('button', { name: /^Solo/ }).click();
+    await page.getByRole('button', { name: /^Continue/ }).click();
+    await page.locator('.handbar').waitFor({ timeout: 30000 });
+    await page.waitForTimeout(1500);
+    expect(await overlaps(page), `${s.name} big main`).toEqual([]);
+    const rail = (name: RegExp) => page.locator('.rail').getByRole('button', { name });
+    await rail(/^Game log/).click();
+    await page.waitForTimeout(400);
+    expect(await overlaps(page), `${s.name} big log`).toEqual([]);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('1');
+    await page.waitForTimeout(400);
+    expect(await overlaps(page), `${s.name} big build`).toEqual([]);
+    await ctx.close();
+  });
+}

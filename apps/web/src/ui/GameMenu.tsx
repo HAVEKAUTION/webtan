@@ -8,7 +8,7 @@ import type { Session } from '../session/types';
 import { CloseButton } from './CloseButton';
 import { BugReport } from './BugReport';
 import { FullScreenButton } from './FullScreen';
-import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch } from './SettingsControls';
+import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch, UiSizeSlider } from './SettingsControls';
 
 export function GameMenu({
   session,
@@ -67,6 +67,7 @@ export function GameMenu({
           <SoundSliders />
           <MotionChoice />
           <TipsSwitch />
+          <UiSizeSlider />
           <ColorBlindSwitch />
         </section>
         {session instanceof NetSession && (

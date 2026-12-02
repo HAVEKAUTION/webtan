@@ -11,8 +11,10 @@ import '@fontsource/nunito/800.css';
 import './index.css';
 import './table.css';
 import { installErrorReports } from './errorReports';
+import { installUiScale } from './uiScale';
 
 installErrorReports();
+installUiScale();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
