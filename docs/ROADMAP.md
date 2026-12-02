@@ -327,7 +327,7 @@ Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [ ] Founding Tester / Bug Hunter calling cards, granted by the server
 - [ ] Webtan Discord bot (same app, HTTP interactions): bug status posts, roles, DMs on fixes, slash commands (BETA.md 4b)
 - [ ] Terms page (Claude drafts, owner edits) and privacy page additions
-- [ ] Hosting hardening (docs/HOSTING_SECURITY.md) and a cold standby server
+- [ ] Hosting hardening (docs/HOSTING_SECURITY.md; container done D183, network separation is the owner's) and a cold standby server
 
 Nice to have (can follow launch):
 - [x] **Open-table list:** a list of tables *waiting to start* that the host marks Public, to find a game with

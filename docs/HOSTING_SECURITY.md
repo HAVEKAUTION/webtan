@@ -34,9 +34,9 @@ damage if it ever happens:
 |---|---|---|
 | Separate machine, not your PC | done | your personal files aren't on it |
 | Runs in Docker | done | a break-in lands in a container, not the whole machine |
-| Container runs as a non-root user, read-only files except `data/` | **to check / do** | much harder to escape the container |
+| Container runs as an ordinary user (uid 1000), all extra kernel powers dropped, can't gain new ones | done (D183, checked live) | much harder to escape the container |
 | Home server on its own network (guest Wi-Fi / separate VLAN, if the router supports it) | **owner, optional** | even a full break-in can't reach your other devices |
-| Automatic security updates on Ubuntu (`unattended-upgrades`) | **to check** | known holes get patched without you doing anything |
+| Automatic security updates on Ubuntu (`unattended-upgrades`) | done (checked live 2026-12-04: on, nothing pending) | known holes get patched without you doing anything |
 | Dependencies kept current; `pnpm audit` in the release checklist | **to do** | known library holes don't stay |
 | Daily database backups, kept 14 days | done (D138) | a wipe or ransom can be undone |
 | Secrets only in `~/webtan/data` on the server | done | the code repo holds nothing an attacker could use |
@@ -44,6 +44,12 @@ damage if it ever happens:
 
 With the "to do" rows done, my honest view: **home hosting is a reasonable risk for a closed beta and a small
 launch.** The cost of being wrong is limited to that one machine (and backups restore the game).
+
+**Found 2026-12-04:** the same machine runs about 15 other services on the home network (a media server and
+others, on ports such as 8096, 7878, 8989, 10000). The public can't reach them (Funnel exposes only the game), but
+someone who broke out of the game's container would land next to them. That makes network separation (section 5b,
+or the router's guest network) and keeping those services' own passwords strong the most useful next steps. A
+read-only container filesystem is a possible later extra.
 
 ## 4. When to stop hosting at home
 
