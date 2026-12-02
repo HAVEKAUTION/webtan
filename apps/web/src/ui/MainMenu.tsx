@@ -96,7 +96,7 @@ export function MainMenu({
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
   const waiting = useCollectables();
   const invite = useNewestInvite();
-  const [mpTab, setMpTab] = useState<MpTab>('Play');
+  const [mpTab, setMpTab] = useState<MpTab>('Casual');
   const note = collectNote(waiting);
   const [offer, setOffer] = useState(() => !firstGameOffered() && !hasSave() && !discordStart());
   useEffect(() => {
@@ -211,7 +211,7 @@ export function MainMenu({
               profile={profile}
               onNet={onNet}
               onProfile={onProfile}
-              tab={invite && mpTab === 'Play' ? 'Friends' : mpTab}
+              tab={invite && mpTab === 'Casual' ? 'Friends' : mpTab}
               setTab={setMpTab}
             />
           )}
@@ -248,10 +248,10 @@ function HomeButton({
   );
 }
 
-type MpTab = 'Play' | 'Friends' | 'Ranked';
+type MpTab = 'Casual' | 'Ranked' | 'Friends';
 
 /**
- * Multiplayer in three tabs (owner 2026-12-04: it felt "semi jank ... trying to find what you need"): Play (make or
+ * Multiplayer in three tabs (owner 2026-12-04: it felt "semi jank ... trying to find what you need"): Casual (make or
  * join a table, open tables), Friends (who is online, their invites on their own row), Ranked (queue, leaderboard).
  */
 function OnlinePanel({
@@ -303,7 +303,7 @@ function OnlinePanel({
     <>
       <h3>Multiplayer</h3>
       <div className="settings-tabs" role="tablist">
-        {(['Play', 'Friends', 'Ranked'] as MpTab[]).map((t) => (
+        {(['Casual', 'Ranked', 'Friends'] as MpTab[]).map((t) => (
           <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>
             {t}
             {t === 'Friends' && invite && <span className="collect-pip" aria-label="an invite" />}
@@ -311,7 +311,7 @@ function OnlinePanel({
         ))}
       </div>
       <div className="settings-body mp-body" role="tabpanel" aria-label={tab}>
-        {tab === 'Play' && (
+        {tab === 'Casual' && (
           <>
             <p className="hint">Playing as {discord?.name ?? name}.</p>
             {discord && (

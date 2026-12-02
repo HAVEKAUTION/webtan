@@ -13,7 +13,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '2026-12-04',
     title: 'Chat, emotes and a tidier table',
     items: [
-      'Multiplayer has three tabs: Play, Friends and Ranked. When a friend invites you, the invite shows on their own row with a Join button.',
+      'Multiplayer has three tabs: Casual, Ranked and Friends. When a friend invites you, the invite shows on their own row with a Join button.',
       'Quick chat and emotes in every game, solo included: tap the bubble on your own banner. What anyone says comes out of their banner.',
       'Twelve emotes starring the island sheep; five are earned by playing. New phrases to answer "Anyone have...?" and some friendly banter.',
       'A lighter toolbar: dice stats are a tab in the game log, sound and How to play are in the game menu, blocking offers is on the offer card and in the game menu.',
