@@ -156,7 +156,8 @@ export function checkInvariants(s: GameState): string[] {
   if (needsRoll && !s.turn.rolled) out.push(`phase ${ph.kind} before rolling`);
   if (ph.kind === 'preRoll' && s.turn.rolled) out.push('preRoll after rolling');
   if ((ph.kind === 'gameOver') !== (s.winner !== null)) out.push('winner and gameOver disagree');
-  if (s.winner !== null && totalPoints(s, s.winner) < s.config.victoryPoints) out.push('winner lacks points');
+  if (s.winner !== null && s.endReason !== 'stalemate' && totalPoints(s, s.winner) < s.config.victoryPoints)
+    out.push('winner lacks points');
   if (
     ph.kind !== 'gameOver' &&
     ph.kind !== 'setup' &&

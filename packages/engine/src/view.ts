@@ -40,6 +40,8 @@ export interface PlayerView {
   awards: { longestRoad: PlayerId | null; largestArmy: PlayerId | null };
   tradeOffer: TradeOffer | null;
   winner: PlayerId | null;
+  /** RULES §11.3: the game ended because nobody could score any more. */
+  endReason?: 'stalemate';
   stats: { rolls: number[]; /** rollsBy[player][n]: the same, per player who rolled. */ rollsBy: number[][] };
   actionCount: number;
 }
@@ -84,6 +86,7 @@ export function viewFor(s: GameState, viewer: Viewer, opts: { revealHands?: bool
     awards: { ...s.awards },
     tradeOffer: s.tradeOffer ? (JSON.parse(JSON.stringify(s.tradeOffer)) as TradeOffer) : null,
     winner: s.winner,
+    ...(s.endReason ? { endReason: s.endReason } : {}),
     stats: { rolls: s.stats.rolls.slice(), rollsBy: s.stats.rollsBy.map((r) => r.slice()) },
     actionCount: s.actionCount,
   };

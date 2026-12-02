@@ -86,6 +86,12 @@ export function Victory({
             <div className="vic-sub">
               {points(view, winner)} victory points in {view.turn.number} turns
             </div>
+            {view.endReason === 'stalemate' && (
+              <div className="vic-sub">
+                Nobody could score any more (every road and city used, no development cards left), so the most
+                points won.
+              </div>
+            )}
           </div>
         </div>
       </header>

@@ -246,6 +246,12 @@ The game ends immediately when the **active** player has ≥ 10 VP (configurable
 hidden VP cards. A player reaching 10 off-turn (e.g. gaining Longest Road when someone else's road breaks) wins at
 the first check in their next turn (start of their turn).
 
+### 11.3 Stalemate (D167)
+Once the development deck is empty, if no player's points (hidden VP cards included) have changed for 50 full
+rounds, the game ends when that turn ends: the player with the most points wins; on a tie, the tied player who
+reached their total first. (Found by simulation: a duel could reach a state where every road and city was used and
+nobody could ever score again.)
+
 ## 12. Variant switches (config, all default to traditional)
 | Key | Default | Meaning |
 |---|---|---|

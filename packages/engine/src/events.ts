@@ -47,6 +47,11 @@ export type GameEvent =
       value: number;
     }
   | { type: 'TurnEnded'; player: PlayerId }
-  | { type: 'GameWon'; player: PlayerId; points: number };
+  | {
+      type: 'GameWon';
+      player: PlayerId;
+      points: number;
+      /** RULES §11.3: nobody could score any more. */ stalemate?: true;
+    };
 
 export type GameEventType = GameEvent['type'];

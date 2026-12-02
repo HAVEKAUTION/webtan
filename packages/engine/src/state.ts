@@ -145,4 +145,11 @@ export interface GameState {
   stats: { rolls: number[]; /** rollsBy[player][n]: the same, per player who rolled. */ rollsBy: number[][] };
   /** Number of actions applied so far (== log length). */
   actionCount: number;
+  /**
+   * RULES §11.3 stalemate (D167): since which turn nobody's points have changed, everyone's points, and the turn
+   * each reached them (the tie-break). Missing in games from before the rule; filled in at the next turn's end.
+   */
+  stall?: { since: number; points: number[]; reached: number[] };
+  /** How the game ended, when not by reaching the target (D167). */
+  endReason?: 'stalemate';
 }

@@ -12,10 +12,11 @@ const file = fileURLToPath(new URL('../../../../bug-reports/fuzz-fuzz-1836.json'
 const report = JSON.parse(readFileSync(file, 'utf8')) as { log: GameLog };
 
 describe('regression fuzz-1836: random-bot stall', () => {
-  it('the saved game replays cleanly with all invariants holding', () => {
+  it('the saved game replays with all invariants holding, and RULES §11.3 now ends it (D167)', () => {
     const r = replay(report.log);
-    expect(r.error).toBeUndefined();
-    expect(r.state.actionCount).toBe(report.log.actions.length);
+    // nobody's points moved for 50 rounds with the deck empty: the stalemate rule ended the game there
+    expect(r.state.endReason).toBe('stalemate');
+    expect(r.error?.error.code).toBe('GAME_OVER');
     expect(checkInvariants(r.state)).toEqual([]);
   });
 

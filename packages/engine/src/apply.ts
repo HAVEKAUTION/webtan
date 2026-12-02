@@ -22,6 +22,7 @@
  *
  * "preRoll|main" = main if the dice have been rolled this turn, else preRoll.
  */
+import { checkStalemate } from './rules/stalemate';
 import type { Action, ActionType } from './actions';
 import { ruleError, type ApplyResult, type RuleError } from './errors';
 import { Rng } from './rng';
@@ -94,6 +95,7 @@ export function applyAction(state: GameState, action: Action): ApplyResult {
     if (err) return { ok: false, error: err };
     draft.rng = ctx.rng.state;
     checkWin(draft, ctx);
+    if (normalised.type === 'endTurn') checkStalemate(draft, ctx);
     draft.actionCount = state.actionCount + 1;
     return { ok: true, state: draft, events: ctx.events };
   } catch (e) {
