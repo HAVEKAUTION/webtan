@@ -20,7 +20,7 @@ inviter's row, audit Phase 1 (docs/audit/00-overview.md, baselines via `pnpm e2e
    gaps with sources, then one doc per area in docs/audit/, then docs/audit/ROADMAP-to-beta.md, then STOP and review
    with the owner. Owner answers already given: browser + Discord, PC + mobile (iOS home-screen works), no date,
    release only when nothing would drive players away.
-4. Small known leftovers: ARCHITECTURE.md is outdated (no server/accounts/ranked); `bots/heuristic.ts` is 373 lines
+4. Small known leftovers: `bots/heuristic.ts` is 373 lines
    (done: heuristic.ts + plan.ts); the camera doesn't re-place when the interface slider moves mid-game (next resize fixes it);
    Board3D number discs still use Georgia (art pass); online emote ownership isn't checked by the server (harmless).
 5. Waiting on the owner: new Suno tracks (then the music player, RELEASE_PLAN 0b), Webtan Discord server and bug

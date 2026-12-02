@@ -20,15 +20,37 @@ webtan/
         bots/          # randomBot, heuristicBot (pure functions: view -> action)
       test/
         unit/ property/ regressions/
-    protocol/          # network message types, turn clock (one budget per turn, D124), SHA-256 and the fair-dice proof
+    protocol/          # shared by web and server: messages (incl. quick chat phrases and EMOTES, append only), turn
+                       # clock (D124), SHA-256 and the fair-dice proof, progress/XP/achievement maths (D162),
+                       # name cleaning (moderation.ts), bot pacing
   apps/
     web/
       src/
-        store/         # game store: holds GameLog + derived state, dispatch(action)
-        render/        # Three.js board: scene, theme, tiles, pieces, picking, animation queue
-        ui/            # React HUD: hand, build bar, trade panel, dice, log, menus, settings
-        debug/         # 2D SVG debug board, state inspector, log export/import
-    server/            # WebSocket tables: rooms + join codes, validation, rate limits, stand-in bots, game logs
+        session/       # one Session interface: local.ts (this device + bots, saved to localStorage), net.ts
+                       # (WebSocket to a server table), replay.ts; localChat.ts (quick chat with bot answers)
+        render/        # Three.js board: scene, tiles, pieces, picking, camera (HUD-aware), see-through markers
+        ui/            # React: main menu (MainMenu.tsx), game screen (Game.tsx, Hud.tsx), trade desk, quick chat
+                       # (QuickChat.tsx, emotes.tsx), profile/, How to play, Settings controls, About pages
+        audio/         # sound.ts (one SoundSystem), synth.ts (synthesised effects + ambience), musicDeck.ts
+                       # (two-deck seamless music); tracks in public/audio as Opus + AAC, originals in audio-src/
+        progress/      # profile progress on this device: store.ts, cosmetics.ts (cards/emblems/titles/voyage),
+                       # emotes.ts (which emotes you own)
+        account/       # sign-in (Discord OAuth), friends.ts (list, invites; polls every 20 s while shown)
+        discord/       # Discord Activity glue (embedded SDK, presence)
+        online/        # lobby / table views for online play
+        uiScale.ts     # interface size: auto per screen + the user's slider (CSS zoom on HUD layers)
+        patchNotes.ts  # Settings > What's new
+    server/            # Node + ws + node:sqlite, one process (src/main.ts)
+      src/
+        room.ts rooms.ts   # a table: runs the engine authoritatively, seats, stand-in bots, turn clock, chat,
+                           # pause vote; rooms saved in the background when changed (D186)
+        validate.ts        # every client message checked before it reaches a room
+        accounts/          # store.ts (sqlite: accounts, profiles, friends, grants), api.ts (HTTP API, public
+                           # player cards), discord.ts (OAuth), friends.ts, reports.ts (player reports)
+        ranked/            # queue.ts (matchmaking), rating.ts, store.ts
+        bugReports.ts clientErrors.ts  # in-game bug reports and crash logs (pulled with `pnpm reports`)
+        rateLimit.ts hosting.ts activity.ts
+  deploy/              # Docker image + compose (non-root, no capabilities), setup.sh; `pnpm server` deploys
   tools/
     replay.ts  fuzz.ts
   bug-reports/
@@ -148,7 +170,17 @@ player.
 - `heuristicBot`: scores settlement spots by pips/diversity/ports, builds when it can, trades toward needed builds,
   robs the leader. "Fun to play against", not "strong". Bot randomness uses its own seeded RNG, not the game's.
 
-## Networking (built: O1, D86–D102)
+## Accounts, progress and trust (updated 2026-12-04)
+- **Who decides what:** the engine decides every game rule; online, only the server's copy of the game counts. The
+  server counts XP, ratings and achievements from online games itself (D162); a public player card shows the
+  server's numbers, plus only the device-only achievements listed in `DEVICE_ACHIEVEMENTS` (the offline guided
+  game, D191). Cosmetics are earned, never bought; tester rewards are server grants (D185).
+- **Data:** accounts, profiles, friends, grants, ratings in sqlite under `DATA_DIR` on the server; game logs as
+  files; bug reports and crash logs kept 14 days. Secrets only in the server's data folder.
+- **Quick chat:** fixed phrases and emotes by number, no typing, so nothing to moderate; 2-second limit shared by
+  chat and emotes (D169, D192, D193).
+
+## Networking (built: O1, D86–D102; ranked D161, friends D166)
 What exists: `apps/server` runs the same engine and holds the log; every client gets its own redacted view and
 events after each accepted action (no optimistic UI yet). Clients join a table by code (or the LAN table) with a
 secret token; others only see its fingerprint. Seeds are committed before the game and mixed with each player's
