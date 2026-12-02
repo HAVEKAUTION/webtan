@@ -9,6 +9,7 @@ import { movesFor, type Place } from './cardMoves';
 import { FlyingCard, type Pt } from './flights';
 import { CardBackIcon, ResourceIcon } from './icons';
 import { calmMotion } from './motion';
+import { Expiring } from './expiring';
 import type { Resource } from '@webtan/engine';
 
 const FLY_MS = 1000; // was 700: "slightly too quick" (owner 2026-12-02)
@@ -27,6 +28,8 @@ type Live = { id: string; from: Pt; to: Pt; delay: number; card: Resource | null
 export function CardMoves({ feed }: { feed: FeedItem[] }) {
   const seen = useRef<number | null>(null);
   const [live, setLive] = useState<Live[]>([]);
+  const [shown] = useState(() => new Expiring<Live>(setLive));
+  useEffect(() => () => shown.dispose(), [shown]);
 
   useEffect(() => {
     if (!feed.length) return;
@@ -47,14 +50,8 @@ export function CardMoves({ feed }: { feed: FeedItem[] }) {
           items.push({ id: `${f.id}:${i}`, from, to, card: m.card, delay: items.length * STAGGER_MS });
       });
     if (!items.length) return;
-    setLive((now) => [...now, ...items]);
-    const ids = new Set(items.map((i) => i.id));
-    const end = setTimeout(
-      () => setLive((now) => now.filter((x) => !ids.has(x.id))),
-      FLY_MS + items.length * STAGGER_MS + 100,
-    );
-    return () => clearTimeout(end);
-  }, [feed]);
+    shown.add(items, FLY_MS + items.length * STAGGER_MS + 100);
+  }, [feed, shown]);
 
   if (!live.length) return null;
   return (

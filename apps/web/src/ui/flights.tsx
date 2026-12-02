@@ -3,6 +3,7 @@
  * see who got what). Purely visual: driven by fresh events, never delays the game, skipped with calm motion.
  * The board that is showing (3D or flat) registers how to find a tile on screen.
  */
+import { Expiring } from './expiring';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { TERRAIN_RESOURCE, type GameEvent, type PlayerView, type Resource } from '@webtan/engine';
 import type { FeedItem } from '../session/types';
@@ -58,6 +59,8 @@ type Live = Flight & { id: string; from: Pt; to: Pt; delay: number };
 export function ResourceFlights({ feed, view }: { feed: FeedItem[]; view: PlayerView }) {
   const seen = useRef<number | null>(null);
   const [live, setLive] = useState<Live[]>([]);
+  const [shown] = useState(() => new Expiring<Live>(setLive));
+  useEffect(() => () => shown.dispose(), [shown]);
 
   useEffect(() => {
     if (!feed.length) return;
@@ -76,7 +79,7 @@ export function ResourceFlights({ feed, view }: { feed: FeedItem[]; view: Player
       fresh.map((f) => f.event),
     );
     if (!flights.length) return;
-    const start = setTimeout(() => {
+    const batch = () => {
       const items: Live[] = [];
       flights.forEach((f, i) => {
         const from = locateHex?.(f.hex);
@@ -91,13 +94,9 @@ export function ResourceFlights({ feed, view }: { feed: FeedItem[]; view: Player
           delay: i * 90,
         });
       });
-      setLive(items);
-    }, AFTER_DICE_MS);
-    const end = setTimeout(() => setLive([]), AFTER_DICE_MS + FLY_MS + flights.length * 90 + 100);
-    return () => {
-      clearTimeout(start);
-      clearTimeout(end);
+      return items;
     };
+    shown.add(batch, FLY_MS + flights.length * 90 + 100, AFTER_DICE_MS);
     // only fresh events start flights; the view is read at that moment
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feed]);
@@ -150,7 +149,8 @@ export function FlyingCard({
           opacity: 1,
           offset: 0.6,
         },
-        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.5)`, opacity: 0.2 },
+        // fully gone at the end: a card that's somehow left on screen can never show (owner 2026-12-03)
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.5)`, opacity: 0 },
       ],
       { duration: ms, delay, easing: 'ease-in-out', fill: 'both' },
     );
