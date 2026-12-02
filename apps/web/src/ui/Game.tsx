@@ -1312,8 +1312,8 @@ function TipBubble({ text, onHide }: { text: string | null; onHide: () => void }
       <span className="tip-text" onClick={() => setOpen(!open)}>
         {text}
       </span>
-      <button onClick={onHide} title="Turn tips off (back on in Settings)">
-        Hide tips
+      <button onClick={onHide} aria-label="Hide tips" title="Turn tips off (back on in Settings)">
+        Hide<span className="tip-more"> tips</span>
       </button>
     </div>
   );

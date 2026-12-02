@@ -61,6 +61,8 @@ class SoundSystem {
     window.addEventListener('keydown', unlock);
   }
 
+  private out: AudioNode | null = null;
+
   private ensure(): AudioContext | null {
     if (this.ctx) {
       if (this.ctx.state === 'suspended') void this.ctx.resume();
@@ -71,10 +73,11 @@ class SoundSystem {
     } catch {
       return null;
     }
+    this.out = masterOut(this.ctx);
     this.fx = this.ctx.createGain();
     this.amb = this.ctx.createGain();
-    this.fx.connect(this.ctx.destination);
-    this.amb.connect(this.ctx.destination);
+    this.fx.connect(this.out);
+    this.amb.connect(this.out);
     this.apply();
     if (this.wantAmbience) this.ambience(true);
     if (this.wantMusic) this.playMusic(this.wantMusic);
@@ -149,7 +152,7 @@ class SoundSystem {
         const src = this.ctx.createMediaElementSource(this.music);
         this.musicGain = this.ctx.createGain();
         src.connect(this.musicGain);
-        this.musicGain.connect(this.ctx.destination);
+        this.musicGain.connect(this.out ?? this.ctx.destination);
         this.music.volume = 1;
       } catch {
         this.musicGain = null; // falls back to element volume
@@ -213,4 +216,22 @@ export function eventSound(e: GameEvent): Sfx | null {
     default:
       return null;
   }
+}
+
+/**
+ * Everything goes out through a gentle limiter, and on phones and tablets (small speakers, owner 2026-12-03:
+ * "quiet on mobile/Discord") a boost after it: quiet sounds come up, loud ones can't distort.
+ */
+function masterOut(ctx: AudioContext): AudioNode {
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -20;
+  comp.knee.value = 12;
+  comp.ratio.value = 4;
+  comp.attack.value = 0.003;
+  comp.release.value = 0.25;
+  const boost = ctx.createGain();
+  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+  boost.gain.value = touch ? 2.6 : 1.4;
+  comp.connect(boost).connect(ctx.destination);
+  return comp;
 }

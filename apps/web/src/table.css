@@ -1117,6 +1117,9 @@ button.mini {
   .banner .emblem {
     margin: 0 -4px 0 -2px;
   }
+  .banner-name .bot-suffix {
+    display: none; /* "Blue" not "Blue …" on a phone (owner's screenshots 2026-12-03) */
+  }
   .banner-name span {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2151,7 +2154,7 @@ html.calm .roll-show .roll-caption {
 }
 
 @media (max-width: 560px) {
-  /* phones: one line under the status bar and the Building costs tab; tap the text to read it all */
+  /* portrait phones: up to three lines (owner's screenshots 2026-12-03: one line cut every tip off); tap for more */
   .tip-bubble {
     top: 118px;
     left: 70px;
@@ -2171,11 +2174,16 @@ html.calm .roll-show .roll-caption {
 
 @media (max-width: 560px) {
   .tip-bubble:not(.open) .tip-text {
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     overflow: hidden;
-    text-overflow: ellipsis;
     min-width: 0;
     flex: 1;
+  }
+  .tip-bubble .tip-more {
+    display: none;
   }
   .tip-bubble .tip-text {
     cursor: pointer;

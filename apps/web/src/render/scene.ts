@@ -564,7 +564,8 @@ export class BoardScene {
     const w = this.container.clientWidth || 1;
     const free = this.attract ? 1 : (h - hudTop(h, w) - hudBottom(h, w)) / h;
     const fitV = this.radius / Math.tan(fov / 2) / free;
-    const fitH = this.radius / (Math.tan(fov / 2) * this.camera.aspect);
+    const freeW = this.attract ? 1 : (w - hudLeft(h, w)) / w;
+    const fitH = this.radius / (Math.tan(fov / 2) * this.camera.aspect) / freeW;
     this.dist = Math.max(fitV, fitH) * 1.02;
     this.placeCamera();
   }
@@ -842,7 +843,8 @@ export class BoardScene {
     else if (!this.attract) {
       // In a game the top band holds the banners, status and tip, the bottom band your cards and the actions:
       // centre the island in the space between them.
-      this.camera.setViewOffset(w, h, 0, -(hudTop(h, w) - hudBottom(h, w)) / 2, w, h);
+      // On a phone the tool rail covers a strip on the left too (owner's screenshots 2026-12-03): shift right by half.
+      this.camera.setViewOffset(w, h, -hudLeft(h, w) / 2, -(hudTop(h, w) - hudBottom(h, w)) / 2, w, h);
     } else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.placeCamera();
@@ -949,6 +951,11 @@ export function hudTop(h: number, w = 1280): number {
   if (h <= 520) return Math.min(110, h * 0.28); // phone held sideways: banners, status and a one-line tip
   if (w <= 700) return Math.min(160, h * 0.24); // phone: banners, status, costs tab, one-line tip
   return Math.min(175, h * 0.22);
+}
+
+/** Screen pixels on the left taken by the tool rail on a phone held upright (the rail floats over wider screens). */
+export function hudLeft(h: number, w = 1280): number {
+  return w <= 700 && h > 520 ? 50 : 0;
 }
 
 /** Screen pixels at the bottom taken by your cards, the dice and the action bar (kept clear of the island). */

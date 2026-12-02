@@ -111,7 +111,16 @@ export function PlayerBanners({
             <div className="banner-body">
               <div className="banner-name">
                 {seat.kind === 'bot' && <BotIcon size={16} />}
-                <span>{seat.name}</span>
+                <span>
+                  {seat.kind === 'bot' && / bot$/.test(seat.name) ? (
+                    <>
+                      {seat.name.slice(0, -4)}
+                      <span className="bot-suffix"> bot</span>
+                    </>
+                  ) : (
+                    seat.name
+                  )}
+                </span>
                 <PlatformIcon platform={seat.platform} phone={seat.phone} size={13} />
                 {id === mySeat && <span className="you">you</span>}
                 {!seat.connected && <span className="offline-tag">away</span>}
