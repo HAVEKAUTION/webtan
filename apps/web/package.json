@@ -11,6 +11,12 @@
   },
   "dependencies": {
     "@discord/embedded-app-sdk": "^2.5.0",
+    "@fontsource/alegreya": "^5.3.0",
+    "@fontsource/alegreya-sans": "^5.3.0",
+    "@fontsource/bitter": "^5.3.0",
+    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource/nunito": "^5.3.0",
+    "@fontsource/source-sans-3": "^5.3.1",
     "@simplewebauthn/browser": "^14.0.0",
     "@webtan/engine": "workspace:*",
     "@webtan/protocol": "workspace:*",

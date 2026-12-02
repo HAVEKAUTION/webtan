@@ -1011,3 +1011,119 @@ body {
   align-items: flex-start;
   font-size: 0.9rem;
 }
+
+/* font samples (?fonts, FontSamples.tsx, D180): only for choosing */
+.font-samples {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  padding: 1rem 1rem 3rem;
+  background: #10303a;
+  color: #fdf3d8;
+}
+.font-samples > p {
+  max-width: 40rem;
+}
+.fs-pair {
+  margin: 1.2rem 0;
+  padding: 0.8rem;
+  border-radius: 14px;
+  background: #0003;
+  max-width: 44rem;
+}
+.fs-pair h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.fs-note {
+  margin: 0.2rem 0 0.6rem;
+  opacity: 0.8;
+}
+.fs-row {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fs-banner {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.3rem 0.8rem 0.3rem 0.4rem;
+  border-radius: 12px;
+  background: linear-gradient(#f39a3c 0 55%, #3a2a1c 55%);
+  min-width: 11rem;
+}
+.fs-banner b {
+  display: block;
+  font-size: 1.15rem;
+  color: #fff;
+}
+.fs-banner small {
+  font-size: 0.8rem;
+}
+.fs-star {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: #f2c94c;
+  color: #3a2a1c;
+  font-size: 1.2rem;
+}
+.fs-status {
+  padding: 0.3rem 0.9rem;
+  border-radius: 20px;
+  background: #0008;
+  font-size: 1.05rem;
+}
+.fs-desk {
+  margin-top: 0.7rem;
+  padding: 0.7rem 1rem;
+  border-radius: 16px;
+  background: #2f2216f2;
+  border: 2px solid #1d140c;
+  box-shadow: 0 10px 24px #000a;
+}
+.fs-desk h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
+  border-bottom: 1px solid #fdf3d833;
+  padding-bottom: 0.3rem;
+}
+.fs-desk-row {
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.15rem 0;
+}
+.fs-desk-row .minus {
+  color: #ff9b8a;
+  width: 5rem;
+}
+.fs-desk-row .plus {
+  color: #9be37a;
+  width: 5rem;
+}
+.fs-buttons {
+  display: flex;
+  gap: 0.6rem;
+}
+.fs-tokens {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+.fs-tokens span {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: #f4ead2;
+  color: #3a2a1c;
+  font-size: 1.1rem;
+}
+.fs-tokens .red {
+  color: #c23b2a;
+}
