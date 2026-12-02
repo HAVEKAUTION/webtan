@@ -63,7 +63,11 @@ sed -i '/^PUBLIC_ORIGIN=/d; /^TRUST_PROXY=/d' data/webtan.env
 chmod 600 data/webtan.env
 
 say "Building and starting Webtan (a few minutes the first time)..."
-$DC up -d --build webtan
+$DC build webtan
+# the game runs as an ordinary user (uid 1000, D183): give it its data folder, which older versions wrote as root
+mkdir -p data/webtan
+$D run --rm -v "$PWD/data/webtan:/data" node:24-slim chown -R 1000:1000 /data
+$DC up -d webtan
 $D image prune -f >/dev/null 2>&1 || true
 i=0
 until $DC exec -T webtan node -e "fetch('http://localhost:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" 2>/dev/null; do
