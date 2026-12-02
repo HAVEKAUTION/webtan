@@ -2,6 +2,7 @@
  * The main menu (owner 2026-12-01): Solo / Online / Settings and a profile button, over a living island
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
+import { FriendsPlay, useNewestInvite } from './FriendsPlay';
 import { PATCH_NOTES, markNotesSeen, unseenNotes } from '../patchNotes';
 import { RankedQueue } from './RankedQueue';
 import { HelpBook } from './HelpBook';
@@ -24,7 +25,6 @@ import { collectNote, countCollectables, seenGrants } from './collect';
 import { openProfileTab } from './profile/ProfileScreen';
 import type { LocalSession } from '../session/local';
 
-/** "Sam invited you to their table": join or dismiss (account/friends.ts). Signed-in players only. */
 /** The red count on the profile button and a note under it when something waits there (owner 2026-12-04). */
 function useCollectables() {
   const acct = useSyncExternalStore(account.subscribe, () => account.state);
@@ -35,32 +35,6 @@ function useCollectables() {
   return countCollectables(p, s.claimed, grants, seenGrants(), list.incoming.length);
 }
 
-function Invites({ onJoin }: { onJoin: (table: string) => void }) {
-  const signedIn = useSyncExternalStore(account.subscribe, () => account.state.status === 'in');
-  const list = useSyncExternalStore(friends.subscribe, () => friends.state);
-  if (!signedIn || !list.invites.length) return null;
-  return (
-    <div className="fr-invites" role="status">
-      {list.invites.map((i) => (
-        <div key={i.fromCode} className="fr-invite">
-          <span>
-            <b>{i.from}</b> invited you to their table
-          </span>
-          <button
-            className="primary"
-            onClick={() => {
-              void friends.act('dismiss', i.fromCode);
-              onJoin(i.table);
-            }}
-          >
-            Join
-          </button>
-          <button onClick={() => void friends.act('dismiss', i.fromCode)}>Not now</button>
-        </div>
-      ))}
-    </div>
-  );
-}
 import type { ReplaySession } from '../session/replay';
 import { sound } from '../audio/sound';
 import { loadProfile, loadShowcase, type Profile } from '../profile';
@@ -121,6 +95,8 @@ export function MainMenu({
   });
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
   const waiting = useCollectables();
+  const invite = useNewestInvite();
+  const [mpTab, setMpTab] = useState<MpTab>('Play');
   const note = collectNote(waiting);
   const [offer, setOffer] = useState(() => !firstGameOffered() && !hasSave() && !discordStart());
   useEffect(() => {
@@ -159,11 +135,21 @@ export function MainMenu({
       </button>
 
       {notice && <Notice text={notice} onDismiss={onDismissNotice} />}
-      <Invites onJoin={(table) => onNet(profile.name.trim() || discordStart()?.name || 'Player', table)} />
       <nav className="home-nav">
         <Wordmark size={84} />
         <p className="home-tag">Settle the island. Trade. Build. Win.</p>
-        {note && !panel && (
+        {invite && panel !== 'online' && (
+          <button
+            className="collect-note invite-note"
+            onClick={() => {
+              setMpTab('Friends');
+              setPanel('online');
+            }}
+          >
+            {invite.from} invited you to a table ›
+          </button>
+        )}
+        {note && !panel && !invite && (
           <button
             className="collect-note"
             onClick={() => {
@@ -186,12 +172,13 @@ export function MainMenu({
           onClick={() => toggle('online')}
           label="Multiplayer"
           sub="Friends, open tables and ranked"
+          pip={!!invite}
         />
         <HomeButton
           on={panel === 'settings'}
           onClick={() => toggle('settings')}
           label="Settings"
-          sub="Sound, motion and tips"
+          sub="Sound, display, help and what's new"
         />
         <HomeButton
           on={book}
@@ -219,7 +206,15 @@ export function MainMenu({
               <TheatreOpener onOpen={onTheatre} />
             </>
           )}
-          {panel === 'online' && <OnlinePanel profile={profile} onNet={onNet} onProfile={onProfile} />}
+          {panel === 'online' && (
+            <OnlinePanel
+              profile={profile}
+              onNet={onNet}
+              onProfile={onProfile}
+              tab={invite && mpTab === 'Play' ? 'Friends' : mpTab}
+              setTab={setMpTab}
+            />
+          )}
           {panel === 'settings' && <SettingsPanel onAbout={(t) => setAbout(t)} onBug={() => setBug(true)} />}
         </section>
       )}
@@ -236,33 +231,47 @@ function HomeButton({
   sub,
   on,
   onClick,
+  pip,
 }: {
   label: string;
   sub: string;
   on: boolean;
   onClick: () => void;
+  pip?: boolean;
 }) {
   return (
     <button className={`home-btn ${on ? 'on' : ''}`} onClick={onClick}>
+      {pip && <span className="collect-pip home-btn-pip" aria-label="something waiting" />}
       <span className="home-btn-label">{label}</span>
       <span className="home-btn-sub">{sub}</span>
     </button>
   );
 }
 
+type MpTab = 'Play' | 'Friends' | 'Ranked';
+
+/**
+ * Multiplayer in three tabs (owner 2026-12-04: it felt "semi jank ... trying to find what you need"): Play (make or
+ * join a table, open tables), Friends (who is online, their invites on their own row), Ranked (queue, leaderboard).
+ */
 function OnlinePanel({
   profile,
   onNet,
   onProfile,
+  tab,
+  setTab,
 }: {
   profile: Profile;
   onNet: (name: string, room: string) => void;
   onProfile: () => void;
+  tab: MpTab;
+  setTab: (t: MpTab) => void;
 }) {
   const [code, setCode] = useState('');
   const [board, setBoard] = useState(false);
   const [queue, setQueue] = useState(false);
   const signedIn = useSyncExternalStore(account.subscribe, () => account.state.status === 'in');
+  const invite = useNewestInvite();
   const clean = code
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
@@ -270,70 +279,96 @@ function OnlinePanel({
   const served = location.port !== '5173'; // the Vite dev server has no game server behind it
   const discord = discordStart();
   const name = profile.name.trim() || discord?.name || '';
-  return (
-    <>
-      <h3>Multiplayer</h3>
-      {!served ? (
+  if (!served)
+    return (
+      <>
+        <h3>Multiplayer</h3>
         <p className="hint">
           Online play needs the game server. Start it with <code>pnpm host</code> and open the address it
           prints; there you can create a table and share its code.
         </p>
-      ) : name ? (
-        <>
-          <p className="hint">Playing as {discord?.name ?? name}.</p>
-          {discord && (
-            <button className="primary" onClick={() => onNet(name, `discord:${discord.instanceId}`)}>
-              Play with this channel
-            </button>
-          )}
-          <button className={discord ? '' : 'primary'} onClick={() => onNet(name, 'new')}>
-            Create a table
+      </>
+    );
+  if (!name)
+    return (
+      <>
+        <h3>Multiplayer</h3>
+        <p className="hint">Pick a name first so your friends know who you are.</p>
+        <button className="primary" onClick={onProfile}>
+          Set your name
+        </button>
+      </>
+    );
+  return (
+    <>
+      <h3>Multiplayer</h3>
+      <div className="settings-tabs" role="tablist">
+        {(['Play', 'Friends', 'Ranked'] as MpTab[]).map((t) => (
+          <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>
+            {t}
+            {t === 'Friends' && invite && <span className="collect-pip" aria-label="an invite" />}
           </button>
-          {!discord && <OpenTables onJoin={(t) => onNet(name, t)} />}
-          <form
-            className="join-code"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (clean.length === 5) onNet(name, clean);
-            }}
-          >
-            <input
-              value={clean}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="Table code"
-              aria-label="Table code"
-              autoCapitalize="characters"
-              spellCheck={false}
-            />
-            <button type="submit" disabled={clean.length !== 5}>
-              Join with code
+        ))}
+      </div>
+      <div className="settings-body mp-body" role="tabpanel" aria-label={tab}>
+        {tab === 'Play' && (
+          <>
+            <p className="hint">Playing as {discord?.name ?? name}.</p>
+            {discord && (
+              <button className="primary" onClick={() => onNet(name, `discord:${discord.instanceId}`)}>
+                Play with this channel
+              </button>
+            )}
+            <button className={discord ? '' : 'primary'} onClick={() => onNet(name, 'new')}>
+              Create a table
             </button>
-          </form>
-          {signedIn ? (
-            <button onClick={() => setQueue(true)}>Play ranked</button>
-          ) : (
-            <p className="hint">Sign in (Profile, Account) to play ranked.</p>
-          )}
-          {queue && (
-            <RankedQueue
-              onFound={(table) => {
-                setQueue(false);
-                onNet(name, table);
+            <form
+              className="join-code"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (clean.length === 5) onNet(name, clean);
               }}
-              onClose={() => setQueue(false)}
-            />
-          )}
-          <button onClick={() => setBoard(true)}>Ranked leaderboard</button>
-          {board && <Leaderboard onClose={() => setBoard(false)} />}
-        </>
-      ) : (
-        <>
-          <p className="hint">Pick a name first so your friends know who you are.</p>
-          <button className="primary" onClick={onProfile}>
-            Set your name
-          </button>
-        </>
-      )}
+            >
+              <input
+                value={clean}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="Table code"
+                aria-label="Table code"
+                autoCapitalize="characters"
+                spellCheck={false}
+              />
+              <button type="submit" disabled={clean.length !== 5}>
+                Join with code
+              </button>
+            </form>
+            {!discord && <OpenTables onJoin={(t) => onNet(name, t)} />}
+          </>
+        )}
+        {tab === 'Friends' && <FriendsPlay onJoin={(t) => onNet(name, t)} onProfile={onProfile} />}
+        {tab === 'Ranked' && (
+          <>
+            <p className="hint">Matched with players near your rating; wins and losses move it.</p>
+            {signedIn ? (
+              <button className="primary" onClick={() => setQueue(true)}>
+                Play ranked
+              </button>
+            ) : (
+              <p className="hint">Sign in (Profile, Account) to play ranked.</p>
+            )}
+            {queue && (
+              <RankedQueue
+                onFound={(table) => {
+                  setQueue(false);
+                  onNet(name, table);
+                }}
+                onClose={() => setQueue(false)}
+              />
+            )}
+            <button onClick={() => setBoard(true)}>Ranked leaderboard</button>
+            {board && <Leaderboard onClose={() => setBoard(false)} />}
+          </>
+        )}
+      </div>
     </>
   );
 }

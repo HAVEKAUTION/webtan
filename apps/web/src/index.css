@@ -1141,3 +1141,72 @@ body > .desk-shade {
   margin: 0.2rem 0;
   line-height: 1.35;
 }
+
+/* Multiplayer tabs and friends (owner 2026-12-04) */
+.mp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.home-btn {
+  position: relative;
+}
+.home-btn-pip {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+}
+.mp-friends {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(46vh, 380px);
+  overflow-y: auto;
+}
+.mp-friends li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 12px;
+  background: #00000014;
+  border: 1px solid #00000018;
+}
+.mp-friends li.invited {
+  background: #f2c14e33;
+  border: 2px solid #e0a52e;
+  box-shadow: 0 0 0 3px #f2c14e33;
+  animation: invite-glow 1.6s ease-in-out infinite alternate;
+}
+@keyframes invite-glow {
+  to {
+    box-shadow: 0 0 0 6px #f2c14e22;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-friends li.invited {
+    animation: none;
+  }
+}
+.mp-friend-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.mp-friend-text b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mp-friend-text small {
+  opacity: 0.8;
+}
+.mp-friends .mp-not-now {
+  font-size: 0.8rem;
+  padding: 0 0.6rem;
+}

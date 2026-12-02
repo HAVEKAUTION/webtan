@@ -36,6 +36,7 @@ test('four players queue for ranked and are seated together in one game that sta
   const pages = await Promise.all(names.map((n) => player(browser, n)));
   for (const p of pages) {
     await p.getByRole('button', { name: /^Multiplayer/ }).click();
+    await p.getByRole('tab', { name: 'Ranked' }).click();
     await p.getByRole('button', { name: 'Play ranked' }).click();
     await expect(p.getByRole('dialog', { name: 'Finding a ranked game' })).toBeVisible();
   }

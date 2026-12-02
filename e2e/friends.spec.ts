@@ -59,9 +59,13 @@ test('add a friend by code, accept, see them online, invite to a table, join fro
   await ana.locator('.invite-friends').getByRole('button', { name: 'Invite' }).click();
   await expect(ana.locator('.invite-friends').getByText('Invited')).toBeVisible();
 
-  // Ben sees the invitation on the main menu and joins
+  // Ben sees an alert on the main menu; it opens Multiplayer > Friends, where the invite is on Ana's own row
+  // (owner 2026-12-04: "so you can see exactly who is inviting you")
   await ben.reload();
-  await expect(ben.getByText('invited you to their table')).toBeVisible();
-  await ben.getByRole('button', { name: 'Join', exact: true }).click();
+  await ben.getByRole('button', { name: /Ana Friend invited you to a table/ }).click();
+  const row = ben.locator('.mp-friends li.invited');
+  await expect(row).toContainText('Ana Friend');
+  await expect(row).toContainText('Invited you to their table');
+  await row.getByRole('button', { name: 'Join', exact: true }).click();
   await expect(ben.locator('.table-code b')).toHaveText(table);
 });
