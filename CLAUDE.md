@@ -11,6 +11,7 @@ always leave the game in a playable state.
    (or RULES.md needs a deliberate, noted change in `docs/DECISIONS.md`).
 3. `docs/ARCHITECTURE.md` before touching engine/state/actions.
 4. `docs/ART_DIRECTION.md` before touching the renderer.
+5. `docs/RELEASE_PLAN.md`: what stands between today and a public launch, in order.
 
 ## Stack
 

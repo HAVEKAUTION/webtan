@@ -1,6 +1,8 @@
 # Next session: start here (updated 2026-12-01, late)
 
 
+## Start here: docs/RELEASE_PLAN.md (the launch list, in order)
+
 ## 2026-12-02 (late): where things stand
 
 Done today: D142-D149 (N-for-anything trades, Hard bots 34%, player cards, tracker off by default, 3D dice,

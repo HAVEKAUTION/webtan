@@ -284,7 +284,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] Server-side dice, anti-collusion, log collection
 - [ ] Extra board themes
 
-## Before full release (owner 2026-12-02: "browser PC/mobile and Discord PC/mobile")
+## Before full release (owner 2026-12-02: "browser PC/mobile and Discord PC/mobile"; details in RELEASE_PLAN.md)
 
 Platforms: website (computer and phone) and Discord (computer and phone). The local-network table is for our own
 testing only (`pnpm host`); it is no longer offered in the menu (D156).
@@ -305,7 +305,7 @@ Must have:
       tables at once first
 
 Also before launch (2026-12-02 review):
-- [ ] **Name and look check:** "Webtan" and our art stay clearly our own (rules aren't protected, names and look
+- [ ] **Name and look check** (RELEASE_PLAN §4: the name "Webtan" is the one real question): "Webtan" and our art stay clearly our own (rules aren't protected, names and look
       are); no wording or layouts lifted from the original game or its apps
 - [ ] **Age and privacy:** 13+ (Discord's own minimum), privacy page and a short terms page
 - [ ] **Know when it breaks:** uptime alert if the server goes down; game errors from players' browsers logged on
