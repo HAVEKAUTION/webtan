@@ -147,8 +147,11 @@ export class BoardScene {
 
     this.bindInput();
     this.resize();
+    // the interface size changing mid-game (Settings slider) moves the HUD: re-fit the island around it
+    this.offZoom = uiSize.subscribe(() => this.resize());
     this.loop();
   }
+  private offZoom: () => void;
 
   setHandlers(h: Handlers) {
     this.handlers = h;
@@ -997,6 +1000,7 @@ export class BoardScene {
 
   dispose() {
     cancelAnimationFrame(this.raf);
+    this.offZoom();
     this.clearGroup(this.world);
     this.clearGroup(this.piecesG);
     this.clearGroup(this.targetsG);
