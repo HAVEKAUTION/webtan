@@ -61,6 +61,29 @@ export class RankedStore {
       : { rating: START_RATING, games: 0, wins: 0, abandons: 0, bannedUntil: 0 };
   }
 
+  /**
+   * The leaderboard: the best `n` ratings among players with at least `minGames` ranked games (fewer and a
+   * rating is still settling).
+   */
+  top(
+    n = 50,
+    minGames = 3,
+  ): { name: string; friendCode: string; rating: number; games: number; wins: number }[] {
+    return this.db
+      .prepare(
+        `SELECT a.name AS name, a.friend_code AS friendCode, r.rating AS rating, r.games AS games, r.wins AS wins
+         FROM ratings r JOIN accounts a ON a.id = r.account_id
+         WHERE r.games >= ? ORDER BY r.rating DESC, r.games DESC LIMIT ?`,
+      )
+      .all(minGames, n) as {
+      name: string;
+      friendCode: string;
+      rating: number;
+      games: number;
+      wins: number;
+    }[];
+  }
+
   /** Why these players can't start a ranked game now, or null. `names` label each account in the message. */
   check(accountIds: string[], names: string[]): string | null {
     const t = this.now();

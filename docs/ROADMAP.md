@@ -278,7 +278,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [x] Trade panel extras: "N for anything" offers (D142)
 - [ ] Expansion-style modes
 - [ ] Map editor, seed generator, size slider
-- [x] Ranked mode, AFK penalties: ranked tables rated by the server (D148); still to do: matchmaking queue, leaderboard, seasons
+- [x] Ranked mode, AFK penalties: ranked tables rated by the server (D148); leaderboard (D149); still to do: matchmaking queue, seasons
 - [x] Profiles visible online: player cards from the lobby and Friends (D144); still to do: comments, cards on the loading screen
 - [x] Friends list: add by code, online, join, invite, block (D139)
 - [ ] Server-side dice, anti-collusion, log collection

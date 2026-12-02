@@ -93,6 +93,7 @@ const server = createServer((req, res) => {
               const r = ranked.get(id);
               return { rating: r.rating, games: r.games, wins: r.wins };
             },
+            leaderboard: () => ranked.top(),
             publicOrigin: config.publicOrigin,
           }),
     )

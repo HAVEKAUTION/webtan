@@ -45,6 +45,8 @@ export interface ApiContext {
   playing: () => number;
   /** A player's ranked record (D148), shown on their player card. */
   rankedOf?: (accountId: string) => { rating: number; games: number; wins: number };
+  /** The ranked leaderboard (D149). */
+  leaderboard?: () => { name: string; friendCode: string; rating: number; games: number; wins: number }[];
 }
 
 /** The site's own origin and passkey "relying party" id, which must match what the browser shows. */
@@ -151,6 +153,10 @@ export class AccountApi {
           }),
           true
         );
+      }
+      if (req.method === 'GET' && url.pathname === '/api/leaderboard') {
+        if (!this.writeLimit.take(`board:${ctx.ip}`)) return (void fail(429, 'Slow down a little.'), true);
+        return (void send(200, { players: ctx.leaderboard?.() ?? [] }), true);
       }
       if (req.method === 'GET' && url.pathname === '/api/friends') {
         if (!me) return (void fail(401, 'Sign in first.'), true);

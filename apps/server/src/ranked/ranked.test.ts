@@ -103,4 +103,20 @@ describe('ranked tables (D148)', () => {
     t += 16 * 60_000;
     expect(store.check(['acct-cat'], ['cat'])).toBeNull();
   });
+  it('the leaderboard lists players with 3+ ranked games, best rating first (D149)', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('CREATE TABLE accounts (id TEXT PRIMARY KEY, name TEXT, friend_code TEXT)');
+    for (const id of IDS)
+      db.prepare('INSERT INTO accounts VALUES (?, ?, ?)').run(id, id.toUpperCase(), `FC${id}`);
+    const store = new RankedStore(db);
+    for (let g = 0; g < 3; g++)
+      store.record(
+        'X',
+        IDS.slice(0, 3).map((accountId, i) => ({ accountId, place: i + 1, won: i === 0, abandoned: false })),
+      );
+    store.record('X', [{ accountId: 'dan', place: 1, won: true, abandoned: false }]);
+    const top = store.top();
+    expect(top.map((p) => p.name)).toEqual(['ANN', 'BEN', 'CAT']);
+    expect(top[0]!.wins).toBe(3);
+  });
 });

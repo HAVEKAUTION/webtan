@@ -15,6 +15,7 @@ import { isHomeNetwork } from '../session/where';
 import { discordStart } from '../discord/discord';
 import { account } from '../account/account';
 import { friends } from '../account/friends';
+import { Leaderboard } from './Leaderboard';
 
 /** "Sam invited you to their table": join or dismiss (account/friends.ts). Signed-in players only. */
 function Invites({ onJoin }: { onJoin: (table: string) => void }) {
@@ -233,6 +234,7 @@ function OnlinePanel({
   onProfile: () => void;
 }) {
   const [code, setCode] = useState('');
+  const [board, setBoard] = useState(false);
   const clean = code
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
@@ -281,6 +283,8 @@ function OnlinePanel({
           {!discord && isHomeNetwork(location.hostname) && (
             <button onClick={() => onNet(name, 'LAN')}>Join the local network table</button>
           )}
+          <button onClick={() => setBoard(true)}>Ranked leaderboard</button>
+          {board && <Leaderboard onClose={() => setBoard(false)} />}
         </>
       ) : (
         <>
