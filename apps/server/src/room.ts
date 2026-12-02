@@ -76,6 +76,8 @@ export interface RankedHooks {
     code: string,
     seats: { accountId: string; place: number; won: boolean; abandoned: boolean }[],
   ): { before: number; after: number }[];
+  /** A ranked game ended: its events, for the anti-collusion check (D170). */
+  trades?(accounts: string[], events: readonly GameEvent[]): void;
   /** Any finished game (ranked or not): count XP and achievements for the signed-in seats (D162). */
   progress?(log: EngineLog, seats: { accountId: string; seat: number; opponents: Opponent[] }[]): void;
 }
@@ -737,6 +739,7 @@ export class Room {
       abandoned: abandoned.has(p),
     }));
     const r = this.rankedHooks.record(this.code, seats);
+    this.rankedHooks.trades?.(this.ranked.accounts, g.events);
     this.rankedResult = seats.map((s, p) => ({
       seat: p,
       name: this.seats[p]!.name,

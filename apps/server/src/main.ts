@@ -9,7 +9,7 @@
  * On the internet, see hosting.ts for the settings (PUBLIC, TRUST_PROXY, LOG_DIR, LOG_KEEP_DAYS) and docs/DEPLOY.md.
  */
 import { handleClientError } from './clientErrors';
-import { Reports, readOwners } from './accounts/reports';
+import { Reports, lopsidedTrades, readOwners } from './accounts/reports';
 import { applyResult, assessGame, emptyProgress, type Progress } from '@webtan/protocol/progress';
 import { Matchmaker } from './ranked/queue';
 import {
@@ -194,6 +194,7 @@ const rankedCheck = (ids: string[], names: string[]) => {
 };
 const rooms = new Rooms(saveLog, Date.now, {
   check: rankedCheck,
+  trades: (ids, events) => reports.noteRankedTrades(ids, lopsidedTrades(events)),
   record: (code, seats) => ranked.record(code, seats),
   // XP and achievements counted by the server from the games it ran (D162), so player cards can't be faked
   progress: (log, seats) => {

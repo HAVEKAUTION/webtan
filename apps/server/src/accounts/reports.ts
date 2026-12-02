@@ -13,6 +13,16 @@ export const REPORT_REASONS = ['name', 'cheating', 'abuse', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 export const REPORT_ACTIONS = ['dismiss', 'resetName', 'rankedBan', 'rankedUnban'] as const;
 export type ReportAction = (typeof REPORT_ACTIONS)[number];
+/** Cards given net to one other player in a ranked game that count as lopsided, and such games before a flag (D170). */
+export const LOPSIDED_CARDS = 4;
+export const FLAG_GAMES = 3;
+
+export interface CollusionFlag {
+  a: { id: string; name: string; friendCode: string };
+  b: { id: string; name: string; friendCode: string };
+  games: number;
+  cards: number;
+}
 /** Most reports one player may file in a day. */
 export const REPORTS_PER_DAY = 10;
 
@@ -41,6 +51,15 @@ export class Reports {
         closed INTEGER
       );
       CREATE INDEX IF NOT EXISTS reports_open ON reports(closed, created);
+      CREATE TABLE IF NOT EXISTS collusion (
+        a TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        b TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        games INTEGER NOT NULL,
+        cards INTEGER NOT NULL,
+        last INTEGER NOT NULL,
+        cleared INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (a, b)
+      );
       CREATE TABLE IF NOT EXISTS ranked_bans (
         account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
         since INTEGER NOT NULL
@@ -121,6 +140,54 @@ export class Reports {
     return null;
   }
 
+  /**
+   * Anti-collusion (RELEASE_PLAN 2.5, D170): after a ranked game, note each pair where one player gave the other
+   * LOPSIDED_CARDS or more cards net in trades. `net`: [giver seat, taker seat, net cards].
+   */
+  noteRankedTrades(accounts: string[], net: [number, number, number][]) {
+    for (const [from, to, cards] of net) {
+      if (cards < LOPSIDED_CARDS || !accounts[from] || !accounts[to]) continue;
+      const [a, b] = [accounts[from], accounts[to]].sort() as [string, string];
+      this.db
+        .prepare(
+          `INSERT INTO collusion (a, b, games, cards, last) VALUES (?, ?, 1, ?, ?)
+           ON CONFLICT(a, b) DO UPDATE SET games = games + 1, cards = cards + excluded.cards, last = excluded.last`,
+        )
+        .run(a, b, cards, this.now());
+    }
+  }
+
+  /** Pairs lopsided in FLAG_GAMES or more ranked games since the owner last cleared them. */
+  flags(): CollusionFlag[] {
+    const rows = this.db
+      .prepare(
+        `SELECT c.a, c.b, c.games - c.cleared AS games, c.cards,
+                x.name AS an, x.friend_code AS ac, y.name AS bn, y.friend_code AS bc
+         FROM collusion c JOIN accounts x ON x.id = c.a JOIN accounts y ON y.id = c.b
+         WHERE c.games - c.cleared >= ? ORDER BY c.last DESC LIMIT 50`,
+      )
+      .all(FLAG_GAMES) as Record<string, unknown>[];
+    return rows.map((r) => ({
+      a: { id: String(r.a), name: String(r.an), friendCode: String(r.ac) },
+      b: { id: String(r.b), name: String(r.bn), friendCode: String(r.bc) },
+      games: Number(r.games),
+      cards: Number(r.cards),
+    }));
+  }
+
+  /** The owner looked at a flagged pair: clear it, or ban both from ranked. */
+  actOnFlag(a: string, b: string, action: string): string | null {
+    if (!this.db.prepare('SELECT 1 FROM collusion WHERE a = ? AND b = ?').get(a, b)) return 'No such flag.';
+    if (action === 'banBoth')
+      for (const id of [a, b])
+        this.db
+          .prepare('INSERT OR IGNORE INTO ranked_bans (account_id, since) VALUES (?, ?)')
+          .run(id, this.now());
+    else if (action !== 'clear') return 'Unknown action.';
+    this.db.prepare('UPDATE collusion SET cleared = games WHERE a = ? AND b = ?').run(a, b);
+    return null;
+  }
+
   rankedBanned(accountId: string): boolean {
     return !!this.db.prepare('SELECT 1 FROM ranked_bans WHERE account_id = ?').get(accountId);
   }
@@ -138,7 +205,8 @@ export class Reports {
     },
   ): Promise<boolean> {
     const path = new URL(req.url ?? '/', 'http://x').pathname;
-    if (path !== '/api/reports' && !path.startsWith('/api/admin/reports')) return false;
+    if (path !== '/api/reports' && !path.startsWith('/api/admin/reports') && path !== '/api/admin/flags')
+      return false;
     const send = (status: number, value: unknown) => {
       res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify(value));
@@ -160,13 +228,18 @@ export class Reports {
     }
     // owner only from here on; others are told nothing exists
     if (!ctx.owners.has(me.friendCode)) return (send(404, { error: 'Not found.' }), true);
-    if (path === '/api/admin/reports' && req.method === 'GET')
-      return (send(200, { reports: this.open() }), true);
+    const all = () => ({ reports: this.open(), flags: this.flags() });
+    if (path === '/api/admin/reports' && req.method === 'GET') return (send(200, all()), true);
+    if (path === '/api/admin/flags' && req.method === 'POST') {
+      const b = (await ctx.body()) as { a?: unknown; b?: unknown; action?: unknown } | null;
+      const why = this.actOnFlag(String(b?.a ?? ''), String(b?.b ?? ''), String(b?.action ?? ''));
+      return (why ? send(400, { error: why }) : send(200, all()), true);
+    }
     const one = /^\/api\/admin\/reports\/([0-9a-f]{16})$/.exec(path);
     if (one && req.method === 'POST') {
       const b = (await ctx.body()) as { action?: unknown } | null;
       const why = this.act(one[1]!, String(b?.action ?? ''), ctx.store);
-      return (why ? send(400, { error: why }) : send(200, { reports: this.open() }), true);
+      return (why ? send(400, { error: why }) : send(200, all()), true);
     }
     return (send(404, { error: 'Not found.' }), true);
   }
@@ -180,3 +253,21 @@ export const readOwners = (raw: string | undefined) =>
       .map((s) => s.trim().toUpperCase())
       .filter(Boolean),
   );
+
+/** Net cards each player gave another in completed trades this game: [giver, taker, cards], givers only (D170). */
+export function lopsidedTrades(events: readonly { type: string }[]): [number, number, number][] {
+  const sum = (c?: object) => Object.values(c ?? {}).reduce((x: number, y) => x + Number(y), 0);
+  const net = new Map<string, number>(); // "a>b": cards a gave b, net
+  const add = (x: number, y: number, v: number) => net.set(`${x}>${y}`, (net.get(`${x}>${y}`) ?? 0) + v);
+  for (const ev of events) {
+    const e = ev as { type: string; from?: number; with?: number; give?: object; get?: object };
+    if (e.type !== 'TradeCompleted' || e.from === undefined || e.with === undefined) continue;
+    const d = sum(e.give) - sum(e.get); // the proposer gave this many more than they got
+    add(e.from, e.with, d);
+    add(e.with, e.from, -d);
+  }
+  return [...net].flatMap(([k, v]) => {
+    const [a, b] = k.split('>').map(Number) as [number, number];
+    return v > 0 ? [[a, b, v] as [number, number, number]] : [];
+  });
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AccountStore, newAccountId } from './store';
-import { REPORTS_PER_DAY, Reports, readOwners } from './reports';
+import { FLAG_GAMES, REPORTS_PER_DAY, Reports, lopsidedTrades, readOwners } from './reports';
 
 const key = (id: string) => ({
   id,
@@ -58,5 +58,38 @@ describe('reporting players (RELEASE_PLAN 1.6, D163)', () => {
   it('owners come from the server setting', () => {
     expect(readOwners(' abcd1234, EFGH5678 ,')).toEqual(new Set(['ABCD1234', 'EFGH5678']));
     expect(readOwners(undefined).size).toBe(0);
+  });
+});
+
+describe('anti-collusion flags (RELEASE_PLAN 2.5, D170)', () => {
+  const trade = (from: number, w: number, give: number, get: number) => ({
+    type: 'TradeCompleted',
+    from,
+    with: w,
+    give: { lumber: give },
+    get: { ore: get },
+  });
+
+  it('counts net cards given in trades, both directions', () => {
+    // 0 gives 1 five for one, then 1 gives back two for one: 0 is net 3 down to 1
+    expect(lopsidedTrades([trade(0, 1, 5, 1), trade(1, 0, 2, 1), { type: 'Rolled' }])).toEqual([[0, 1, 3]]);
+    expect(lopsidedTrades([trade(2, 3, 1, 1)])).toEqual([]);
+  });
+
+  it('a pair lopsided in several ranked games is flagged for the owner, who can clear it or ban both', () => {
+    const { reports, ann, cat } = people();
+    for (let g = 0; g < FLAG_GAMES - 1; g++) reports.noteRankedTrades([ann.id, cat.id], [[0, 1, 6]]);
+    reports.noteRankedTrades([ann.id, cat.id], [[0, 1, 2]]); // fair enough: not counted
+    expect(reports.flags()).toHaveLength(0);
+    reports.noteRankedTrades([cat.id, ann.id], [[0, 1, 5]]); // same pair, other seats
+    const [f] = reports.flags();
+    expect(f!.games).toBe(FLAG_GAMES);
+    expect(reports.actOnFlag(f!.a.id, f!.b.id, 'clear')).toBeNull();
+    expect(reports.flags()).toHaveLength(0);
+    for (let g = 0; g < FLAG_GAMES; g++) reports.noteRankedTrades([ann.id, cat.id], [[1, 0, 9]]);
+    const [again] = reports.flags();
+    expect(reports.actOnFlag(again!.a.id, again!.b.id, 'banBoth')).toBeNull();
+    expect(reports.rankedBanned(ann.id) && reports.rankedBanned(cat.id)).toBe(true);
+    expect(reports.actOnFlag('x', 'y', 'clear')).toMatch(/No such/);
   });
 });

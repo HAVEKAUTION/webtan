@@ -1,7 +1,7 @@
 /**
  * The owner's report inbox (D163), in Profile > Account for accounts listed in OWNER_FRIEND_CODES on the server.
  * Each open report: who, why, by whom, and how many open reports that player has. Acting on a player closes all
- * of them.
+ * of them. Below: pairs of ranked players who keep handing each other cards (D170), to clear or ban.
  */
 import { useEffect, useState } from 'react';
 import { call } from '../../account/account';
@@ -15,6 +15,17 @@ interface Report {
   target: { name: string; friendCode: string; rankedBanned: boolean; reports: number };
 }
 
+interface Flag {
+  a: { id: string; name: string; friendCode: string };
+  b: { id: string; name: string; friendCode: string };
+  games: number;
+  cards: number;
+}
+interface Inbox {
+  reports: Report[];
+  flags?: Flag[];
+}
+
 const REASON: Record<string, string> = {
   name: 'Offensive name',
   cheating: 'Cheating or teaming up',
@@ -24,12 +35,17 @@ const REASON: Record<string, string> = {
 
 export function ReportsPanel() {
   const [reports, setReports] = useState<Report[] | null>(null);
+  const [flags, setFlags] = useState<Flag[]>([]);
+  const got = (r: Inbox) => {
+    setReports(r.reports);
+    setFlags(r.flags ?? []);
+  };
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;
-    call<{ reports: Report[] }>('/api/admin/reports').then(
-      (r) => live && setReports(r.reports),
+    call<Inbox>('/api/admin/reports').then(
+      (r) => live && got(r),
       (e: unknown) => live && setError(e instanceof Error ? e.message : 'Could not load reports.'),
     );
     return () => {
@@ -38,11 +54,17 @@ export function ReportsPanel() {
   }, []);
   const act = (id: string, action: string) => {
     setBusy(true);
-    call<{ reports: Report[] }>(`/api/admin/reports/${id}`, { action })
+    call<Inbox>(`/api/admin/reports/${id}`, { action })
       .then(
-        (r) => setReports(r.reports),
+        (r) => got(r),
         (e: unknown) => setError(e instanceof Error ? e.message : 'Failed.'),
       )
+      .finally(() => setBusy(false));
+  };
+  const actFlag = (f: Flag, action: 'clear' | 'banBoth') => {
+    setBusy(true);
+    call<Inbox>('/api/admin/flags', { a: f.a.id, b: f.b.id, action })
+      .then(got, (e: unknown) => setError(e instanceof Error ? e.message : 'Failed.'))
       .finally(() => setBusy(false));
   };
   return (
@@ -84,6 +106,36 @@ export function ReportsPanel() {
           </li>
         ))}
       </ul>
+      {flags.length > 0 && (
+        <>
+          <h3>Possible teaming up in ranked</h3>
+          <p className="hint">
+            These pairs gave each other far more cards than they got back in several ranked games. Could be
+            friends feeding each other, or just generous trading: look before you act.
+          </p>
+          <ul className="report-list">
+            {flags.map((f) => (
+              <li key={`${f.a.id}-${f.b.id}`}>
+                <div>
+                  <b>{f.a.name}</b> <code>{f.a.friendCode}</code> and <b>{f.b.name}</b>{' '}
+                  <code>{f.b.friendCode}</code>
+                </div>
+                <div>
+                  Lopsided trades in {f.games} ranked games ({f.cards} cards given away in total)
+                </div>
+                <div className="pf-row">
+                  <button disabled={busy} onClick={() => actFlag(f, 'clear')}>
+                    Looks fine
+                  </button>
+                  <button disabled={busy} onClick={() => actFlag(f, 'banBoth')}>
+                    Ban both from ranked
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
