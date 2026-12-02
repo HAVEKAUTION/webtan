@@ -22,6 +22,19 @@ const tmpColor = new THREE.Color();
 /** Collects coloured parts and merges them. */
 export class Kit {
   private parts: THREE.BufferGeometry[] = [];
+  /**
+   * While set (the ground height under the prop), what is added sways in the wind (owner 2026-12-03: trees and
+   * wheat should feel the wind the sea has): each vertex gets its height above the ground, which the wind shader
+   * (wind.ts) uses so tops move and roots stay put. Null: does not sway.
+   */
+  sway: number | null = null;
+
+  private markSway(g: THREE.BufferGeometry) {
+    const pos = g.getAttribute('position');
+    const w = new Float32Array(pos.count);
+    if (this.sway !== null) for (let i = 0; i < pos.count; i++) w[i] = Math.max(0, pos.getY(i) - this.sway);
+    g.setAttribute('sway', new THREE.BufferAttribute(w, 1));
+  }
 
   /**
    * Adds a geometry painted one colour (with optional per-vertex jitter so faces differ slightly, which reads as
@@ -38,6 +51,7 @@ export class Kit {
     g.deleteAttribute('uv');
     if (g.getAttribute('uv1')) g.deleteAttribute('uv1');
     g.applyMatrix4(m);
+    this.markSway(g);
     const n = g.getAttribute('position').count;
     const colors = new Float32Array(n * 3);
     tmpColor.set(color);
@@ -60,6 +74,7 @@ export class Kit {
     const g = geom.index ? geom.toNonIndexed() : geom.clone();
     g.deleteAttribute('uv');
     g.applyMatrix4(m);
+    this.markSway(g);
     g.computeVertexNormals();
     this.parts.push(g);
   }

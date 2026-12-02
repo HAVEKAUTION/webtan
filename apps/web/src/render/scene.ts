@@ -3,6 +3,7 @@
  * pieces that drop in, and a camera you can pan, zoom, tilt and turn with mouse, trackpad or touch.
  * Reads only what the UI passes in (PlayerView + highlights); clicks are reported back, never applied here.
  */
+import { addWind, sailSpeed, tickWind, type WindUniforms } from './wind';
 import * as THREE from 'three';
 import type { Board as BoardData, PlayerView } from '@webtan/engine';
 import { geometry, HEX_R, type BoardTargets, type Ghost } from '../ui/Board';
@@ -78,6 +79,9 @@ export class BoardScene {
   private tileTops: THREE.MeshStandardMaterial[] = [];
   private tiles: THREE.Mesh[] = [];
   private spinners: THREE.Object3D[] = [];
+  private wind: WindUniforms | null = null;
+  private sailAngle = 0;
+  private lastT = 0;
   private signs: THREE.Object3D[] = [];
   private tokens: THREE.Object3D[] = [];
   private water: ReturnType<typeof createWater> | null = null;
@@ -189,6 +193,7 @@ export class BoardScene {
       flatShading: true,
       roughness: 0.85,
     });
+    this.wind = addWind(propMat);
     board.hexes.forEach((hex, h) => {
       const p = this.hexPos[h]!;
       const beach = new THREE.Mesh(beachGeom, beachMat);
@@ -857,7 +862,11 @@ export class BoardScene {
       this.yaw = t * 0.035;
       this.placeCamera();
     }
-    for (const s of this.spinners) s.rotation.z = t * 1.2;
+    if (this.wind) tickWind(this.wind, t, calm);
+    // windmill sails turn with the wind: faster in the gusts
+    this.sailAngle += Math.max(0, t - this.lastT) * sailSpeed(t);
+    this.lastT = t;
+    for (const s of this.spinners) s.rotation.z = this.sailAngle;
     for (const s of this.signs)
       s.rotation.y = Math.atan2(this.camera.position.x - s.position.x, this.camera.position.z - s.position.z);
     // Lean sign faces back toward the camera so they read from above as well as from the side.

@@ -53,8 +53,10 @@ export function buildProps(
     return mat(cx + kx, top, cz + kz, 0, yaw, 0);
   };
 
+  kit.sway = null;
   switch (terrain) {
     case 'forest': {
+      kit.sway = top; // the trees sway in the wind
       const spots = ringSpots(r, 16, 0.5, 0.84);
       spots.forEach((p, i) => {
         const b = ground(p.x, p.z, r() * 6.28);
@@ -109,6 +111,7 @@ export function buildProps(
       st.forEach((p) =>
         kit.add(ICO1, '#3f7a3d', at(ground(p.x, p.z), 0, 0.02, 0, 0, 0, 0, 0.05, 0.035, 0.05), 0.15, r),
       );
+      kit.sway = null;
       break;
     }
 
@@ -168,6 +171,7 @@ export function buildProps(
     }
 
     case 'fields': {
+      kit.sway = top; // the wheat sways in the wind
       // Rows of wheat stalks with golden ears, along one of the hex's edge directions.
       const theta = layout.dir;
       const ux = Math.cos(theta);
@@ -206,6 +210,7 @@ export function buildProps(
           );
         }
       }
+      kit.sway = null;
       // A windmill on most fields (the owner liked it), otherwise a haystack.
       const wa = r() * 6.28;
       const wx = Math.cos(wa) * 0.46;
