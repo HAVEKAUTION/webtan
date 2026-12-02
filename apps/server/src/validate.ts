@@ -31,6 +31,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         : null;
     case 'chat':
       return isInt(m.phrase, 0, 99) ? (m as ClientMessage) : null;
+    case 'emote':
+      return isInt(m.emote, 0, 99) ? (m as ClientMessage) : null;
     case 'pause':
       return ['ask', 'yes', 'no', 'resume'].includes(m.do as string) ? (m as ClientMessage) : null;
     case 'sit':

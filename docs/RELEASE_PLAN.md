@@ -21,10 +21,10 @@ between it and a product people judge as good. Work in this order; anything not 
 
 1. **Owner retests the latest fixes on a real phone and in Discord** (menu layering, Settings links, interface
    size slider, softer wind, music loop). Bugs found here go first.
-2. **Visual review and one style** (D188): Claude screenshots every screen and the board on phone and computer,
+2. **Visual review and one style** (D188), then **profile themes** (0b): Claude screenshots every screen and the board on phone and computer,
    marks each item "fix in code" or "replace with CC0", owner ticks priorities; then panels restyled like the trade
    desk, the 3D number discs in Fraunces, models/lighting/colour pass, screen by screen with owner sign-off.
-3. **Music and sound:** owner makes new tracks from docs/MUSIC.md (one theme, island variations, tension, victory);
+3. **Music and sound:** owner makes new tracks from docs/MUSIC.md (one theme, island variations, tension, victory), then the **music player with unlockable tracks** (0b);
    Claude wires them per island and does the loudness pass; recorded CC0 ambience (gulls, harbour) where synthesis
    falls short. Confirm the Suno plan allows the use (MUSIC.md licence note).
 4. **Beta plumbing (owner):** Webtan Discord server and channels, #bug-reports webhook, owner friend code, then the
@@ -34,6 +34,38 @@ between it and a product people judge as good. Work in this order; anything not 
    hosting decision (keep home server with network separation, or Cloudflare), uptime alert, security audit and
    performance pass (PRO_UPGRADE phases 4 and 9), read-only container.
 7. **After release:** Discord bot (BETA 4b), seasons, campaign and lore (with the owner), expansions, map editor.
+
+### 0b. Owner ideas placed in the plan (2026-12-04)
+
+**Music player with unlockable tracks** (owner: "like old school RuneScape"). Placed: *release*, step 3 above
+(after the owner's new Suno tracks exist; there is nothing to unlock with two tracks). Design:
+- A **Music** tab in the Profile (and a small "now playing" line in the Sound pop-up): every track as a row, locked
+  ones greyed with how to unlock them, a play button, and **Auto** (the game picks by screen and island, as now)
+  versus **Manual** (your pick plays everywhere, or loop one track).
+- Unlocks come from playing, never from paying: menu and table themes from the start; each island's track the first
+  time you play that island; the tension track on your first close finish; victory variations from wins; the
+  credits track ("Gone fishing") from finishing the guided game. A "new track" note joins the things-to-collect
+  alerts (D187).
+- Stored with the profile like cosmetics (device first, account when signed in); counts toward a completionist
+  achievement ("Every tune on the island").
+
+**Profile themes** (owner: "almost like Steam ... darker, different coloured, maybe animated glowing things").
+Placed: *with the visual review*, step 2 above, because the profile is restyled then anyway and themes are built on
+the same one-style panels. Design:
+- A **theme** is a full look for your profile page and the player card others see: background (parchment, night
+  sea, ember, moss, frost...), panel tint, accent colour, frame, and optionally a gentle animation (drifting
+  lanterns, glowing runes along the frame, slow waves, fireflies). Calling cards stay the banner on top.
+- Built from the Theme object (CLAUDE.md), so a theme is data, not new code per theme; animations respect Reduced
+  motion and stop when the page is hidden.
+- Earned like other cosmetics: a few free, some from levels and achievements, special ones from tester grants
+  (Founder) and later from seasons. Never sold for advantage; optional donation themes stay a "maybe" (zero-cost
+  rule, ROADMAP M6).
+- Server: a public card already carries the showcase; it gains a theme id, checked against what that account has
+  unlocked like other cosmetics.
+
+**Unique titles and tags** (owner: like Call of Duty and Stardew): a collection of earned titles shown by your name.
+A start exists (titles from achievements, "Learned the ropes", D191); the big collection waits for the campaign, per
+the owner.
 
 ## 1. Must have, in this order
 

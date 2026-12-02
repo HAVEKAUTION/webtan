@@ -52,6 +52,22 @@ export interface Session {
 }
 
 /** Tiny observable base used by both sessions. */
+/** Quick chat and emotes (D169, D192): what a table has said lately, and how to say something. */
+export interface ChatLine {
+  id: number;
+  seat: number;
+  phrase?: number;
+  emote?: number;
+  at: number;
+}
+export interface Chatter {
+  chats: ChatLine[];
+  chat(phrase: number): void;
+  emote(emote: number): void;
+  mute(seat: number): void;
+  subscribe(fn: () => void): () => void;
+}
+
 export class Emitter {
   private listeners = new Set<() => void>();
   subscribe = (fn: () => void) => {

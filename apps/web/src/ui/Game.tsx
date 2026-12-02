@@ -1,5 +1,5 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
-import { QuickChat } from './QuickChat';
+import { LocalQuickChat, QuickChat } from './QuickChat';
 import { PauseBar } from './PauseBar';
 import { useCloseToWin } from '../audio/closeToWin';
 import { isDiscord, setPresence } from '../discord/discord';
@@ -87,6 +87,7 @@ import {
   SettlementIcon,
   StarIcon,
   TradeIcon,
+  ChatIcon,
 } from './icons';
 import { playerColor, setSeatColors } from './theme';
 
@@ -248,6 +249,7 @@ export function Game({
     () => sound.settings.muted,
   );
   const [soundOpen, setSoundOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   // Esc opens the game menu when nothing else is open (open panels and dialogs close on Esc themselves).
   useEffect(() => {
@@ -409,7 +411,19 @@ export function Game({
 
         <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
         <TableShow feed={snap.feed} names={names} boardDice={use3d} />
-        {session instanceof NetSession && <QuickChat session={session} me={snap.mySeat} name={names} />}
+        {session instanceof NetSession ? (
+          <QuickChat chatter={session} me={snap.mySeat} name={names} open={chatOpen} setOpen={setChatOpen} />
+        ) : (
+          session instanceof LocalSession && (
+            <LocalQuickChat
+              seats={seats}
+              me={snap.mySeat}
+              name={names}
+              open={chatOpen}
+              setOpen={setChatOpen}
+            />
+          )
+        )}
         {snap.pause && session instanceof NetSession && (
           <PauseBar pause={snap.pause} me={snap.mySeat} name={names} session={session} />
         )}
@@ -542,6 +556,14 @@ export function Game({
             onClick={() => setSoundOpen(!soundOpen)}
             icon={<SoundIcon size={30} muted={muted} />}
           />
+          {snap.mySeat !== null && (
+            <RailButton
+              title="Quick chat and emotes"
+              on={chatOpen}
+              onClick={() => setChatOpen(!chatOpen)}
+              icon={<ChatIcon size={30} />}
+            />
+          )}
           <div className="rail-sep" />
           <RailButton
             title={

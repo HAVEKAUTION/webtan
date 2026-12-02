@@ -322,6 +322,9 @@ Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [x] In-game "Report a bug" with the game log attached; server stores it, webhook posts to #bug-reports
 - [x] `pnpm reports`: pull bug reports and crash logs from the server into bug-reports/
 - [ ] One style: bundled OFL fonts (done D187: Fraunces + Nunito), every panel in the trade desk's style, screen-by-screen sign-off (to do, with the visual review)
+- [x] Quick chat and emotes everywhere: 8 drawn emotes that pop over your banner, a Chat button on the toolbar, and in solo games the bots sometimes answer (D192)
+- [ ] Profile themes, Steam-style: backgrounds, tints, frames, gentle animations; earned, never sold for advantage (RELEASE_PLAN 0b)
+- [ ] Music player with unlockable tracks, like old-school online RPGs: Music tab in the Profile, Auto or Manual (RELEASE_PLAN 0b, after new tracks)
 - [ ] Audio polish: loops seamless (done D182, D189: sea, wind, music cross-fade), softer wind (D189); loudness pass by ear still to do
 - [x] Build-spot markers always visible over trees, mountains and buildings
 - [x] Founding Tester / Bug Hunter calling cards, granted by the server (D185)

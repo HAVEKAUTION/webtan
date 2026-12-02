@@ -8,7 +8,7 @@ import {
   type RoomOptions,
   type ServerMessage,
 } from '@webtan/protocol';
-import { Emitter, secureSeed, type FeedItem, type Session, type Snapshot } from './types';
+import { Emitter, secureSeed, type ChatLine, type FeedItem, type Session, type Snapshot } from './types';
 
 const ID_KEY = 'webtan.clientId';
 const NAME_KEY = 'webtan.name';
@@ -205,10 +205,13 @@ export class NetSession extends Emitter implements Session {
         for (const w of this.logWaiters.splice(0)) w(m.log);
         break;
       case 'chat':
+      case 'emote':
         if (this.muted.has(m.seat)) break;
         this.chats = [
           ...this.chats,
-          { id: this.nextId++, seat: m.seat, phrase: m.phrase, at: Date.now() },
+          m.t === 'chat'
+            ? { id: this.nextId++, seat: m.seat, phrase: m.phrase, at: Date.now() }
+            : { id: this.nextId++, seat: m.seat, emote: m.emote, at: Date.now() },
         ].slice(-6);
         break;
     }
@@ -265,8 +268,12 @@ export class NetSession extends Emitter implements Session {
     this.send({ t: 'start' });
   }
   /** Quick chat (D169): recent messages (newest last), and seats you've muted this game. */
-  chats: { id: number; seat: number; phrase: number; at: number }[] = [];
+  chats: ChatLine[] = [];
   muted = new Set<number>();
+
+  emote(emote: number) {
+    this.send({ t: 'emote', emote });
+  }
 
   chat(phrase: number) {
     this.send({ t: 'chat', phrase });

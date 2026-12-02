@@ -462,6 +462,16 @@ describe('quick chat (D169)', () => {
     expect(room.chat('ben', 0)).toMatch(/Only players/);
     expect(room.chat('ann', 999)).toMatch(/Unknown/);
   });
+  it('emotes go to everyone and share the chat limit, so chat and emotes cannot be alternated (D192)', () => {
+    const room = new Room(() => {});
+    const ann = join(room, 'ann');
+    expect(room.emote('ann', 1)).toBeNull();
+    expect(room.chat('ann', 0)).toBeNull(); // too soon after the emote: dropped
+    expect(ann.filter((m) => m.t === 'emote' || m.t === 'chat')).toEqual([
+      { t: 'emote', seat: room.seatOf('ann'), emote: 1 },
+    ]);
+    expect(room.emote('ann', 999)).toMatch(/Unknown/);
+  });
 });
 
 describe('open tables (D171)', () => {

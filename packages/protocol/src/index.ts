@@ -176,6 +176,8 @@ export type ClientMessage =
   | { t: 'remove'; clientId: string }
   /** Quick chat (D169): one of QUICK_CHAT by number; nothing typed, so nothing to moderate. */
   | { t: 'chat'; phrase: number }
+  /** Emote (D192): one of EMOTES by number, shown over the sender's banner; same limit as chat. */
+  | { t: 'emote'; emote: number }
   /** Vote to pause (D165): ask, answer, or resume early. */
   | { t: 'pause'; do: 'ask' | 'yes' | 'no' | 'resume' };
 
@@ -185,7 +187,7 @@ export const QUICK_CHAT = [
   'Good luck!',
   'Nice move!',
   'Anyone have ore?',
-  'Anyone have wood?',
+  'Anyone have lumber?',
   'Anyone have brick?',
   'Anyone have wool?',
   'Anyone have grain?',
@@ -197,6 +199,22 @@ export const QUICK_CHAT = [
   'Good game!',
   'Thanks!',
 ] as const;
+
+/**
+ * Emotes (D192, owner 2026-12-04: "I don't think we've added quick chats an emotes"): little pictures drawn in our
+ * own style (ui/emotes.tsx), never emoji. Index = the number sent. Append only.
+ */
+export const EMOTES = [
+  { id: 'ahoy', label: 'Ahoy!' },
+  { id: 'sheep', label: 'Baa!' },
+  { id: 'heart', label: 'Love it' },
+  { id: 'wow', label: 'Wow!' },
+  { id: 'hmm', label: 'Hmm...' },
+  { id: 'sneaky', label: 'Sneaky!' },
+  { id: 'ohno', label: 'Oh no!' },
+  { id: 'gg', label: 'Good game' },
+] as const;
+export type EmoteId = (typeof EMOTES)[number]['id'];
 
 export interface SeatPublic {
   name: string;
@@ -237,6 +255,7 @@ export type ServerMessage =
   | { t: 'error'; message: string }
   /** Quick chat from a seat (D169). */
   | { t: 'chat'; seat: number; phrase: number }
+  | { t: 'emote'; seat: number; emote: number }
   /** The table could not be joined (unknown code, server full): the client should stop reconnecting. */
   | { t: 'noRoom'; message: string }
   | { t: 'log'; log: GameLog };

@@ -43,6 +43,7 @@ import {
   TURN_SECONDS_CHOICES,
   TurnClock,
   QUICK_CHAT,
+  EMOTES,
   type OpenTable,
   botPauseMs,
   runTimeouts,
@@ -805,13 +806,24 @@ export class Room {
 
   /** A seated player sends a set phrase to everyone at the table; at most one every 2 seconds. */
   chat(clientId: string, phrase: number): string | null {
+    if (!Number.isInteger(phrase) || phrase < 0 || phrase >= QUICK_CHAT.length) return 'Unknown phrase.';
+    return this.say(clientId, (seat) => ({ t: 'chat', seat, phrase }));
+  }
+
+  /** An emote (D192): same rules and the same 2-second limit as chat, shared, so the two can't be alternated. */
+  emote(clientId: string, emote: number): string | null {
+    if (!Number.isInteger(emote) || emote < 0 || emote >= EMOTES.length) return 'Unknown emote.';
+    return this.say(clientId, (seat) => ({ t: 'emote', seat, emote }));
+  }
+
+  private say(clientId: string, msg: (seat: number) => ServerMessage): string | null {
     const seat = this.seatOf(clientId);
     if (seat === null) return 'Only players can chat.';
-    if (!Number.isInteger(phrase) || phrase < 0 || phrase >= QUICK_CHAT.length) return 'Unknown phrase.';
     const now = Date.now();
     if (now - (this.lastChat.get(clientId) ?? 0) < 2000) return null; // quietly dropped: no spam
     this.lastChat.set(clientId, now);
-    for (const c of this.clients.values()) if (c.connected) c.send({ t: 'chat', seat, phrase });
+    const m = msg(seat);
+    for (const c of this.clients.values()) if (c.connected) c.send(m);
     return null;
   }
 
