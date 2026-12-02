@@ -98,8 +98,17 @@ export async function startDiscord(): Promise<DiscordStart> {
   if (!r.ok || !body.access_token || !body.session) throw new Error(body.error ?? 'Discord sign-in failed.');
   await step('Finishing Discord sign-in', sdk.commands.authenticate({ access_token: body.access_token }));
   sdkRef = sdk;
-  // phones: the board reads best sideways
-  void sdk.commands.setOrientationLockState?.({ lock_state: 3 }).catch(() => {});
+  // Owner 2026-12-02: "very much letterboxed" in Discord. The landscape lock also shaped the tile and the
+  // pop-out (they fall back to lock_state), so Discord drew black bars. Now: sideways only for a phone's full
+  // view; everything else unlocked so the game fills whatever space Discord gives it. 1 = unlocked, 3 = landscape.
+  const phone = new URLSearchParams(location.search).get('platform') === 'mobile';
+  void sdk.commands
+    .setOrientationLockState?.({
+      lock_state: phone ? 3 : 1,
+      picture_in_picture_lock_state: 1,
+      grid_lock_state: 1,
+    })
+    .catch(() => {});
   signedIn = { name: body.name ?? 'Player', session: body.session, instanceId: sdk.instanceId, sdk };
   return signedIn;
 }
