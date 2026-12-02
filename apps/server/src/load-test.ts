@@ -4,7 +4,7 @@
  * server bots, and plays its own seat with the normal bot, at human-like speed. Reports how quickly the server
  * answers each move (the time from sending a move to seeing the new state) while all the tables play.
  *
- *   TABLES_PER_MINUTE=1000 pnpm host           (a local server that lets one address open many tables)
+ *   TABLES_PER_MINUTE=1000 CONNECTIONS_PER_IP=1000 pnpm host   (a local server that lets one address open many)
  *   LOAD_TABLES=100 pnpm load-test             tables at once (default 50)
  *   LOAD_THINK_MS=800                          a player's thinking time per move (default 600)
  *   LOAD_SECONDS=120                           how long to run (default 90)
@@ -25,6 +25,7 @@ let games = 0;
 let moves = 0;
 let errors = 0;
 let failedTables = 0;
+const closes: string[] = [];
 
 function table(i: number): Promise<void> {
   return new Promise((resolve) => {
@@ -50,8 +51,7 @@ function table(i: number): Promise<void> {
       if (m.t === 'error') return void errors++;
       if (m.t === 'noRoom') {
         failedTables++;
-        ws.close();
-        return resolve();
+        return finish(true);
       }
       if (m.t === 'lobby') {
         if (!sat && !m.lobby.started) {
@@ -71,8 +71,7 @@ function table(i: number): Promise<void> {
       }
       if (m.view.winner !== null || Date.now() > end) {
         if (m.view.winner !== null) games++;
-        ws.close();
-        return resolve();
+        return finish(false);
       }
       if (m.legal?.mustAct && m.view.actionCount !== acted) {
         acted = m.view.actionCount;
@@ -88,10 +87,21 @@ function table(i: number): Promise<void> {
         );
       }
     });
-    ws.on('error', () => {
-      failedTables++;
+    let done = false;
+    const finish = (failed: boolean) => {
+      if (done) return;
+      done = true;
+      if (failed) failedTables++;
+      if (ws.readyState === ws.OPEN) ws.close();
       resolve();
+    };
+    ws.on('error', () => finish(true));
+    // the server hung up before our time was up: count it (it says why in its log)
+    ws.on('close', (code, why) => {
+      if (Date.now() < end && !done) closes.push(`${code} ${String(why)}`);
+      finish(Date.now() < end);
     });
+    setTimeout(() => finish(false), seconds * 1000 + 5000);
   });
 }
 
@@ -115,6 +125,7 @@ console.log(
 console.log(
   `Server answer time per move: median ${pct(latencies, 50)} ms, 95% under ${pct(latencies, 95)} ms, slowest ${pct(latencies, 100)} ms`,
 );
+if (closes.length) console.log(`Server closed ${closes.length} connection(s), e.g. ${closes[0]}`);
 if (failedTables) console.log(`${failedTables} table(s) could not be opened or dropped`);
 const ok = !failedTables && pct(latencies, 95) < 250;
 console.log(ok ? 'OK: the server keeps up.' : 'SLOW or FAILING: see above.');

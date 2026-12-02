@@ -254,7 +254,8 @@ const wss = new WebSocketServer({
 });
 
 /** Per-address limits: concurrent connections, and how fast one address may open new tables. */
-const MAX_CONNECTIONS_PER_IP = 24;
+// connections from one address; raised only for a local load test (pnpm load-test)
+const MAX_CONNECTIONS_PER_IP = Number(process.env.CONNECTIONS_PER_IP ?? 24);
 const connectionsByIp = new Map<string, number>();
 // new tables per minute from one address; raised only for a local load test (pnpm load-test)
 const creations = new PerKeyLimit(Number(process.env.TABLES_PER_MINUTE ?? 5), 60_000);

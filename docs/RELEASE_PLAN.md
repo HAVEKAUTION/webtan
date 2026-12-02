@@ -33,7 +33,7 @@ table is for our own testing only (D156).
    menus at phone sizes, portrait and landscape.
 8. **Discord listing.** Set the activity public in the portal, fill in the App Directory details (description,
    images, tags), and make sure Supported Platforms includes iOS and Android.
-9. **Launch hosting.** Load-test many tables at once on the home server; if it copes, keep it; otherwise move to
+9. **Launch hosting.** (Load test done on the dev PC, D175: 300 tables fine; repeat on the home server.) Load-test many tables at once on the home server; if it copes, keep it; otherwise move to
    Cloudflare's free tier ($0 always, see memory). Uptime alert either way (see 2.3).
 
 ## 2. Also before launch
