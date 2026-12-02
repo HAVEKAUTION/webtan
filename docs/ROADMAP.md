@@ -284,6 +284,34 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [ ] Server-side dice, anti-collusion, log collection
 - [ ] Extra board themes
 
+## Before full release (owner 2026-12-02: "browser PC/mobile and Discord PC/mobile")
+
+Platforms: website (computer and phone) and Discord (computer and phone). The local-network table is for our own
+testing only (`pnpm host`); it is no longer offered in the menu (D156).
+
+Must have:
+- [ ] **One account everywhere:** "Sign in with Discord" on the website too, so the same Discord identity works in a
+      browser and inside Discord (needs an OAuth redirect in the Discord portal; owner sets it, D153)
+- [ ] **Fresh start:** wipe every test account and rating once the account work is final (owner)
+- [ ] **Games survive a server restart / deploy:** running tables saved to disk and restored (today a deploy ends
+      every game in progress)
+- [ ] **Ranked matchmaking queue:** join a queue, the server seats 3-4 players of similar rating (no host needed)
+- [ ] **Server-counted XP and achievements**, so levels on player cards can't be faked (ratings already are, D148)
+- [ ] **Report a player** (name, behaviour) and a way for the owner to act on reports
+- [ ] **Phone layout pass** from the owner's screenshots (safe areas done, D152)
+- [ ] **Discord listing:** activity set public in the portal, App Directory details, privacy page mentions Discord
+      sign-in data (only id and name)
+- [ ] **Hosting at launch:** move to Cloudflare's free tier (or keep the home server if it copes); load-test many
+      tables at once first
+
+Nice to have (can follow launch):
+- [ ] **Open-table list:** a list of tables *waiting to start* that the host marks Public, to find a game with
+      strangers. Spectating only in casual games with the public view (hands are already hidden from watchers),
+      never ranked, or ranked only on a delay, so nobody can feed live information to a player (D155)
+- [ ] Seasons for ranked; rating shown by lobby names
+- [ ] Map editor, seed generator and size slider; extra board themes; expansion-style modes
+- [ ] Profile comments; player cards on the loading screen; others joining a counter-offer
+
 ## Scaling (owner 2026-12-02: "not strictly for me and my friends, I would like to scale this")
 - [x] Back up the code off the PC (private GitHub repo) and the server's accounts database (daily copy) (D138)
 - [ ] At release time (owner 2026-12-02), before inviting strangers or asking Discord to list the app publicly: move the server to Cloudflare Workers +

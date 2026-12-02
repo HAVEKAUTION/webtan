@@ -1,4 +1,5 @@
 /** Start menu, local new-game form, and the network lobby. */
+import { isDiscord, openDiscordInvite } from '../discord/discord';
 import { curtainOn, setCurtainOn } from './Game';
 import { useState, useSyncExternalStore } from 'react';
 import {
@@ -690,12 +691,25 @@ function InviteFriends({ table }: { table: string }) {
   const signedIn = useSyncExternalStore(account.subscribe, () => account.state.status === 'in');
   const list = useSyncExternalStore(friends.subscribe, () => friends.state);
   const [sent, setSent] = useState<Record<string, 'sent' | string>>({});
-  if (!signedIn) return null;
-  const here = list.friends.filter((f) => f.online && f.table !== table);
-  if (!here.length) return null;
+  // Always shown (owner 2026-12-02 never saw it when nobody was online): Discord's own invite inside Discord,
+  // the friends list when signed in, and the table code for anyone else.
+  const here = signedIn ? list.friends.filter((f) => f.online && f.table !== table) : [];
   return (
     <div className="menu-card invite-friends">
       <b>Invite friends</b>
+      {isDiscord() && (
+        <button className="primary" onClick={() => void openDiscordInvite()}>
+          Invite from Discord
+        </button>
+      )}
+      <p className="hint">
+        Anyone can join with the table code <b>{table}</b>: in a browser at {location.host}, or in Discord
+        (Online, Join with code).
+      </p>
+      {signedIn && !here.length && <p className="hint">None of your friends are online right now.</p>}
+      {!signedIn && (
+        <p className="hint">Sign in (Profile, Account) to invite friends from your friends list.</p>
+      )}
       <ul className="fr-list">
         {here.map((f) => (
           <li key={f.friendCode} className="online">

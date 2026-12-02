@@ -11,7 +11,6 @@ import { loadProgress } from '../progress/store';
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
-import { isHomeNetwork } from '../session/where';
 import { discordStart } from '../discord/discord';
 import { account } from '../account/account';
 import { friends } from '../account/friends';
@@ -280,9 +279,6 @@ function OnlinePanel({
               Join with code
             </button>
           </form>
-          {!discord && isHomeNetwork(location.hostname) && (
-            <button onClick={() => onNet(name, 'LAN')}>Join the local network table</button>
-          )}
           <button onClick={() => setBoard(true)}>Ranked leaderboard</button>
           {board && <Leaderboard onClose={() => setBoard(false)} />}
         </>

@@ -117,6 +117,17 @@ export function askForAcceleration() {
 }
 
 /** "Playing Webtan: turn 12, 7 points" on the player's Discord profile. Best effort: ignored if refused. */
+/** Discord's own "invite to this activity" window (D156). False outside Discord. */
+export async function openDiscordInvite(): Promise<boolean> {
+  if (!sdkRef) return false;
+  try {
+    await sdkRef.commands.openInviteDialog();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function setPresence(details: string, state?: string) {
   void sdkRef?.commands
     .setActivity({ activity: { type: 0, details, ...(state ? { state } : {}) } })
