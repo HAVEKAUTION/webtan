@@ -1,4 +1,26 @@
-# Next session: start here (updated 2026-12-03)
+# Next session: start here (updated 2026-12-04)
+
+## 2026-12-04: where things stand
+
+Owner direction (D178): closed beta via a Webtan Discord server, bug pipeline, tester rewards, one UI style like
+the trade desk, smoother audio, build spots visible, terms page, home-hosting safety. See docs/BETA.md and
+docs/HOSTING_SECURITY.md.
+
+Done (D179-D186): in-game Report a bug + `pnpm reports`; font samples at `/?fonts`; build spots show through
+scenery; seamless sea/wind loops and music loop fades; container runs as uid 1000 with no capabilities (checked
+live); Terms tab draft; Founding Tester / Bug Hunter rewards granted by the server (owner panel; Bug Hunter on a
+fixed report); cheaper table saves; first `pnpm audit` (server clean).
+
+Waiting on the owner:
+1. **Pick a font** at https://webtan.tail1d0aed.ts.net/?fonts (A, B, C, or a mix). Then: bundle only that pair,
+   make it Theme tokens, and restyle every panel like the trade desk, screen by screen with owner sign-off.
+2. Read the Terms tab (About > Terms) and say what to change; decide the under-13 line.
+3. Discord server + #bug-reports webhook (`BUG_WEBHOOK_URL` in `~/webtan/data/webtan.env`, never in chat).
+4. Friend code for `OWNER_FRIEND_CODES` (turns on Player reports and Tester rewards panels).
+5. Network separation for the home server (guest network or the OptiPlex router, HOSTING_SECURITY 3 and 5b).
+6. Audio loudness by ear (the loops are smoother now; is the sea too loud or quiet next to the music?).
+
+Next to build without the owner: Discord bot (BETA 4b) once the server exists; PRO_UPGRADE phases 4, 9-11.
 
 
 ## Start here: docs/RELEASE_PLAN.md (the launch list, in order)
