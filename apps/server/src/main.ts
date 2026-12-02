@@ -8,6 +8,7 @@
  * Other computers on the same network open http://<this computer's IP>:8787
  * On the internet, see hosting.ts for the settings (PUBLIC, TRUST_PROXY, LOG_DIR, LOG_KEEP_DAYS) and docs/DEPLOY.md.
  */
+import { applyResult, assessGame, emptyProgress, type Progress } from '@webtan/protocol/progress';
 import { Matchmaker } from './ranked/queue';
 import {
   createReadStream,
@@ -182,6 +183,19 @@ const ranked = new RankedStore(accounts.db);
 const rooms = new Rooms(saveLog, Date.now, {
   check: (ids, names) => ranked.check(ids, names),
   record: (code, seats) => ranked.record(code, seats),
+  // XP and achievements counted by the server from the games it ran (D162), so player cards can't be faked
+  progress: (log, seats) => {
+    const date = new Date().toISOString();
+    for (const { accountId, seat, opponents } of seats) {
+      try {
+        const before = (accounts.serverProgress(accountId) as Progress | null) ?? emptyProgress();
+        const result = assessGame(log, seat, before, opponents);
+        if (result) accounts.setServerProgress(accountId, applyResult(before, result, date));
+      } catch (e) {
+        console.error('Could not count progress:', e);
+      }
+    }
+  },
 });
 // Ranked matchmaking (D161): a table is made for each group the queue finds; they come in with its code.
 const matchmaker = new Matchmaker((ids) => {

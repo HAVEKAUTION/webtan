@@ -56,6 +56,10 @@ export class AccountStore {
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA foreign_keys = ON;
+      CREATE TABLE IF NOT EXISTS server_progress (
+        account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+        progress TEXT NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS accounts (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -124,6 +128,21 @@ export class AccountStore {
 
   setName(id: string, name: string) {
     this.db.prepare('UPDATE accounts SET name = ? WHERE id = ?').run(name, id);
+  }
+
+  /** XP, stats and achievements the server counted itself from online games (D162); null before the first. */
+  serverProgress(id: string): unknown {
+    const row = this.db.prepare('SELECT progress FROM server_progress WHERE account_id = ?').get(id) as
+      { progress: string } | undefined;
+    return row ? (JSON.parse(row.progress) as unknown) : null;
+  }
+
+  setServerProgress(id: string, progress: unknown) {
+    this.db
+      .prepare(
+        'INSERT INTO server_progress (account_id, progress) VALUES (?, ?) ON CONFLICT(account_id) DO UPDATE SET progress = excluded.progress',
+      )
+      .run(id, JSON.stringify(progress));
   }
 
   setProfile(id: string, profile: unknown) {

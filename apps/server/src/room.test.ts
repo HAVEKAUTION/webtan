@@ -366,3 +366,33 @@ describe('matchmade ranked tables (D161)', () => {
     room.dispose();
   });
 });
+
+describe('server-counted progress (D162)', () => {
+  afterEach(() => vi.useRealTimers());
+  it('a finished game is counted once for each signed-in player, with what they played against', async () => {
+    vi.useFakeTimers();
+    const calls: { accountId: string; seat: number; opponents: string[] }[][] = [];
+    const room = new Room(() => {}, 'PROGR', {
+      check: () => null,
+      record: () => [],
+      progress: (_log, seats) => calls.push(seats),
+    });
+    room.join({
+      id: 'ann',
+      name: 'ann',
+      connected: true,
+      send: () => {},
+      eventCursor: 0,
+      accountId: 'acct-ann',
+    });
+    room.sit('ann', 0);
+    room.setOptions('ann', { botDelayMs: 0 });
+    expect(room.start('ann')).toBeNull();
+    // let bots (and the turn timer standing in for ann) play the game out
+    for (let i = 0; i < 4000 && room.game!.state.winner === null; i++) vi.advanceTimersByTime(60_000);
+    expect(room.game!.state.winner).not.toBeNull();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toEqual([{ accountId: 'acct-ann', seat: 0, opponents: ['normal', 'normal', 'normal'] }]);
+    room.dispose();
+  });
+});

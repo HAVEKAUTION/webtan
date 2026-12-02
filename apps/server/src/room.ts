@@ -2,6 +2,7 @@
  * One game room: lobby (seats, options), then a server-authoritative game. The room owns the GameLog; clients
  * only ever receive viewFor(their seat). Bots run here with a readable delay.
  */
+import type { Opponent } from '@webtan/protocol/progress';
 import { randomBytes } from 'node:crypto';
 import {
   Rng,
@@ -73,6 +74,8 @@ export interface RankedHooks {
     code: string,
     seats: { accountId: string; place: number; won: boolean; abandoned: boolean }[],
   ): { before: number; after: number }[];
+  /** Any finished game (ranked or not): count XP and achievements for the signed-in seats (D162). */
+  progress?(log: EngineLog, seats: { accountId: string; seat: number; opponents: Opponent[] }[]): void;
 }
 
 /** The rules a ranked game must use (D148): the standard game, nothing that changes the odds. */
@@ -686,7 +689,10 @@ export class Room {
     g.log.actions.push(action);
     g.events.push(...r.events);
     this.onLog({ ...g.log, names: this.seats.map((s) => s.name) }, this.gameId);
-    if (g.state.winner !== null) this.finishRanked();
+    if (g.state.winner !== null) {
+      this.finishRanked();
+      this.countProgress();
+    }
     this.broadcast();
     this.scheduleBots();
     return null;
@@ -732,6 +738,22 @@ export class Room {
       abandoned: s.abandoned,
     }));
     if (!this.disposed) this.broadcast();
+  }
+
+  /** Counts the finished game toward each signed-in player's server-side XP and achievements (D162). */
+  private countProgress() {
+    const g = this.game;
+    if (!g || !this.rankedHooks?.progress) return;
+    const level = this.options.botLevel;
+    const seats = this.seats.flatMap((s, seat) => {
+      const accountId = s.clientId ? this.clients.get(s.clientId)?.accountId : undefined;
+      if (s.kind !== 'human' || !accountId) return [];
+      const opponents = this.seats.flatMap((o, i): Opponent[] =>
+        i === seat ? [] : [o.kind === 'bot' ? level : 'online'],
+      );
+      return [{ accountId, seat, opponents }];
+    });
+    if (seats.length) this.rankedHooks.progress(g.log, seats);
   }
 
   /** Runs the turn clock only while a person (not a bot or a stand-in) is being waited on. */

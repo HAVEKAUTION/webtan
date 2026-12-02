@@ -296,7 +296,7 @@ Must have:
 - [x] **Games survive a server restart / deploy** (D159): running tables saved to disk and restored (today a deploy ends
       every game in progress)
 - [x] **Ranked matchmaking queue** (D161): join a queue, the server seats 3-4 players of similar rating (no host needed)
-- [ ] **Server-counted XP and achievements**, so levels on player cards can't be faked (ratings already are, D148)
+- [x] **Server-counted XP and achievements** (D162), so levels on player cards can't be faked (ratings already are, D148)
 - [ ] **Report a player** (name, behaviour) and a way for the owner to act on reports
 - [ ] **Phone layout pass** from the owner's screenshots (safe areas done, D152)
 - [ ] **Discord listing:** activity set public in the portal, App Directory details, privacy page mentions Discord

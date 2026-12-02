@@ -89,3 +89,18 @@ describe('account backups (D138)', () => {
     s.close();
   });
 });
+
+describe('server-counted progress (D162)', () => {
+  it('is stored per account, and a player card never shows the level a device uploaded', async () => {
+    const { publicCard } = await import('./api');
+    const store = new AccountStore(':memory:');
+    const a = store.create(newAccountId(), 'Sam', key()).account;
+    expect(store.serverProgress(a.id)).toBeNull();
+    store.setServerProgress(a.id, { version: 1, xp: 250, stats: { played: 2 }, achievements: {} });
+    expect((store.serverProgress(a.id) as { xp: number }).xp).toBe(250);
+    const faked = { color: 2, progress: { xp: 999999, stats: { wins: 500 }, achievements: { all: 'x' } } };
+    const card = publicCard(faked, store.serverProgress(a.id)) as { progress: { xp: number } };
+    expect(card.progress.xp).toBe(250);
+    expect((publicCard(faked, null) as { progress: unknown }).progress).toBeNull();
+  });
+});

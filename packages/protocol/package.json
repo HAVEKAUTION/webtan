@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Network message types shared by the Webtan server and web client.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./progress": "./src/progress.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

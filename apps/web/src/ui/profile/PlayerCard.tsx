@@ -84,6 +84,9 @@ export function PlayerCard({ code, onClose }: { code: string; onClose: () => voi
             {data.ranked.games > 1 ? 's' : ''}, {data.ranked.wins} won
           </div>
         )}
+        <p className="hint pc-counted">
+          Level, stats and achievements from online games, counted by the server.
+        </p>
         {s.featured.length > 0 && (
           <div className="pf-featured">
             {s.featured.map((id) => {

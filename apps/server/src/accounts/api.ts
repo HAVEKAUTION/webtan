@@ -74,11 +74,18 @@ export function siteOf(req: IncomingMessage, trustProxy: boolean, publicOrigin: 
   return { origin: `${proto}://${host}`, rpID: host.replace(/:\d+$/, '').replace(/^\[|\]$/g, '') };
 }
 
-/** The parts of a stored profile a player card shows (D144); history and private bits stay out. */
-export function publicCard(profile: unknown): Record<string, unknown> | null {
-  const p = profile as { color?: unknown; showcase?: unknown; progress?: Record<string, unknown> } | null;
-  if (!p || typeof p !== 'object' || !p.progress || typeof p.progress !== 'object') return null;
-  const { xp, stats, achievements, version } = p.progress;
+/**
+ * The parts of a profile a player card shows (D144); history and private bits stay out. Level, stats and
+ * achievements come only from what the server counted itself (D162): what a device uploads can't be trusted, so
+ * it only supplies cosmetic choices (colour, showcase).
+ */
+export function publicCard(profile: unknown, counted?: unknown): Record<string, unknown> | null {
+  const p = profile as { color?: unknown; showcase?: unknown } | null;
+  const c = counted as Record<string, unknown> | null | undefined;
+  if (!p || typeof p !== 'object') return null;
+  if (!c || typeof c !== 'object')
+    return { color: p.color, showcase: p.showcase, progress: null, counted: 'server' };
+  const { xp, stats, achievements, version } = c;
   return {
     color: p.color,
     showcase: p.showcase,
@@ -157,7 +164,7 @@ export class AccountApi {
           void send(200, {
             name: a.name,
             friendCode: a.friendCode,
-            card: publicCard(a.profile),
+            card: publicCard(a.profile, ctx.store.serverProgress(a.id)),
             ...(ctx.rankedOf ? { ranked: ctx.rankedOf(a.id) } : {}),
           }),
           true

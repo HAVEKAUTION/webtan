@@ -81,7 +81,7 @@ describe('account endpoints are safe (owner: very safe, secure)', () => {
     expect(await me('Bearer not-a-real-session-token')).toBeNull();
   });
 
-  it("a player's public card shows their showcase and progress, never their game history (D144)", async () => {
+  it("a player's public card shows their showcase and server-counted progress, never their game history (D144, D162)", async () => {
     const { id } = signedUp('Carded');
     store.setProfile(id, {
       v: 1,
@@ -97,6 +97,15 @@ describe('account endpoints are safe (owner: very safe, secure)', () => {
         counted: ['g1'],
       },
     });
+    // what the device uploaded is ignored for level and stats (D162): only what the server counted shows
+    store.setServerProgress(id, {
+      version: 1,
+      xp: 300,
+      shells: 9,
+      stats: { played: 1 },
+      achievements: {},
+      counted: ['g9'],
+    });
     const code = store.get(id)!.friendCode;
     const r = (await (await fetch(`${base}/api/players/${code}`)).json()) as {
       name: string;
@@ -104,7 +113,7 @@ describe('account endpoints are safe (owner: very safe, secure)', () => {
     };
     expect(r.name).toBe('Carded');
     expect(r.card.color).toBe(2);
-    expect(r.card.progress.xp).toBe(1200);
+    expect(r.card.progress.xp).toBe(300);
     expect(r.card.progress.counted).toEqual([]);
     expect(r.card.progress.shells).toBe(0);
     expect((await fetch(`${base}/api/players/NOPE0000`)).status).toBe(404);
