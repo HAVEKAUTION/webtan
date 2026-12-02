@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { test, type Page } from '@playwright/test';
 import { midgameSave } from './support/midgame';
 
 /**
@@ -7,7 +7,7 @@ import { midgameSave } from './support/midgame';
  */
 test.skip(!process.env.SHOWCASE, 'showcase screenshots only on request');
 const out = (n: string) => `docs/showcase/${n}.png`; // then saved as .jpg for the page
-const still = async (page: import('@playwright/test').Page, ms = 2500) => page.waitForTimeout(ms);
+const still = async (page: Page, ms = 2500) => page.waitForTimeout(ms);
 
 test('menu', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
