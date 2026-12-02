@@ -1,7 +1,7 @@
 # Strategy: platforms, money, and what players want
 
 Written 2026-11-30 for the owner's questions: can Webtan get onto Discord, should it ever charge, is iOS worth it, and
-how do we cater to everyone. Sources: our own research report (`reports/Online Catan clients best practices.md`),
+how do we cater to everyone. Sources: our own research report (`docs/research/online-clients-best-practices.md`),
 Discord's developer docs, Apple's App Store Review Guidelines and Google Play's help pages (read 2026-11-30). Where a
 page could not be read, it says so.
 

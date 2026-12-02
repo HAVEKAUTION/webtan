@@ -51,9 +51,21 @@ table is for our own testing only (D156).
    games; flags go to the report page for the owner to judge. Never automatic bans.
 6. **A stranger's first game.** A short guided first turn (place a settlement, a road, roll, build) for someone who
    has never played this kind of game; skippable, offered once.
-7. **PRO_UPGRADE_PROMPTS.md, selectively,** after the must-haves, in its own session (it is token-heavy):
+7. **docs/upgrade/PRO_UPGRADE_PROMPTS.md, selectively,** after the must-haves, in its own session (it is token-heavy):
    Phase 4 (full technical audit), Phase 9 (performance), Phase 10 (release readiness), Phase 11 (fresh-eyes
    review). Phases 1-3 and 7 are mostly covered by our docs (STRATEGY, ART_DIRECTION, ROADMAP).
+
+## 2b. Opening the code (owner: "open for transparency")
+
+Opening the repository does not make cheating easier (see SECURITY.md: the server decides everything and never
+sends hidden information). Before making it public:
+- Run PRO_UPGRADE_PROMPTS Phase 4 (security audit) and fix what it finds.
+- Check git history for anything that shouldn't be public (no secrets were ever committed; `data/` and `refs/` are
+  ignored; owner reference screenshots are kept out on purpose).
+- Choose a licence. Options: **all rights reserved, source visible** (transparency, nobody may reuse it), a
+  **non-commercial licence** such as PolyForm Noncommercial (others may learn from and tinker with it, not sell it),
+  or **MIT** (anyone may do anything, including clones). Recommendation: source visible or PolyForm Noncommercial.
+- Turn on GitHub private security advisories so holes are reported privately.
 
 ## 3. After launch (nice to have)
 
@@ -81,6 +93,7 @@ What the law protects, roughly (US and similar):
 Where we stand and what to do:
 - **Lowest risk already:** own art, own wording, generic resource names (Lumber, Brick, Wool, Grain, Ore are plain
   English), no reference images copied (owner screenshots are layout inspiration only, D147).
+- **Owner's decision (2026-12-02): the name stays Webtan** (D157). Noted risk below, accepted.
 - **The name is the one real question.** "Webtan" rhymes with the original's name, and a trademark owner could
   argue it trades on theirs. Before launch, consider a name that stands on its own (for example something about
   islands, harbours or voyages), and check it isn't already a game's trademark. Decide this before the Discord

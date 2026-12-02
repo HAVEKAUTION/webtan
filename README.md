@@ -1,58 +1,100 @@
 # Webtan
 
-A free, browser-based hex-island trading and building game in the tradition of the classic
-"settle the island" board game. Same traditional mechanics, our own name, art and wording.
+A free hex-island trading and building game for 2–6 players, in the tradition of the classic "settle the island"
+board games. The traditional rules, with our own name, art, music and wording. It runs in the browser on computers
+and phones, and inside Discord as an Activity.
 
-**Status (2026-12-01):** fully playable in the browser: a 3D island (and a flat 2D board), 2–6 players (duel and large
-island included), bots in three levels, pass-and-play, and online tables with join codes (LAN or internet server).
-Rule book, beginner tips, XP and achievements, replay theatre, provably fair dice, time-bank turn timer. Not yet:
-public hosting, Discord, expansions. See `docs/ROADMAP.md` and `docs/NEXT_SESSION.md`.
+**Play:** https://webtan.tail1d0aed.ts.net (or start it from a Discord voice channel)
 
-## Goals (short version)
+## What's in it
 
-1. **Correct.** The rules engine is pure, deterministic and heavily tested. Rule bugs are treated as top priority.
-2. **Responsive.** Every click is applied instantly; animations never block the game.
-3. **Beautiful.** A tilted 3D "tabletop diorama" board built from procedural low-poly geometry, so there are no bought or copied assets.
-4. **Debuggable by playing.** Any game can be exported as a small JSON log and replayed exactly. A bug you hit becomes a test.
+- **The full base game**, rules engine tested against [`docs/RULES.md`](docs/RULES.md): trading with players and
+  harbours, the robber, development cards, Longest Road and Largest Army, 2–6 players.
+- **A living 3D island** (and a flat 2D board): procedural low-poly art, a sea with ships, island biomes, real
+  dice that roll on the board.
+- **Play anywhere:** solo against three bot levels, pass-and-play, online tables with a code, cross-play between
+  the website and Discord, on computer or phone.
+- **Accounts without passwords:** passkeys on the website, your Discord account inside Discord. Friends, invites,
+  player cards.
+- **Competitive:** ranked tables rated by the server, penalties for leaving, a leaderboard, provably fair dice,
+  a turn timer.
+- **Your history:** XP, achievements, a calling-card showcase, game stories, and replays of any game.
+
+## Where things are
+
+```
+packages/engine     the rules: pure TypeScript, no randomness except a seeded RNG, every action validated
+packages/protocol   messages between the game and the server, shared limits, provable-fairness helpers
+apps/server         the online server: tables, accounts, friends, ranked (Node, WebSocket, SQLite)
+apps/web            the game: React menus and HUD, Three.js board, sound, Discord integration
+e2e                 browser tests (Playwright)
+tools               fuzzing, replays, benchmarks, deploy scripts
+deploy              the home server setup (Docker Compose + Tailscale Funnel)
+docs                everything below
+```
 
 ## Docs
 
-| File | What it is |
+**Start here**
+| | |
 |---|---|
-| `CLAUDE.md` | Working instructions for Claude Code (read first) |
-| `docs/VISION.md` | What we're building, principles, scope, naming |
-| `docs/RULES.md` | The game rules as an engine spec. **Source of truth.** |
-| `docs/ARCHITECTURE.md` | Packages, state model, actions, RNG, renderer, future networking |
-| `docs/BOARD_GEOMETRY.md` | Hex coordinates, vertex/edge topology, map format, generators |
-| `docs/ART_DIRECTION.md` | Procedural low-poly look, palette, pieces, camera, themes |
-| `docs/UX.md` | Turn flow, interactions, trading, beginner mode, settings |
-| `docs/ROADMAP.md` | Milestones with acceptance criteria |
-| `docs/TESTING.md` | Unit, property/fuzz, replay tests, and the bug-report loop |
-| `docs/DECISIONS.md` | Defaults chosen so far, and open questions |
-| `docs/SETUP.md` | Installing, running, and hosting a table for friends |
-| `docs/STRATEGY.md` | Product strategy: online-first, friends, money rules |
-| `docs/DUO_MODE.md` | Two people sharing a seat, and 2v2 teams (planned) |
-| `docs/DISCORD.md` | Plan for running inside Discord (planned) |
-| `docs/NEXT_SESSION.md` | Where work stopped and what comes next |
-| `docs/KICKOFF_PROMPT.md` | The first message pasted into Claude Code (history) |
+| [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) | What stands between today and a public launch, in order |
+| [`docs/NEXT_SESSION.md`](docs/NEXT_SESSION.md) | Where work stopped and what comes next |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Every milestone and wish, ticked as done |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Every non-obvious choice, numbered (D1…), with the reason |
 
-## Quick start
+**The game**
+| | |
+|---|---|
+| [`docs/RULES.md`](docs/RULES.md) | The rules as an engine spec. **Source of truth** |
+| [`docs/VISION.md`](docs/VISION.md) | What we're building and why |
+| [`docs/STRATEGY.md`](docs/STRATEGY.md) | Product strategy: online-first, friends, $0 hosting |
+| [`docs/UX.md`](docs/UX.md) | Turn flow, interactions, trading, beginner help |
+| [`docs/ART_DIRECTION.md`](docs/ART_DIRECTION.md) | The look: palette, pieces, dice, camera, Jimbob |
+| [`docs/DUO_MODE.md`](docs/DUO_MODE.md) | Two people sharing a seat, 2v2 teams (planned) |
+
+**How it's built**
+| | |
+|---|---|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Packages, state, actions, RNG, renderer, networking |
+| [`docs/BOARD_GEOMETRY.md`](docs/BOARD_GEOMETRY.md) | Hex coordinates, corners and edges, map generators |
+| [`docs/TESTING.md`](docs/TESTING.md) | Unit, property, fuzz and replay tests; the bug-report loop |
+| [`SECURITY.md`](SECURITY.md) | Why the game can't be cheated by changing the client, and how to report a hole |
+
+**Running it**
+| | |
+|---|---|
+| [`docs/SETUP.md`](docs/SETUP.md) | Install and run locally |
+| [`docs/DEPLOY.md`](docs/DEPLOY.md) | The home server, deploying with `pnpm server` |
+| [`docs/DISCORD.md`](docs/DISCORD.md) | The Discord Activity: portal settings, sign-in, proxy |
+
+**Background:** [`docs/research/`](docs/research/) (research on online clients),
+[`docs/upgrade/`](docs/upgrade/) (audit prompts and assessment), [`docs/KICKOFF_PROMPT.md`](docs/KICKOFF_PROMPT.md)
+(the very first brief), [`CLAUDE.md`](CLAUDE.md) (working rules for Claude Code, the developer).
+
+## Commands
 
 ```bash
 pnpm install
-pnpm dev        # play in the browser at http://localhost:5173
-pnpm host       # run a table server so friends on your network (or the internet) can join
-pnpm check      # typecheck + lint + all unit tests
-pnpm fuzz       # thousands of bot-vs-bot games checking invariants
-pnpm e2e        # browser smoke tests (uses the installed Chrome)
-pnpm replay bug-reports/<file>.json   # reproduce a reported game exactly
+pnpm dev            # the game at http://localhost:5173 (offline: solo and pass-and-play)
+pnpm host           # a local game server, for online tables while developing
+pnpm check          # typecheck + lint + all unit tests (run before every commit)
+pnpm e2e            # browser tests (builds the app, uses the installed Chrome)
+pnpm fuzz           # thousands of bot games checking invariants (FUZZ_GAMES to change)
+pnpm replay bug-reports/<file>.json   # replay a game log exactly, print the end or the first error
+pnpm server         # deploy to the home server
 ```
 
-With `pnpm host` running: `pnpm lan-smoke` plays a full online game with two clients, and `pnpm cheat-smoke` tries 19
+With `pnpm host` running: `pnpm lan-smoke` plays a full online game with two clients, `pnpm cheat-smoke` tries 19
 cheats against the server.
 
-## Legal note
+## Originality
 
-Game mechanics aren't protectable, but the original game's name, logo, artwork, rulebook text and
-any app's assets are. Webtan uses none of them: original name, procedural art, rules written in our
-own words. Keep it that way (see `CLAUDE.md`).
+Game rules aren't protectable; names, logos, artwork, rulebook text and apps' assets are. Webtan uses none of the
+original game's: our own name, procedural art, rules in our own words, our own music. See
+[`docs/RELEASE_PLAN.md` §4](docs/RELEASE_PLAN.md) and the hard rules in [`CLAUDE.md`](CLAUDE.md).
+
+## Licence
+
+Private for now; all rights reserved. The licence for a public release is still to be chosen (see
+`docs/RELEASE_PLAN.md`).

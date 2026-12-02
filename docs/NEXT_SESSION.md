@@ -110,14 +110,14 @@ Done overnight (D86–D105), all committed; `pnpm check` (276 tests), `pnpm e2e`
 
 Next, in order: remaining roadmap items worth doing before hosting (player cards while loading, trade panel 2.0, map
 editor / custom map sizes, split tiles), then deploy (one HTTPS host), then Discord, then expansions.
-PRO_UPGRADE_PROMPTS.md stays uncommitted; its useful parts are being applied as ordinary audit work (D98–D100).
+docs/upgrade/PRO_UPGRADE_PROMPTS.md stays uncommitted; its useful parts are being applied as ordinary audit work (D98–D100).
 
 ## Update 2026-12-01 (earlier)
 
 Done: sound + music (D76), Jimbob modelled and fishing (D77), build feedback (D78), main menu + profile + wordmark/loading screen (D79).
 Next, in order: explain-mode glow on everything clickable; sailing ships; the soul pass (living island, big moments);
 watchable opponent turns; online tables (then profiles/stats/achievements/XP/match history, see ROADMAP wishlist); the game
-variants (owner's house robber, split tiles, 5-6 players, expansion-style modes). PRO_UPGRADE_PROMPTS.md is last of all.
+variants (owner's house robber, split tiles, 5-6 players, expansion-style modes). docs/upgrade/PRO_UPGRADE_PROMPTS.md is last of all.
 
 ## Owner's requests from 2026-11-30 (items 1-2 done)
 

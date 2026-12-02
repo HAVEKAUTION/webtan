@@ -138,7 +138,7 @@ Recommended order:
 - [x] Bot skill setting separate from speed: Easy / Normal (D51)
 - [x] Hard bot
 
-## Research backlog (from reports/Online Catan clients best practices.md, 2026-11-30)
+## Research backlog (from docs/research/online-clients-best-practices.md, 2026-11-30)
 Ordered by the report's priorities. Done items are ticked.
 - [x] Stand-in bot when a player drops out (45 s grace, reclaim on return) (D57)
 - [x] Replay theatre with scrubber (D54); live per-player dice stats (D53); dice chart at game end (D57)
@@ -243,7 +243,7 @@ Owner liked: replays, the matches tab, unlocks.
 decides everything (clients can't cheat the rules); a cosmetic version (Jimbob's smoke thickening as the game goes on, the same on every
 screen because it comes from the game state) is fine and may be added in the soul pass.
 
-**Last of all:** run PRO_UPGRADE_PROMPTS.md (owner's file, not part of the project) once everything above is done, possibly several passes.
+**Last of all:** run docs/upgrade/PRO_UPGRADE_PROMPTS.md (owner's file, not part of the project) once everything above is done, possibly several passes.
 
 ## Next up (owner 2026-11-30, not started)
 - [x] Proper main menu (online-first like the big web clients: Play online / Create table / Join code / Play vs bots, profile name + colour, settings), local options folded into it
@@ -314,7 +314,7 @@ Also before launch (2026-12-02 review):
       moderate)
 - [ ] **Anti-collusion in ranked:** flag pairs who trade one-sidedly with each other game after game
 - [ ] **First game for a stranger:** a short guided first turn for someone who has never played
-- [ ] **Run PRO_UPGRADE_PROMPTS.md selectively after the must-haves:** Phase 4 (technical audit), 9 (performance),
+- [ ] **Run docs/upgrade/PRO_UPGRADE_PROMPTS.md selectively after the must-haves:** Phase 4 (technical audit), 9 (performance),
       10 (release readiness), 11 (fresh-eyes review); phases 1-3 and 7 are mostly covered by our docs already
 
 Nice to have (can follow launch):
