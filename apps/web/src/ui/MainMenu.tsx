@@ -209,6 +209,10 @@ export function MainMenu({
             Fair play
           </button>{' '}
           ·{' '}
+          <button className="foot-link" onClick={() => setAbout('terms')}>
+            Terms
+          </button>{' '}
+          ·{' '}
           <button className="foot-link" onClick={() => setBug(true)}>
             Report a bug
           </button>

@@ -6,11 +6,12 @@ import { useState } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { CloseButton } from './CloseButton';
 
-export type AboutTab = 'credits' | 'privacy' | 'conduct';
+export type AboutTab = 'credits' | 'privacy' | 'conduct' | 'terms';
 const TABS: [AboutTab, string][] = [
   ['credits', 'Credits'],
   ['privacy', 'Privacy'],
   ['conduct', 'Fair play'],
+  ['terms', 'Terms'],
 ];
 
 export function About({ initial = 'credits', onClose }: { initial?: AboutTab; onClose: () => void }) {
@@ -37,6 +38,7 @@ export function About({ initial = 'credits', onClose }: { initial?: AboutTab; on
           {tab === 'credits' && <Credits />}
           {tab === 'privacy' && <Privacy />}
           {tab === 'conduct' && <Conduct />}
+          {tab === 'terms' && <Terms />}
         </div>
       </div>
     </div>
@@ -122,6 +124,56 @@ function Conduct() {
       <p className="hint">
         The dice are provably fair: after each online game anyone can check the rolls were not changed.
       </p>
+    </>
+  );
+}
+
+/**
+ * Terms of use in plain words (RELEASE_PLAN 2c, D184). A draft by Claude for the owner to read and change; not legal
+ * advice. Keep it short, true and in step with what the game actually does.
+ */
+function Terms() {
+  return (
+    <>
+      <p>
+        By playing Webtan you agree to these terms. They're short on purpose. If anything here changes, we'll
+        say so in the game and on our Discord server.
+      </p>
+      <h4>The game</h4>
+      <p>
+        Webtan is free to play and is a hobby project. It's provided as it is: we work hard to keep it running
+        and fair, but we can't promise it will always be available or free of bugs, and we may change
+        features, reset test data or stop the game.
+      </p>
+      <h4>Who can play</h4>
+      <p>
+        You need to be 13 or older to create an account (the same as Discord). Younger players can play
+        without an account with a parent or guardian's permission.
+      </p>
+      <h4>Your account</h4>
+      <p>
+        Keep your sign-in to yourself; you're responsible for what happens on your account. You can delete it
+        any time from your profile, which removes it for good.
+      </p>
+      <h4>Playing fair</h4>
+      <p>
+        Follow the Fair play rules (the tab before this one). No cheating, no exploiting bugs (please report
+        them instead), no teaming up in ranked, no abuse. If you break the rules we may reset your name,
+        remove you from ranked, or delete your account. Ratings, levels and rewards have no money value and
+        can't be sold.
+      </p>
+      <h4>What you send us</h4>
+      <p>
+        Names, bug reports and anything else you send must be yours to share and follow the rules. We may use
+        bug reports and game records to fix and improve the game, as the Privacy tab explains.
+      </p>
+      <h4>The rules of the game</h4>
+      <p>
+        Webtan is our own game, made from scratch. It is not affiliated with or endorsed by the makers of any
+        other game.
+      </p>
+      <h4>Contact</h4>
+      <p>Questions, problems or a request about your data: find us on the Webtan Discord server.</p>
     </>
   );
 }
