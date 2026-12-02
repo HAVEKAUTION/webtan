@@ -10,7 +10,9 @@
  * Switched on by DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET in the server's environment; without them these routes
  * answer 404 and nothing else changes.
  */
+import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { readCookie, sessionCookie } from './api';
 import { PerKeyLimit } from '../rateLimit';
 import type { AccountStore } from './store';
 
@@ -46,6 +48,8 @@ export class DiscordAuth {
     private store: AccountStore,
     private cleanName: (raw: string) => string,
     private http: Fetch = fetch as unknown as Fetch,
+    /** The website's own origin for a request (for Discord sign-in on the website, D160). */
+    private siteOrigin: (req: IncomingMessage) => string = (req) => `https://${req.headers.host ?? ''}`,
   ) {}
 
   /** Handles /api/discord/...; false when the path isn't ours. */
@@ -65,6 +69,8 @@ export class DiscordAuth {
     if (!c) return (send(404, { error: 'Discord is not set up on this server.' }), true);
     if (req.method === 'GET' && path === '/api/discord/config')
       return (send(200, { clientId: c.clientId }), true);
+    if (req.method === 'GET' && (path === '/api/discord/login' || path === '/api/discord/callback'))
+      return (await this.web(req, res, ip, path), true);
     if (req.method !== 'POST' || path !== '/api/discord/token')
       return (send(404, { error: 'Not found.' }), true);
     // Pages elsewhere may not sign people in this way. Discord's proxy may pass the Activity's origin, or none
@@ -90,8 +96,57 @@ export class DiscordAuth {
     return true;
   }
 
+  /**
+   * "Sign in with Discord" on the website (D160): the same Discord account as inside Discord, so one identity on
+   * the website and in Discord, on computer and phone. A normal OAuth round trip: /login sends the browser to
+   * Discord with a one-time state (kept in a short cookie, so another site can't finish a sign-in for you),
+   * Discord sends it back to /callback, and we set the usual sign-in cookie.
+   */
+  private async web(req: IncomingMessage, res: ServerResponse, ip: string, path: string) {
+    const c = this.config!;
+    const origin = this.siteOrigin(req);
+    const secure = origin.startsWith('https:');
+    const redirectUri = `${origin}/api/discord/callback`;
+    const stateCookie = (v: string, age: number) =>
+      `webtan_dstate=${v}; Path=/api/discord; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}; Max-Age=${age}`;
+    const go = (to: string, cookies: string[]) => {
+      res.writeHead(302, { location: to, 'set-cookie': cookies, 'cache-control': 'no-store' });
+      res.end();
+    };
+    if (path === '/api/discord/login') {
+      const state = randomBytes(16).toString('hex');
+      const q = new URLSearchParams({
+        client_id: c.clientId,
+        response_type: 'code',
+        scope: 'identify',
+        redirect_uri: redirectUri,
+        state,
+        prompt: 'none',
+      });
+      return go(`https://discord.com/oauth2/authorize?${q}`, [stateCookie(state, 600)]);
+    }
+    const url = new URL(req.url ?? '/', 'http://x');
+    const code = url.searchParams.get('code');
+    const state = url.searchParams.get('state');
+    const expected = readCookie(req, 'webtan_dstate');
+    const clear = stateCookie('', 0);
+    if (!code || code.length > 200 || !state || !expected || state !== expected)
+      return go('/?signin=failed', [clear]);
+    if (!this.limit.take(ip)) return go('/?signin=busy', [clear]);
+    try {
+      const r = await this.signIn(code, redirectUri);
+      if (!r) return go('/?signin=failed', [clear]);
+      return go('/?signin=discord', [clear, sessionCookie(r.session, secure)]);
+    } catch {
+      return go('/?signin=unreachable', [clear]);
+    }
+  }
+
   /** Swap the code, find the Discord user, sign them in to their linked Webtan account. */
-  async signIn(code: string): Promise<{ access_token: string; session: string; name: string } | null> {
+  async signIn(
+    code: string,
+    redirectUri?: string,
+  ): Promise<{ access_token: string; session: string; name: string } | null> {
     const c = this.config!;
     const t = await this.http(`${API}/oauth2/token`, {
       method: 'POST',
@@ -101,6 +156,7 @@ export class DiscordAuth {
         client_secret: c.clientSecret,
         grant_type: 'authorization_code',
         code,
+        ...(redirectUri ? { redirect_uri: redirectUri } : {}),
       }).toString(),
     });
     if (!t.ok) return null;

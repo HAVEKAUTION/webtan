@@ -55,6 +55,8 @@ import './profile.css';
 type Tab = 'showcase' | 'voyage' | 'achievements' | 'stats' | 'matches' | 'friends' | 'account';
 /** Which tab was open, kept across the reload that signing in causes. */
 const lastTab: { current: Tab } = { current: 'showcase' };
+/** Open the profile on this tab next time (coming back from Discord sign-in on the website, D160). */
+export const openProfileTab = (t: Tab) => (lastTab.current = t);
 const TABS: [Tab, string][] = [
   ['showcase', 'Showcase'],
   ['voyage', 'Voyage'],

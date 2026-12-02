@@ -1,4 +1,5 @@
 import { Component, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { webSignInResult } from './ui/profile/AccountTab';
 import { loadProfile, saveProfile } from './profile';
 import { BrokenSaveError, LocalSession } from './session/local';
 import { NetSession, savedName, wasAtTable } from './session/net';
@@ -7,7 +8,7 @@ import type { Session } from './session/types';
 import { Game } from './ui/Game';
 import { Lobby, NewLocalGame } from './ui/Menus';
 import { MainMenu } from './ui/MainMenu';
-import { ProfileScreen } from './ui/profile/ProfileScreen';
+import { ProfileScreen, openProfileTab } from './ui/profile/ProfileScreen';
 
 /** The name sent when joining (a signed-in player's account name wins on the server). */
 const myName = () => loadProfile().name.trim() || 'Player';
@@ -27,6 +28,10 @@ export default function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>(() => {
     if (isDiscord()) return { kind: 'discord' };
+    if (webSignInResult) {
+      openProfileTab('account'); // back from Discord sign-in on the website: show how it went
+      return { kind: 'profile' };
+    }
     const table = wasAtTable();
     return table ? { kind: 'net', session: new NetSession(savedName(), table) } : { kind: 'menu' };
   });

@@ -1,5 +1,5 @@
 /** Profile > Account: create, sign in, recover, add a passkey, sign out, delete. Plain words throughout. */
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { cleanDisplayName } from '@webtan/protocol';
 import { account, passkeyProblem } from '../../account/account';
 import { isDiscord } from '../../discord/discord';
@@ -52,6 +52,61 @@ function Connection({ name }: { name: string | null }) {
 }
 import { loadProfile } from '../../profile';
 
+/**
+ * Coming back from "Sign in with Discord" on the website (D160): the server sends the browser to /?signin=...
+ * Read once at start-up, then taken out of the address bar.
+ */
+export const webSignInResult: string | null = (() => {
+  if (typeof location === 'undefined' || isDiscord()) return null;
+  const q = new URLSearchParams(location.search);
+  const r = q.get('signin');
+  if (!r) return null;
+  q.delete('signin');
+  history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash);
+  return r;
+})();
+const WEB_SIGNIN_TEXT: Record<string, string> = {
+  failed: "Discord sign-in didn't finish. Try again.",
+  busy: 'Too many sign-in tries. Wait a few minutes.',
+  unreachable: "Couldn't reach Discord. Try again in a moment.",
+};
+
+/** Is Discord sign-in set up on this server? (asked once) */
+let discordWeb: Promise<boolean> | null = null;
+const discordOnWeb = () =>
+  (discordWeb ??= fetch('/api/discord/config')
+    .then((r) => r.ok)
+    .catch(() => false));
+
+function DiscordWebSignIn({ disabled }: { disabled: boolean }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void discordOnWeb().then((ok) => live && setOn(ok));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!on) return null;
+  return (
+    <section className="pf-panel">
+      <h2>Sign in with Discord</h2>
+      <p className="hint">
+        The same account as when you play inside Discord: your friends, profile and rating, on any computer or
+        phone.
+      </p>
+      {webSignInResult && WEB_SIGNIN_TEXT[webSignInResult] && (
+        <p className="error">{WEB_SIGNIN_TEXT[webSignInResult]}</p>
+      )}
+      <div className="pf-row">
+        <button className="primary" disabled={disabled} onClick={() => location.assign('/api/discord/login')}>
+          Sign in with Discord
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function AccountTab() {
   const state = useSyncExternalStore(account.subscribe, () => account.state);
   const [busy, setBusy] = useState(false);
@@ -100,6 +155,7 @@ export function AccountTab() {
   return (
     <div className="pf-account">
       <Connection name={null} />
+      <DiscordWebSignIn disabled={busy} />
       <section className="pf-panel">
         <h2>Why have an account?</h2>
         <ul className="pf-why">

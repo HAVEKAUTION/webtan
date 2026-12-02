@@ -23,6 +23,12 @@ import type { Friends } from './friends';
 import { isRegion, type Activity } from '../activity';
 
 export const COOKIE = 'webtan_sid';
+
+/** The website's sign-in cookie (passkeys, and Discord sign-in on the website, D160). */
+export const sessionCookie = (token: string | null, secure: boolean) =>
+  `${COOKIE}=${token ?? ''}; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}; Max-Age=${
+    token ? SESSION_DAYS * 86_400 : 0
+  }`;
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 const FLOW_MS = 5 * 60_000;
 const MAX_BODY = 32 * 1024;
@@ -112,10 +118,7 @@ export class AccountApi {
       res.end(JSON.stringify(body));
     };
     const fail = (status: number, message: string) => send(status, { error: message });
-    const cookie = (token: string | null) =>
-      `${COOKIE}=${token ?? ''}; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}; Max-Age=${
-        token ? SESSION_DAYS * 86_400 : 0
-      }`;
+    const cookie = (token: string | null) => sessionCookie(token, secure);
     // Inside Discord cookies are blocked, so the page sends its session as a header instead (D137). Browsers never
     // add that header by themselves, so a request carrying it can't be forged by another page: no origin check.
     const bearer = /^Bearer ([\w-]{10,100})$/.exec(req.headers.authorization ?? '')?.[1];

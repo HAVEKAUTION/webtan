@@ -33,7 +33,7 @@ import { parseClientMessage } from './validate';
 import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
 import { RankedStore } from './ranked/store';
 import { AccountStore } from './accounts/store';
-import { AccountApi, COOKIE, readCookie, readJson } from './accounts/api';
+import { AccountApi, COOKIE, readCookie, readJson, siteOf } from './accounts/api';
 import { DiscordAuth, readDiscordConfig } from './accounts/discord';
 import { Friends } from './accounts/friends';
 import { Activity } from './activity';
@@ -62,7 +62,13 @@ const backupAccounts = () => {
 backupAccounts();
 setInterval(backupAccounts, 86_400_000).unref();
 const api = new AccountApi();
-const discord = new DiscordAuth(readDiscordConfig(process.env), accounts, (raw) => cleanName(raw));
+const discord = new DiscordAuth(
+  readDiscordConfig(process.env),
+  accounts,
+  (raw) => cleanName(raw),
+  undefined,
+  (req) => siteOf(req, config.trustProxy, config.publicOrigin).origin,
+);
 const friends = new Friends(accounts.db);
 const activity = new Activity();
 const port = Number(process.env.PORT ?? 8787);

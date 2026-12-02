@@ -95,3 +95,62 @@ describe('Discord sign-in (docs/DISCORD.md O2)', () => {
     rooms.dispose();
   });
 });
+
+describe('Sign in with Discord on the website (D160)', () => {
+  function web(auth: DiscordAuth, url: string, cookie?: string) {
+    const req = {
+      method: 'GET',
+      url,
+      headers: { host: 'game.example', ...(cookie ? { cookie } : {}) },
+    } as unknown as IncomingMessage;
+    const out: { status: number; headers: Record<string, string | string[]> } = { status: 0, headers: {} };
+    const res = {
+      writeHead: (s: number, h: Record<string, string | string[]>) => ((out.status = s), (out.headers = h)),
+      end: () => {},
+    } as unknown as ServerResponse;
+    return auth.handle(req, res, '1.2.3.4', async () => null).then(() => out);
+  }
+
+  it('sends the browser to Discord with a one-time state, then signs in to the same Discord account', async () => {
+    const store = new AccountStore(':memory:');
+    const fake = fakeDiscord();
+    const tokenBodies: string[] = [];
+    const http: typeof fake.http = async (url, init) => {
+      if (url.endsWith('/oauth2/token')) tokenBodies.push(String(init?.body));
+      return fake.http(url, init);
+    };
+    const auth = new DiscordAuth(
+      config,
+      store,
+      (n) => n,
+      http,
+      () => 'https://game.example',
+    );
+    const go = await web(auth, '/api/discord/login');
+    expect(go.status).toBe(302);
+    const to = new URL(String(go.headers.location));
+    expect(to.origin).toBe('https://discord.com');
+    expect(to.searchParams.get('redirect_uri')).toBe('https://game.example/api/discord/callback');
+    const state = to.searchParams.get('state')!;
+    expect(String(go.headers['set-cookie'])).toContain(`webtan_dstate=${state}`);
+
+    const back = await web(auth, `/api/discord/callback?code=good&state=${state}`, `webtan_dstate=${state}`);
+    expect(back.status).toBe(302);
+    expect(back.headers.location).toBe('/?signin=discord');
+    const sid = /webtan_sid=([^;]+)/.exec(String(back.headers['set-cookie']))![1]!;
+    expect(store.session(sid)!.name).toBe('Jim');
+    expect(tokenBodies[0]).toContain('redirect_uri=');
+    // the same Discord user as inside Discord: one account
+    const inDiscord = await auth.signIn('good');
+    expect(store.session(inDiscord!.session)!.id).toBe(store.session(sid)!.id);
+  });
+
+  it('refuses a sign-in this browser did not start (missing or wrong state)', async () => {
+    const auth = new DiscordAuth(config, new AccountStore(':memory:'), (n) => n, fakeDiscord().http);
+    const none = await web(auth, '/api/discord/callback?code=good&state=abc');
+    expect(none.headers.location).toBe('/?signin=failed');
+    expect(String(none.headers['set-cookie'])).not.toContain('webtan_sid=');
+    const wrong = await web(auth, '/api/discord/callback?code=good&state=abc', 'webtan_dstate=xyz');
+    expect(wrong.headers.location).toBe('/?signin=failed');
+  });
+});
