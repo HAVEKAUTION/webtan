@@ -908,3 +908,24 @@ code {
 .lb-rating {
   text-align: right;
 }
+
+/* Phone safe areas (notch / camera, home bar), from Discord or the phone; used by the game HUD too (table.css). */
+:root {
+  --safe-t: max(var(--discord-safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+  --safe-r: max(var(--discord-safe-area-inset-right, 0px), env(safe-area-inset-right, 0px));
+  --safe-b: max(var(--discord-safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+  --safe-l: max(var(--discord-safe-area-inset-left, 0px), env(safe-area-inset-left, 0px));
+}
+body {
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+  box-sizing: border-box;
+}
+.home-nav {
+  translate: var(--safe-l) 0;
+}
+.home-profile {
+  translate: calc(-1 * var(--safe-r)) var(--safe-t);
+}
+.home-panel {
+  translate: calc(-1 * var(--safe-r)) 0;
+}

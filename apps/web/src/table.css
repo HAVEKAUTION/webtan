@@ -2829,11 +2829,45 @@ html.calm .your-turn {
   opacity: 0.7;
 }
 
-/* Discord (discord/discord.ts). Phones: keep clear of notches and bars (Discord sets these). */
-html.discord body {
-  padding: var(--discord-safe-area-inset-top, 0px) var(--discord-safe-area-inset-right, 0px)
-    var(--discord-safe-area-inset-bottom, 0px) var(--discord-safe-area-inset-left, 0px);
-  box-sizing: border-box;
+/* Phones: keep the HUD clear of the notch / camera and the home bar (owner 2026-12-02, iOS Discord: "the left
+   menu is hidden behind the camera"). Inside Discord, Discord gives the insets; in a browser the phone does
+   (needs viewport-fit=cover). The board still runs edge to edge; only the controls move in. The old body padding
+   did nothing here: the game screen is position: fixed. `translate` adds to each element's own transform. */
+.rail {
+  translate: var(--safe-l) 0;
+}
+.costs-card {
+  translate: var(--safe-l) calc(-1 * var(--safe-b));
+}
+.banners {
+  translate: 0 var(--safe-t);
+}
+.camera-controls {
+  translate: calc(-1 * var(--safe-r)) var(--safe-t);
+}
+.corner {
+  translate: calc(-1 * var(--safe-r)) calc(-1 * var(--safe-b));
+}
+.offer {
+  translate: calc(-1 * var(--safe-r)) 0;
+}
+.handbar {
+  translate: 0 calc(-1 * var(--safe-b));
+}
+/* Phones held sideways: a slimmer rail so it fits the height and leaves more board. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .rail {
+    gap: 3px;
+    padding: 6px 4px;
+  }
+  .rail-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .rail-btn svg {
+    width: 22px;
+    height: 22px;
+  }
 }
 /* Picture-in-picture: Discord shrinks the game into a small corner window while you chat. Keep the board, the
    player banners and whose turn it is; tuck away everything you'd play with (open the full view to play). */
