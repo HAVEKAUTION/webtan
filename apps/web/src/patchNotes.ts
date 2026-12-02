@@ -21,7 +21,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Finishing the guided first game earns the First chart calling card.',
       'Music is now about 70% smaller to download, with the same seamless loop.',
       'Quieter waves and softer wind. Settings now has tabs.',
-      'The numbers on the board and the harbour signs use the game's own lettering.',
+      "The numbers on the board and the harbour signs use the game's own lettering.",
     ],
   },
   {
