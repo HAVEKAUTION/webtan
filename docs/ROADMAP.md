@@ -290,7 +290,7 @@ Platforms: website (computer and phone) and Discord (computer and phone). The lo
 testing only (`pnpm host`); it is no longer offered in the menu (D156).
 
 Must have:
-- [ ] **One account everywhere:** "Sign in with Discord" on the website too, so the same Discord identity works in a
+- [x] **One account everywhere** (D160; owner adds the redirect in the Discord portal): "Sign in with Discord" on the website too, so the same Discord identity works in a
       browser and inside Discord (needs an OAuth redirect in the Discord portal; owner sets it, D153)
 - [ ] **Fresh start:** wipe every test account and rating once the account work is final (owner)
 - [x] **Games survive a server restart / deploy** (D159): running tables saved to disk and restored (today a deploy ends

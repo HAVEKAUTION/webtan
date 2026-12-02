@@ -1,7 +1,25 @@
-# Next session: start here (updated 2026-12-01, late)
+# Next session: start here (updated 2026-12-03)
 
 
 ## Start here: docs/RELEASE_PLAN.md (the launch list, in order)
+
+## 2026-12-03: where things stand
+
+Done (D158-D167): counter-offer desk fixed; games survive restarts/deploys; Sign in with Discord on the website;
+ranked matchmaking queue; server-counted XP/achievements on player cards; report a player + owner reports panel;
+`pnpm fuzz:all` (every core; a million games ~50 min); close-to-winning horn; vote to pause; wind on trees, wheat
+and windmills; RULES §11.3 stalemate (found by the million-game run).
+
+Owner actions waiting:
+1. Discord portal > OAuth2 > Redirects: add `https://webtan.tail1d0aed.ts.net/api/discord/callback` (D160).
+2. After the account wipe, send your friend code: it goes in `OWNER_FRIEND_CODES` in `~/webtan/data/webtan.env`
+   on the server (then `pnpm server`), which turns on the Player reports panel for you (D163).
+3. Phone screenshots for the layout pass (RELEASE_PLAN 1.7); Discord listing (1.8).
+
+Next to build, in order: phone layout pass (needs screenshots), load test many tables (1.9), uptime alert + browser
+error reports (2.3), quick chat (2.4), anti-collusion flags (2.5), guided first game (2.6), the menu shape
+(Solo > Campaign/Bots, Multiplayer > Open tables/Code/Ranked) once those exist, then campaign/lore (with the
+owner, carefully) and expansions.
 
 ## 2026-12-02 (late): where things stand
 
