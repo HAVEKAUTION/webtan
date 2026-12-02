@@ -121,7 +121,7 @@ function bubbleSprite(text: string): THREE.Sprite {
   x.fill();
   x.stroke();
   x.fillStyle = '#3a2a1c';
-  x.font = 'bold 56px Georgia, serif';
+  x.font = 'bold 56px Fraunces, Georgia, serif';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   x.fillText(text, 128, 52);
@@ -313,9 +313,9 @@ export function dedicationNote(): THREE.Group {
   x.fillStyle = '#3a2a1c';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  x.font = 'italic bold 72px Georgia, serif';
+  x.font = 'italic 600 72px Fraunces, Georgia, serif';
   x.fillText('For Jimbob', 384, 120);
-  x.font = 'italic bold 58px Georgia, serif';
+  x.font = 'italic 600 58px Fraunces, Georgia, serif';
   x.fillText('gone fishing.', 384, 215);
   x.fillText('Always with the boys.', 384, 295);
   // a hand-drawn heart

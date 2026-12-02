@@ -22,7 +22,7 @@ inviter's row, audit Phase 1 (docs/audit/00-overview.md, baselines via `pnpm e2e
    release only when nothing would drive players away.
 4. Small known leftovers: `bots/heuristic.ts` is 373 lines
    (done: heuristic.ts + plan.ts);
-   Board3D number discs still use Georgia (art pass); online emote ownership isn't checked by the server (harmless).
+   3D colours: world light, sea and pieces are in THEME (ui/theme.ts); the ~160 left are per-model (boats, lighthouse, huts, wreck in props.ts, seascape.ts, jimbob.ts) and should move as each model is kept or replaced in the art pass; online emote ownership isn't checked by the server (harmless).
 5. Waiting on the owner: new Suno tracks (then the music player, RELEASE_PLAN 0b), Webtan Discord server and bug
    webhook, owner friend code, reading the Terms page, the fresh-start account wipe before testers.
 

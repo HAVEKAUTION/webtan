@@ -46,7 +46,8 @@ import { Board, type BoardTargets, type Ghost } from './Board';
 import { Camera } from './Camera';
 import { webglAvailable } from '../render/webgl';
 
-const Board3D = lazy(() => import('../render/Board3D'));
+const Board3D = lazy(() => Promise.all([import('../render/Board3D'), boardFontsReady()]).then(([m]) => m));
+import { boardFontsReady } from '../fontsReady';
 const VIEW_KEY = 'webtan.boardView';
 import { BankDialog, DiscardDialog, OfferPanel, PickDialog, StealDialog, TradeDialog } from './dialogs';
 import { ClockDial, ClockRing } from './TurnTimer';

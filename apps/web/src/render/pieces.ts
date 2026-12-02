@@ -162,7 +162,7 @@ export function tokenMesh(n: number): THREE.Group {
   const red = n === 6 || n === 8;
   const ink = red ? THEME.pieces.token.hot : THEME.pieces.token.ink;
   const p = pipCount(n);
-  ctx.font = `bold ${190 + p * 12}px Georgia, 'Times New Roman', serif`;
+  ctx.font = `bold ${190 + p * 12}px Fraunces, Georgia, 'Times New Roman', serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const emboss = (draw: (dx: number, dy: number) => void) => {
@@ -238,11 +238,11 @@ export function portSign(type: PortType): THREE.Group {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (type === 'any') {
-      ctx.font = 'bold 92px Georgia, serif';
+      ctx.font = 'bold 92px Fraunces, Georgia, serif';
       ctx.fillText('3:1', 128, 132);
     } else {
       if (img) ctx.drawImage(img, 68, 26, 120, 120);
-      ctx.font = 'bold 64px Georgia, serif';
+      ctx.font = 'bold 64px Fraunces, Georgia, serif';
       ctx.fillText('2:1', 128, 190);
     }
   };

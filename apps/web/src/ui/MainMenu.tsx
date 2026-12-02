@@ -56,7 +56,10 @@ function OnlineNow() {
   );
 }
 
-const MenuBackdrop = lazy(() => import('../render/MenuBackdrop'));
+const MenuBackdrop = lazy(() =>
+  Promise.all([import('../render/MenuBackdrop'), boardFontsReady()]).then(([m]) => m),
+);
+import { boardFontsReady } from '../fontsReady';
 
 type Panel = 'solo' | 'online' | 'settings' | null;
 
