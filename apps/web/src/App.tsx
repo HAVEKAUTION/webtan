@@ -50,6 +50,7 @@ export default function App() {
       {screen.kind === 'menu' && (
         <MainMenu
           onLocal={() => setScreen({ kind: 'newLocal' })}
+          onGuided={(session) => setScreen({ kind: 'local', session })}
           onNet={(name, room) =>
             setScreen({ kind: 'net', session: new NetSession(name, room, discordNetOptions()) })
           }

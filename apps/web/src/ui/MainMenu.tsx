@@ -17,6 +17,8 @@ import { account } from '../account/account';
 import { friends } from '../account/friends';
 import { Leaderboard } from './Leaderboard';
 import { OpenTables } from './OpenTables';
+import { FirstGameOffer, firstGameOffered } from './FirstGame';
+import type { LocalSession } from '../session/local';
 
 /** "Sam invited you to their table": join or dismiss (account/friends.ts). Signed-in players only. */
 function Invites({ onJoin }: { onJoin: (table: string) => void }) {
@@ -72,6 +74,7 @@ type Panel = 'solo' | 'online' | 'settings' | null;
 
 export function MainMenu({
   onLocal,
+  onGuided,
   onNet,
   onContinue,
   onTheatre,
@@ -83,6 +86,8 @@ export function MainMenu({
   notice?: string | null;
   onDismissNotice?: () => void;
   onLocal: () => void;
+  /** Starts the guided first game (D172). */
+  onGuided: (s: LocalSession) => void;
   /** room: 'new' (create a table), a join code, or 'LAN' (the local-network table) */
   onNet: (name: string, room: string) => void;
   onContinue: () => void;
@@ -100,6 +105,7 @@ export function MainMenu({
     return cleanShowcase(s.showcase, p, unlocks(p, s.claimed)).emblem;
   });
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
+  const [offer, setOffer] = useState(() => !firstGameOffered() && !hasSave() && !discordStart());
   useEffect(() => {
     sound.ambience(true);
     sound.setMusic('menu');
@@ -135,6 +141,7 @@ export function MainMenu({
       <nav className="home-nav">
         <Wordmark size={84} />
         <p className="home-tag">Settle the island. Trade. Build. Win.</p>
+        {offer && !panel && <FirstGameOffer onStart={onGuided} onSkip={() => setOffer(false)} />}
         <HomeButton
           on={panel === 'solo'}
           onClick={() => toggle('solo')}
