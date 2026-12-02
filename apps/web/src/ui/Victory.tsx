@@ -14,6 +14,7 @@ import { Emblem } from './profile/Emblem';
 import { LargestArmyIcon, LongestRoadIcon, StarIcon } from './icons';
 import { colorById, playerColor } from './theme';
 import './profile/profile.css';
+import { myGrants } from '../account/account';
 
 type Tab = 'progress' | 'story' | 'dice' | 'fair';
 
@@ -173,7 +174,7 @@ function ShowcaseBackdrop() {
   const [card] = useState(() => {
     const progress = loadProgress();
     const save = loadShowcase();
-    return cleanShowcase(save.showcase, progress, unlocks(progress, save.claimed)).card;
+    return cleanShowcase(save.showcase, progress, unlocks(progress, save.claimed, myGrants())).card;
   });
   return <CallingCard id={card} className="vic-hero-card" />;
 }
@@ -185,7 +186,7 @@ function YourCard() {
     const save = loadShowcase();
     const profile = loadProfile();
     return {
-      showcase: cleanShowcase(save.showcase, progress, unlocks(progress, save.claimed)),
+      showcase: cleanShowcase(save.showcase, progress, unlocks(progress, save.claimed, myGrants())),
       name: profile.name.trim() || 'Player',
       color: profile.color,
     };

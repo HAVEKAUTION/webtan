@@ -109,8 +109,9 @@ Cosmetics only, never gameplay (STRATEGY.md values). Granted by the server, so t
 - Maybe a **Beta island theme** (a board look) for testers who stayed the whole beta.
 - These are never sold or given again after the beta: that's what makes them worth having.
 
-Needs: server-side "granted" cosmetics (today cosmetics unlock from progress, D162 counts progress on the server;
-add a small `grants` table and an owner action).
+Built (D185): the server's `grants` table; the owner gives Founding Tester (or Bug Hunter by hand) in Profile >
+Account > Tester rewards, by friend code; Bug Hunter is given automatically when a signed-in player's report is
+marked fixed (`pnpm reports status <id> fixed`). The beta island theme is still an idea.
 
 ## 6. Owner's to-do for the beta
 

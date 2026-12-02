@@ -15,7 +15,9 @@ export type CardId =
   | 'lighthouse'
   | 'storm'
   | 'robber'
-  | 'legend';
+  | 'legend'
+  | 'founder'
+  | 'bugHunter';
 export type EmblemId =
   | 'settlement'
   | 'road'
@@ -43,6 +45,8 @@ export const CARDS: Record<CardId, string> = {
   storm: 'Storm at sea',
   robber: "Robber's lantern",
   legend: 'Island legend',
+  founder: 'First voyage',
+  bugHunter: "Bug hunter's lamp",
 };
 
 export const EMBLEMS: Record<EmblemId, string> = {
@@ -64,6 +68,27 @@ export const EMBLEMS: Record<EmblemId, string> = {
 
 export type Reward =
   { kind: 'card'; id: CardId } | { kind: 'emblem'; id: EmblemId } | { kind: 'title'; id: string };
+
+/**
+ * Rewards only the server can give (docs/BETA.md section 5, D185), sent with your account and with player cards.
+ * Never sold, and not given again after the beta: that's what makes them worth having.
+ */
+export const GRANT_REWARDS: Record<string, { rewards: Reward[]; hint: string }> = {
+  founder: {
+    rewards: [
+      { kind: 'card', id: 'founder' },
+      { kind: 'title', id: 'Founding Tester' },
+    ],
+    hint: 'Played in the closed beta',
+  },
+  bugHunter: {
+    rewards: [
+      { kind: 'card', id: 'bugHunter' },
+      { kind: 'title', id: 'Bug Hunter' },
+    ],
+    hint: 'Report a bug (signed in) that gets fixed',
+  },
+};
 
 /** The Voyage: one reward for each level from 2 to 20, claimed by hand so reaching a level feels like something. */
 export const VOYAGE: { level: number; reward: Reward }[] = [
@@ -197,9 +222,10 @@ export interface Unlocks {
 const key = (r: Reward) => `${r.kind}:${r.id}`;
 
 /** Everything unlocked: the starter set, claimed Voyage levels, and achievement rewards. */
-export function unlocks(p: Progress, claimed: number[]): Unlocks {
+export function unlocks(p: Progress, claimed: number[], grants: readonly string[] = []): Unlocks {
   const level = levelOf(p.xp).level;
   const got: Reward[] = [...STARTER];
+  for (const g of grants) got.push(...(GRANT_REWARDS[g]?.rewards ?? []));
   for (const v of VOYAGE) if (claimed.includes(v.level) && v.level <= level) got.push(v.reward);
   for (const id of Object.keys(p.achievements)) {
     const r = ACHIEVEMENT_REWARDS[id];
@@ -249,6 +275,10 @@ export function unlockHint(r: Reward): string {
   if (v) return `Reach level ${v.level}`;
   const a = Object.entries(ACHIEVEMENT_REWARDS).find(([, x]) => x.kind === r.kind && x.id === r.id);
   if (a) return `Achievement: ${ACHIEVEMENTS.find((x) => x.id === a[0])?.title ?? a[0]}`;
+  const g = Object.values(GRANT_REWARDS).find((x) =>
+    x.rewards.some((y) => y.kind === r.kind && y.id === r.id),
+  );
+  if (g) return g.hint;
   return 'Everyone starts with this';
 }
 
@@ -259,4 +289,7 @@ export const ALL_TITLES: string[] = [
   ...Object.values(ACHIEVEMENT_REWARDS)
     .filter((r) => r.kind === 'title')
     .map((r) => r.id),
+  ...Object.values(GRANT_REWARDS).flatMap((g) =>
+    g.rewards.filter((r) => r.kind === 'title').map((r) => r.id),
+  ),
 ];

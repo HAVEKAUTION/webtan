@@ -304,6 +304,77 @@ function scene(id: CardId, g: (n: string) => string): ReactNode {
           </g>
         </>
       );
+    case 'founder':
+      // First voyage (Founding Tester, D185): a little ship sailing out at sunrise toward a new island, a pennant flying
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('dusk')})`} />
+          <circle cx="470" cy="104" r="34" fill="#fff1c2" opacity="0.9" />
+          {hills(
+            [
+              [380, 112],
+              [440, 92],
+              [520, 88],
+              [600, 104],
+            ],
+            '#6f8f4e',
+          )}
+          <rect y="108" width="600" height="42" fill="#2f7f93" />
+          {[0, 1, 2, 3].map((i) => (
+            <rect
+              key={i}
+              x={410 + i * 28}
+              y={114 + i * 7}
+              width={90 - i * 16}
+              height="2"
+              fill="#fff1c2"
+              opacity="0.5"
+            />
+          ))}
+          <g transform="translate(200 104)">
+            <path d="M-46 0 L46 0 L34 16 L-34 16 Z" fill="#6b4226" />
+            <rect x="-2" y="-62" width="4" height="62" fill="#3a2a1c" />
+            <path d="M3 -58 Q34 -36 3 -8 Z" fill="#f8f1dc" />
+            <path d="M-3 -54 Q-30 -34 -3 -12 Z" fill="#efe4c4" />
+            <path d="M2 -62 L26 -68 L2 -74 Z" fill="#c0392b" />
+          </g>
+          <path d="M150 122 Q200 116 250 122" stroke="#e8f6f8" strokeWidth="2" fill="none" opacity="0.6" />
+        </>
+      );
+    case 'bugHunter':
+      // Bug hunter's lamp (D185): a lantern's light on a hex tile, catching a beetle
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('night')})`} />
+          <circle cx="250" cy="96" r="90" fill="#ffcf73" opacity="0.1" />
+          <circle cx="250" cy="96" r="52" fill="#ffcf73" opacity="0.14" />
+          <path d="M150 150 L190 92 L310 92 L350 150 Z" fill="#7a5a34" />
+          <path d="M150 150 L190 92 L310 92 L350 150" fill="none" stroke="#a9824e" strokeWidth="3" />
+          <g transform="translate(262 116)">
+            <ellipse rx="16" ry="11" fill="#2f6b3a" />
+            <path d="M0 -11 L0 11" stroke="#1d4426" strokeWidth="2" />
+            <circle cx="0" cy="-14" r="6" fill="#1d4426" />
+            {[-1, 1].map((sd) =>
+              [-6, 0, 6].map((y) => (
+                <path
+                  key={`${sd}${y}`}
+                  d={`M${sd * 14} ${y} L${sd * 24} ${y + 4}`}
+                  stroke="#1d4426"
+                  strokeWidth="2"
+                />
+              )),
+            )}
+            <path d="M-3 -19 L-8 -27 M3 -19 L8 -27" stroke="#1d4426" strokeWidth="1.5" />
+          </g>
+          <g transform="translate(420 34)">
+            <path d="M0 0 L0 -20" stroke="#6b4a2a" strokeWidth="3" />
+            <rect x="-14" y="0" width="28" height="36" rx="4" fill="#3a2a1c" />
+            <rect x="-9" y="5" width="18" height="26" rx="3" fill="#ffcf73" />
+            <path d="M-16 0 L16 0 L10 -8 L-10 -8 Z" fill="#3a2a1c" />
+          </g>
+          <path d="M410 68 L226 102 L300 148 L428 70 Z" fill="#ffe9a8" opacity="0.12" />
+        </>
+      );
     case 'legend':
       return (
         <>

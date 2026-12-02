@@ -84,4 +84,16 @@ describe('unlock hints', () => {
     expect(ALL_TITLES[0]).toBe('Newcomer');
     expect(new Set(ALL_TITLES).size).toBe(ALL_TITLES.length);
   });
+
+  it('server-granted rewards (D185) unlock their card and title, and nothing else', async () => {
+    const { unlocks, unlockHint, ALL_TITLES } = await import('./cosmetics');
+    const { emptyProgress } = await import('./progress');
+    const none = unlocks(emptyProgress(), []);
+    expect(none.cards.has('founder')).toBe(false);
+    const u = unlocks(emptyProgress(), [], ['founder', 'bugHunter', 'nonsense']);
+    expect(u.cards.has('founder') && u.cards.has('bugHunter')).toBe(true);
+    expect(u.titles.has('Founding Tester') && u.titles.has('Bug Hunter')).toBe(true);
+    expect(ALL_TITLES).toContain('Bug Hunter');
+    expect(unlockHint({ kind: 'card', id: 'founder' })).toBe('Played in the closed beta');
+  });
 });

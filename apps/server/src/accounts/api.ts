@@ -20,7 +20,7 @@ import {
 } from '@simplewebauthn/server';
 import { cleanDisplayName } from '@webtan/protocol';
 import { PerKeyLimit } from '../rateLimit';
-import { SESSION_DAYS, newAccountId, type Account, type AccountStore } from './store';
+import { SESSION_DAYS, isGrantId, newAccountId, type Account, type AccountStore } from './store';
 import type { Friends } from './friends';
 import { isRegion, type Activity } from '../activity';
 
@@ -86,17 +86,22 @@ export function siteOf(req: IncomingMessage, trustProxy: boolean, publicOrigin: 
  * achievements come only from what the server counted itself (D162): what a device uploads can't be trusted, so
  * it only supplies cosmetic choices (colour, showcase).
  */
-export function publicCard(profile: unknown, counted?: unknown): Record<string, unknown> | null {
+export function publicCard(
+  profile: unknown,
+  counted?: unknown,
+  grants: readonly string[] = [],
+): Record<string, unknown> | null {
   const p = profile as { color?: unknown; showcase?: unknown } | null;
   const c = counted as Record<string, unknown> | null | undefined;
   if (!p || typeof p !== 'object') return null;
   if (!c || typeof c !== 'object')
-    return { color: p.color, showcase: p.showcase, progress: null, counted: 'server' };
+    return { color: p.color, showcase: p.showcase, progress: null, counted: 'server', grants };
   const { xp, stats, achievements, version } = c;
   return {
     color: p.color,
     showcase: p.showcase,
     progress: { version, xp, stats, achievements, shells: 0, counted: [] },
+    grants,
   };
 }
 
@@ -109,11 +114,12 @@ export function readCookie(req: IncomingMessage, name: string): string | undefin
 }
 
 /** What the player's own app gets back about their account. */
-export const ownView = (a: Account) => ({
+export const ownView = (a: Account, grants: readonly string[] = []) => ({
   name: a.name,
   friendCode: a.friendCode,
   created: a.created,
   profile: a.profile,
+  grants,
 });
 
 export class AccountApi {
@@ -167,10 +173,26 @@ export class AccountApi {
         }))
       )
         return true;
+      // Owner only (D185): give or take a tester reward by friend code, and list who holds what.
+      if (url.pathname === '/api/admin/grants') {
+        if (!me || !ctx.owners?.has(me.friendCode)) return (void fail(404, 'Not found.'), true);
+        if (req.method === 'POST') {
+          const body = await readJson(req);
+          const who = ctx.store.byFriendCode(String(body?.friendCode ?? '').trim());
+          if (!who) return (void fail(400, 'No player with that friend code.'), true);
+          if (!isGrantId(body?.grant)) return (void fail(400, 'Unknown reward.'), true);
+          if (body?.on === false) ctx.store.revoke(who.id, body.grant);
+          else ctx.store.grant(who.id, body.grant, `given by the owner`);
+        }
+        return (void send(200, { grants: ctx.store.allGrants() }), true);
+      }
       if (req.method === 'GET' && url.pathname === '/api/me')
         return (
           void send(200, {
-            account: me && { ...ownView(me), ...(ctx.owners?.has(me.friendCode) ? { owner: true } : {}) },
+            account: me && {
+              ...ownView(me, ctx.store.grantsOf(me.id)),
+              ...(ctx.owners?.has(me.friendCode) ? { owner: true } : {}),
+            },
           }),
           true
         );
@@ -197,7 +219,7 @@ export class AccountApi {
           void send(200, {
             name: a.name,
             friendCode: a.friendCode,
-            card: publicCard(a.profile, ctx.store.serverProgress(a.id)),
+            card: publicCard(a.profile, ctx.store.serverProgress(a.id), ctx.store.grantsOf(a.id)),
             ...(ctx.rankedOf ? { ranked: ctx.rankedOf(a.id) } : {}),
           }),
           true
@@ -310,7 +332,7 @@ export class AccountApi {
           return (
             void send(
               200,
-              { account: ownView(account), recoveryCode },
+              { account: ownView(account, ctx.store.grantsOf(account.id)), recoveryCode },
               cookie(ctx.store.startSession(account.id)),
             ),
             true
@@ -352,7 +374,11 @@ export class AccountApi {
           ctx.store.setCounter(key.id, v.authenticationInfo.newCounter);
           const account = ctx.store.get(key.accountId)!;
           return (
-            void send(200, { account: ownView(account) }, cookie(ctx.store.startSession(account.id))),
+            void send(
+              200,
+              { account: ownView(account, ctx.store.grantsOf(account.id)) },
+              cookie(ctx.store.startSession(account.id)),
+            ),
             true
           );
         }
@@ -364,7 +390,7 @@ export class AccountApi {
           return (
             void send(
               200,
-              { account: ownView(r.account), recoveryCode: r.recoveryCode },
+              { account: ownView(r.account, ctx.store.grantsOf(r.account.id)), recoveryCode: r.recoveryCode },
               cookie(ctx.store.startSession(r.account.id)),
             ),
             true
@@ -387,7 +413,10 @@ export class AccountApi {
           const n = cleanDisplayName(String(body.name ?? ''));
           if ('error' in n) return (void fail(400, n.error), true);
           ctx.store.setName(me.id, n.name);
-          return (void send(200, { account: ownView(ctx.store.get(me.id)!) }), true);
+          return (
+            void send(200, { account: ownView(ctx.store.get(me.id)!, ctx.store.grantsOf(me.id)) }),
+            true
+          );
         }
         case '/api/profile': {
           if (!me) return (void fail(401, 'Sign in first.'), true);

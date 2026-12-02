@@ -16,6 +16,8 @@ export interface OwnAccount {
   profile: unknown;
   /** Can see and act on player reports (D163). */
   owner?: boolean;
+  /** Rewards the server gave (D185): 'founder', 'bugHunter'. */
+  grants?: string[];
 }
 
 export type AccountState =
@@ -267,3 +269,8 @@ class AccountClient {
 }
 
 export const account = new AccountClient();
+
+/** The rewards the server gave the signed-in player (D185); none when signed out. */
+export function myGrants(): string[] {
+  return account.state.status === 'in' ? (account.state.account.grants ?? []) : [];
+}

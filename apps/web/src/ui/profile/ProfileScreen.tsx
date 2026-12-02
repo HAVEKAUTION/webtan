@@ -4,7 +4,7 @@
  * Everything is local to this device for now; signing other players' profiles needs accounts (docs/RELEASE_PLAN.md).
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { account } from '../../account/account';
+import { account, myGrants } from '../../account/account';
 import { AccountTab } from './AccountTab';
 import { FriendsTab } from './FriendsTab';
 import { PLAYER_COLOR_NAMES, checkText, textProblemMessage } from '@webtan/protocol';
@@ -101,7 +101,7 @@ function ProfileBody({
     lastTab.current = tab;
   }, [tab]);
 
-  const u = unlocks(progress, save.claimed);
+  const u = unlocks(progress, save.claimed, myGrants());
   const showcase = cleanShowcase(save.showcase, progress, u);
   const lv = levelOf(progress.xp);
   const toClaim = claimable(progress, save.claimed);

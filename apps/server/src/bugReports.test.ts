@@ -47,6 +47,19 @@ describe('bug reports (BETA.md 4, D179)', () => {
     expect(bugs.setStatus('../../etc', 'fixed')).toMatch(/No such/);
   });
 
+  it('a fixed report from a signed-in player earns them Bug Hunter; an anonymous one earns nobody (D185)', () => {
+    const bugs = new BugReports(mkdtempSync(join(tmpdir(), 'bugs-')), null);
+    const fixed: string[] = [];
+    bugs.onFixed = (b) => fixed.push(b.account!.id);
+    bugs.add(bugFrom({ text: 'a' }, '', me, 1, 'aaaaaaaaaa')!);
+    bugs.add(bugFrom({ text: 'b' }, '', null, 1, 'bbbbbbbbbb')!);
+    bugs.setStatus('aaaaaaaaaa', 'confirmed');
+    expect(fixed).toEqual([]);
+    bugs.setStatus('aaaaaaaaaa', 'fixed');
+    bugs.setStatus('bbbbbbbbbb', 'fixed');
+    expect(fixed).toEqual(['acc1']);
+  });
+
   it('ignores a webhook address that is not Discord', () => {
     const posts: unknown[] = [];
     const bugs = new BugReports(

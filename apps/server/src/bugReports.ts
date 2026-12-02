@@ -94,6 +94,9 @@ export class BugReports {
       this.webhook = null;
   }
 
+  /** Called when a report is marked fixed or verified (main.ts grants Bug Hunter). */
+  onFixed?: (b: BugReport) => void;
+
   add(b: BugReport) {
     writeFileSync(join(this.dir, `${b.id}.json`), JSON.stringify(b));
     if (this.webhook)
@@ -125,6 +128,8 @@ export class BugReports {
     }
     b.status = status as BugStatus;
     writeFileSync(file, JSON.stringify(b));
+    // a report that led to a fix earns its signed-in reporter the Bug Hunter reward (BETA.md section 5, D185)
+    if ((status === 'fixed' || status === 'verified') && b.account) this.onFixed?.(b);
     return null;
   }
 

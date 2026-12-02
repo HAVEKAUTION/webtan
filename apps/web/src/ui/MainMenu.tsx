@@ -13,7 +13,7 @@ import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
 import { discordStart } from '../discord/discord';
-import { account } from '../account/account';
+import { account, myGrants } from '../account/account';
 import { friends } from '../account/friends';
 import { Leaderboard } from './Leaderboard';
 import { OpenTables } from './OpenTables';
@@ -104,7 +104,7 @@ export function MainMenu({
   const [emblem] = useState(() => {
     const p = loadProgress();
     const s = loadShowcase();
-    return cleanShowcase(s.showcase, p, unlocks(p, s.claimed)).emblem;
+    return cleanShowcase(s.showcase, p, unlocks(p, s.claimed, myGrants())).emblem;
   });
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
   const [offer, setOffer] = useState(() => !firstGameOffered() && !hasSave() && !discordStart());

@@ -229,6 +229,9 @@ setInterval(() => matchmaker.tick(Date.now()), 2_000).unref();
 // shutdown, read back at start-up; players reconnect to their own seats.
 // bug reports (D179): files in data/bugs; a summary to Discord when the owner set BUG_WEBHOOK_URL
 const bugs = new BugReports(dataDir, process.env.BUG_WEBHOOK_URL?.trim() || null);
+bugs.onFixed = (b) => {
+  if (b.account && accounts.get(b.account.id)) accounts.grant(b.account.id, 'bugHunter', `bug ${b.id}`);
+};
 const roomsFile = join(dataDir, 'rooms.json');
 if (process.env.E2E_FRESH === '1') rmSync(roomsFile, { force: true });
 function saveRooms() {

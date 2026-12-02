@@ -15,6 +15,11 @@ import { join } from 'node:path';
 export const SESSION_DAYS = 90;
 const DAY = 86_400_000;
 
+/** Rewards only the server can give (D185): Founding Tester (played in the closed beta), Bug Hunter (a report led to a fix). */
+export const GRANT_IDS = ['founder', 'bugHunter'] as const;
+export type GrantId = (typeof GRANT_IDS)[number];
+export const isGrantId = (x: unknown): x is GrantId => (GRANT_IDS as readonly unknown[]).includes(x);
+
 export interface Account {
   id: string;
   name: string;
@@ -85,6 +90,13 @@ export class AccountStore {
         discord_id TEXT PRIMARY KEY,
         account_id TEXT NOT NULL UNIQUE REFERENCES accounts(id) ON DELETE CASCADE
       );
+      CREATE TABLE IF NOT EXISTS grants (
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        grant_id TEXT NOT NULL,
+        granted INTEGER NOT NULL,
+        reason TEXT NOT NULL DEFAULT '',
+        PRIMARY KEY (account_id, grant_id)
+      );
       CREATE INDEX IF NOT EXISTS passkeys_account ON passkeys(account_id);
       CREATE INDEX IF NOT EXISTS sessions_account ON sessions(account_id);
     `);
@@ -143,6 +155,49 @@ export class AccountStore {
         'INSERT INTO server_progress (account_id, progress) VALUES (?, ?) ON CONFLICT(account_id) DO UPDATE SET progress = excluded.progress',
       )
       .run(id, JSON.stringify(progress));
+  }
+
+  // ---------- granted rewards (BETA.md section 5, D185): given by the owner or the server, never by a device
+
+  /** True if newly granted (granting twice keeps the first date and reason). */
+  grant(id: string, grantId: GrantId, reason = ''): boolean {
+    const r = this.db
+      .prepare('INSERT OR IGNORE INTO grants (account_id, grant_id, granted, reason) VALUES (?, ?, ?, ?)')
+      .run(id, grantId, this.now(), reason.slice(0, 200));
+    return Number(r.changes) > 0;
+  }
+
+  revoke(id: string, grantId: GrantId) {
+    this.db.prepare('DELETE FROM grants WHERE account_id = ? AND grant_id = ?').run(id, grantId);
+  }
+
+  grantsOf(id: string): GrantId[] {
+    return (
+      this.db.prepare('SELECT grant_id FROM grants WHERE account_id = ? ORDER BY granted').all(id) as {
+        grant_id: string;
+      }[]
+    )
+      .map((r) => r.grant_id)
+      .filter(isGrantId);
+  }
+
+  /** Everyone holding a grant, for the owner's panel. */
+  allGrants(): { name: string; friendCode: string; grant: GrantId; granted: number; reason: string }[] {
+    return (
+      this.db
+        .prepare(
+          'SELECT a.name, a.friend_code, g.grant_id, g.granted, g.reason FROM grants g JOIN accounts a ON a.id = g.account_id ORDER BY g.granted DESC',
+        )
+        .all() as { name: string; friend_code: string; grant_id: string; granted: number; reason: string }[]
+    )
+      .filter((r) => isGrantId(r.grant_id))
+      .map((r) => ({
+        name: r.name,
+        friendCode: r.friend_code,
+        grant: r.grant_id as GrantId,
+        granted: r.granted,
+        reason: r.reason,
+      }));
   }
 
   setProfile(id: string, profile: unknown) {

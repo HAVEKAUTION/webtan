@@ -103,4 +103,24 @@ describe('server-counted progress (D162)', () => {
     expect(card.progress.xp).toBe(250);
     expect((publicCard(faked, null) as { progress: unknown }).progress).toBeNull();
   });
+
+  it('granted rewards (D185): only known ones, once each, shown on the public card, gone with the account', () => {
+    const s = new AccountStore(':memory:');
+    const id = newAccountId();
+    const { account } = s.create(id, 'Sam', key());
+    expect(s.grantsOf(id)).toEqual([]);
+    expect(s.grant(id, 'founder', 'closed beta')).toBe(true);
+    expect(s.grant(id, 'founder')).toBe(false);
+    s.grant(id, 'bugHunter', 'bug 1');
+    expect(s.grantsOf(id).sort()).toEqual(['bugHunter', 'founder']);
+    expect(s.allGrants()).toHaveLength(2);
+    expect(s.allGrants()[0]).toMatchObject({ name: 'Sam', friendCode: account.friendCode });
+    expect(publicCard({ color: 1 }, null, s.grantsOf(id))).toMatchObject({
+      grants: expect.arrayContaining(['founder']),
+    });
+    s.revoke(id, 'founder');
+    expect(s.grantsOf(id)).toEqual(['bugHunter']);
+    s.delete(id);
+    expect(s.allGrants()).toEqual([]);
+  });
 });

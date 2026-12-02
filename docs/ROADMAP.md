@@ -324,7 +324,7 @@ Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [ ] One style: bundled OFL fonts (owner picks), every panel in the trade desk's style, screen-by-screen sign-off
 - [ ] Audio polish: wave/ambience loops fade and crossfade, loudness pass
 - [x] Build-spot markers always visible over trees, mountains and buildings
-- [ ] Founding Tester / Bug Hunter calling cards, granted by the server
+- [x] Founding Tester / Bug Hunter calling cards, granted by the server (D185)
 - [ ] Webtan Discord bot (same app, HTTP interactions): bug status posts, roles, DMs on fixes, slash commands (BETA.md 4b)
 - [ ] Terms page (draft done D184, owner to read and edit) and privacy page additions (done D179)
 - [ ] Hosting hardening (docs/HOSTING_SECURITY.md; container done D183, network separation is the owner's) and a cold standby server

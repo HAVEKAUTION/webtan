@@ -17,7 +17,12 @@ import './profile.css';
 interface Card {
   name: string;
   friendCode: string;
-  card: { color?: number; showcase?: ShowcaseSave; progress?: Partial<Progress> } | null;
+  card: {
+    color?: number;
+    showcase?: ShowcaseSave;
+    progress?: Partial<Progress>;
+    grants?: string[];
+  } | null;
   /** Counted by the server from ranked games (D148). */
   ranked?: { rating: number; games: number; wins: number };
 }
@@ -52,7 +57,11 @@ export function PlayerCard({ code, onClose }: { code: string; onClose: () => voi
       achievements: p?.achievements && typeof p.achievements === 'object' ? p.achievements : {},
     };
     const save = data.card?.showcase;
-    const s: Showcase = cleanShowcase(save?.showcase, progress, unlocks(progress, save?.claimed ?? []));
+    const s: Showcase = cleanShowcase(
+      save?.showcase,
+      progress,
+      unlocks(progress, save?.claimed ?? [], Array.isArray(data.card?.grants) ? data.card.grants : []),
+    );
     const lv = levelOf(progress.xp);
     body = (
       <>
