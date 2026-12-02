@@ -21,10 +21,27 @@ const KEY = 'webtan.sound';
 const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const DEFAULTS: SoundSettings = { music: coarse ? 0 : 0.35, effects: 0.7, ambience: 0.5, muted: false };
 
+/**
+ * Tracks by name, no extension (owner 2026-12-04: as little data and power as possible). Each exists twice:
+ * Opus 48 kbps in WebM (~1.4 MB for 3.5 minutes) where the device can play it, else AAC 64 kbps (~1.6 MB) for older
+ * iPhones and Discord's iOS app. The 190 kbps originals stay out of the build (docs/MUSIC.md: how to encode).
+ */
 const PLAYLISTS: Record<string, string[]> = {
-  default: ['/audio/seaside-hymn.mp3'],
-  menu: ['/audio/governors-court.mp3'],
+  default: ['/audio/seaside-hymn'],
+  menu: ['/audio/governors-court'],
 };
+
+let ext: string | null = null;
+/** The best format this device plays: `.webm` (Opus) or `.m4a` (AAC). */
+export function musicFile(name: string): string {
+  if (ext === null) {
+    const probe = typeof Audio !== 'undefined' ? new Audio() : null;
+    // Apple's engine (Safari, every iPhone browser, Discord on iOS) can claim Opus and then stall: AAC there
+    const apple = typeof navigator !== 'undefined' && navigator.vendor === 'Apple Computer, Inc.';
+    ext = !apple && probe?.canPlayType('audio/webm; codecs="opus"') ? '.webm' : '.m4a';
+  }
+  return name + ext;
+}
 
 function load(): SoundSettings {
   try {
@@ -144,7 +161,7 @@ class SoundSystem {
 
   /** Starts (or keeps) the playlist for a biome; null stops the music. */
   setMusic(biome: string | null) {
-    this.playMusic(biome === null ? null : (PLAYLISTS[biome] ?? PLAYLISTS.default!)[0]!);
+    this.playMusic(biome === null ? null : musicFile((PLAYLISTS[biome] ?? PLAYLISTS.default!)[0]!));
   }
 
   private playMusic(src: string | null) {

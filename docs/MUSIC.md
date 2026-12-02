@@ -40,6 +40,19 @@ names, and we never borrow another game's identity).
   may be fine today, but if the game ever earns money (donations, a shop) the tracks need to come from a paid plan.
   Check Suno's current terms; the Credits page says the music is made with Suno.
 
+## How a new track goes into the game (Claude does this)
+
+Originals (any quality) go in `apps/web/audio-src/`, outside the build. The game ships two small copies of each,
+and picks the one the device plays (owner 2026-12-04: as little data and power as possible):
+
+```
+ffmpeg -i audio-src/NAME.mp3 -vn -map_metadata -1 -c:a libopus -b:a 48k -vbr on -application audio public/audio/NAME.webm
+ffmpeg -i audio-src/NAME.mp3 -vn -map_metadata -1 -c:a aac -b:a 64k -movflags +faststart public/audio/NAME.m4a
+```
+
+A 3.5-minute track is ~1.4 MB (Opus) or ~1.6 MB (AAC), against 4.7 MB for the original MP3. Music loads only after
+the first tap, and only the track that is playing.
+
 ## The prompts
 
 ### 1. Main theme (menu) — "The Harbour Wakes"
