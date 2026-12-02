@@ -79,7 +79,7 @@ HOSTING_SECURITY, ASSETS, MUSIC, ROADMAP (mostly), README.
    (`apps/web/src/render/`) has 198 colour literals; ROADMAP line 102 already admits "Theme object for the 3D
    colours (currently in render/ modules)". Matters now: the visual review will recolour things. Fix during the art
    pass (one Theme, then restyle).
-2. **CLAUDE.md: "Engine files should stay under ~300 lines."** One over: `packages/engine/src/bots/heuristic.ts`
+2. **CLAUDE.md: "Engine files should stay under ~300 lines."** (Fixed 2026-12-04: split into heuristic.ts + plan.ts.) Was one over: `packages/engine/src/bots/heuristic.ts`
    (373). Small split, safe.
 3. **CLAUDE.md: "Prefer small, well-named modules."** Web files are large: `ui/Game.tsx` 1,368 lines,
    `render/scene.ts` 1,031, `ui/icons.tsx` 892, `ProfileScreen.tsx` 811, `Menus.tsx` 787. Not a bug; a refactor,
