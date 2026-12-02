@@ -1,4 +1,5 @@
 import { Component, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { loadProfile, saveProfile } from './profile';
 import { BrokenSaveError, LocalSession } from './session/local';
 import { NetSession, savedName, wasAtTable } from './session/net';
 import type { ReplaySession } from './session/replay';
@@ -7,7 +8,6 @@ import { Game } from './ui/Game';
 import { Lobby, NewLocalGame } from './ui/Menus';
 import { MainMenu } from './ui/MainMenu';
 import { ProfileScreen } from './ui/profile/ProfileScreen';
-import { loadProfile } from './profile';
 
 /** The name sent when joining (a signed-in player's account name wins on the server). */
 const myName = () => loadProfile().name.trim() || 'Player';
@@ -68,7 +68,14 @@ export default function App() {
       {screen.kind === 'discord' && (
         // signs in through Discord, then the normal main menu (owner 2026-12-02: "insta sitting at tables can be
         // weird"); the channel's table is the first button under Online
-        <DiscordJoin onJoined={() => setScreen({ kind: 'menu' })} />
+        <DiscordJoin
+          onJoined={(d) => {
+            // no name yet: use the Discord one, so you're never "Set your name" inside Discord
+            const p = loadProfile();
+            if (!p.name.trim()) saveProfile({ ...p, name: d.name.slice(0, 20) });
+            setScreen({ kind: 'menu' });
+          }}
+        />
       )}
       {screen.kind === 'profile' && (
         <ProfileScreen

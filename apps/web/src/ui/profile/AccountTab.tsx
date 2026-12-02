@@ -24,12 +24,12 @@ function Connection({ name }: { name: string | null }) {
         ) : (
           <>
             <p className="hint">
-              Inside Discord you sign in with your Discord account, automatically when the game opens. That
-              didn't work this time. Close the activity and start it again; if it keeps failing, tell us what
-              the first screen says.
+              Inside Discord you sign in with your Discord account, automatically when the game opens. We
+              couldn't confirm it just now. Check again; if it still says this, close the activity in Discord
+              and start it again.
             </p>
-            <button className="primary" onClick={() => location.reload()}>
-              Try again
+            <button className="primary" onClick={() => void account.refresh()}>
+              Check again
             </button>
           </>
         )}

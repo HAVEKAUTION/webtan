@@ -30,6 +30,7 @@ export interface DiscordStart {
 
 let sdkRef: DiscordSDK | null = null;
 let signedIn: DiscordStart | null = null;
+let sdkReady: Promise<DiscordSDK> | null = null;
 
 /** Who is signed in through Discord (null on the web, or before sign-in). */
 export const discordStart = () => signedIn;
@@ -67,9 +68,15 @@ export async function startDiscord(): Promise<DiscordStart> {
   );
   const { clientId } = ((await config?.json().catch(() => null)) ?? {}) as { clientId?: string };
   if (!config?.ok || !clientId) throw new Error("This server isn't set up for Discord yet.");
-  const { DiscordSDK } = await import('@discord/embedded-app-sdk');
-  const sdk = new DiscordSDK(clientId);
-  await step('Connecting to Discord', sdk.ready());
+  // One connection to Discord per page, kept for retries: Discord's handshake happens once, at launch, so a
+  // second SDK (or a page reload) is never answered ("Connecting to Discord: Discord did not answer").
+  if (!sdkReady) {
+    const { DiscordSDK } = await import('@discord/embedded-app-sdk');
+    const made = new DiscordSDK(clientId);
+    sdkReady = step('Connecting to Discord', made.ready()).then(() => made);
+    sdkReady.catch(() => (sdkReady = null));
+  }
+  const sdk = await sdkReady;
   const { code } = await step(
     'Discord sign-in',
     sdk.commands.authorize({
@@ -98,22 +105,8 @@ export async function startDiscord(): Promise<DiscordStart> {
   if (!r.ok || !body.access_token || !body.session) throw new Error(body.error ?? 'Discord sign-in failed.');
   await step('Finishing Discord sign-in', sdk.commands.authenticate({ access_token: body.access_token }));
   sdkRef = sdk;
-  // Owner 2026-12-02: "very much letterboxed" in Discord. The landscape lock also shaped the tile and the
-  // pop-out (they fall back to lock_state), so Discord drew black bars. Now: sideways only for a phone's full
-  // view; everything else unlocked so the game fills whatever space Discord gives it. 1 = unlocked, 3 = landscape.
-  const phone = new URLSearchParams(location.search).get('platform') === 'mobile';
-  // never let this cosmetic request break a sign-in that already worked (some platforms refuse it outright)
-  try {
-    void Promise.resolve(
-      sdk.commands.setOrientationLockState?.({
-        lock_state: phone ? 3 : 1,
-        picture_in_picture_lock_state: 1,
-        grid_lock_state: 1,
-      }),
-    ).catch(() => {});
-  } catch {
-    /* ignored */
-  }
+  // No orientation lock (owner 2026-12-02): our landscape lock made Discord letterbox the game, and any extra
+  // request here is one more thing that can go wrong after sign-in. The Discord portal's own default applies.
   signedIn = { name: body.name ?? 'Player', session: body.session, instanceId: sdk.instanceId, sdk };
   return signedIn;
 }
