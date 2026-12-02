@@ -148,6 +148,13 @@ export class Rooms {
     };
   }
 
+  /** save() as JSON text, reusing each game's already-serialised moves (D186). */
+  saveJson(): string {
+    this.sweep();
+    const rooms = [...this.rooms.values()].map((r) => r.room.toSavedJson()).join(',');
+    return `{"v":1,"savedAt":${this.now()},"rooms":[${rooms}],"instances":${JSON.stringify([...this.instances])}}`;
+  }
+
   /** Bring back saved tables (start-up). Returns how many came back; a table whose game won't replay is dropped. */
   restore(saved: SavedRooms | null): number {
     if (saved?.v !== 1) return 0;

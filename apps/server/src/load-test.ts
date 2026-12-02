@@ -67,6 +67,7 @@ function table(i: number): Promise<void> {
       if (m.t !== 'game') return;
       if (sentAt && m.view.actionCount > acted) {
         latencies.push(Date.now() - sentAt);
+        if (Date.now() - sentAt > 500) slowAt.push(Math.round((sentAt - t0) / 1000));
         sentAt = 0;
       }
       if (m.view.winner !== null || Date.now() > end) {
@@ -110,8 +111,11 @@ const pct = (a: number[], p: number) => {
   return s.length ? s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))]! : 0;
 };
 
-console.log(`Load test: ${tables} tables against ${url} for ${seconds} s (think ${think} ms)`);
 const t0 = Date.now();
+/** Seconds into the run when a move took over half a second: bunched at the start means table opening, every
+ * 5 s means saving. */
+const slowAt: number[] = [];
+console.log(`Load test: ${tables} tables against ${url} for ${seconds} s (think ${think} ms)`);
 const runs: Promise<void>[] = [];
 for (let i = 0; i < tables; i++) {
   runs.push(table(i));
@@ -119,6 +123,10 @@ for (let i = 0; i < tables; i++) {
 }
 await Promise.all(runs);
 const secs = (Date.now() - t0) / 1000;
+if (slowAt.length)
+  console.log(
+    `Moves over 500 ms: ${slowAt.length}, at seconds ${[...new Set(slowAt)].slice(0, 20).join(', ')}`,
+  );
 console.log(
   `\n${moves} moves from players (${(moves / secs).toFixed(1)}/s), ${games} games finished, ${errors} refused moves`,
 );

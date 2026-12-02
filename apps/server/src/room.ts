@@ -254,6 +254,29 @@ export class Room {
     };
   }
 
+  /**
+   * toSaved as JSON text, cheaply (D186): the load test showed saving 300 tables every 5 s stalled the server for up
+   * to ~2 s, mostly re-serialising whole game logs. A log only ever grows, so each move is serialised once and kept.
+   */
+  toSavedJson(): string {
+    const { log: _log, ...rest } = this.toSaved();
+    return `${JSON.stringify(rest).slice(0, -1)},"log":${this.logJson()}}`;
+  }
+
+  private logCache: { log: GameLog; n: number; head: string; actions: string } | null = null;
+
+  private logJson(): string {
+    const log = this.game?.log;
+    if (!log) return 'null';
+    let c = this.logCache;
+    if (!c || c.log !== log || c.n > log.actions.length) {
+      const { actions: _a, ...head } = log;
+      c = this.logCache = { log, n: 0, head: JSON.stringify(head).slice(0, -1), actions: '' };
+    }
+    for (; c.n < log.actions.length; c.n++) c.actions += (c.n ? ',' : '') + JSON.stringify(log.actions[c.n]);
+    return `${c.head},"actions":[${c.actions}]}`;
+  }
+
   /** The table as it was saved; null if its game no longer replays (e.g. after a rules change). */
   static restore(
     saved: SavedRoom,

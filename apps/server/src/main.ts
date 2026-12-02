@@ -24,6 +24,7 @@ import {
   writeFile,
   writeFileSync,
 } from 'node:fs';
+import { rename as renameAsync, writeFile as writeFileAsync } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
@@ -236,11 +237,34 @@ const roomsFile = join(dataDir, 'rooms.json');
 if (process.env.E2E_FRESH === '1') rmSync(roomsFile, { force: true });
 function saveRooms() {
   try {
-    writeFileSync(roomsFile + '.tmp', JSON.stringify(rooms.save()));
+    writeFileSync(roomsFile + '.tmp', rooms.saveJson());
     renameSync(roomsFile + '.tmp', roomsFile);
   } catch (e) {
     console.error('Could not save tables:', e);
   }
+}
+/** The every-5-seconds save writes in the background, one at a time, and skips when nothing changed (D186). */
+let saving = false;
+let closing = false;
+let lastSaved = '';
+function saveRoomsSoon() {
+  if (saving) return;
+  const t0 = performance.now();
+  const json = rooms.saveJson();
+  const ms = performance.now() - t0;
+  if (ms > 200)
+    console.warn(`Saving tables took ${Math.round(ms)} ms (${Math.round(json.length / 1024)} KB)`);
+  const body = json.replace(/"savedAt":\d+,/, '');
+  if (body === lastSaved) return;
+  saving = true;
+  // its own temporary file, and never renamed over the final save at shutdown
+  writeFileAsync(roomsFile + '.bg.tmp', json)
+    .then(() => (closing ? undefined : renameAsync(roomsFile + '.bg.tmp', roomsFile)))
+    .then(
+      () => void (lastSaved = body),
+      (e: unknown) => console.error('Could not save tables:', e),
+    )
+    .finally(() => (saving = false));
 }
 try {
   if (existsSync(roomsFile)) {
@@ -250,7 +274,7 @@ try {
 } catch (e) {
   console.error('Could not restore tables:', e);
 }
-setInterval(saveRooms, 5_000).unref();
+setInterval(saveRoomsSoon, 5_000).unref();
 
 // 64 KB is far more than any real message; anything bigger is junk or an attack.
 // Discord's proxy may pass its "/.proxy" prefix through (docs/DISCORD.md): the same table either way
@@ -472,6 +496,7 @@ server.listen(port, '0.0.0.0', () => {
 
 /** A host stopping or redeploying the server sends SIGTERM: finish writing game logs, then go. */
 function shutdown() {
+  closing = true;
   saveRooms();
   for (const c of wss.clients) c.close(1012, 'Server restarting');
   const started = Date.now();

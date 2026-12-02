@@ -297,6 +297,22 @@ describe('games survive a server restart (RELEASE_PLAN 1.3, D159)', () => {
     back.dispose();
   });
 
+  it('the fast save text (D186) matches a full save, before and after more moves', () => {
+    vi.useFakeTimers();
+    const room = new Room(() => {}, 'ABCDE');
+    join(room, 'ann');
+    expect(JSON.parse(room.toSavedJson())).toEqual(JSON.parse(JSON.stringify(room.toSaved())));
+    room.setEntropy('ann', 'ann-random-1234');
+    expect(room.start('ann')).toBeNull();
+    vi.advanceTimersByTime(10_000);
+    expect(JSON.parse(room.toSavedJson())).toEqual(JSON.parse(JSON.stringify(room.toSaved())));
+    vi.advanceTimersByTime(30_000); // more bot moves: only the new ones are added to the kept text
+    const saved = JSON.parse(room.toSavedJson());
+    expect(saved).toEqual(JSON.parse(JSON.stringify(room.toSaved())));
+    expect(saved.log.actions.length).toBe(room.game!.log.actions.length);
+    room.dispose();
+  });
+
   it('a saved game that no longer replays is dropped, not half-restored', () => {
     const room = new Room(() => {}, 'ABCDE');
     join(room, 'ann');
