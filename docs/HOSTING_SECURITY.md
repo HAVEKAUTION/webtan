@@ -71,6 +71,24 @@ ratings live in one database. Options, simplest first:
 
 The friend's machine would face the same questions as section 3 (their network, their consent).
 
+## 5b. A dedicated router PC (owner 2026-12-03: a spare OptiPlex as router, a switch, a fast NIC)
+
+Practical and common. A small PC running a free firewall system (OPNsense or pfSense) between the internet and
+the home network gives proper network separation: the game server on its own network (VLAN), your own devices on
+another, guests on a third, with rules so the game server can reach the internet but nothing else at home. That
+is the strongest version of "isolate the server" in section 3.
+
+- **It doesn't replace the ISP's box**: the ISP's modem/connection box stays (set to bridge/passthrough mode if
+  possible); the OptiPlex goes after it, then a switch, then a Wi-Fi access point (or the current router in
+  access-point mode).
+- **Needs two network ports**: WAN (to the modem) and LAN. OptiPlex tower/SFF models take a PCIe network card
+  (Intel chips are the best supported); Micro models can't, and USB network adapters are unreliable for this.
+- **Speed**: internet speed is set by the plan, not the router. A 10 Gb/s card only speeds up traffic inside the
+  house (PC to server, file copies), and only if the switch and the other machines are 10 Gb too. For the game,
+  1 Gb/s is plenty: the load test (D175) used very little bandwidth.
+- **Effort**: an afternoon to set up, and the internet is down while switching over. A guest network on the
+  current router is the quick first step; the router PC is a good later upgrade.
+
 ## 6. Owner's checklist
 
 1. Decide: home server for the beta (my recommendation, after the "to do" rows) or rent/port first.

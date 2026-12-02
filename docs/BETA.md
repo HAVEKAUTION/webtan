@@ -74,6 +74,30 @@ Goal: a tester presses one button; the bug arrives where Claude can reproduce an
 Triage: once a day during the beta. Order: anything that stops or breaks a game, then wrong rules, then phone
 layout, then looks and sound.
 
+## 4b. A Webtan bot (owner 2026-12-03: "a bot that knows a user submitted a bug, it was verified and fixed, and
+gives them a calling card")
+
+A webhook can only post messages; it can't know who someone is or act for them. A bot can. We add a bot user to
+our existing Discord application (the one that runs the activity), $0.
+
+- **Who gets the reward is decided by the game server, not the bot.** Rewards belong to the Webtan account (some
+  players use passkeys, not Discord). A bug report from a signed-in player carries their account; when the owner
+  marks it fixed and verified, the server grants Bug Hunter on that account. The bot only mirrors it in Discord.
+- **What the bot does** (via Discord's "interactions over HTTP", so our existing server answers it; no extra
+  always-on process):
+  - posts each new report in #bug-reports and updates it: received, confirmed, fixed in update X, verified;
+  - gives the matching Discord **role** (Beta tester, Bug Hunter) to people whose Webtan account is linked to
+    Discord (anyone who signed in with Discord, D160);
+  - sends the reporter a **DM** when their bug is fixed ("please retest; your Bug Hunter card is unlocked");
+  - slash commands: `/bug` (report from Discord, with a link to attach the game log), `/status <report>`,
+    `/profile` (your player card), `/link` (connect a passkey account to Discord), and owner-only
+    `/fixed <report>`, `/verify <report>`.
+- **Order:** first the in-game report and webhook (section 4) and server-side grants (section 5), which already
+  give rewards without a bot; then the bot for roles, DMs and slash commands.
+- Owner steps when we get there: Developer Portal > our app > Bot (create, keep the token secret: it goes in
+  `data/webtan.env` on the server only), set the Interactions Endpoint URL to our server, invite the bot to the
+  Webtan server with only the permissions it needs (Manage Roles, Send Messages).
+
 ## 5. Rewards for testers (owner's idea)
 
 Cosmetics only, never gameplay (STRATEGY.md values). Granted by the server, so they can't be faked:

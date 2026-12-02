@@ -325,6 +325,7 @@ Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [ ] Audio polish: wave/ambience loops fade and crossfade, loudness pass
 - [ ] Build-spot markers always visible over trees, mountains and buildings
 - [ ] Founding Tester / Bug Hunter calling cards, granted by the server
+- [ ] Webtan Discord bot (same app, HTTP interactions): bug status posts, roles, DMs on fixes, slash commands (BETA.md 4b)
 - [ ] Terms page (Claude drafts, owner edits) and privacy page additions
 - [ ] Hosting hardening (docs/HOSTING_SECURITY.md) and a cold standby server
 
