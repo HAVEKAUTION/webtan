@@ -42,9 +42,60 @@ function noise(ctx: BaseAudioContext) {
 
 function noiseSource(ctx: BaseAudioContext, kind: 'white' | 'brown', loop = false) {
   const s = ctx.createBufferSource();
-  s.buffer = noise(ctx)[kind];
+  s.buffer = loop ? loopNoise(ctx)[kind] : noise(ctx)[kind];
   s.loop = loop;
   return s;
+}
+
+/**
+ * Makes `src` (length len + fade) loop without a seam: the extra `fade` samples past the end are blended into the
+ * start (equal-power), so the last sample flows straight into the first. Pure, so it's tested (owner 2026-12-03:
+ * the sea was "very rough": its 2-second noise loop clicked at every repeat).
+ */
+export function seamlessLoop(src: Float32Array, fade: number): Float32Array {
+  const len = src.length - fade;
+  const out = src.slice(0, len);
+  for (let i = 0; i < fade; i++) {
+    const k = i / fade;
+    out[i] = src[i]! * Math.sin((k * Math.PI) / 2) + src[len + i]! * Math.cos((k * Math.PI) / 2);
+  }
+  return out;
+}
+
+let loopCache: { ctx: BaseAudioContext; white: AudioBuffer; brown: AudioBuffer } | null = null;
+
+/** Long (8 s), seamless noise for the ambience loops: no click, and too long to hear the pattern repeat. */
+function loopNoise(ctx: BaseAudioContext) {
+  if (loopCache?.ctx === ctx) return loopCache;
+  const len = ctx.sampleRate * 8;
+  const fade = Math.floor(ctx.sampleRate * 0.5);
+  const w = new Float32Array(len + fade);
+  const b = new Float32Array(len + fade);
+  let last = 0;
+  for (let i = 0; i < len + fade; i++) {
+    const x = Math.random() * 2 - 1;
+    w[i] = x;
+    last = (last + 0.02 * x) / 1.02;
+    b[i] = last * 3.5;
+  }
+  const make = (data: Float32Array) => {
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    buf.getChannelData(0).set(seamlessLoop(data, fade));
+    return buf;
+  };
+  loopCache = { ctx, white: make(w), brown: make(b) };
+  return loopCache;
+}
+
+/** Glide a value to `target` from wherever it is now, never jumping (a jump is a click). */
+function glide(p: AudioParam, target: number, t: number, timeConstant: number) {
+  const hold = (p as AudioParam & { cancelAndHoldAtTime?: (t: number) => void }).cancelAndHoldAtTime;
+  if (hold) hold.call(p, t);
+  else {
+    p.cancelScheduledValues(t);
+    p.setValueAtTime(p.value, t);
+  }
+  p.setTargetAtTime(target, t, timeConstant);
 }
 
 /** A short wooden knock: a filtered noise tick plus a low body thump. */
@@ -223,6 +274,13 @@ export function startAmbience(ctx: AudioContext, out: AudioNode): () => void {
     timers.add(id);
   };
 
+  // everything fades in over a few seconds and out when stopped, never starts or stops dead
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0, ctx.currentTime);
+  master.gain.setTargetAtTime(1, ctx.currentTime, 1.2);
+  master.connect(out);
+  out = master;
+
   // waves
   const sea = noiseSource(ctx, 'brown', true);
   const lp = ctx.createBiquadFilter();
@@ -235,14 +293,11 @@ export function startAmbience(ctx: AudioContext, out: AudioNode): () => void {
   const wave = () => {
     const t = ctx.currentTime;
     const peak = 0.45 + Math.random() * 0.3;
-    seaGain.gain.cancelScheduledValues(t);
-    seaGain.gain.setValueAtTime(seaGain.gain.value, t);
-    seaGain.gain.linearRampToValueAtTime(peak, t + 2.4);
-    seaGain.gain.exponentialRampToValueAtTime(0.12, t + 7);
-    lp.frequency.cancelScheduledValues(t);
-    lp.frequency.setValueAtTime(400, t);
-    lp.frequency.linearRampToValueAtTime(1100, t + 2.4);
-    lp.frequency.exponentialRampToValueAtTime(420, t + 6);
+    // swell up, then ebb away: smooth curves from wherever the last wave left off
+    glide(seaGain.gain, peak, t, 0.8);
+    seaGain.gain.setTargetAtTime(0.12, t + 2.4, 1.5);
+    glide(lp.frequency, 1100, t, 0.8);
+    lp.frequency.setTargetAtTime(420, t + 2.4, 1.3);
     // the crash: a soft hiss of foam at the top of the swell
     later(2300, () => swish(ctx, out, ctx.currentTime, 0.07 + Math.random() * 0.05, 1.8));
     later(6500 + Math.random() * 4000, wave);
@@ -262,11 +317,10 @@ export function startAmbience(ctx: AudioContext, out: AudioNode): () => void {
   const gust = () => {
     const t = ctx.currentTime;
     const peak = 0.04 + Math.random() * 0.06;
-    airGain.gain.setValueAtTime(airGain.gain.value, t);
-    airGain.gain.linearRampToValueAtTime(peak, t + 2 + Math.random() * 2);
-    airGain.gain.linearRampToValueAtTime(0.01, t + 6 + Math.random() * 3);
-    bp.frequency.setValueAtTime(450 + Math.random() * 200, t);
-    bp.frequency.linearRampToValueAtTime(700 + Math.random() * 400, t + 3);
+    const up = 2 + Math.random() * 2;
+    glide(airGain.gain, peak, t, up / 3);
+    airGain.gain.setTargetAtTime(0.01, t + up, 1.5 + Math.random());
+    glide(bp.frequency, 700 + Math.random() * 400, t, 1);
     later(9000 + Math.random() * 14000, gust);
   };
   later(3000, gust);
@@ -308,7 +362,8 @@ export function startAmbience(ctx: AudioContext, out: AudioNode): () => void {
 
   return () => {
     for (const t of timers) clearTimeout(t);
-    sea.stop();
-    air.stop();
+    glide(master.gain, 0, ctx.currentTime, 0.25);
+    sea.stop(ctx.currentTime + 1.5);
+    air.stop(ctx.currentTime + 1.5);
   };
 }

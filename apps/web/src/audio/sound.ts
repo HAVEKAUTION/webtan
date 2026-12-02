@@ -148,6 +148,29 @@ class SoundSystem {
       this.music = new Audio();
       this.music.loop = true;
       this.music.preload = 'auto';
+      // a loop shouldn't jump from the last note to the first (owner 2026-12-03, "rough"): fade out over the last
+      // two seconds, and back in after the restart
+      const el = this.music;
+      let fading = false;
+      el.addEventListener('timeupdate', () => {
+        const g = this.musicGain;
+        if (!g || !this.ctx || !Number.isFinite(el.duration)) return;
+        const left = el.duration - el.currentTime;
+        if (!fading && left < 2.2 && left > 0) {
+          fading = true;
+          const t = this.ctx.currentTime;
+          g.gain.cancelScheduledValues(t);
+          g.gain.setValueAtTime(g.gain.value, t);
+          g.gain.linearRampToValueAtTime(0.0001, t + Math.max(0.3, left - 0.1));
+        } else if (fading && el.currentTime < 1) {
+          fading = false;
+          const t = this.ctx.currentTime;
+          const target = Math.min(1, this.settings.music * (this.settings.muted ? 0 : 1));
+          g.gain.cancelScheduledValues(t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(target, t + 1.5);
+        }
+      });
       try {
         const src = this.ctx.createMediaElementSource(this.music);
         this.musicGain = this.ctx.createGain();
