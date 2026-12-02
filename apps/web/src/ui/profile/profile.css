@@ -818,3 +818,41 @@ html.calm .pf-node.ready {
 .pf-conn.off {
   border-left-color: #c0392b;
 }
+
+/* reporting players (D163) */
+.report-form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.report-form label {
+  display: grid;
+  gap: 0.25rem;
+}
+.report-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+.report-list li {
+  border: 1px solid #0002;
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.report-list blockquote {
+  margin: 0;
+  padding-left: 0.6rem;
+  border-left: 3px solid #0003;
+  font-style: italic;
+}
+.report-list .badge {
+  margin-left: 0.4rem;
+  font-size: 0.8em;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #b3202a22;
+}

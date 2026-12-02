@@ -14,6 +14,8 @@ export interface OwnAccount {
   friendCode: string;
   created: number;
   profile: unknown;
+  /** Can see and act on player reports (D163). */
+  owner?: boolean;
 }
 
 export type AccountState =

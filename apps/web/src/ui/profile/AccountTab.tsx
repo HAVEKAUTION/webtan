@@ -1,4 +1,5 @@
 /** Profile > Account: create, sign in, recover, add a passkey, sign out, delete. Plain words throughout. */
+import { ReportsPanel } from './ReportsPanel';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { cleanDisplayName } from '@webtan/protocol';
 import { account, passkeyProblem } from '../../account/account';
@@ -146,6 +147,7 @@ export function AccountTab() {
           friendCode={state.account.friendCode}
           created={state.account.created}
         />
+        {state.account.owner && <ReportsPanel />}
       </>
     );
   if (isDiscord()) return <Connection name={null} />;

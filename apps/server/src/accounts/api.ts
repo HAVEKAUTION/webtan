@@ -6,6 +6,7 @@
  * - per-address limits on sign-in and recovery attempts;
  * - names pass the same filter as everywhere else.
  */
+import type { Reports } from './reports';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import {
@@ -51,6 +52,9 @@ export interface ApiContext {
   playing: () => number;
   /** A player's ranked record (D148), shown on their player card. */
   rankedOf?: (accountId: string) => { rating: number; games: number; wins: number };
+  /** Player reports (D163) and the accounts that may act on them. */
+  reports?: Reports;
+  owners?: Set<string>;
   /** Ranked matchmaking (D161). */
   queue?: {
     join: (accountId: string, name: string) => string | null;
@@ -139,8 +143,24 @@ export class AccountApi {
     const me = ctx.store.session(token);
 
     try {
+      if (
+        ctx.reports &&
+        (await ctx.reports.handle(req, res, {
+          me,
+          store: ctx.store,
+          owners: ctx.owners ?? new Set(),
+          take: (k) => this.writeLimit.take(k),
+          body: () => readJson(req),
+        }))
+      )
+        return true;
       if (req.method === 'GET' && url.pathname === '/api/me')
-        return (void send(200, { account: me && ownView(me) }), true);
+        return (
+          void send(200, {
+            account: me && { ...ownView(me), ...(ctx.owners?.has(me.friendCode) ? { owner: true } : {}) },
+          }),
+          true
+        );
       if (req.method === 'GET' && url.pathname === '/api/activity') {
         const region = url.searchParams.get('region');
         ctx.activity.checkIn(String(url.searchParams.get('v') ?? ''), isRegion(region) ? region : 'eu');

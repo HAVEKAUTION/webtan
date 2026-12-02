@@ -8,6 +8,7 @@
  * Other computers on the same network open http://<this computer's IP>:8787
  * On the internet, see hosting.ts for the settings (PUBLIC, TRUST_PROXY, LOG_DIR, LOG_KEEP_DAYS) and docs/DEPLOY.md.
  */
+import { Reports, readOwners } from './accounts/reports';
 import { applyResult, assessGame, emptyProgress, type Progress } from '@webtan/protocol/progress';
 import { Matchmaker } from './ranked/queue';
 import {
@@ -112,9 +113,11 @@ const server = createServer((req, res) => {
               return { rating: r.rating, games: r.games, wins: r.wins };
             },
             leaderboard: () => ranked.top(),
+            reports,
+            owners,
             queue: {
               join: (id, name) => {
-                const why = ranked.check([id], [name]);
+                const why = rankedCheck([id], [name]);
                 if (why) return why;
                 matchmaker.join(id, ranked.get(id).rating, Date.now());
                 return null;
@@ -180,8 +183,16 @@ function flush() {
 }
 
 const ranked = new RankedStore(accounts.db);
+const reports = new Reports(accounts.db);
+const owners = readOwners(process.env.OWNER_FRIEND_CODES);
+/** Ranked cooldowns (D148) and bans from reports (D163). */
+const rankedCheck = (ids: string[], names: string[]) => {
+  const banned = ids.findIndex((id) => reports.rankedBanned(id));
+  if (banned >= 0) return `${names[banned]} can't play ranked games.`;
+  return ranked.check(ids, names);
+};
 const rooms = new Rooms(saveLog, Date.now, {
-  check: (ids, names) => ranked.check(ids, names),
+  check: rankedCheck,
   record: (code, seats) => ranked.record(code, seats),
   // XP and achievements counted by the server from the games it ran (D162), so player cards can't be faked
   progress: (log, seats) => {

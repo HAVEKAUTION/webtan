@@ -3,8 +3,8 @@
  * achievements, as they chose them in their profile. Loaded by friend code from GET /api/players/<code>.
  * What they show is checked against what their progress unlocks (cleanShowcase), as on your own profile.
  */
-import { useEffect, useState } from 'react';
-import { call } from '../../account/account';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { account, call } from '../../account/account';
 import { ACHIEVEMENTS, emptyProgress, levelOf, type Progress } from '../../progress/progress';
 import { STAT_NAMES, cleanShowcase, statValue, unlocks, type Showcase } from '../../progress/cosmetics';
 import type { ShowcaseSave } from '../../profile';
@@ -112,10 +112,77 @@ export function PlayerCard({ code, onClose }: { code: string; onClose: () => voi
         aria-label="Player card"
       >
         {body}
+        {data && <ReportPlayer friendCode={data.friendCode} name={data.name} />}
         <div className="pick-row">
           <button onClick={onClose}>Close</button>
         </div>
       </div>
     </div>
+  );
+}
+
+const REASONS: [string, string][] = [
+  ['name', 'Offensive name'],
+  ['cheating', 'Cheating or teaming up'],
+  ['abuse', 'Abuse or harassment'],
+  ['other', 'Something else'],
+];
+
+/** Report this player (D163): signed-in players only, never on your own card. The owner reviews every report. */
+function ReportPlayer({ friendCode, name }: { friendCode: string; name: string }) {
+  const me = useSyncExternalStore(account.subscribe, () =>
+    account.state.status === 'in' ? account.state.account.friendCode : null,
+  );
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [note, setNote] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | string>('idle');
+  if (!me || me === friendCode) return null;
+  if (state === 'sent') return <p className="hint">Thanks. Your report about {name} was sent.</p>;
+  if (!open)
+    return (
+      <button className="link-btn" onClick={() => setOpen(true)}>
+        Report {name}
+      </button>
+    );
+  return (
+    <form
+      className="report-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setState('sending');
+        call('/api/reports', { friendCode, reason, note }).then(
+          () => setState('sent'),
+          (err: unknown) => setState(err instanceof Error ? err.message : 'Could not send the report.'),
+        );
+      }}
+    >
+      <label>
+        Why?
+        <select value={reason} onChange={(e) => setReason(e.target.value)} required>
+          <option value="" disabled>
+            Pick a reason
+          </option>
+          {REASONS.map(([v, t]) => (
+            <option key={v} value={v}>
+              {t}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        What happened? (optional)
+        <textarea value={note} maxLength={300} rows={3} onChange={(e) => setNote(e.target.value)} />
+      </label>
+      {state !== 'idle' && state !== 'sending' && <p className="error">{state}</p>}
+      <div className="pick-row">
+        <button type="button" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+        <button className="primary" type="submit" disabled={!reason || state === 'sending'}>
+          Send report
+        </button>
+      </div>
+    </form>
   );
 }
