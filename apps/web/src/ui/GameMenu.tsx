@@ -16,12 +16,17 @@ export function GameMenu({
   onResume,
   onRules,
   onLeave,
+  blockAll,
+  setBlockAll,
 }: {
   session: Session;
   names: string[];
   onResume: () => void;
   onRules: () => void;
   onLeave: () => void;
+  /** Block trade offers this game (moved here from the toolbar, owner 2026-12-04). */
+  blockAll?: boolean;
+  setBlockAll?: (on: boolean) => void;
 }) {
   const [msg, setMsg] = useState('');
   const [bug, setBug] = useState(false);
@@ -69,6 +74,15 @@ export function GameMenu({
           <TipsSwitch />
           <UiSizeSlider />
           <ColorBlindSwitch />
+          {setBlockAll && (
+            <label
+              className="check"
+              title="Decline every trade offer from other players for the rest of this game"
+            >
+              <input type="checkbox" checked={!!blockAll} onChange={(e) => setBlockAll(e.target.checked)} />{' '}
+              Block trade offers this game
+            </label>
+          )}
         </section>
         {session instanceof NetSession && (
           <section className="game-menu-row">

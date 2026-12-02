@@ -5,6 +5,7 @@ test('About pages from Settings are readable: dark text on the light page', asyn
   await page.addInitScript(() => localStorage.setItem('webtan.firstGameOffered', '1'));
   await page.goto('/');
   await page.getByRole('button', { name: /^Settings/ }).click();
+  await page.getByRole('tab', { name: 'Help' }).click();
   for (const tab of ['Terms', 'Privacy', 'Fair play', 'Credits']) {
     await page.locator('.settings-links').getByRole('button', { name: tab }).click();
     const dialog = page.getByRole('dialog', { name: 'About Webtan' });
@@ -20,4 +21,19 @@ test('About pages from Settings are readable: dark text on the light page', asyn
     await dialog.locator('.close-x').click();
     await expect(dialog).toBeHidden();
   }
+});
+
+test("Settings has tabs, and What's new shows the patch notes and clears its marker", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('webtan.firstGameOffered', '1'));
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Settings/ }).click();
+  for (const t of ['Display', 'Game', 'Sound']) {
+    await page.getByRole('tab', { name: t }).click();
+    await expect(page.getByRole('tabpanel', { name: t })).toBeVisible();
+  }
+  const news = page.getByRole('tab', { name: /What's new/ });
+  await expect(news.locator('.collect-pip')).toBeVisible();
+  await news.click();
+  await expect(page.locator('.patch-notes li').first()).toBeVisible();
+  await expect(news.locator('.collect-pip')).toHaveCount(0);
 });

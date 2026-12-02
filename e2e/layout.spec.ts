@@ -31,7 +31,7 @@ const PARTS = [
   '.dice',
   '.side-panel',
   '.error-toast',
-  '.sound-pop',
+  '.qc',
   '.confirm-build',
   '.explain-card',
   '.offer',
@@ -77,7 +77,7 @@ async function overlaps(page: Page) {
         const top = document.elementFromPoint(x, y);
         const owner = top && (a.el.contains(top) ? a : b.el.contains(top) ? b : null);
         const overlay = (e: { sel: string }) =>
-          ['.side-panel', '.sound-pop', '.explain-card', '.offer', '.confirm-build'].includes(e.sel);
+          ['.side-panel', '.qc', '.explain-card', '.offer', '.confirm-build'].includes(e.sel);
         if (owner && overlay(owner)) continue;
         out.push(`${a.sel} x ${b.sel} (${Math.round(w)}x${Math.round(h)})`);
       }
@@ -109,13 +109,14 @@ for (const s of SIZES) {
     await rail(/^Game log/).click();
     await page.waitForTimeout(400);
     await report('log');
-    await rail(/^Dice stats/).click();
+    await page.locator('.side-panel').getByRole('tab', { name: 'Dice' }).click();
     await page.waitForTimeout(400);
     await report('stats');
     await page.keyboard.press('Escape');
-    await rail(/^Sound/).click();
+    // quick chat open (D193): the panel under the banners
+    await page.locator('.banner:has(.you)').getByRole('button', { name: 'Quick chat and emotes' }).click();
     await page.waitForTimeout(300);
-    await report('sound');
+    await report('chat');
     await page.keyboard.press('Escape');
     await page.keyboard.press('1');
     await page.waitForTimeout(400);

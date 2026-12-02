@@ -278,6 +278,7 @@ export function OfferPanel({
   act,
   hidden = false,
   onBlock,
+  onBlockAll,
 }: {
   view: PlayerView;
   legal: LegalSummary;
@@ -286,6 +287,7 @@ export function OfferPanel({
   act: (a: Action) => void;
   hidden?: boolean;
   onBlock?: (from: number) => void;
+  onBlockAll?: () => void;
 }) {
   const o = view.tradeOffer!;
   const mine = o.from === seat;
@@ -389,6 +391,15 @@ export function OfferPanel({
           onClick={() => onBlock(o.from)}
         >
           Block offers from {names(o.from)}
+        </button>
+      )}
+      {!mine && onBlockAll && (
+        <button
+          className="link-btn"
+          title="Decline every offer for the rest of this game (undo in the game menu)"
+          onClick={onBlockAll}
+        >
+          Block all offers
         </button>
       )}
       {mine && (

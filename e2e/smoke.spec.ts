@@ -124,7 +124,7 @@ test('the first settlement and road can be placed with the keyboard alone (flat 
     timeout: 5000,
   });
 });
-test('menu panels and the in-game sound panel can always be closed (button and Esc)', async ({ page }) => {
+test('menu panels and the in-game menu can always be closed (button and Esc)', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^Settings/ }).click();
   await page.getByRole('button', { name: 'Close' }).click();
@@ -136,8 +136,10 @@ test('menu panels and the in-game sound panel can always be closed (button and E
   await page.getByRole('button', { name: 'New game' }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await page.locator('.tip-bubble').waitFor({ timeout: 30000 });
-  await page.getByRole('button', { name: /^Sound:/ }).click();
-  await expect(page.getByRole('dialog', { name: 'Sound' })).toBeVisible();
-  await page.getByRole('dialog', { name: 'Sound' }).getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('dialog', { name: 'Sound' })).toHaveCount(0);
+  // sound lives in the game menu now (D193: a lighter toolbar); Esc closes it
+  await page.getByRole('button', { name: /^Game menu/ }).click();
+  const menu = page.getByRole('dialog', { name: 'Game menu' });
+  await expect(menu.getByText('Music')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
 });

@@ -34,11 +34,28 @@ export function botReply(
         ]);
       case 'Oops!':
         return { emote: emote('hmm') };
+      case 'Taking your time?':
+      case "Dice won't roll themselves!":
+        return pick([
+          { phrase: phrase('One moment') },
+          { emote: emote('zzz') },
+          { phrase: phrase('Let me think...') },
+        ]);
+      case 'I smell a robber...':
+        return pick([{ emote: emote('sneaky') }, { emote: emote('hmm') }]);
+      case 'Are you serious?!':
+      case 'Leave my sheep alone!':
+        return pick([{ phrase: phrase('Oops!') }, { emote: emote('sneaky') }]);
+      case 'So close!':
+        return { emote: emote('wow') };
+      case 'Rematch?':
+        return { phrase: phrase('Deal!') };
       case undefined:
         return null;
       default:
+        // bots don't claim to hold cards they might not have: they just think about it
         if (text.startsWith('Anyone have'))
-          return pick([{ phrase: phrase('No thanks') }, { phrase: phrase('One moment') }]);
+          return pick([{ phrase: phrase('Let me think...') }, { phrase: phrase('One moment') }]);
         return null;
     }
   }
@@ -49,6 +66,8 @@ export function botReply(
     if (id === 'heart') return { emote: emote('heart') };
     if (id === 'gg') return { phrase: phrase('Good game!') };
     if (id === 'sneaky' || id === 'ohno') return { emote: emote('hmm') };
+    if (id === 'zzz' || id === 'dice') return { phrase: phrase('One moment') };
+    if (id === 'trophy' || id === 'crown') return { phrase: phrase('Well played') };
     return null;
   }
   return null;

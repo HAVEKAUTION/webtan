@@ -1,0 +1,54 @@
+/**
+ * Patch notes shown in Settings > What's new (owner 2026-12-04). Newest first, in players' words, a few lines each.
+ * Add an entry with every release players will notice; DECISIONS.md keeps the technical side.
+ */
+export interface PatchNote {
+  date: string;
+  title: string;
+  items: string[];
+}
+
+export const PATCH_NOTES: PatchNote[] = [
+  {
+    date: '2026-12-04',
+    title: 'Chat, emotes and a tidier table',
+    items: [
+      'Quick chat and emotes in every game, solo included: tap the bubble on your own banner. What anyone says comes out of their banner.',
+      'Twelve emotes starring the island sheep; five are earned by playing. New phrases to answer "Anyone have...?" and some friendly banter.',
+      'A lighter toolbar: dice stats are a tab in the game log, sound and How to play are in the game menu, blocking offers is on the offer card and in the game menu.',
+      'Look at the board while making a trade, then bring the trade back as you left it.',
+      'Finishing the guided first game earns the First chart calling card.',
+      'Music is now about 70% smaller to download, with the same seamless loop.',
+      'Quieter waves and softer wind. Settings now has tabs.',
+    ],
+  },
+  {
+    date: '2026-12-03',
+    title: 'Interface size and seamless music',
+    items: [
+      'Settings has an Interface size slider, and big screens get a bigger interface on their own.',
+      'Music flows from its end back to its start with no gap.',
+      'New lettering throughout, and Settings holds the Credits, Privacy, Fair play and Terms pages.',
+      'A marker on your profile button when there is something to collect.',
+    ],
+  },
+];
+
+const SEEN_KEY = 'webtan.notesSeen';
+
+/** Is there a note newer than the last one this device opened? */
+export function unseenNotes(): boolean {
+  try {
+    return (localStorage.getItem(SEEN_KEY) ?? '') < (PATCH_NOTES[0]?.date ?? '');
+  } catch {
+    return false;
+  }
+}
+
+export function markNotesSeen() {
+  try {
+    localStorage.setItem(SEEN_KEY, PATCH_NOTES[0]?.date ?? '');
+  } catch {
+    /* private mode */
+  }
+}

@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { midgameSave } from './support/midgame';
 
-/** Owner 2026-12-04: "I don't think we've added quick chats an emotes": now in solo games too, with emotes. */
+/**
+ * Owner 2026-12-04: quick chat like a mobile card battler: a badge on your own banner, emotes and phrases come out
+ * of the sender's banner, some emotes earned. Works in solo games too.
+ */
 for (const size of [
   { name: 'desktop', width: 1280, height: 800 },
   { name: 'phone', width: 390, height: 664 },
 ])
-  test(`quick chat and emotes work in a solo game: ${size.name}`, async ({ page }) => {
+  test(`quick chat and emotes come out of your banner: ${size.name}`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.addInitScript(
       (sv) => localStorage.setItem('webtan.save.v1', JSON.stringify(sv)),
@@ -15,16 +18,25 @@ for (const size of [
     await page.goto('/');
     await page.getByRole('button', { name: /^Solo/ }).click();
     await page.getByRole('button', { name: /^Continue/ }).click();
-    await page.getByRole('button', { name: 'Quick chat and emotes' }).click();
-    await expect(page.getByRole('menu', { name: 'Quick chat' })).toBeInViewport({ ratio: 1 });
+    const mine = page.locator('.banner:has(.you)');
+    await mine.getByRole('button', { name: 'Quick chat and emotes' }).click();
+    const panel = page.getByRole('menu', { name: 'Quick chat' });
+    await expect(panel).toBeInViewport({ ratio: 1 });
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/chat-open-${size.name}.png` });
-    await page.getByRole('menuitem', { name: 'Baa!' }).click();
-    await expect(page.locator('.emote-pop')).toBeVisible();
-    await page.waitForTimeout(600);
+
+    // a locked emote says how to earn it instead of sending
+    await panel.getByRole('menuitem', { name: 'All hail! (locked)' }).click();
+    await expect(panel.locator('.qc-hint')).toContainText('Win 10 games');
+
+    await panel.getByRole('menuitem', { name: 'Baa!' }).click();
+    await expect(mine.locator('.speech-emote')).toBeVisible();
+    await page.waitForTimeout(500);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/emote-${size.name}.png` });
-    await expect(page.locator('.qc-msg').first()).toContainText('Baa!');
+
     await page.waitForTimeout(2100); // the chat limit
-    await page.getByRole('button', { name: 'Quick chat and emotes' }).click();
-    await page.getByRole('menuitem', { name: 'Good luck!' }).click();
-    await expect(page.locator('.qc-msg').last()).toContainText('Good luck!');
+    await mine.getByRole('button', { name: 'Quick chat and emotes' }).click();
+    await panel.getByRole('tab', { name: 'Banter' }).click();
+    await panel.getByRole('menuitem', { name: "Dice won't roll themselves!" }).click();
+    await expect(mine.locator('.speech')).toContainText("Dice won't roll themselves!");
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/speech-${size.name}.png` });
   });

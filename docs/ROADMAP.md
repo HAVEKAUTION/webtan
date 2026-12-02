@@ -94,7 +94,7 @@ Recommended order:
 - [x] Picking (vertex/edge/hex/victim), hover cursor, pulsing legal highlights, ghost + confirm (D58)
 - [x] Pan/zoom/tilt/turn camera, already working on the 2D board (CSS 3D, D47); carry the same controls into Three.js
 - [x] Visible opponent turns: their dice tumble, bank trades and builds animate on the board, so waiting is watchable (owner 2026-11-30)
-- [ ] Animation queue driven by events (dice, production pulses, cards to hand), skippable, speed setting
+- [x] ~~Animation queue, skippable, speed setting~~ dropped (owner 2026-12-04: no longer wanted)
 - [ ] Graphics quality setting; render-on-demand (phones already get fewer pixels and smaller shadows; Motion setting Follow device / Full / Still done, D110)
 - [x] Round 2 from owner feedback: lower relief, waves washing over beach and piers, tight tile joins, bigger pieces, ships and islets, fewer on-screen buttons (D63)
 - [x] Brick and Ore art redone in 2D and 3D (D64)
@@ -250,10 +250,10 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [x] Explain mode: while on, everything clickable (tiles, ports, roads, settlements, cities, buttons) glows/pulses
 - [x] Ships: sails that fill and flap with the wind, heel and wake, so they move like sailing boats
 - [x] Sound: Web Audio-generated effects + CC0 packs; music playlists per biome (owner may bring AI-made tracks), see docs/NEXT_SESSION.md
-- [ ] "Soul" pass after the main menu: sound + music, living island, big moments, personality (docs/NEXT_SESSION.md)
+- [ ] (later, owner 2026-12-04: "can definitely wait") "Soul" pass after the main menu: sound + music, living island, big moments, personality (docs/NEXT_SESSION.md)
 
 ## Parked ideas (owner 2026-11-30, see docs/STRATEGY.md §6)
-- [ ] Off-turn fun: poke sheep, harbour bell, emotes thrown at banners; never slows a turn
+- [ ] (later) Off-turn fun: poke sheep, harbour bell, emotes thrown at banners; never slows a turn
 - [ ] Profile cosmetics: what sails around your island, piece and tile model sets
 - [ ] Quick-chat lines shown on passing ships
 
@@ -322,9 +322,14 @@ Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [x] In-game "Report a bug" with the game log attached; server stores it, webhook posts to #bug-reports
 - [x] `pnpm reports`: pull bug reports and crash logs from the server into bug-reports/
 - [ ] One style: bundled OFL fonts (done D187: Fraunces + Nunito), every panel in the trade desk's style, screen-by-screen sign-off (to do, with the visual review)
-- [x] Quick chat and emotes everywhere: 8 drawn emotes that pop over your banner, a Chat button on the toolbar, and in solo games the bots sometimes answer (D192)
+- [x] Quick chat like a mobile card battler (D193): a badge on your own banner, lines and emotes come out of the sender's banner, 12 sheep-mascot emotes (5 earned), answers and banter phrases. Before that (D192): 8 drawn emotes that pop over your banner, a Chat button on the toolbar, and in solo games the bots sometimes answer (D192)
+- [ ] **Low power mode** (owner 2026-12-04, for the notes): one switch that stops motion (Motion: Still), drops the ambience, lowers the frame rate and pixel count, and renders only on change; offered automatically when the device says it is on battery saver
 - [ ] Profile themes, Steam-style: backgrounds, tints, frames, gentle animations; earned, never sold for advantage (RELEASE_PLAN 0b)
 - [ ] Music player with unlockable tracks, like old-school online RPGs: Music tab in the Profile, Auto or Manual (RELEASE_PLAN 0b, after new tracks)
+- [x] Settings in tabs (Sound, Display, Game, Help, What's new) with patch notes and a "new" marker (D193)
+- [x] Lighter in-game toolbar: 9 buttons to 5 (D193)
+- [x] Music about 70% smaller: Opus 48 kbps, AAC 64 kbps for Apple (D193)
+- [ ] Known issues list: kept on the Webtan Discord (owner 2026-12-04), linked from Settings > Help once the server exists
 - [ ] Audio polish: loops seamless (done D182, D189: sea, wind, music cross-fade), softer wind (D189); loudness pass by ear still to do
 - [x] Build-spot markers always visible over trees, mountains and buildings
 - [x] Founding Tester / Bug Hunter calling cards, granted by the server (D185)

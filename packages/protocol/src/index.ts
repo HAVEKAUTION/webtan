@@ -198,6 +198,19 @@ export const QUICK_CHAT = [
   'Well played',
   'Good game!',
   'Thanks!',
+  // owner 2026-12-04: answers to "Anyone have...?", and friendly banter
+  'I do!',
+  'Not me',
+  'Deal!',
+  'Your turn!',
+  'Let me think...',
+  'Taking your time?',
+  "Dice won't roll themselves!",
+  'I smell a robber...',
+  'Are you serious?!',
+  'So close!',
+  'Leave my sheep alone!',
+  'Rematch?',
 ] as const;
 
 /**
@@ -213,6 +226,11 @@ export const EMOTES = [
   { id: 'sneaky', label: 'Sneaky!' },
   { id: 'ohno', label: 'Oh no!' },
   { id: 'gg', label: 'Good game' },
+  // earned (owner 2026-12-04: "include emotes to earn"; web progress/emotes.ts says how)
+  { id: 'zzz', label: 'Wake up!' },
+  { id: 'dice', label: 'Roll it!' },
+  { id: 'trophy', label: 'Victory!' },
+  { id: 'crown', label: 'All hail!' },
 ] as const;
 export type EmoteId = (typeof EMOTES)[number]['id'];
 

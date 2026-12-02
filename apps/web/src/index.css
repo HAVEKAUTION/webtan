@@ -470,22 +470,8 @@ code {
   gap: 0.3rem;
 }
 .home-panel .slider,
-.sound-pop .slider {
-  display: grid;
-  grid-template-columns: 7.5rem 1fr 2.2rem;
-  align-items: center;
-  gap: 0.5rem;
-}
 .home-panel .slider input,
-.sound-pop .slider input {
-  min-width: 0;
-  width: 100%;
-}
 .home-panel .slider-val,
-.sound-pop .slider-val {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
 .table-code {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -1105,4 +1091,53 @@ body {
 .menu,
 body > .desk-shade {
   zoom: var(--ui-zoom, 1);
+}
+
+/* Settings tabs and patch notes (owner 2026-12-04) */
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 0.6rem;
+}
+.settings-tabs button {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 34px;
+  padding: 0 0.7rem;
+  font-size: 0.85rem;
+}
+.settings-tabs button[aria-selected='true'] {
+  background: #f2c14e;
+  color: #2a1d12;
+  border-color: #22180f;
+}
+.settings-tabs .collect-pip {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+}
+.settings-body {
+  min-height: 8rem;
+}
+.patch-notes {
+  max-height: min(50vh, 420px);
+  overflow-y: auto;
+  padding-right: 0.4rem;
+}
+.patch-notes h4 {
+  margin: 0.4rem 0 0.2rem;
+}
+.patch-notes h4 small {
+  font-weight: 600;
+  opacity: 0.7;
+  margin-left: 0.4rem;
+}
+.patch-notes ul {
+  margin: 0 0 0.6rem;
+  padding-left: 1.1rem;
+}
+.patch-notes li {
+  margin: 0.2rem 0;
+  line-height: 1.35;
 }

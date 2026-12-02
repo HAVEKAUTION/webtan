@@ -2,6 +2,7 @@
  * The main menu (owner 2026-12-01): Solo / Online / Settings and a profile button, over a living island
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
+import { PATCH_NOTES, markNotesSeen, unseenNotes } from '../patchNotes';
 import { RankedQueue } from './RankedQueue';
 import { HelpBook } from './HelpBook';
 import { CloseButton } from './CloseButton';
@@ -337,26 +338,78 @@ function OnlinePanel({
   );
 }
 
+type SettingsTab = 'Sound' | 'Display' | 'Game' | 'Help' | "What's new";
+const SETTINGS_TABS: SettingsTab[] = ['Sound', 'Display', 'Game', 'Help', "What's new"];
+
+/** Settings in tabs (owner 2026-12-04: "separating the settings area between tabs"), with the patch notes. */
 function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onBug: () => void }) {
+  const [tab, setTab] = useState<SettingsTab>('Sound');
+  const [fresh, setFresh] = useState(unseenNotes);
+  const open = (t: SettingsTab) => {
+    setTab(t);
+    if (t === "What's new") {
+      markNotesSeen();
+      setFresh(false);
+    }
+  };
   return (
     <>
       <h3>Settings</h3>
-      <SoundSliders />
-      <MotionChoice />
-      <ColorBlindSwitch />
-      <TipsSwitch />
-      <UiSizeSlider />
-      <p className="hint">Keys in a game: R roll, E end turn, 1/2/3 build. All of them are in How to play.</p>
-      {/* moved here from the bottom of the screen (owner 2026-12-04: the links there couldn't be tapped) */}
-      <h4>About and help</h4>
-      <div className="settings-links">
-        <button onClick={onBug}>Report a bug</button>
-        <button onClick={() => onAbout('credits')}>Credits</button>
-        <button onClick={() => onAbout('privacy')}>Privacy</button>
-        <button onClick={() => onAbout('conduct')}>Fair play</button>
-        <button onClick={() => onAbout('terms')}>Terms</button>
+      <div className="settings-tabs" role="tablist">
+        {SETTINGS_TABS.map((t) => (
+          <button key={t} role="tab" aria-selected={t === tab} onClick={() => open(t)}>
+            {t}
+            {t === "What's new" && fresh && <span className="collect-pip" aria-label="new" />}
+          </button>
+        ))}
       </div>
-      <p className="hint">Webtan engine {ENGINE_VERSION}</p>
+      <div className="settings-body" role="tabpanel" aria-label={tab}>
+        {tab === 'Sound' && <SoundSliders />}
+        {tab === 'Display' && (
+          <>
+            <UiSizeSlider />
+            <MotionChoice />
+            <ColorBlindSwitch />
+          </>
+        )}
+        {tab === 'Game' && (
+          <>
+            <TipsSwitch />
+            <p className="hint">
+              Keys in a game: R roll, E end turn, 1/2/3 build. All of them are in How to play.
+            </p>
+          </>
+        )}
+        {tab === 'Help' && (
+          <>
+            {/* moved here from the bottom of the screen (owner 2026-12-04: the links there couldn't be tapped) */}
+            <div className="settings-links">
+              <button onClick={onBug}>Report a bug</button>
+              <button onClick={() => onAbout('credits')}>Credits</button>
+              <button onClick={() => onAbout('privacy')}>Privacy</button>
+              <button onClick={() => onAbout('conduct')}>Fair play</button>
+              <button onClick={() => onAbout('terms')}>Terms</button>
+            </div>
+            <p className="hint">Webtan engine {ENGINE_VERSION}</p>
+          </>
+        )}
+        {tab === "What's new" && (
+          <div className="patch-notes">
+            {PATCH_NOTES.map((n) => (
+              <section key={n.date}>
+                <h4>
+                  {n.title} <small>{n.date}</small>
+                </h4>
+                <ul>
+                  {n.items.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
     </>
   );
 }

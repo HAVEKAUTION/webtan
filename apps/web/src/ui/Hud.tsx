@@ -7,11 +7,13 @@ import { PlatformIcon } from './PlatformIcon';
 import { useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { ExplainingContext } from './explain';
 import { RESOURCES, type DevCard, type PlayerView, type ResourceCounts } from '@webtan/engine';
-import type { FeedItem, SeatInfo } from '../session/types';
+import type { ChatLine, FeedItem, SeatInfo } from '../session/types';
+import { Speech } from './QuickChat';
 import { eventPlayer, eventText, isToastWorthy } from './eventText';
 import {
   BotIcon,
   CardBackIcon,
+  ChatIcon,
   CityIcon,
   DevCardIcon,
   KnightIcon,
@@ -58,12 +60,22 @@ export function PlayerBanners({
   mySeat,
   feed,
   names,
+  speech,
+  onChat,
+  chatOpen,
+  onMute,
 }: {
   view: PlayerView;
   seats: SeatInfo[];
   mySeat: number | null;
   feed: FeedItem[];
   names: (p: number) => string;
+  /** Quick chat (D193): what each seat is saying now, shown out of its banner. */
+  speech?: Map<number, ChatLine>;
+  /** Opens the chat panel from the badge on your own banner. */
+  onChat?: () => void;
+  chatOpen?: boolean;
+  onMute?: (seat: number) => void;
 }) {
   const [stat, setStat] = useState<Stat>('cards');
   const [now, setNow] = useState(() => Date.now());
@@ -147,7 +159,24 @@ export function PlayerBanners({
                 )}
               </div>
             </div>
+            {id === mySeat && onChat && (
+              <button
+                className={`banner-chat ${chatOpen ? 'on' : ''}`}
+                onClick={onChat}
+                aria-label="Quick chat and emotes"
+                aria-expanded={chatOpen}
+                title="Quick chat and emotes"
+              >
+                <ChatIcon size={18} />
+              </button>
+            )}
             <div className="banner-feed">
+              {speech?.get(id) && (
+                <Speech
+                  line={speech.get(id)!}
+                  onMute={id !== mySeat && onMute ? () => onMute(id) : undefined}
+                />
+              )}
               {deltas.get(id) && (
                 <div className="deltas" key={`d${deltas.get(id)!.id}`}>
                   {deltas.get(id)!.items.map((d) => (

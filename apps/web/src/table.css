@@ -111,6 +111,8 @@ html.calm .toast {
   justify-content: center;
   gap: 14px;
   pointer-events: none;
+  /* above the status line and tips, so what comes out of a banner (chat, emotes, +cards) is never hidden (D193) */
+  z-index: 5;
 }
 .banner {
   pointer-events: auto;
@@ -2157,23 +2159,6 @@ html.calm .roll-show .roll-caption {
 }
 
 /* In-game sound panel, beside the left rail. */
-.sound-pop {
-  position: absolute;
-  left: 74px;
-  top: 330px;
-  z-index: 40;
-  width: min(300px, 80vw);
-  padding: 14px 16px 10px;
-  background: var(--parchment, #f4ead2);
-  color: #3a2a1c;
-  border: 2px solid #3a2a1c;
-  border-radius: 12px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
-}
-.sound-pop .panel-title {
-  margin-bottom: 8px;
-  padding-right: 40px;
-}
 
 @media (max-width: 560px) {
   /* portrait phones: up to three lines (owner's screenshots 2026-12-03: one line cut every tip off); tap for more */
@@ -2432,12 +2417,6 @@ button.danger {
     bottom: 8px;
     z-index: 25;
   }
-  .sound-pop {
-    top: 54px;
-    left: 56px;
-    max-height: calc(100vh - 62px);
-    overflow-y: auto;
-  }
   .explain-card {
     top: 40px;
     max-height: calc(100vh - 100px);
@@ -2446,7 +2425,7 @@ button.danger {
 }
 /* Phones: while a sheet or explain card covers the board, the small corner controls step out of sight. */
 @media (max-width: 700px), (max-height: 520px) {
-  .table:has(.side-panel, .explain-card, .sound-pop) :is(.costs-card, .camera-controls) {
+  .table:has(.side-panel, .explain-card) :is(.costs-card, .camera-controls) {
     visibility: hidden;
   }
 }
@@ -3416,86 +3395,6 @@ html.calm .your-turn {
   box-shadow: var(--shadow);
 }
 
-/* quick chat (QuickChat.tsx, D169) */
-.qc {
-  /* opened from the toolbar's Chat button: the panel sits just right of the toolbar */
-  position: absolute;
-  left: calc(84px + var(--safe-l, 0px));
-  top: calc(150px + var(--safe-t, 0px));
-  z-index: 25;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-}
-.qc-pick {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 6px;
-  max-height: calc(100dvh - 260px);
-  overflow-y: auto;
-  border-radius: 12px;
-  background: #3a2a1cf2;
-  box-shadow: var(--shadow);
-  max-width: min(360px, 80vw);
-}
-.qc-emotes {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid #fdf3d833;
-}
-.qc-pick .qc-emotes button {
-  min-height: 48px;
-  padding: 2px;
-  box-shadow: none;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  border-color: transparent;
-}
-.qc-pick .qc-emotes button:hover {
-  background: #fdf3d822;
-}
-.qc-phrases {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-}
-.qc-pick button {
-  min-height: 36px;
-  font-size: 0.85rem;
-  text-align: left;
-}
-.qc-feed {
-  position: absolute;
-  left: calc(90px + var(--safe-l, 0px));
-  top: calc(110px + var(--safe-t, 0px));
-  z-index: 24;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  pointer-events: none;
-}
-.qc-msg {
-  pointer-events: auto;
-  padding: 0.3rem 0.6rem;
-  border-radius: 10px;
-  background: #3a2a1cee;
-  color: #fdf3d8;
-  border-left: 5px solid var(--pc);
-  box-shadow: var(--shadow);
-  font-size: 0.9rem;
-}
-.qc-mute {
-  margin-left: 0.5rem;
-  font-size: 0.75rem;
-  padding: 0 6px;
-  min-height: 0;
-}
-
 /* Peek at the board from the trade desk (owner 2026-12-04): the desk slides down, the board is free to look at and
    move, a tab brings the desk back as it was. */
 .trade-desk {
@@ -3549,50 +3448,195 @@ html.calm .your-turn {
   }
 }
 
-/* Emotes popping over the sender's banner (D192). Drawn in the page body, outside the zoomed layers. */
-.emote-pop {
-  position: fixed;
-  z-index: 70;
-  pointer-events: none;
-  translate: -50% 0;
-  filter: drop-shadow(0 4px 8px #000a) drop-shadow(0 0 6px var(--pc));
-  animation: emote-pop 2.6s ease-out forwards;
+@media (prefers-reduced-motion: reduce) {
 }
-@keyframes emote-pop {
-  0% {
+
+@media (max-width: 700px) {
+}
+
+/* ---------- Quick chat (D193): a badge on your banner opens the panel; lines come out of the sender's banner */
+.banner-chat {
+  position: absolute;
+  right: -10px;
+  bottom: -12px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fbf3dc, #e6d4a6);
+  border: 2px solid #22180f;
+  color: #2a1d12;
+  box-shadow:
+    0 2px 0 #22180f,
+    0 3px 8px #0006;
+}
+.banner-chat.on {
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #f2c14e);
+}
+.speech {
+  position: relative;
+  margin-top: 10px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 14px;
+  background: #fdf8ea;
+  color: var(--ink);
+  border: 2px solid var(--pc);
+  box-shadow: 0 4px 12px #0007;
+  font-weight: 800;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  pointer-events: auto;
+  animation: speech-in 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.speech::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--pc);
+}
+.speech-mute {
+  margin-left: 0.5rem;
+  min-height: 0;
+  padding: 0 6px;
+  font-size: 0.7rem;
+}
+.speech-emote {
+  margin-top: 2px;
+  filter: drop-shadow(0 5px 8px #0009);
+  animation:
+    emote-in 0.45s cubic-bezier(0.3, 1.7, 0.5, 1),
+    emote-bob 1.4s ease-in-out 0.45s 2;
+  transform-origin: 50% 0;
+}
+@keyframes speech-in {
+  from {
     opacity: 0;
-    scale: 0.4;
+    scale: 0.6;
+    translate: 0 -8px;
   }
-  12% {
-    opacity: 1;
-    scale: 1.15;
-  }
-  22% {
-    scale: 1;
-  }
-  80% {
-    opacity: 1;
-    translate: -50% -6px;
-  }
-  100% {
+}
+@keyframes emote-in {
+  from {
     opacity: 0;
-    translate: -50% -18px;
+    scale: 0.2;
+    translate: 0 -24px;
   }
+}
+@keyframes emote-bob {
+  50% {
+    translate: 0 -5px;
+    rotate: -4deg;
+  }
+}
+.qc {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  top: calc(96px + var(--safe-t, 0px));
+  transform: translateX(-50%);
+  width: min(470px, 94vw);
+  max-height: calc(100dvh - 300px);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 16px;
+  background: linear-gradient(170deg, #4a3522, #33251a);
+  border: 2px solid #22180f;
+  box-shadow: var(--shadow);
+  color: #fdf3d8;
+}
+.qc-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.qc-tabs button {
+  flex: 1;
+  min-height: 34px;
+  font-size: 0.85rem;
+  background: #fdf3d81a;
+  color: #fdf3d8;
+  border-color: #fdf3d833;
+  box-shadow: none;
+}
+.qc-tabs button[aria-selected='true'] {
+  background: #f2c14e;
+  color: #2a1d12;
+  border-color: #22180f;
+}
+.qc-emotes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.qc-emotes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  padding: 6px 2px 4px;
+  background: #fdf3d812;
+  border: 1px solid #fdf3d822;
+  box-shadow: none;
+  color: #fdf3d8;
+}
+.qc-emotes button:hover {
+  background: #fdf3d82a;
+}
+.qc-emotes small {
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.qc-emotes button.locked .emote-art {
+  filter: grayscale(1) brightness(0.55);
+  opacity: 0.6;
+}
+.qc-emotes button.locked small {
+  opacity: 0.6;
+}
+.qc-phrases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.qc-phrases button {
+  min-height: 38px;
+  font-size: 0.88rem;
+  text-align: left;
+}
+.qc-hint {
+  margin: 8px 2px 0;
+  font-size: 0.85rem;
 }
 @media (prefers-reduced-motion: reduce) {
-  .emote-pop {
+  .speech,
+  .speech-emote {
     animation: none;
   }
 }
 
-@media (max-width: 700px) {
-  .qc {
-    left: calc(8px + var(--safe-l, 0px));
-    right: calc(8px + var(--safe-r, 0px));
-    top: calc(96px + var(--safe-t, 0px));
-  }
-  .qc-pick {
-    max-width: none;
-    max-height: calc(100dvh - 300px);
-  }
+/* Game log and Dice share one side panel (D193) */
+.panel-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 28px 8px 0;
+}
+.panel-tabs button {
+  flex: 1;
+  min-height: 32px;
+  font-size: 0.85rem;
+  box-shadow: none;
+}
+.panel-tabs button[aria-selected='true'] {
+  background: #3a2a1c;
+  color: #fdf3d8;
+  border-color: #22180f;
 }

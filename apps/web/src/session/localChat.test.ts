@@ -9,11 +9,12 @@ describe('bots answering quick chat in solo games (D192)', () => {
     expect(botReply({ phrase: p('Hello!') }, 0.1)).not.toBeNull();
     expect(botReply({ phrase: p('Hello!') }, 0.9)).toBeNull();
   });
-  it('never claim to have made an offer, whatever they are asked', () => {
+  it('never claim to have made an offer or to hold (or not hold) cards, whatever they are asked', () => {
     for (let i = 0; i < QUICK_CHAT.length; i++)
       for (const roll of [0, 0.15, 0.3, 0.45, 0.59]) {
         const r = botReply({ phrase: i }, roll);
-        if (r?.phrase !== undefined) expect(QUICK_CHAT[r.phrase]).not.toBe('Check my offer');
+        if (r?.phrase !== undefined)
+          expect(['Check my offer', 'I do!', 'Not me']).not.toContain(QUICK_CHAT[r.phrase]);
       }
   });
   it('every answer is a real phrase or emote', () => {

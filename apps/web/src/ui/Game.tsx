@@ -1,5 +1,7 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
-import { LocalQuickChat, QuickChat } from './QuickChat';
+import { ChatPicker, useSpeech } from './QuickChat';
+import { LocalChat } from '../session/localChat';
+import type { Chatter } from '../session/types';
 import { PauseBar } from './PauseBar';
 import { useCloseToWin } from '../audio/closeToWin';
 import { isDiscord, setPresence } from '../discord/discord';
@@ -24,7 +26,6 @@ import {
 import { HelpBook } from './HelpBook';
 import { ACHIEVEMENT_REWARDS, VOYAGE, rewardName } from '../progress/cosmetics';
 import { CloseButton } from './CloseButton';
-import { SoundSliders } from './SettingsControls';
 import { costs, tips } from './prefs';
 import { GameMenu } from './GameMenu';
 import { NetSession } from '../session/net';
@@ -57,7 +58,6 @@ import { useGameSounds } from '../audio/useGameSounds';
 import { LoadingScreen } from './Brand';
 import { TableShow } from './TableShow';
 import { RankedResult } from './RankedResult';
-import { sound } from '../audio/sound';
 import { CostsCard, DiceStats, EventLog, HandBar, PlayerBanners, nameFn } from './Hud';
 import {
   ExplainingContext,
@@ -72,11 +72,8 @@ import {
   BankIcon,
   CheckIcon,
   CrossIcon,
-  BlockTradeIcon,
-  SoundIcon,
   BookIcon,
   CardBackIcon,
-  ChartIcon,
   HelpIcon,
   CityIcon,
   DieFace,
@@ -87,7 +84,6 @@ import {
   SettlementIcon,
   StarIcon,
   TradeIcon,
-  ChatIcon,
 } from './icons';
 import { playerColor, setSeatColors } from './theme';
 
@@ -244,18 +240,22 @@ export function Game({
     snap?.mySeat ?? null,
     (p) => snap?.seats[p]?.name ?? `Player ${p + 1}`,
   );
-  const muted = useSyncExternalStore(
-    (fn) => sound.subscribe(fn),
-    () => sound.settings.muted,
-  );
-  const [soundOpen, setSoundOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  // quick chat (D169, D192, D193): online through the server, on this device with the bots answering
+  const [localChat] = useState(() =>
+    session instanceof LocalSession
+      ? new LocalChat((snap?.seats ?? []).flatMap((x, i) => (x.kind === 'bot' ? [i] : [])))
+      : null,
+  );
+  const chatter: Chatter | null = session instanceof NetSession ? session : localChat;
+  const speech = useSpeech(chatter);
+  useEffect(() => localChat?.setMe(snap?.mySeat ?? null), [localChat, snap?.mySeat]);
   const [menuOpen, setMenuOpen] = useState(false);
   // Esc opens the game menu when nothing else is open (open panels and dialogs close on Esc themselves).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.repeat) return;
-      if (document.querySelector('.close-x, .overlay, .explain-card, .helpbook')) return;
+      if (document.querySelector('.close-x, .overlay, .explain-card, .helpbook, .qc')) return;
       setMenuOpen(true);
     };
     window.addEventListener('keydown', onKey);
@@ -409,21 +409,19 @@ export function Game({
           </Camera>
         )}
 
-        <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
+        <PlayerBanners
+          view={view}
+          seats={seats}
+          mySeat={seat}
+          feed={snap.feed}
+          names={names}
+          speech={speech}
+          onChat={chatter && snap.mySeat !== null ? () => setChatOpen(!chatOpen) : undefined}
+          chatOpen={chatOpen}
+          onMute={(p) => chatter?.mute(p)}
+        />
         <TableShow feed={snap.feed} names={names} boardDice={use3d} />
-        {session instanceof NetSession ? (
-          <QuickChat chatter={session} me={snap.mySeat} name={names} open={chatOpen} setOpen={setChatOpen} />
-        ) : (
-          session instanceof LocalSession && (
-            <LocalQuickChat
-              seats={seats}
-              me={snap.mySeat}
-              name={names}
-              open={chatOpen}
-              setOpen={setChatOpen}
-            />
-          )
-        )}
+        {chatter && chatOpen && <ChatPicker chatter={chatter} onClose={() => setChatOpen(false)} />}
         {snap.pause && session instanceof NetSession && (
           <PauseBar pause={snap.pause} me={snap.mySeat} name={names} session={session} />
         )}
@@ -469,7 +467,7 @@ export function Game({
           />
         )}
         {toast && <div className="error-toast">{toast}</div>}
-        {tipsShown && !toast && !panel && !soundOpen && !explaining && session.mode !== 'replay' && (
+        {tipsShown && !toast && !panel && !explaining && session.mode !== 'replay' && (
           <TipBubble
             key={beginnerTip(view, legal, seat) ?? 'none'}
             text={beginnerTip(view, legal, seat)}
@@ -484,6 +482,8 @@ export function Game({
             onResume={() => setMenuOpen(false)}
             onRules={() => setBook(true)}
             onLeave={onExit}
+            blockAll={blocked.all || blocked.from.length > 0}
+            setBlockAll={(on) => setBlocked(on ? { ...blocked, all: true } : { all: false, from: [] })}
           />
         )}
 
@@ -497,18 +497,11 @@ export function Game({
           />
           <div className="rail-sep" />
           <RailButton
-            title="Game log"
+            title="Game log and dice"
             help="log"
-            on={panel === 'log'}
-            onClick={() => setPanel(panel === 'log' ? null : 'log')}
+            on={panel === 'log' || panel === 'stats'}
+            onClick={() => setPanel(panel === 'log' || panel === 'stats' ? null : 'log')}
             icon={<BookIcon size={30} />}
-          />
-          <RailButton
-            title="Dice stats"
-            help="stats"
-            on={panel === 'stats'}
-            onClick={() => setPanel(panel === 'stats' ? null : 'stats')}
-            icon={<ChartIcon size={30} />}
           />
           {(table.cardTracker || table.showBank) && (
             <RailButton
@@ -526,44 +519,6 @@ export function Game({
             onClick={() => costs.set(!costsOn)}
             icon={<SettlementIcon size={30} />}
           />
-          <RailButton
-            title="How to play"
-            help="rules"
-            on={book}
-            onClick={() => setBook(true)}
-            icon={<ScrollIcon size={30} />}
-          />
-          <div className="rail-sep" />
-          <RailButton
-            title={
-              blocked.all || blocked.from.length
-                ? 'Trade offers are blocked. Click to accept offers again'
-                : 'Block all trade offers from other players'
-            }
-            on={blocked.all || blocked.from.length > 0}
-            onClick={() =>
-              setBlocked(
-                blocked.all || blocked.from.length ? { all: false, from: [] } : { all: true, from: [] },
-              )
-            }
-            help="block"
-            icon={<BlockTradeIcon size={30} />}
-          />
-          <RailButton
-            title="Sound: music, game sounds, sea and wind"
-            help="sound"
-            on={soundOpen}
-            onClick={() => setSoundOpen(!soundOpen)}
-            icon={<SoundIcon size={30} muted={muted} />}
-          />
-          {snap.mySeat !== null && (
-            <RailButton
-              title="Quick chat and emotes"
-              on={chatOpen}
-              onClick={() => setChatOpen(!chatOpen)}
-              icon={<ChatIcon size={30} />}
-            />
-          )}
           <div className="rail-sep" />
           <RailButton
             title={
@@ -603,13 +558,6 @@ export function Game({
             </button>
           </div>
         )}
-        {soundOpen && (
-          <div className="sound-pop" role="dialog" aria-label="Sound">
-            <CloseButton onClose={() => setSoundOpen(false)} />
-            <div className="panel-title">Sound</div>
-            <SoundSliders />
-          </div>
-        )}
         {panel && (
           <aside className="side-panel">
             <CloseButton onClose={() => setPanel(null)} />
@@ -622,19 +570,28 @@ export function Game({
                 table={table}
               />
             )}
-            {panel === 'log' && (
+            {(panel === 'log' || panel === 'stats') && (
               <>
-                <div className="panel-title">Game log</div>
-                <EventLog feed={snap.feed} names={names} />
+                {/* the log and the dice share one toolbar button (owner 2026-12-04: a lighter toolbar) */}
+                <div className="panel-tabs" role="tablist">
+                  <button role="tab" aria-selected={panel === 'log'} onClick={() => setPanel('log')}>
+                    Game log
+                  </button>
+                  <button role="tab" aria-selected={panel === 'stats'} onClick={() => setPanel('stats')}>
+                    Dice
+                  </button>
+                </div>
+                {panel === 'log' ? (
+                  <EventLog feed={snap.feed} names={names} />
+                ) : (
+                  <DiceStats
+                    rolls={view.stats.rolls}
+                    rollsBy={view.stats.rollsBy}
+                    names={names}
+                    last={view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null}
+                  />
+                )}
               </>
-            )}
-            {panel === 'stats' && (
-              <DiceStats
-                rolls={view.stats.rolls}
-                rollsBy={view.stats.rollsBy}
-                names={names}
-                last={view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null}
-              />
             )}
           </aside>
         )}
@@ -712,6 +669,7 @@ export function Game({
               view.tradeOffer.from !== seat && (blocked.all || blocked.from.includes(view.tradeOffer.from))
             }
             onBlock={(p) => setBlocked({ ...blocked, from: [...blocked.from, p] })}
+            onBlockAll={() => setBlocked({ ...blocked, all: true })}
           />
         )}
         {legal && seat !== null && legal.discardCount > 0 && (
