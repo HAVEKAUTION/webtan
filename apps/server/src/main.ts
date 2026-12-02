@@ -97,6 +97,11 @@ function stripProxy(url: string | undefined): string {
 const server = createServer((req, res) => {
   req.url = stripProxy(req.url);
   const ip = clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for'], config.trustProxy);
+  if (req.method === 'GET' && req.url === '/api/tables') {
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ tables: rooms.openTables() }));
+    return;
+  }
   handleClientError(req, res, ip, logDir, () => readJson(req))
     .then((handled) => handled || discord.handle(req, res, ip, () => readJson(req)))
     .then((handled) =>

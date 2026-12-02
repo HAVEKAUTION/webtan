@@ -2,6 +2,7 @@
  * Many tables on one server (O1): each Room has a short join code. The LAN table keeps the fixed code "LAN" so
  * the old "join the table" flow still works. Rooms with nobody connected expire after a while.
  */
+import type { OpenTable } from '@webtan/protocol';
 import { createHash, randomInt } from 'node:crypto';
 import type { GameLog } from '@webtan/engine';
 import { Room, type RankedHooks, type SavedRoom } from './room';
@@ -65,6 +66,16 @@ export class Rooms {
     for (const { room } of this.rooms.values())
       if (room.game) n += room.seats.filter((s) => s.kind === 'human' && s.connected).length;
     return n;
+  }
+
+  /** Tables waiting for players that their host listed (D171), fullest first, at most 50. */
+  openTables(): OpenTable[] {
+    const out: OpenTable[] = [];
+    for (const { room } of this.rooms.values()) {
+      const t = room.openListing();
+      if (t) out.push(t);
+    }
+    return out.sort((a, b) => b.people - a.people).slice(0, 50);
   }
 
   get(code: string): Room | null {

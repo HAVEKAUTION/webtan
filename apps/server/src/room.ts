@@ -43,6 +43,7 @@ import {
   TURN_SECONDS_CHOICES,
   TurnClock,
   QUICK_CHAT,
+  type OpenTable,
   botPauseMs,
   runTimeouts,
   fairSeed,
@@ -575,10 +576,13 @@ export class Room {
     if (typeof next.cardTracker !== 'boolean' || typeof next.showBank !== 'boolean')
       return 'Unknown table info option.';
     if (typeof next.ranked !== 'boolean') return 'Unknown ranked option.';
+    if (typeof next.listed !== 'boolean') return 'Unknown table option.';
     if (next.ranked && (!this.rankedHooks || this.code === 'LAN'))
       return 'Ranked games are only on the online server.';
     // ranked tables keep the card tracker off: remembering cards is part of the skill (D145)
     if (next.ranked) next.cardTracker = false;
+    // ranked tables come from the queue, and the LAN table is local: neither goes on the open list (D171)
+    if (next.ranked || this.code === 'LAN') next.listed = false;
     next.botDelayMs = Math.min(5000, Math.max(0, next.botDelayMs));
     this.options = next;
     this.resetSeats();
@@ -749,6 +753,27 @@ export class Room {
       abandoned: s.abandoned,
     }));
     if (!this.disposed) this.broadcast();
+  }
+
+  /** This table as the open-tables list shows it, or null when it isn't listed or can't be joined (D171). */
+  openListing(): OpenTable | null {
+    if (!this.options.listed || this.options.ranked || this.game || this.reserved || this.code === 'LAN')
+      return null;
+    const humans = this.seats.filter((s) => s.kind === 'human');
+    const open = humans.filter((s) => !s.clientId).length;
+    if (!open) return null;
+    const host =
+      this.seats.find((s) => s.clientId === this.hostId)?.name ?? this.clients.get(this.hostId ?? '')?.name;
+    if (!host || !this.clients.get(this.hostId ?? '')?.connected) return null;
+    return {
+      code: this.code,
+      host,
+      people: humans.length - open,
+      open,
+      playerCount: this.options.playerCount,
+      victoryPoints: this.options.victoryPoints,
+      biome: this.options.biome,
+    };
   }
 
   // ---------- quick chat (D169)

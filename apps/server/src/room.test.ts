@@ -447,3 +447,28 @@ describe('quick chat (D169)', () => {
     expect(room.chat('ann', 999)).toMatch(/Unknown/);
   });
 });
+
+describe('open tables (D171)', () => {
+  it('a listed table with a free seat for a person shows; started, full, unlisted or LAN tables do not', () => {
+    const room = new Room(() => {}, 'ABCDE');
+    join(room, 'ann');
+    expect(room.openListing()).toBeNull(); // not listed
+    expect(room.setOptions('ann', { listed: true })).toBeNull();
+    expect(room.openListing()).toBeNull(); // every other seat is a bot: nothing to join
+    room.setSeat('ann', 1, 'human');
+    expect(room.openListing()).toMatchObject({
+      code: 'ABCDE',
+      host: 'ann',
+      people: 1,
+      open: 1,
+      playerCount: 4,
+    });
+    room.join({ id: 'ben', name: 'ben', connected: true, send: () => {}, eventCursor: 0 });
+    room.sit('ben', 1);
+    expect(room.openListing()).toBeNull(); // full
+    const lan = new Room(() => {});
+    join(lan, 'cat');
+    lan.setOptions('cat', { listed: true });
+    expect(lan.options.listed).toBe(false);
+  });
+});

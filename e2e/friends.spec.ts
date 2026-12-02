@@ -53,7 +53,7 @@ test('add a friend by code, accept, see them online, invite to a table, join fro
 
   // Ana opens a table and invites Ben from the lobby
   await ana.reload();
-  await ana.getByRole('button', { name: /^Online/ }).click();
+  await ana.getByRole('button', { name: /^Multiplayer/ }).click();
   await ana.getByRole('button', { name: 'Create a table' }).click();
   const table = (await ana.locator('.table-code b').textContent())!.trim();
   await ana.locator('.invite-friends').getByRole('button', { name: 'Invite' }).click();

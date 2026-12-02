@@ -554,6 +554,18 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                 <option value="yes">Yes (rated, standard rules)</option>
               </select>
             </label>
+            {!o.ranked && (
+              <label title="Public: your table shows in Multiplayer > Open tables while it waits, so anyone can join a free seat. Set seats to Person for them to sit in.">
+                Public table{' '}
+                <select
+                  value={o.listed ? 'yes' : 'no'}
+                  onChange={(e) => session.setOptions({ listed: e.target.value === 'yes' })}
+                >
+                  <option value="no">No (code only)</option>
+                  <option value="yes">Yes (in Open tables)</option>
+                </select>
+              </label>
+            )}
             <label title="Card tracker: everyone can open a panel showing what each player is probably holding, worked out from what the whole table saw">
               Card tracker{' '}
               <select

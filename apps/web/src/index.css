@@ -941,3 +941,31 @@ body {
   margin: 0.4rem 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* Multiplayer > Open tables (OpenTables.tsx, D171) */
+.open-tables h4 {
+  margin: 0.6rem 0 0.3rem;
+}
+.open-tables ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.open-tables li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #0000001a;
+}
+.open-tables li small {
+  display: block;
+  opacity: 0.8;
+}

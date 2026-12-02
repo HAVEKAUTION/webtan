@@ -52,6 +52,20 @@ export interface RoomOptions {
    * anyone a bot is playing for at the end (left or AFK) places last and gets a ranked cooldown.
    */
   ranked: boolean;
+  /** Open tables (D171): shown in Multiplayer > Open tables while waiting to start, so strangers can join. */
+  listed: boolean;
+}
+
+/** One table waiting for players, as the open-tables list shows it (D171). */
+export interface OpenTable {
+  code: string;
+  host: string;
+  /** People seated / seats for people (the rest are bots). */
+  people: number;
+  open: number;
+  playerCount: number;
+  victoryPoints: number;
+  biome: string;
 }
 
 export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
@@ -71,6 +85,7 @@ export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   cardTracker: false,
   showBank: true,
   ranked: false,
+  listed: false,
 };
 
 export interface LobbySeat {

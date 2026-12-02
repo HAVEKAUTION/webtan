@@ -16,6 +16,7 @@ import { discordStart } from '../discord/discord';
 import { account } from '../account/account';
 import { friends } from '../account/friends';
 import { Leaderboard } from './Leaderboard';
+import { OpenTables } from './OpenTables';
 
 /** "Sam invited you to their table": join or dismiss (account/friends.ts). Signed-in players only. */
 function Invites({ onJoin }: { onJoin: (table: string) => void }) {
@@ -143,8 +144,8 @@ export function MainMenu({
         <HomeButton
           on={panel === 'online'}
           onClick={() => toggle('online')}
-          label="Online"
-          sub="Play with friends"
+          label="Multiplayer"
+          sub="Friends, open tables and ranked"
         />
         <HomeButton
           on={panel === 'settings'}
@@ -246,7 +247,7 @@ function OnlinePanel({
   const name = profile.name.trim() || discord?.name || '';
   return (
     <>
-      <h3>Online</h3>
+      <h3>Multiplayer</h3>
       {!served ? (
         <p className="hint">
           Online play needs the game server. Start it with <code>pnpm host</code> and open the address it
@@ -263,6 +264,7 @@ function OnlinePanel({
           <button className={discord ? '' : 'primary'} onClick={() => onNet(name, 'new')}>
             Create a table
           </button>
+          {!discord && <OpenTables onJoin={(t) => onNet(name, t)} />}
           <form
             className="join-code"
             onSubmit={(e) => {
