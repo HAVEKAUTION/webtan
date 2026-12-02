@@ -8,6 +8,7 @@
  * Other computers on the same network open http://<this computer's IP>:8787
  * On the internet, see hosting.ts for the settings (PUBLIC, TRUST_PROXY, LOG_DIR, LOG_KEEP_DAYS) and docs/DEPLOY.md.
  */
+import { handleClientError } from './clientErrors';
 import { Reports, readOwners } from './accounts/reports';
 import { applyResult, assessGame, emptyProgress, type Progress } from '@webtan/protocol/progress';
 import { Matchmaker } from './ranked/queue';
@@ -96,8 +97,8 @@ function stripProxy(url: string | undefined): string {
 const server = createServer((req, res) => {
   req.url = stripProxy(req.url);
   const ip = clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for'], config.trustProxy);
-  discord
-    .handle(req, res, ip, () => readJson(req))
+  handleClientError(req, res, ip, logDir, () => readJson(req))
+    .then((handled) => handled || discord.handle(req, res, ip, () => readJson(req)))
     .then((handled) =>
       handled
         ? true
@@ -249,7 +250,8 @@ const wss = new WebSocketServer({
 /** Per-address limits: concurrent connections, and how fast one address may open new tables. */
 const MAX_CONNECTIONS_PER_IP = 24;
 const connectionsByIp = new Map<string, number>();
-const creations = new PerKeyLimit(5, 60_000);
+// new tables per minute from one address; raised only for a local load test (pnpm load-test)
+const creations = new PerKeyLimit(Number(process.env.TABLES_PER_MINUTE ?? 5), 60_000);
 
 /** Names: no control or invisible/direction characters, trimmed, at most 20. */
 function cleanName(raw: string): string {

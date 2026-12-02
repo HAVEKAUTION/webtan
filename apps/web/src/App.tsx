@@ -1,4 +1,5 @@
 import { Component, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { reportError } from './errorReports';
 import { webSignInResult } from './ui/profile/AccountTab';
 import { loadProfile, saveProfile } from './profile';
 import { BrokenSaveError, LocalSession } from './session/local';
@@ -157,7 +158,8 @@ class CrashOverlay extends Component<
   static getDerivedStateFromError(error: Error) {
     return { error };
   }
-  override componentDidCatch() {
+  override componentDidCatch(error: unknown) {
+    reportError(error, 'screen');
     this.props.session
       ?.getLog()
       .then((l) => this.setState({ log: JSON.stringify(l) }))
