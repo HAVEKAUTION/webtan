@@ -60,6 +60,7 @@ table is for our own testing only (D156).
 Before launch:
 - **Counter-offers in trading are broken** (owner): analyse the whole offer / counter / accept flow online and
   offline, fix it, and make it robust against disconnects (fixed first, see DECISIONS).
+- **Stalemate rule** (D167, found by the million-game run): end a game nobody can score in any more.
 - **Vote to pause**, in casual and ranked: any player asks, everyone else votes; the turn clock stops while
   paused; a pause has a time limit (e.g. 5 min) and a per-player limit so it can't be used to stall ranked.
 - **Build alerts:** a distinct sound when anyone builds a road, settlement or city, plus a stronger "warning"

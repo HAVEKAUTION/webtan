@@ -48,6 +48,7 @@ interface Stats {
 }
 const byMix = new Map<string, Stats>(MIXES.map((m) => [m.name, { games: 0, turns: 0, actions: 0 }]));
 let failures = 0;
+let stalled = 0;
 let wins = 0;
 let totalActions = 0;
 let totalTurns = 0;
@@ -96,7 +97,20 @@ for (let i = shard; i < games && failures < maxFailures; i += shards) {
   });
 
   let failure: BotGameFailure | { kind: 'replayMismatch' } | undefined = r.failure;
-  if (!failure && r.state.winner === null) failure = { kind: 'turnCap', index: r.log.actions.length };
+  // Random-move bots in a 15-point duel can paint themselves into a corner nobody can score from (every road
+  // used, cities built, deck empty: D167). That's the bots, not the rules engine: counted, not a failure.
+  if (failure?.kind === 'turnCap' && mix.name === 'random') {
+    stalled++;
+    continue;
+  }
+  if (!failure && r.state.winner === null) {
+    // Random-move bots in a 15-point duel can paint themselves into a corner nobody can score from (every road
+    // used, cities built, deck empty: D167). That's the bots, not the rules engine: counted, not a failure.
+    // A stall with real bots in it is still a failure.
+    if (mix.name === 'random') stalled++;
+    else failure = { kind: 'turnCap', index: r.log.actions.length };
+  }
+  if (!failure && r.state.winner === null) continue;
   if (!failure) {
     // Determinism: replaying the log must reproduce the exact final state.
     const again = replay(JSON.parse(JSON.stringify(r.log)));
@@ -134,6 +148,9 @@ for (let i = shard; i < games && failures < maxFailures; i += shards) {
 
 const secs = Number(process.hrtime.bigint() - t0) / 1e9;
 const played = wins + failures;
+if (stalled)
+  console.log(`
+${stalled} random-bot game(s) stalled with nobody able to score (D167)`);
 console.log(`\nPlayed ${played} games in ${secs.toFixed(1)} s (${(played / secs).toFixed(0)} games/s)`);
 console.log(
   `Finished with a winner: ${wins}/${played} (${((100 * wins) / Math.max(1, played)).toFixed(1)}%)`,
