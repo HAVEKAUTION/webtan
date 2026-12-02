@@ -6,7 +6,7 @@ and phones, and inside Discord as an Activity.
 
 **Play:** https://webtan.tail1d0aed.ts.net (or start it from a Discord voice channel)
 
-**Show someone:** [`docs/showcase/`](docs/showcase/index.html) is a store-style page with screenshots and a plain
+**Show someone:** [`docs/showcase/`](docs/showcase/README.md) is a simple page of screenshots and a plain
 explanation of the game (screenshots retaken with `SHOWCASE=1 npx playwright test e2e/showcase.spec.ts`).
 
 ## What's in it
