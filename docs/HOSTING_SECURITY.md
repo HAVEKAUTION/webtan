@@ -37,7 +37,7 @@ damage if it ever happens:
 | Container runs as an ordinary user (uid 1000), all extra kernel powers dropped, can't gain new ones | done (D183, checked live) | much harder to escape the container |
 | Home server on its own network (guest Wi-Fi / separate VLAN, if the router supports it) | **owner, optional** | even a full break-in can't reach your other devices |
 | Automatic security updates on Ubuntu (`unattended-upgrades`) | done (checked live 2026-12-04: on, nothing pending) | known holes get patched without you doing anything |
-| Dependencies kept current; `pnpm audit` in the release checklist | **to do** | known library holes don't stay |
+| Dependencies kept current; `pnpm audit --prod` in the release checklist | first run 2026-12-04: server clean; one browser-only finding (zod 3 inside Discord's own SDK, latest 2.5.0; memory use on oversized input that only Discord's frame can send). Not forced to zod 4 (could break the Discord activity); recheck each release | known library holes don't stay |
 | Daily database backups, kept 14 days | done (D138) | a wipe or ransom can be undone |
 | Secrets only in `~/webtan/data` on the server | done | the code repo holds nothing an attacker could use |
 | Security audit (PRO_UPGRADE Phase 4) before opening the repo or a public launch | **to do** | fresh eyes on every input |
