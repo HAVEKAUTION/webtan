@@ -108,17 +108,27 @@ function swish(ctx: AudioContext, out: AudioNode, t: number, level = 0.25, len =
 export function playSfx(ctx: AudioContext, out: AudioNode, s: Sfx) {
   const t = ctx.currentTime + 0.01;
   switch (s) {
+    // build sounds (owner 2026-12-03: "build sounds"; D173): each piece its own, short enough not to tire
     case 'place':
-      clack(ctx, out, t, 1100);
-      clack(ctx, out, t + 0.07, 850, 0.6);
+      // a settlement: three hammer taps, then a small bright ping
+      clack(ctx, out, t, 1250, 0.9);
+      clack(ctx, out, t + 0.11, 1150, 0.75);
+      clack(ctx, out, t + 0.22, 1050, 0.6);
+      bell(ctx, out, t + 0.3, 880, 0.07, 0.45);
       return;
     case 'city':
-      clack(ctx, out, t, 900);
-      clack(ctx, out, t + 0.06, 700, 0.8);
-      clack(ctx, out, t + 0.14, 1000, 0.5);
+      // a city: a heavy stone set down, then a short rising chord
+      clack(ctx, out, t, 480, 1);
+      clack(ctx, out, t + 0.05, 700, 0.7);
+      bell(ctx, out, t + 0.18, 523, 0.06, 0.7);
+      bell(ctx, out, t + 0.26, 659, 0.06, 0.7);
+      bell(ctx, out, t + 0.34, 784, 0.07, 0.9);
       return;
     case 'road':
-      clack(ctx, out, t, 1500, 0.7);
+      // a road: a plank slid into place and knocked down
+      swish(ctx, out, t, 0.12, 0.12);
+      clack(ctx, out, t + 0.12, 1400, 0.7);
+      clack(ctx, out, t + 0.17, 900, 0.4);
       return;
     case 'dice': {
       // two dice tumbling: a quick flurry of knocks that settles
