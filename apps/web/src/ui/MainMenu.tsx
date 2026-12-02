@@ -19,9 +19,21 @@ import { Leaderboard } from './Leaderboard';
 import { OpenTables } from './OpenTables';
 import { BugReport } from './BugReport';
 import { FirstGameOffer, firstGameOffered } from './FirstGame';
+import { collectNote, countCollectables, seenGrants } from './collect';
+import { openProfileTab } from './profile/ProfileScreen';
 import type { LocalSession } from '../session/local';
 
 /** "Sam invited you to their table": join or dismiss (account/friends.ts). Signed-in players only. */
+/** The red count on the profile button and a note under it when something waits there (owner 2026-12-04). */
+function useCollectables() {
+  const acct = useSyncExternalStore(account.subscribe, () => account.state);
+  const list = useSyncExternalStore(friends.subscribe, () => friends.state);
+  const p = loadProgress();
+  const s = loadShowcase();
+  const grants = acct.status === 'in' ? (acct.account.grants ?? []) : [];
+  return countCollectables(p, s.claimed, grants, seenGrants(), list.incoming.length);
+}
+
 function Invites({ onJoin }: { onJoin: (table: string) => void }) {
   const signedIn = useSyncExternalStore(account.subscribe, () => account.state.status === 'in');
   const list = useSyncExternalStore(friends.subscribe, () => friends.state);
@@ -107,6 +119,8 @@ export function MainMenu({
     return cleanShowcase(s.showcase, p, unlocks(p, s.claimed, myGrants())).emblem;
   });
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
+  const waiting = useCollectables();
+  const note = collectNote(waiting);
   const [offer, setOffer] = useState(() => !firstGameOffered() && !hasSave() && !discordStart());
   useEffect(() => {
     sound.ambience(true);
@@ -136,6 +150,11 @@ export function MainMenu({
           </span>
         )}
         <span>{profile.name.trim() || 'Set your name'}</span>
+        {waiting.total > 0 && (
+          <b className="collect-pip" aria-label={`${waiting.total} waiting in your profile`}>
+            {waiting.total}
+          </b>
+        )}
       </button>
 
       {notice && <Notice text={notice} onDismiss={onDismissNotice} />}
@@ -143,6 +162,17 @@ export function MainMenu({
       <nav className="home-nav">
         <Wordmark size={84} />
         <p className="home-tag">Settle the island. Trade. Build. Win.</p>
+        {note && !panel && (
+          <button
+            className="collect-note"
+            onClick={() => {
+              openProfileTab(note.tab);
+              onProfile();
+            }}
+          >
+            {note.text} ›
+          </button>
+        )}
         {offer && !panel && <FirstGameOffer onStart={onGuided} onSkip={() => setOffer(false)} />}
         <HomeButton
           on={panel === 'solo'}
@@ -189,35 +219,11 @@ export function MainMenu({
             </>
           )}
           {panel === 'online' && <OnlinePanel profile={profile} onNet={onNet} onProfile={onProfile} />}
-          {panel === 'settings' && <SettingsPanel />}
+          {panel === 'settings' && <SettingsPanel onAbout={(t) => setAbout(t)} onBug={() => setBug(true)} />}
         </section>
       )}
 
       <OnlineNow />
-      <footer className="home-foot">
-        <span>
-          Engine {ENGINE_VERSION} ·{' '}
-          <button className="foot-link" onClick={() => setAbout('credits')}>
-            Credits
-          </button>{' '}
-          ·{' '}
-          <button className="foot-link" onClick={() => setAbout('privacy')}>
-            Privacy
-          </button>{' '}
-          ·{' '}
-          <button className="foot-link" onClick={() => setAbout('conduct')}>
-            Fair play
-          </button>{' '}
-          ·{' '}
-          <button className="foot-link" onClick={() => setAbout('terms')}>
-            Terms
-          </button>{' '}
-          ·{' '}
-          <button className="foot-link" onClick={() => setBug(true)}>
-            Report a bug
-          </button>
-        </span>
-      </footer>
       {about && <About initial={about} onClose={() => setAbout(null)} />}
       {bug && <BugReport where="menu" onClose={() => setBug(false)} />}
     </div>
@@ -331,7 +337,7 @@ function OnlinePanel({
   );
 }
 
-function SettingsPanel() {
+function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onBug: () => void }) {
   return (
     <>
       <h3>Settings</h3>
@@ -340,6 +346,16 @@ function SettingsPanel() {
       <ColorBlindSwitch />
       <TipsSwitch />
       <p className="hint">Keys in a game: R roll, E end turn, 1/2/3 build. All of them are in How to play.</p>
+      {/* moved here from the bottom of the screen (owner 2026-12-04: the links there couldn't be tapped) */}
+      <h4>About and help</h4>
+      <div className="settings-links">
+        <button onClick={onBug}>Report a bug</button>
+        <button onClick={() => onAbout('credits')}>Credits</button>
+        <button onClick={() => onAbout('privacy')}>Privacy</button>
+        <button onClick={() => onAbout('conduct')}>Fair play</button>
+        <button onClick={() => onAbout('terms')}>Terms</button>
+      </div>
+      <p className="hint">Webtan engine {ENGINE_VERSION}</p>
     </>
   );
 }

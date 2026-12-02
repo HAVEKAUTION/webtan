@@ -5,6 +5,8 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { account, myGrants } from '../../account/account';
+import { friends } from '../../account/friends';
+import { markGrantsSeen, seenGrants } from '../collect';
 import { AccountTab } from './AccountTab';
 import { FriendsTab } from './FriendsTab';
 import { PLAYER_COLOR_NAMES, checkText, textProblemMessage } from '@webtan/protocol';
@@ -105,6 +107,12 @@ function ProfileBody({
   const showcase = cleanShowcase(save.showcase, progress, u);
   const lv = levelOf(progress.xp);
   const toClaim = claimable(progress, save.claimed);
+  const requests = useSyncExternalStore(friends.subscribe, () => friends.state.incoming.length);
+  // rewards the server gave you count as "seen" once you've looked at your Showcase (owner 2026-12-04: notifications)
+  const [unseen] = useState(() => myGrants().filter((g) => !seenGrants().includes(g)).length);
+  useEffect(() => {
+    if (tab === 'showcase') markGrantsSeen(myGrants());
+  }, [tab]);
   const name = profile.name.trim() || 'Player';
 
   const store = (next: ShowcaseSave) => {
@@ -158,6 +166,8 @@ function ProfileBody({
           >
             {label}
             {id === 'voyage' && toClaim.length > 0 && <span className="pf-pip">{toClaim.length}</span>}
+            {id === 'friends' && requests > 0 && <span className="pf-pip">{requests}</span>}
+            {id === 'showcase' && unseen > 0 && tab !== 'showcase' && <span className="pf-pip">new</span>}
           </button>
         ))}
       </nav>

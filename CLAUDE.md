@@ -55,8 +55,11 @@ pnpm check          # typecheck + lint + test (run before declaring any task don
 - The UI never mutates game state. It dispatches actions to the engine through one store.
 - Animations are driven by engine *events*, are skippable, and never delay state updates or input.
 - The renderer reads everything visual from a `Theme` object. No magic colours scattered in code.
-- No external art, fonts with restrictive licences, or assets copied from any existing game or app.
-  Procedural geometry and our own textures only. Open-licence fonts (OFL) are fine.
+- Never assets copied from any existing game or app, and no fonts with restrictive licences (OFL is fine).
+- Outside art and sound are allowed only if CC0 (owner 2026-12-04, D188); music that needs a credit (e.g. CC BY)
+  is allowed with the credit on the About > Credits page. Every outside asset is listed in `docs/ASSETS.md`
+  (file, source URL, author, licence) in the same commit. Prefer one consistent family over a mix of packs.
+  Never AI-generated assets without asking the owner. Our own procedural geometry stays the default.
 
 ### IP / naming
 - The game is called **Webtan**. Never use the original board game's trademarked name, logo, rulebook

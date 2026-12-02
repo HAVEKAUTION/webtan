@@ -246,24 +246,12 @@ importers:
       '@discord/embedded-app-sdk':
         specifier: ^2.5.0
         version: 2.5.0
-      '@fontsource/alegreya':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource/alegreya-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource/bitter':
-        specifier: ^5.3.0
-        version: 5.3.0
       '@fontsource/fraunces':
         specifier: ^5.3.0
         version: 5.3.0
       '@fontsource/nunito':
         specifier: ^5.3.0
         version: 5.3.0
-      '@fontsource/source-sans-3':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@simplewebauthn/browser':
         specifier: ^14.0.0
         version: 14.0.0
@@ -592,23 +580,11 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource/alegreya-sans@5.3.0':
-    resolution: {integrity: sha512-Uf0RbuwzhSS3NQrBFcRzEUm7TxDQW3qdAbQ6JIOhsIW6V+YN2dqlR99lhfEE38R3GHgMCMJBzqSp7aJxhNXSOw==}
-
-  '@fontsource/alegreya@5.3.0':
-    resolution: {integrity: sha512-YCsp9dHYfMNdggXxinMMS0nkGlZkzs2MvPL7qPVjSO4DM1uJ29hmKEdTC/fBP+2K4Aa+4Z44JuOQz05eDcvNJA==}
-
-  '@fontsource/bitter@5.3.0':
-    resolution: {integrity: sha512-RYfrDnaja7v6FO8AwknA5aw/BuVgLBJvwLIShkS42XUIxMbvi/yp47Ax/Xnn9OTVIGFiTXCbVsH0O9HhTTDtqA==}
-
   '@fontsource/fraunces@5.3.0':
     resolution: {integrity: sha512-LEHTOBiZufQzAvnAe2rZ8ZknbDS28Q9kzwb0L+gZJEmjLGr8hhZ/5NuHXwDuHBWhVXYoiGGXmrb0H6Ko/RrHTg==}
 
   '@fontsource/nunito@5.3.0':
     resolution: {integrity: sha512-vw9TaTQJ/zpEpKrsODuPmOvaVjXgdda6B+xXA4YqjrdeJ62MLgVoDerdRXFQHyBnSCt2yQ2nHKCHPP/Pv7Xq4Q==}
-
-  '@fontsource/source-sans-3@5.3.1':
-    resolution: {integrity: sha512-O3YxvbotUOgYI2Zx0bBcEMNjnwitRf9P2+9pd54sMoux1NHrdXnMwZusw2P78lFhEzOPN4glOEQmX0ASaS68uA==}
 
   '@hexagon/base64@1.1.28':
     resolution: {integrity: sha512-lhqDEAvWixy3bZ+UOYbPwUbBkwBq5C1LAJ/xPC8Oi+lL54oyakv/npbA0aU2hgCsx/1NUd4IBvV03+aUBWxerw==}
@@ -1934,17 +1910,9 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource/alegreya-sans@5.3.0': {}
-
-  '@fontsource/alegreya@5.3.0': {}
-
-  '@fontsource/bitter@5.3.0': {}
-
   '@fontsource/fraunces@5.3.0': {}
 
   '@fontsource/nunito@5.3.0': {}
-
-  '@fontsource/source-sans-3@5.3.1': {}
 
   '@hexagon/base64@1.1.28': {}
 

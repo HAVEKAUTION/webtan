@@ -537,7 +537,7 @@ const DEV_ICONS: Record<DevCard, (p: IconProps) => ReactElement> = {
         fontSize={22}
         fontWeight={700}
         fill={INK}
-        fontFamily="Georgia, serif"
+        fontFamily="Fraunces, Georgia, serif"
       >
         M
       </text>

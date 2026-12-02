@@ -255,7 +255,7 @@ const Island = memo(function Island({ board, g }: { board: BoardData; g: Geometr
               fontSize={16}
               fontWeight={700}
               fill={INK}
-              fontFamily="Georgia, serif"
+              fontFamily="Fraunces, Georgia, serif"
             >
               3:1
             </text>
@@ -269,7 +269,7 @@ const Island = memo(function Island({ board, g }: { board: BoardData; g: Geometr
                 fontSize={10}
                 fontWeight={700}
                 fill={INK}
-                fontFamily="Georgia, serif"
+                fontFamily="Fraunces, Georgia, serif"
               >
                 2:1
               </text>
@@ -324,7 +324,7 @@ const Island = memo(function Island({ board, g }: { board: BoardData; g: Geometr
               fontSize={14 + n * 1.5}
               fontWeight={700}
               fill={ink}
-              fontFamily="Georgia, serif"
+              fontFamily="Fraunces, Georgia, serif"
             >
               {hex.number}
             </text>
