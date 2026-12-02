@@ -428,7 +428,9 @@ function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onB
               <button onClick={() => onAbout('conduct')}>Fair play</button>
               <button onClick={() => onAbout('terms')}>Terms</button>
             </div>
-            <p className="hint">Webtan engine {ENGINE_VERSION}</p>
+            <p className="hint">
+              Webtan engine {ENGINE_VERSION}, build {import.meta.env.VITE_APP_VERSION ?? 'dev'}
+            </p>
           </>
         )}
         {tab === "What's new" && (

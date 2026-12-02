@@ -36,7 +36,7 @@ export function BugReport({
         text: prefill ? `${text}\n\n${prefill}` : text,
         log,
         where,
-        version: ENGINE_VERSION,
+        version: `${ENGINE_VERSION} (build ${import.meta.env.VITE_APP_VERSION ?? 'dev'})`,
         platform: isDiscord() ? 'discord' : 'web',
         phone: matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600,
         screen: `${innerWidth}x${innerHeight}`,

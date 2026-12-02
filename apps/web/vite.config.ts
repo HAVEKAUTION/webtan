@@ -1,5 +1,35 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+/**
+ * A build id for every page, bug report and crash log (audit 01: "tag every report with the build version"):
+ * the commit's short hash and the build date, e.g. "3f2a9c1 2026-12-04". Read from .git directly because the
+ * server's Docker build has no git tool; just the date if there's no .git.
+ */
+function buildId(): string {
+  const date = new Date().toISOString().slice(0, 10);
+  try {
+    const git = resolve(__dirname, '../../.git');
+    const head = readFileSync(resolve(git, 'HEAD'), 'utf8').trim();
+    let hash = head;
+    if (head.startsWith('ref: ')) {
+      const ref = head.slice(5);
+      const loose = resolve(git, ref);
+      hash = existsSync(loose)
+        ? readFileSync(loose, 'utf8').trim()
+        : (readFileSync(resolve(git, 'packed-refs'), 'utf8')
+            .split(String.fromCharCode(10))
+            .find((l) => l.trim().endsWith(' ' + ref))
+            ?.split(' ')[0] ?? '');
+    }
+    return hash ? `${hash.slice(0, 7)} ${date}` : date;
+  } catch {
+    return date;
+  }
+}
+process.env.VITE_APP_VERSION ??= buildId();
 
 /**
  * Accounts (/api) and online tables (/ws) live on the game server (apps/server). In development and preview the
