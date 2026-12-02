@@ -55,6 +55,35 @@ table is for our own testing only (D156).
    Phase 4 (full technical audit), Phase 9 (performance), Phase 10 (release readiness), Phase 11 (fresh-eyes
    review). Phases 1-3 and 7 are mostly covered by our docs (STRATEGY, ART_DIRECTION, ROADMAP).
 
+## 2a. Owner's list, 2026-12-03
+
+Before launch:
+- **Counter-offers in trading are broken** (owner): analyse the whole offer / counter / accept flow online and
+  offline, fix it, and make it robust against disconnects (fixed first, see DECISIONS).
+- **Vote to pause**, in casual and ranked: any player asks, everyone else votes; the turn clock stops while
+  paused; a pause has a time limit (e.g. 5 min) and a per-player limit so it can't be used to stall ranked.
+- **Build alerts:** a distinct sound when anyone builds a road, settlement or city, plus a stronger "warning"
+  sting (like a real-time strategy game's alert) when someone reaches 8 or more points, so you know a player
+  is close to winning.
+- **Wind:** the sea already moves; the same wind should sway tree leaves, wheat and turn the windmills, gently,
+  in step with the sea's wind direction. Cheap to do in the shaders; off with still motion.
+- **Mass simulation:** run hundreds of thousands to millions of bot games against the engine in parallel
+  (`pnpm fuzz` scaled out over every CPU core, overnight), checking every invariant; plus online simulation:
+  many bot clients over real WebSockets against a test server (browser and Discord paths share the same
+  protocol; the Discord path adds only the proxy prefix and token sign-in, which the e2e tests cover).
+- **Menu shape:** Solo → Campaign / Bots; Multiplayer → Open tables / Table code / Ranked.
+- **Final icons** for the website and Discord, made at the end when the look is settled.
+
+After launch, carefully (owner: "so we don't produce straight-up AI slop"):
+- **Campaign and lore:** a solo campaign of islands with named places, characters and a story that grows into
+  the expansions; characters give emblems, banners and calling cards their meaning. Needs a proper writing pass
+  with the owner (names, tone, characters) before any building: a short lore bible first, reviewed by the owner.
+- **Expansions:** each with its own rules (written in our own words), board theme, achievements and calling
+  cards.
+- **Better models:** review every model (sheep, trees, ships, buildings, windmill, Jimbob) against 3-6 real
+  reference photos of the same thing and rebuild the weak ones; or proper hand-made models later if the owner
+  decides to.
+
 ## 2b. Opening the code (owner: "open for transparency")
 
 Opening the repository does not make cheating easier (see SECURITY.md: the server decides everything and never
