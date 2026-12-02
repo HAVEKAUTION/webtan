@@ -42,6 +42,7 @@ import {
   type ServerMessage,
   TURN_SECONDS_CHOICES,
   TurnClock,
+  QUICK_CHAT,
   botPauseMs,
   runTimeouts,
   fairSeed,
@@ -745,6 +746,22 @@ export class Room {
       abandoned: s.abandoned,
     }));
     if (!this.disposed) this.broadcast();
+  }
+
+  // ---------- quick chat (D169)
+
+  private lastChat = new Map<string, number>();
+
+  /** A seated player sends a set phrase to everyone at the table; at most one every 2 seconds. */
+  chat(clientId: string, phrase: number): string | null {
+    const seat = this.seatOf(clientId);
+    if (seat === null) return 'Only players can chat.';
+    if (!Number.isInteger(phrase) || phrase < 0 || phrase >= QUICK_CHAT.length) return 'Unknown phrase.';
+    const now = Date.now();
+    if (now - (this.lastChat.get(clientId) ?? 0) < 2000) return null; // quietly dropped: no spam
+    this.lastChat.set(clientId, now);
+    for (const c of this.clients.values()) if (c.connected) c.send({ t: 'chat', seat, phrase });
+    return null;
   }
 
   // ---------- vote to pause (D165)

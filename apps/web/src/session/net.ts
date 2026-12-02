@@ -204,6 +204,13 @@ export class NetSession extends Emitter implements Session {
       case 'log':
         for (const w of this.logWaiters.splice(0)) w(m.log);
         break;
+      case 'chat':
+        if (this.muted.has(m.seat)) break;
+        this.chats = [
+          ...this.chats,
+          { id: this.nextId++, seat: m.seat, phrase: m.phrase, at: Date.now() },
+        ].slice(-6);
+        break;
     }
     this.emit();
   }
@@ -257,6 +264,20 @@ export class NetSession extends Emitter implements Session {
   start() {
     this.send({ t: 'start' });
   }
+  /** Quick chat (D169): recent messages (newest last), and seats you've muted this game. */
+  chats: { id: number; seat: number; phrase: number; at: number }[] = [];
+  muted = new Set<number>();
+
+  chat(phrase: number) {
+    this.send({ t: 'chat', phrase });
+  }
+
+  mute(seat: number) {
+    this.muted.add(seat);
+    this.chats = this.chats.filter((c) => c.seat !== seat);
+    this.emit();
+  }
+
   /** Vote to pause (D165). */
   pause(what: 'ask' | 'yes' | 'no' | 'resume') {
     this.send({ t: 'pause', do: what });

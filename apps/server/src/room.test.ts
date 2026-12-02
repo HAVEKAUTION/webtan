@@ -432,3 +432,18 @@ describe('vote to pause at the table (D165)', () => {
     room.dispose();
   });
 });
+
+describe('quick chat (D169)', () => {
+  it('a seated player sends a set phrase to everyone, at most one every 2 seconds; watchers cannot', () => {
+    const room = new Room(() => {});
+    const ann = join(room, 'ann');
+    const ben: ServerMessage[] = [];
+    room.join({ id: 'ben', name: 'ben', connected: true, send: (m) => ben.push(m), eventCursor: 0 });
+    expect(room.chat('ann', 3)).toBeNull();
+    expect(room.chat('ann', 4)).toBeNull(); // too soon: dropped quietly
+    expect(ben.filter((m) => m.t === 'chat')).toEqual([{ t: 'chat', seat: room.seatOf('ann'), phrase: 3 }]);
+    expect(ann.some((m) => m.t === 'chat')).toBe(true);
+    expect(room.chat('ben', 0)).toMatch(/Only players/);
+    expect(room.chat('ann', 999)).toMatch(/Unknown/);
+  });
+});

@@ -410,6 +410,8 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         return fail(room.backToLobby(clientId));
       case 'pause':
         return fail(room.pause(clientId, m.do));
+      case 'chat':
+        return fail(room.chat(clientId, m.phrase));
       case 'action':
         return fail(room.act(clientId, m.action));
       case 'entropy':

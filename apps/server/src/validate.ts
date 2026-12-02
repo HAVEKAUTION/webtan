@@ -29,6 +29,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         (m.phone === undefined || typeof m.phone === 'boolean')
         ? (m as ClientMessage)
         : null;
+    case 'chat':
+      return isInt(m.phrase, 0, 99) ? (m as ClientMessage) : null;
     case 'pause':
       return ['ask', 'yes', 'no', 'resume'].includes(m.do as string) ? (m as ClientMessage) : null;
     case 'sit':

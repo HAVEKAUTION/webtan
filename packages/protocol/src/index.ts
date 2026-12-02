@@ -159,8 +159,29 @@ export type ClientMessage =
   | { t: 'back' }
   /** Host only: remove someone from the table; they can't come back to it. */
   | { t: 'remove'; clientId: string }
+  /** Quick chat (D169): one of QUICK_CHAT by number; nothing typed, so nothing to moderate. */
+  | { t: 'chat'; phrase: number }
   /** Vote to pause (D165): ask, answer, or resume early. */
   | { t: 'pause'; do: 'ask' | 'yes' | 'no' | 'resume' };
+
+/** Quick chat phrases (D169): fixed, friendly, useful mid-game. Index = the number sent. Append only. */
+export const QUICK_CHAT = [
+  'Hello!',
+  'Good luck!',
+  'Nice move!',
+  'Anyone have ore?',
+  'Anyone have wood?',
+  'Anyone have brick?',
+  'Anyone have wool?',
+  'Anyone have grain?',
+  'Check my offer',
+  'No thanks',
+  'One moment',
+  'Oops!',
+  'Well played',
+  'Good game!',
+  'Thanks!',
+] as const;
 
 export interface SeatPublic {
   name: string;
@@ -199,6 +220,8 @@ export type ServerMessage =
       pause?: PausePublic | null;
     }
   | { t: 'error'; message: string }
+  /** Quick chat from a seat (D169). */
+  | { t: 'chat'; seat: number; phrase: number }
   /** The table could not be joined (unknown code, server full): the client should stop reconnecting. */
   | { t: 'noRoom'; message: string }
   | { t: 'log'; log: GameLog };

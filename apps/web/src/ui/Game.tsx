@@ -1,4 +1,5 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
+import { QuickChat } from './QuickChat';
 import { PauseBar } from './PauseBar';
 import { useCloseToWin } from '../audio/closeToWin';
 import { isDiscord, setPresence } from '../discord/discord';
@@ -407,6 +408,7 @@ export function Game({
 
         <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
         <TableShow feed={snap.feed} names={names} boardDice={use3d} />
+        {session instanceof NetSession && <QuickChat session={session} me={snap.mySeat} name={names} />}
         {snap.pause && session instanceof NetSession && (
           <PauseBar pause={snap.pause} me={snap.mySeat} name={names} session={session} />
         )}

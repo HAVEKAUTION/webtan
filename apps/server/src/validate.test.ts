@@ -39,3 +39,11 @@ describe('cross-play hello (D155)', () => {
     expect(hello(',"phone":"yes"')).toBeNull();
   });
 });
+
+describe('quick chat messages (D169)', () => {
+  it('only a phrase number, never text', () => {
+    expect(parseClientMessage('{"t":"chat","phrase":3}')).not.toBeNull();
+    expect(parseClientMessage('{"t":"chat","phrase":"hello"}')).toBeNull();
+    expect(parseClientMessage('{"t":"chat","text":"anything"}')).toBeNull();
+  });
+});
