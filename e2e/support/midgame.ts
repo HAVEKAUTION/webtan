@@ -73,3 +73,17 @@ function botsUntil(seed: string, ready: (s: GameState) => boolean) {
     turnSeconds: 0,
   };
 }
+
+/** A bot's trade offer waiting on your answer (seat 0), for the counter-offer test (owner 2026-12-03). */
+export function offerToYouSave(seed = 'offer-1') {
+  return botsUntil(
+    seed,
+    (state) =>
+      state.phase.kind === 'main' &&
+      !!state.tradeOffer &&
+      state.tradeOffer.from !== 0 &&
+      !state.tradeOffer.getAny &&
+      state.tradeOffer.to.includes(0) &&
+      state.tradeOffer.responses[0] === 'pending',
+  );
+}

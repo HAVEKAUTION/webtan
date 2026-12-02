@@ -7,6 +7,7 @@
  *    three square buttons: decline, counter, accept. The maker sees each player's answer beside their name.
  * They only collect choices; the engine decides what is legal.
  */
+import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import {
   RESOURCES,
@@ -268,7 +269,11 @@ export function OfferPanel({
 }) {
   const o = view.tradeOffer!;
   const mine = o.from === seat;
-  const [countering, setCountering] = useState(false);
+  // The counter desk belongs to one offer: if that offer is withdrawn or replaced, it closes by itself.
+  const offerKey = `${o.from}:${JSON.stringify(o.give)}:${JSON.stringify(o.get)}:${o.getAny ?? 0}`;
+  const [counterFor, setCounterFor] = useState<string | null>(null);
+  const countering = counterFor === offerKey;
+  const setCountering = (on: boolean) => setCounterFor(on ? offerKey : null);
   if (hidden || (!mine && !o.to.includes(seat))) return null;
   // From the reader's side: what *you* would receive / pay.
   const youGet = mine ? o.get : o.give;
@@ -338,20 +343,25 @@ export function OfferPanel({
               : 'Counter-offer'}
         </button>
       )}
-      {countering && hand && (
-        <TradeDialog
-          view={view}
-          seat={seat}
-          hand={hand}
-          names={names}
-          counterTo={{ from: o.from, give: o.give, get: o.get, getAny: o.getAny }}
-          onClose={() => setCountering(false)}
-          onPropose={(give, get) => {
-            act({ type: 'counterTrade', player: seat, give, get });
-            setCountering(false);
-          }}
-        />
-      )}
+      {/* Drawn on the page itself, not inside this card: the card is moved with transform and scrolls, which
+          trapped the full-screen desk inside a 250 px box (owner 2026-12-03: "counter offer appears broken"). */}
+      {countering &&
+        hand &&
+        createPortal(
+          <TradeDialog
+            view={view}
+            seat={seat}
+            hand={hand}
+            names={names}
+            counterTo={{ from: o.from, give: o.give, get: o.get, getAny: o.getAny }}
+            onClose={() => setCountering(false)}
+            onPropose={(give, get) => {
+              act({ type: 'counterTrade', player: seat, give, get });
+              setCountering(false);
+            }}
+          />,
+          document.body,
+        )}
       {!mine && onBlock && (
         <button
           className="link-btn"
