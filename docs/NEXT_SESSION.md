@@ -1,5 +1,9 @@
 # Next session: start here (updated 2026-12-04)
 
+**Priority order lives in docs/RELEASE_PLAN.md section 0.** Latest (D187-D190): fonts, Settings links, iPhone menu
+layering, collect alerts, CC0 assets allowed, softer wind, seamless music, interface size slider. Music briefs for
+the owner's Suno tracks: docs/MUSIC.md. Next: owner retest, then the visual review.
+
 ## 2026-12-04: where things stand
 
 Owner direction (D178): closed beta via a Webtan Discord server, bug pipeline, tester rewards, one UI style like

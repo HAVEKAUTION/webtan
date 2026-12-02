@@ -10,7 +10,8 @@ same commit as the file. Allowed: CC0 (public domain, no credit needed) art and 
 | `@fontsource/nunito` | text font | https://fontsource.org/fonts/nunito | Vernon Adams and others | SIL OFL 1.1 | 2026-12-04 (D187) |
 
 Our own work (not listed above): all 3D geometry, icons, calling cards and emblems (drawn in code), sound effects
-and ambience (synthesised in code), and the two music tracks (the owner's originals).
+and ambience (synthesised in code), and the music (the owner's originals, made with Suno; see docs/MUSIC.md for
+the licence note: free-plan Suno songs are non-commercial only, as far as we know).
 
 ## Candidate sources (CC0)
 

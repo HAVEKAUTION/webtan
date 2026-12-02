@@ -54,7 +54,10 @@ function Credits() {
       </p>
       <h4>Made with</h4>
       <ul>
-        <li>Music: "The Governor's Court" and "Seaside Hymn", original tracks by the Webtan owner.</li>
+        <li>
+          Music: "The Governor's Court" and "Seaside Hymn", original tracks by the Webtan owner, made with
+          Suno.
+        </li>
         <li>Sound effects, waves and wind: made in code, no recordings.</li>
         <li>Board, pieces, icons, calling cards and emblems: drawn in code for Webtan.</li>
         <li>Lettering: Fraunces and Nunito (SIL Open Font License), bundled with the game.</li>

@@ -267,9 +267,9 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [x] **Private rooms with friends** (top online priority for the owner): invite link/code, mix of humans and bots
 - [x] Accounts and a **friends list**: add by code, see who is online, invite to a room (D120, D139)
 - [ ] Larger 5–6 player island so three Duo teams can play
-- [ ] Chat + quick emotes in online games
+- [x] Chat + quick emotes in online games (quick chat with set phrases and mute, D169)
 - [x] Server-side dice: commit-reveal seed so no client (or the host) can rig rolls (provable fairness, D96)
-- [ ] Anti-collusion basics for public games (later; private rooms are trusted)
+- [x] Anti-collusion basics for public games (ranked flags in the owner's panel, D170)
 - [ ] Opt-in, anonymous game-log collection to train more human-like bots (not stronger ones) — only with clear consent
 
 ## Later (owner list, 2026-12-01)
@@ -281,7 +281,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [x] Ranked mode, AFK penalties: ranked tables rated by the server (D148); leaderboard (D149); still to do: matchmaking queue, seasons
 - [x] Profiles visible online: player cards from the lobby and Friends (D144); still to do: comments, cards on the loading screen
 - [x] Friends list: add by code, online, join, invite, block (D139)
-- [ ] Server-side dice, anti-collusion, log collection
+- [ ] Server-side dice (provably fair, done), anti-collusion (done D170), log collection (opt-in, not started)
 - [ ] Extra board themes
 
 ## Before full release (owner 2026-12-02: "browser PC/mobile and Discord PC/mobile"; details in RELEASE_PLAN.md)
@@ -321,8 +321,8 @@ Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [ ] Webtan Discord server and tester recruiting (owner)
 - [x] In-game "Report a bug" with the game log attached; server stores it, webhook posts to #bug-reports
 - [x] `pnpm reports`: pull bug reports and crash logs from the server into bug-reports/
-- [ ] One style: bundled OFL fonts (owner picks), every panel in the trade desk's style, screen-by-screen sign-off
-- [ ] Audio polish: wave/ambience loops fade and crossfade, loudness pass
+- [ ] One style: bundled OFL fonts (done D187: Fraunces + Nunito), every panel in the trade desk's style, screen-by-screen sign-off (to do, with the visual review)
+- [ ] Audio polish: loops seamless (done D182, D189: sea, wind, music cross-fade), softer wind (D189); loudness pass by ear still to do
 - [x] Build-spot markers always visible over trees, mountains and buildings
 - [x] Founding Tester / Bug Hunter calling cards, granted by the server (D185)
 - [ ] Webtan Discord bot (same app, HTTP interactions): bug status posts, roles, DMs on fixes, slash commands (BETA.md 4b)
