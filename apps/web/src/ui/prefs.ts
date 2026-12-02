@@ -39,3 +39,30 @@ export const tips = {
     };
   },
 };
+
+const COSTS_KEY = 'webtan.costs';
+let costsValue: boolean = (() => {
+  const v = read(COSTS_KEY);
+  if (v !== null) return v === '1';
+  // first time: shown where there's room beside your cards, tucked away on phones and small screens
+  return typeof matchMedia === 'function' && !matchMedia('(max-width: 1199px), (max-height: 899px)').matches;
+})();
+const costsListeners = new Set<() => void>();
+
+/** The building costs card (owner 2026-12-03: easy to toggle): a toolbar button shows and hides it, remembered. */
+export const costs = {
+  get on() {
+    return costsValue;
+  },
+  set(on: boolean) {
+    costsValue = on;
+    write(COSTS_KEY, on ? '1' : '0');
+    for (const l of costsListeners) l();
+  },
+  subscribe(fn: () => void) {
+    costsListeners.add(fn);
+    return () => {
+      costsListeners.delete(fn);
+    };
+  },
+};

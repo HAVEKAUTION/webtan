@@ -1095,9 +1095,10 @@ button.mini {
     bottom: 160px;
   }
   .costs-card {
+    /* beside the toolbar button that opens it, clear of the top-left corner (Discord's voice tile sits there) */
     bottom: auto;
-    top: 86px;
-    left: 48px;
+    top: 46%;
+    left: 50px;
     z-index: 4;
     transform: scale(0.8);
     transform-origin: 0 0;
@@ -2341,7 +2342,7 @@ button.danger {
     top: 70px;
   }
   .costs-card {
-    top: 98px;
+    top: 46%; /* opened from the toolbar (D176): beside it, below the tip */
   }
 }
 @media (max-width: 560px) and (min-height: 521px) {
@@ -2358,7 +2359,7 @@ button.danger {
   }
   .costs-card {
     left: 60px;
-    top: 82px;
+    top: 112px; /* below the one-line tip */
   }
   .tip-bubble {
     top: 80px;

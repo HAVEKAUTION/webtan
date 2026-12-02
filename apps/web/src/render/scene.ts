@@ -567,6 +567,9 @@ export class BoardScene {
     const freeW = this.attract ? 1 : (w - hudLeft(h, w)) / w;
     const fitH = this.radius / (Math.tan(fov / 2) * this.camera.aspect) / freeW;
     this.dist = Math.max(fitV, fitH) * 1.02;
+    // a tall phone needs the camera further out than a desktop: zooming out must reach at least the home view
+    // (it was capped at 26 while a phone's home view is ~33, so the first pinch snapped in; owner 2026-12-03)
+    this.maxDist = Math.max(26, this.dist * 1.3);
     this.placeCamera();
   }
 
@@ -576,10 +579,11 @@ export class BoardScene {
 
   /** Closest the camera may come: near enough to see Jimbob's bucket and a sheep's face (owner 2026-12-01). */
   static readonly MIN_DIST = 1.5;
+  private maxDist = 26;
 
   zoomBy(k: number, at?: Pt) {
     const before = at ? this.groundAt(at) : null;
-    this.dist = THREE.MathUtils.clamp(this.dist / k, BoardScene.MIN_DIST, 26);
+    this.dist = THREE.MathUtils.clamp(this.dist / k, BoardScene.MIN_DIST, this.maxDist);
     this.placeCamera();
     if (before && at) {
       const after = this.groundAt(at);
@@ -639,6 +643,9 @@ export class BoardScene {
     let moved = false;
     let last: Pt = { x: 0, y: 0 };
     let pinch: { dist: number; ang: number; mid: Pt } | null = null;
+    /** Two fingers: decided from the first few pixels, then kept for the gesture (like map apps). */
+    let mode: 'undecided' | 'tilt' | 'pinch' = 'undecided';
+    let start: { dist: number; ang: number; mid: Pt } | null = null;
     const two = () => {
       const [a, b] = [...pts.values()] as [Pt, Pt];
       return {
@@ -649,6 +656,10 @@ export class BoardScene {
     };
 
     el.addEventListener('contextmenu', (e) => e.preventDefault());
+    // iPhone browsers (Safari, Discord's in-app view) send their own pinch gestures to zoom the whole page, which
+    // fought ours (owner 2026-12-03: "mobile zoom broken"): the board keeps them.
+    for (const g of ['gesturestart', 'gesturechange', 'gestureend'])
+      el.addEventListener(g, (e) => e.preventDefault(), { passive: false });
     el.addEventListener('pointerdown', (e) => {
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       el.setPointerCapture(e.pointerId);
@@ -660,6 +671,8 @@ export class BoardScene {
       } else if (pts.size === 2) {
         moved = true;
         pinch = two();
+        start = pinch;
+        mode = 'undecided';
       }
     });
     el.addEventListener('pointermove', (e) => {
@@ -670,10 +683,24 @@ export class BoardScene {
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size >= 2 && pinch) {
         const t = two();
-        this.pan(t.mid.x - pinch.mid.x, t.mid.y - pinch.mid.y);
-        this.zoomBy(t.dist / pinch.dist, t.mid);
-        this.yaw -= t.ang - pinch.ang;
-        this.placeCamera();
+        if (mode === 'undecided' && start) {
+          const dy = t.mid.y - start.mid.y;
+          const dx = t.mid.x - start.mid.x;
+          const spread = Math.abs(t.dist - start.dist);
+          // both fingers sliding up or down together, not apart: tilt
+          if (Math.abs(dy) > 12 && spread < Math.abs(dy) * 0.5 && Math.abs(dx) < Math.abs(dy) * 0.7)
+            mode = 'tilt';
+          else if (Math.hypot(dx, dy) > 12 || spread > 12) mode = 'pinch';
+        }
+        if (mode === 'tilt') {
+          this.pitch = THREE.MathUtils.clamp(this.pitch - (t.mid.y - pinch.mid.y) * 0.006, 0.12, 1.25);
+          this.placeCamera();
+        } else if (mode === 'pinch') {
+          this.pan(t.mid.x - pinch.mid.x, t.mid.y - pinch.mid.y);
+          this.zoomBy(t.dist / pinch.dist, t.mid);
+          this.yaw -= t.ang - pinch.ang;
+          this.placeCamera();
+        }
         pinch = t;
         return;
       }

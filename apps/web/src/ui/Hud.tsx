@@ -2,8 +2,9 @@
  * HUD pieces (layout after the owner's reference: banners on top, icon rail on the left, hand at the bottom,
  * dice and actions bottom-right, costs card bottom-left). Shows little by default; details on demand.
  */
+import { costs } from './prefs';
 import { PlatformIcon } from './PlatformIcon';
-import { useContext, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { ExplainingContext } from './explain';
 import { RESOURCES, type DevCard, type PlayerView, type ResourceCounts } from '@webtan/engine';
 import type { FeedItem, SeatInfo } from '../session/types';
@@ -457,33 +458,27 @@ const COST_ROWS: { name: string; icon: ReactElement; cost: Partial<ResourceCount
   { name: 'Development', icon: <ScrollIcon size={22} />, cost: { wool: 1, grain: 1, ore: 1 }, vp: '?' },
 ];
 
+/** Shown and hidden from the toolbar's Building costs button (prefs `costs`); tap the card itself to hide it. */
 export function CostsCard() {
-  // Phones start with the card folded into a small tab (tap to open), so it never covers the hand.
-  // Below 1200px wide it also starts folded, so the bottom row keeps room for your cards and the actions.
-  const [small, setSmall] = useState(() => matchMedia('(max-width: 1199px), (max-height: 520px)').matches);
+  const on = useSyncExternalStore(costs.subscribe, () => costs.on);
+  if (!on) return null;
   return (
-    <div
-      className={`costs-card ${small ? 'small' : ''}`}
-      data-help="costs"
-      onClick={() => setSmall(!small)}
-      title={small ? 'Show building costs' : 'Click to tuck away'}
-    >
+    <div className="costs-card" data-help="costs" onClick={() => costs.set(false)} title="Tap to hide">
       <div className="costs-title">Building costs</div>
-      {!small &&
-        COST_ROWS.map((row) => (
-          <div key={row.name} className="cost-row">
-            <span className="cost-piece">{row.icon}</span>
-            <span className="cost-name">{row.name}</span>
-            <span className="cost-res">
-              {RESOURCES.flatMap((r) =>
-                Array.from({ length: row.cost[r] ?? 0 }, (_, k) => (
-                  <ResourceIcon key={`${r}${k}`} resource={r} size={20} />
-                )),
-              )}
-            </span>
-            <span className="cost-vp">{row.vp && `${row.vp}★`}</span>
-          </div>
-        ))}
+      {COST_ROWS.map((row) => (
+        <div key={row.name} className="cost-row">
+          <span className="cost-piece">{row.icon}</span>
+          <span className="cost-name">{row.name}</span>
+          <span className="cost-res">
+            {RESOURCES.flatMap((r) =>
+              Array.from({ length: row.cost[r] ?? 0 }, (_, k) => (
+                <ResourceIcon key={`${r}${k}`} resource={r} size={20} />
+              )),
+            )}
+          </span>
+          <span className="cost-vp">{row.vp && `${row.vp}★`}</span>
+        </div>
+      ))}
     </div>
   );
 }

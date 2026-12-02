@@ -25,7 +25,7 @@ import { HelpBook } from './HelpBook';
 import { ACHIEVEMENT_REWARDS, VOYAGE, rewardName } from '../progress/cosmetics';
 import { CloseButton } from './CloseButton';
 import { SoundSliders } from './SettingsControls';
-import { tips } from './prefs';
+import { costs, tips } from './prefs';
 import { GameMenu } from './GameMenu';
 import { NetSession } from '../session/net';
 import { verifyFairness } from '@webtan/protocol';
@@ -213,6 +213,7 @@ export function Game({
   /** Pass-and-play: the human who last confirmed they're at the screen (curtain hides the next player's hand). */
   const [cleared, setCleared] = useState<number | null>(null);
   const tipsShown = useSyncExternalStore(tips.subscribe, () => tips.on);
+  const costsOn = useSyncExternalStore(costs.subscribe, () => costs.on);
   const [use3d, setUse3d] = useState(() => readPref(VIEW_KEY) !== '2d' && webglAvailable());
   const toggleView = () =>
     setUse3d((on) => {
@@ -504,6 +505,13 @@ export function Game({
               icon={<CardBackIcon size={30} />}
             />
           )}
+          <RailButton
+            title={costsOn ? 'Hide building costs' : 'Building costs'}
+            help="costs"
+            on={costsOn}
+            onClick={() => costs.set(!costsOn)}
+            icon={<SettlementIcon size={30} />}
+          />
           <RailButton
             title="How to play"
             help="rules"
