@@ -308,17 +308,28 @@ Also before launch (2026-12-02 review):
 - [ ] **Name and look check** (RELEASE_PLAN §4: the name "Webtan" is the one real question): "Webtan" and our art stay clearly our own (rules aren't protected, names and look
       are); no wording or layouts lifted from the original game or its apps
 - [ ] **Age and privacy:** 13+ (Discord's own minimum), privacy page and a short terms page
-- [ ] **Know when it breaks:** uptime alert if the server goes down; game errors from players' browsers logged on
+- [ ] **Know when it breaks** (browser error reports done D168; uptime alert waits for the owner): uptime alert if the server goes down; game errors from players' browsers logged on
       the server (no personal data)
-- [ ] **Talking without Discord:** browser players have no voice: quick chat (set phrases/emotes only, nothing to
+- [x] **Talking without Discord:** browser players have no voice: quick chat (set phrases/emotes only, nothing to
       moderate)
-- [ ] **Anti-collusion in ranked:** flag pairs who trade one-sidedly with each other game after game
-- [ ] **First game for a stranger:** a short guided first turn for someone who has never played
+- [x] **Anti-collusion in ranked:** flag pairs who trade one-sidedly with each other game after game
+- [x] **First game for a stranger:** a short guided first turn for someone who has never played
 - [ ] **Run docs/upgrade/PRO_UPGRADE_PROMPTS.md selectively after the must-haves:** Phase 4 (technical audit), 9 (performance),
       10 (release readiness), 11 (fresh-eyes review); phases 1-3 and 7 are mostly covered by our docs already
 
+Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
+- [ ] Webtan Discord server and tester recruiting (owner)
+- [ ] In-game "Report a bug" with the game log attached; server stores it, webhook posts to #bug-reports
+- [ ] `pnpm bugs`: pull bug reports and crash logs from the server into bug-reports/
+- [ ] One style: bundled OFL fonts (owner picks), every panel in the trade desk's style, screen-by-screen sign-off
+- [ ] Audio polish: wave/ambience loops fade and crossfade, loudness pass
+- [ ] Build-spot markers always visible over trees, mountains and buildings
+- [ ] Founding Tester / Bug Hunter calling cards, granted by the server
+- [ ] Terms page (Claude drafts, owner edits) and privacy page additions
+- [ ] Hosting hardening (docs/HOSTING_SECURITY.md) and a cold standby server
+
 Nice to have (can follow launch):
-- [ ] **Open-table list:** a list of tables *waiting to start* that the host marks Public, to find a game with
+- [x] **Open-table list:** a list of tables *waiting to start* that the host marks Public, to find a game with
       strangers. Spectating only in casual games with the public view (hands are already hidden from watchers),
       never ranked, or ranked only on a delay, so nobody can feed live information to a player (D155)
 - [ ] Seasons for ranked; rating shown by lobby names

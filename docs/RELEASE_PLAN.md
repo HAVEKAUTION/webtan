@@ -42,14 +42,14 @@ table is for our own testing only (D156).
 2. **Age and privacy.** 13+ (Discord's own minimum). Privacy page lists exactly what is stored (already in About >
    Privacy; add Discord sign-in: Discord id and display name only). A short terms page (fair play, no cheating,
    we can remove abusive names, the game is free and provided as is).
-3. **Know when it breaks.** An uptime check that alerts the owner if the site is down (a free service or a cron on
+3. **Know when it breaks.** (Browser error reports done, D168; uptime alert waits for the owner.) An uptime check that alerts the owner if the site is down (a free service or a cron on
    the server). Browser errors sent to the server log, with no personal data, so we see crashes before players
    report them.
-4. **Quick chat for browser players.** They have no Discord voice. Set phrases and emotes only ("Nice!", "Anyone
+4. **Quick chat for browser players.** (Done, D169.) They have no Discord voice. Set phrases and emotes only ("Nice!", "Anyone
    have ore?", "Good game"), so there is nothing to moderate. Mute per player.
-5. **Anti-collusion in ranked.** Flag pairs of accounts who trade one-sidedly with each other across several ranked
+5. **Anti-collusion in ranked.** (Done, D170.) Flag pairs of accounts who trade one-sidedly with each other across several ranked
    games; flags go to the report page for the owner to judge. Never automatic bans.
-6. **A stranger's first game.** A short guided first turn (place a settlement, a road, roll, build) for someone who
+6. **A stranger's first game.** (Done, D172.) A short guided first turn (place a settlement, a road, roll, build) for someone who
    has never played this kind of game; skippable, offered once.
 7. **docs/upgrade/PRO_UPGRADE_PROMPTS.md, selectively,** after the must-haves, in its own session (it is token-heavy):
    Phase 4 (full technical audit), Phase 9 (performance), Phase 10 (release readiness), Phase 11 (fresh-eyes
@@ -85,6 +85,56 @@ After launch, carefully (owner: "so we don't produce straight-up AI slop"):
   reference photos of the same thing and rebuild the weak ones; or proper hand-made models later if the owner
   decides to.
 
+## 2c. Owner's list, 2026-12-03 (later): beta, polish, community
+
+The owner's review (D178): the game is feature rich; what it needs now is **polish into one consistent style**,
+**real players**, and **a way to take in their bugs**. Plans: docs/BETA.md (community, testers, bug pipeline,
+rewards) and docs/HOSTING_SECURITY.md (is home hosting safe). Order: the polish and the bug pipeline before the
+beta starts; rewards during it.
+
+**Closed beta (BETA.md)**
+- Owner: a Webtan Discord server (channels, roles, AutoMod) and posts in a few communities to find 10-30 testers.
+- **In-game "Report a bug"** (game menu and crash screen): description plus the game log, device and version
+  attached automatically, no personal data; stored on the server, posted to #bug-reports by a webhook.
+- **`pnpm bugs`**: fetch new reports and crash logs from the server into `bug-reports/`, then the normal bug loop.
+- **Tester rewards:** Founding Tester and Bug Hunter calling cards (and maybe a beta island theme), granted by the
+  server, never sold or given again. Needs server-side cosmetic grants.
+
+**One style (owner: "fonts thin, banners and panels differ; the trade system's style is neat")**
+- **Fonts:** today none is bundled: every device falls back to its own serif (Georgia, Iowan, Palatino), so text
+  looks thin and different per device. Bundle one open-licence (OFL) pair, self-hosted (no Google Fonts calls):
+  a sturdy display face for titles and numbers, a clear readable face for body text, at fixed weights. Owner picks
+  from 2-3 side-by-side samples.
+- **Panels:** one panel style for every window and card, based on the **trade desk** (the owner's favourite):
+  same border, background, corner radius, header, close button, buttons. Pull these into the Theme/CSS tokens and
+  restyle every panel (game menu, log, stats, sound, profile, lobby, victory, dialogs, banners) to match.
+- A screen-by-screen audit with screenshots (desktop, phone, Discord), owner signs off each.
+
+**Audio polish (owner: "very rough")**
+- Sea waves: fade in at the start and out at the end of each loop, and crossfade between loops, so there's no
+  hard cut. Same check for music, wind and every ambience loop.
+- Level out all sounds against each other (a loudness pass), with the phone boost (D174) in mind.
+
+**Board readability**
+- **Build spots hidden behind models** (owner): the markers for where you can place a settlement, city or road
+  are sometimes behind trees, mountains or buildings. Draw them on top of the scenery (always visible, a soft
+  outline when behind something), and lift them a little higher.
+
+**Terms and privacy pages (guidance for the owner)**
+- Not legal advice, and no lawyer needed for a free hobby game of this size. Claude drafts both in plain English;
+  the owner reads every line and changes what doesn't sound right; both go in About next to Privacy.
+- Terms covers: the game is free and provided as is; 13+; be fair (no cheating, no exploiting bugs, no
+  teaming up in ranked); we may remove offensive names and ban from ranked; accounts can be deleted (already in
+  Profile); the game can change or end; contact through the Discord server.
+- Privacy (exists) gains: Discord sign-in stores only your Discord id and display name; bug reports and crash
+  reports and what's in them; how long things are kept; how to get your data deleted.
+
+**Hosting (HOSTING_SECURITY.md)**
+- Harden the container (non-root, read-only except data), confirm automatic Ubuntu updates, `pnpm audit` in the
+  release checklist; owner optionally isolates the server on its own network.
+- Redundancy: start with a cold standby on a friend's machine fed by the nightly backup; Cloudflare port before a
+  big public launch.
+
 ## 2b. Opening the code (owner: "open for transparency")
 
 Opening the repository does not make cheating easier (see SECURITY.md: the server decides everything and never
