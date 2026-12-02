@@ -1,7 +1,7 @@
 # Roadmap
 
 Each milestone ends with something the owner can run and try. Tick boxes as items land.
-**Current milestone: O2 Discord is LIVE (2026-12-01, home server, D133–D136) → owner Discord feedback round (D137) → owner's Later list**
+**Current stage (2026-12-04): closed-beta preparation. Order: docs/RELEASE_PLAN.md section 0; handover: docs/NEXT_SESSION.md.**
 
 ### Where we are and what comes next (reassessed 2026-11-30; update 2026-12-01 below)
 

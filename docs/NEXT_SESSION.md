@@ -1,8 +1,32 @@
 # Next session: start here (updated 2026-12-04)
 
-**Priority order lives in docs/RELEASE_PLAN.md section 0.** Latest (D187-D190): fonts, Settings links, iPhone menu
-layering, collect alerts, CC0 assets allowed, softer wind, seamless music, interface size slider. Music briefs for
-the owner's Suno tracks: docs/MUSIC.md. Next: owner retest, then the visual review.
+**Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
+
+### Handover at the end of the 2026-12-04 session (D187-D194, all deployed)
+Done: fonts (Fraunces + Nunito), Settings in tabs with What's new (`apps/web/src/patchNotes.ts`: add an entry with
+every release), CC0 assets allowed (docs/ASSETS.md), seamless music (two decks) now Opus 48k / AAC 64k (originals in
+`apps/web/audio-src`, recipe in docs/MUSIC.md), quieter sea, interface size slider, readable About pages, trade desk
+"Look at the board", tutorial reward (First chart), quick chat out of the banners with 12 sheep-mascot emotes (5
+earned, `progress/emotes.ts`), toolbar 9 -> 5, Multiplayer tabs Casual / Ranked / Friends with invites on the
+inviter's row, audit Phase 1 (docs/audit/00-overview.md, baselines via `pnpm e2e perf`).
+
+**Start next session with, in order:**
+1. Read the owner's retest feedback (phone and Discord screenshots) and fix what they found.
+2. **Visual review** (RELEASE_PLAN 0, step 2): screenshot every screen on phone and computer, mark each item "fix in
+   code" or "replace with CC0", owner ticks priorities. Use real reference images when redrawing (owner asked),
+   starting with the sheep emotes. First enabler: move the ~200 3D colour literals into one Theme object
+   (audit 00-overview section 5.1). Then panels in the trade-desk style, then profile themes (RELEASE_PLAN 0b).
+3. **Audit Phases 2-3** (docs/upgrade/PRO_UPGRADE_PROMPTS.md brief, pasted by the owner 2026-12-04): beta-readiness
+   gaps with sources, then one doc per area in docs/audit/, then docs/audit/ROADMAP-to-beta.md, then STOP and review
+   with the owner. Owner answers already given: browser + Discord, PC + mobile (iOS home-screen works), no date,
+   release only when nothing would drive players away.
+4. Small known leftovers: ARCHITECTURE.md is outdated (no server/accounts/ranked); `bots/heuristic.ts` is 373 lines
+   (split under 300); the camera doesn't re-place when the interface slider moves mid-game (next resize fixes it);
+   Board3D number discs still use Georgia (art pass); online emote ownership isn't checked by the server (harmless).
+5. Waiting on the owner: new Suno tracks (then the music player, RELEASE_PLAN 0b), Webtan Discord server and bug
+   webhook, owner friend code, reading the Terms page, the fresh-start account wipe before testers.
+
+Dropped by the owner: animation speed setting. Deferred: living island / off-turn fun. Noted: low power mode.
 
 ## 2026-12-04: where things stand
 
