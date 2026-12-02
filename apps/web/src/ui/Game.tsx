@@ -268,7 +268,7 @@ export function Game({
 
   if (!snap) return <div className="center-msg">Waiting for the game…</div>;
   const { view, seats } = snap;
-  const table = snap.table ?? { cardTracker: true, showBank: true };
+  const table = snap.table ?? { cardTracker: false, showBank: true };
   setSeatColors(seats.map((s) => s.color));
   const names = nameFn(seats);
   const seat = actingSeat(snap);

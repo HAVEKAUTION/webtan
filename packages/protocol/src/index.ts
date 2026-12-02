@@ -63,7 +63,7 @@ export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   botDelayMs: 900,
   botLevel: 'normal',
   turnSeconds: 90,
-  cardTracker: true,
+  cardTracker: false,
   showBank: true,
 };
 

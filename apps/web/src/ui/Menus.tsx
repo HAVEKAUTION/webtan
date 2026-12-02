@@ -531,7 +531,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
             <label title="Card tracker: everyone can open a panel showing what each player is probably holding, worked out from what the whole table saw">
               Card tracker{' '}
               <select
-                value={(o.cardTracker ?? true) ? 'yes' : 'no'}
+                value={(o.cardTracker ?? false) ? 'yes' : 'no'}
                 onChange={(e) => session.setOptions({ cardTracker: e.target.value === 'yes' })}
               >
                 <option value="yes">On</option>

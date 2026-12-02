@@ -174,7 +174,7 @@ export class NetSession extends Emitter implements Session {
           mySeat: m.mySeat,
           feed: this.feed.slice(),
           table: {
-            cardTracker: this.lobby?.options.cardTracker ?? true,
+            cardTracker: this.lobby?.options.cardTracker ?? false,
             showBank: this.lobby?.options.showBank ?? true,
           },
           error: this.error,
