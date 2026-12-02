@@ -1,4 +1,5 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
+import { useCloseToWin } from '../audio/closeToWin';
 import { isDiscord, setPresence } from '../discord/discord';
 import { CardsPanel } from './CardsPanel';
 import {
@@ -234,6 +235,11 @@ export function Game({
   }, []);
 
   useGameSounds(snap?.feed);
+  const closeAlert = useCloseToWin(
+    snap?.view,
+    snap?.mySeat ?? null,
+    (p) => snap?.seats[p]?.name ?? `Player ${p + 1}`,
+  );
   const muted = useSyncExternalStore(
     (fn) => sound.subscribe(fn),
     () => sound.settings.muted,
@@ -400,6 +406,11 @@ export function Game({
 
         <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
         <TableShow feed={snap.feed} names={names} boardDice={use3d} />
+        {closeAlert && (
+          <div className="close-alert" role="status">
+            {closeAlert}
+          </div>
+        )}
         {session.mode === 'local' &&
           seat !== null &&
           seat !== cleared &&

@@ -17,7 +17,8 @@ export type Sfx =
   | 'win'
   | 'click'
   | 'turn'
-  | 'offer';
+  | 'offer'
+  | 'alert';
 
 let noiseCache: { ctx: BaseAudioContext; white: AudioBuffer; brown: AudioBuffer } | null = null;
 
@@ -159,6 +160,28 @@ export function playSfx(ctx: AudioContext, out: AudioNode, s: Sfx) {
     case 'win':
       [523, 659, 784, 1047, 1319].forEach((f, i) => bell(ctx, out, t + i * 0.13, f, 0.2, 1.6));
       return;
+    case 'alert': {
+      // someone is close to winning: a low two-note horn, clearly different from every other sound
+      for (const [f, at] of [
+        [196, 0],
+        [262, 0.32],
+      ] as const) {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, t + at);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(900, t + at);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t + at);
+        g.gain.exponentialRampToValueAtTime(0.32, t + at + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.55);
+        o.connect(lp).connect(g).connect(out);
+        o.start(t + at);
+        o.stop(t + at + 0.6);
+      }
+      return;
+    }
     case 'click':
       clack(ctx, out, t, 2600, 0.25);
       return;

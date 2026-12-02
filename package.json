@@ -24,7 +24,8 @@
     "dice-check": "tsx tools/dice-check.ts",
     "cheat-smoke": "pnpm --filter @webtan/server cheat-smoke",
     "e2e": "playwright test",
-    "bench-bots": "tsx tools/bench-bots.ts"
+    "bench-bots": "tsx tools/bench-bots.ts",
+    "fuzz:all": "tsx tools/fuzz-all.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

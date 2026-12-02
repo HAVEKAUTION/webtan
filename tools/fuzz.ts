@@ -29,6 +29,8 @@ import {
 const games = Number(process.env.FUZZ_GAMES ?? 2000);
 const prefix = process.env.FUZZ_SEED ?? 'fuzz';
 const maxFailures = Number(process.env.FUZZ_MAX_FAILURES ?? 5);
+// FUZZ_SHARD=k/n: play only games k, k+n, k+2n, ... (pnpm fuzz:all runs n of these side by side, D164)
+const [shard, shards] = (process.env.FUZZ_SHARD ?? '0/1').split('/').map(Number) as [number, number];
 const reportDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'bug-reports');
 
 const MIXES: { name: string; bots: Bot[] }[] = [
@@ -63,7 +65,7 @@ function saveFailure(seed: string, failure: BotGameFailure | { kind: 'replayMism
 
 console.log(`Webtan fuzz: ${games} games, engine ${ENGINE_VERSION}, seed prefix "${prefix}"`);
 
-for (let i = 0; i < games && failures < maxFailures; i++) {
+for (let i = shard; i < games && failures < maxFailures; i += shards) {
   const seed = `${prefix}-${i}`;
   const mix = MIXES[i % MIXES.length]!;
   const mapKind = MAPS[Math.floor(i / MIXES.length) % MAPS.length]!;
@@ -124,7 +126,7 @@ for (let i = 0; i < games && failures < maxFailures; i++) {
   st.turns += r.state.turn.number;
   st.actions += r.log.actions.length;
 
-  if ((i + 1) % 1000 === 0) {
+  if (shards === 1 && (i + 1) % 1000 === 0) {
     const secs = Number(process.hrtime.bigint() - t0) / 1e9;
     console.log(`  ${i + 1} games… ${(((i + 1) / secs) | 0).toString()} games/s`);
   }
