@@ -98,4 +98,9 @@ try {
   process.exit(1);
 }
 const run = spawnSync('ssh', ['-t', login, 'cd ~/webtan && sh deploy/setup.sh'], { stdio: 'inherit' });
+if (run.status === 0) {
+  // every successful deploy gets a tag, so going back is one command (docs/DEPLOY.md, "Going back")
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
+  spawnSync('git', ['tag', `deploy-${stamp}`], { stdio: 'ignore' });
+}
 process.exit(run.status ?? 1);

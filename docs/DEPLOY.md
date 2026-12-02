@@ -96,3 +96,19 @@ git). It then starts `compose.yml` and runs `tailscale funnel --bg 8080` in the 
 If the first run prints "Funnel is not enabled on your tailnet" with a link, open it, allow Funnel, and run
 `pnpm server` again. In the Tailscale admin Machines page, turn off key expiry for `webtan` once. Troubleshooting on
 the server: `cd ~/webtan && sudo docker compose logs --tail 50` (add `webtan` or `tailscale`).
+
+## Going back to the previous version (rollback)
+
+Every successful `pnpm server` tags the commit it sent (`deploy-YYYYMMDD-HHMM`, on Claude's machine). If an update
+breaks something for players:
+
+```
+git tag --list "deploy-*" --sort=-creatordate
+git checkout deploy-YYYYMMDD-HHMM
+pnpm server
+git checkout main
+```
+
+That sends the older code and rebuilds; accounts, tables and logs live in the server's data folder and are not
+touched. Then fix forward on `main` and deploy again. (A save-format change is the one case to think about first:
+check DECISIONS.md for the release before going back across it.)
