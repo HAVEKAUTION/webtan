@@ -16,7 +16,7 @@ inviter's row, audit Phase 1 (docs/audit/00-overview.md, baselines via `pnpm e2e
    code" or "replace with CC0", owner ticks priorities. Use real reference images when redrawing (owner asked),
    starting with the sheep emotes. First enabler: move the ~200 3D colour literals into one Theme object
    (audit 00-overview section 5.1). Then panels in the trade-desk style, then profile themes (RELEASE_PLAN 0b).
-3. **Audit Phase 2 first pass done (docs/audit/01-beta-readiness-gaps.md); quick P1s from it: build id on page and reports, crash-free rate, deploy tags + rollback note. Then Phases 2-3** (docs/upgrade/PRO_UPGRADE_PROMPTS.md brief, pasted by the owner 2026-12-04): beta-readiness
+3. **Audit Phase 2 first pass done (docs/audit/01-beta-readiness-gaps.md); done since: build id on page and reports, deploy tags + rollback (DEPLOY.md); still open: crash-free session rate. Then Phases 2-3** (docs/upgrade/PRO_UPGRADE_PROMPTS.md brief, pasted by the owner 2026-12-04): beta-readiness
    gaps with sources, then one doc per area in docs/audit/, then docs/audit/ROADMAP-to-beta.md, then STOP and review
    with the owner. Owner answers already given: browser + Discord, PC + mobile (iOS home-screen works), no date,
    release only when nothing would drive players away.
