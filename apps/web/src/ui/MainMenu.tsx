@@ -2,6 +2,7 @@
  * The main menu (owner 2026-12-01): Solo / Online / Settings and a profile button, over a living island
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
+import { RankedQueue } from './RankedQueue';
 import { HelpBook } from './HelpBook';
 import { CloseButton } from './CloseButton';
 import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch } from './SettingsControls';
@@ -234,6 +235,8 @@ function OnlinePanel({
 }) {
   const [code, setCode] = useState('');
   const [board, setBoard] = useState(false);
+  const [queue, setQueue] = useState(false);
+  const signedIn = useSyncExternalStore(account.subscribe, () => account.state.status === 'in');
   const clean = code
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
@@ -279,6 +282,20 @@ function OnlinePanel({
               Join with code
             </button>
           </form>
+          {signedIn ? (
+            <button onClick={() => setQueue(true)}>Play ranked</button>
+          ) : (
+            <p className="hint">Sign in (Profile, Account) to play ranked.</p>
+          )}
+          {queue && (
+            <RankedQueue
+              onFound={(table) => {
+                setQueue(false);
+                onNet(name, table);
+              }}
+              onClose={() => setQueue(false)}
+            />
+          )}
           <button onClick={() => setBoard(true)}>Ranked leaderboard</button>
           {board && <Leaderboard onClose={() => setBoard(false)} />}
         </>

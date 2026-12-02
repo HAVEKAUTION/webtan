@@ -307,3 +307,62 @@ describe('games survive a server restart (RELEASE_PLAN 1.3, D159)', () => {
     expect(Room.restore(saved, () => {}, null)).toBeNull();
   });
 });
+
+describe('matchmade ranked tables (D161)', () => {
+  afterEach(() => vi.useRealTimers());
+  const hooks = { check: () => null, record: () => [0, 1, 2, 3].map(() => ({ before: 1200, after: 1200 })) };
+  const arrive = (room: Room, id: string) => {
+    const inbox: ServerMessage[] = [];
+    room.join({
+      id: `seat-${id}`,
+      name: id,
+      connected: true,
+      send: (m) => inbox.push(m),
+      eventCursor: 0,
+      accountId: id,
+    });
+    return inbox;
+  };
+
+  it('each matched player is seated on arrival and the game starts once all are here; strangers stay out', () => {
+    const room = new Room(() => {}, 'MATCH', hooks);
+    room.reserve(['a', 'b', 'c', 'd']);
+    expect(room.canJoin('seat-x', 'x')).toBe(false);
+    expect(room.canJoin('guest')).toBe(false);
+    expect(room.canJoin('seat-a', 'a')).toBe(true);
+    for (const id of ['a', 'b', 'c']) arrive(room, id);
+    expect(room.game).toBeNull();
+    expect(room.setOptions(room.hostId!, { ranked: false })).not.toBeNull();
+    arrive(room, 'd');
+    expect(room.game).not.toBeNull();
+    expect(room.options.ranked).toBe(true);
+    expect(room.seats.map((s) => s.clientId)).toEqual(['seat-a', 'seat-b', 'seat-c', 'seat-d']);
+    room.dispose();
+  });
+
+  it('if someone never arrives the table is called off, with nobody penalised', () => {
+    vi.useFakeTimers();
+    const record = vi.fn(hooks.record);
+    const room = new Room(() => {}, 'MATCH', { ...hooks, record });
+    room.reserve(['a', 'b', 'c']);
+    const inbox = arrive(room, 'a');
+    vi.advanceTimersByTime(91_000);
+    expect(room.game).toBeNull();
+    expect(inbox.some((m) => m.t === 'noRoom')).toBe(true);
+    expect(room.canJoin('seat-b', 'b')).toBe(false);
+    room.finishRanked();
+    expect(record).not.toHaveBeenCalled();
+    room.dispose();
+  });
+
+  it("in a ranked game nobody but the seat's own account can take over a dropped player's seat", () => {
+    const room = new Room(() => {}, 'MATCH', hooks);
+    room.reserve(['a', 'b', 'c']);
+    for (const id of ['a', 'b', 'c']) arrive(room, id);
+    room.leave('seat-b');
+    room.join({ id: 'seat-x', name: 'x', connected: true, send: () => {}, eventCursor: 0, accountId: 'a' });
+    expect(room.sit('seat-x', 1)).not.toBeNull();
+    expect(room.seats[1]!.clientId).toBe('seat-b'); // still held for its own player
+    room.dispose();
+  });
+});

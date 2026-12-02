@@ -8,6 +8,7 @@
  * Other computers on the same network open http://<this computer's IP>:8787
  * On the internet, see hosting.ts for the settings (PUBLIC, TRUST_PROXY, LOG_DIR, LOG_KEEP_DAYS) and docs/DEPLOY.md.
  */
+import { Matchmaker } from './ranked/queue';
 import {
   createReadStream,
   existsSync,
@@ -110,6 +111,16 @@ const server = createServer((req, res) => {
               return { rating: r.rating, games: r.games, wins: r.wins };
             },
             leaderboard: () => ranked.top(),
+            queue: {
+              join: (id, name) => {
+                const why = ranked.check([id], [name]);
+                if (why) return why;
+                matchmaker.join(id, ranked.get(id).rating, Date.now());
+                return null;
+              },
+              status: (id) => matchmaker.status(id, Date.now()),
+              leave: (id) => matchmaker.leave(id),
+            },
             publicOrigin: config.publicOrigin,
           }),
     )
@@ -172,6 +183,14 @@ const rooms = new Rooms(saveLog, Date.now, {
   check: (ids, names) => ranked.check(ids, names),
   record: (code, seats) => ranked.record(code, seats),
 });
+// Ranked matchmaking (D161): a table is made for each group the queue finds; they come in with its code.
+const matchmaker = new Matchmaker((ids) => {
+  const made = rooms.create();
+  if (!made) return null;
+  made.room.reserve(ids);
+  return made.code;
+});
+setInterval(() => matchmaker.tick(Date.now()), 2_000).unref();
 // Running tables survive a restart or deploy (RELEASE_PLAN 1.3, D159): written every few seconds and at
 // shutdown, read back at start-up; players reconnect to their own seats.
 const roomsFile = join(dataDir, 'rooms.json');
@@ -322,8 +341,8 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         send({ t: 'noRoom', message: 'The host removed you from this table.' });
         return ws.close();
       }
-      if (!target.canJoin(clientId)) {
-        send({ t: 'noRoom', message: 'That table is full.' });
+      if (!target.canJoin(clientId, account?.id)) {
+        send({ t: 'noRoom', message: 'That table is full, or not open to you.' });
         return ws.close();
       }
       room.join({

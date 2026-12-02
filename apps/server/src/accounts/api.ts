@@ -51,6 +51,12 @@ export interface ApiContext {
   playing: () => number;
   /** A player's ranked record (D148), shown on their player card. */
   rankedOf?: (accountId: string) => { rating: number; games: number; wins: number };
+  /** Ranked matchmaking (D161). */
+  queue?: {
+    join: (accountId: string, name: string) => string | null;
+    status: (accountId: string) => unknown;
+    leave: (accountId: string) => void;
+  };
   /** The ranked leaderboard (D149). */
   leaderboard?: () => { name: string; friendCode: string; rating: number; games: number; wins: number }[];
 }
@@ -156,6 +162,19 @@ export class AccountApi {
           }),
           true
         );
+      }
+      if (url.pathname === '/api/ranked/queue' && ctx.queue) {
+        if (!me) return (void fail(401, 'Sign in to play ranked.'), true);
+        if (req.method === 'POST') {
+          if (!this.writeLimit.take(`queue:${me.id}`)) return (void fail(429, 'Slow down a little.'), true);
+          const why = ctx.queue.join(me.id, me.name);
+          return (
+            void (why ? fail(403, why) : send(200, ctx.queue.status(me.id) ?? { state: 'none' })),
+            true
+          );
+        }
+        if (req.method === 'GET') return (void send(200, ctx.queue.status(me.id) ?? { state: 'none' }), true);
+        if (req.method === 'DELETE') return (ctx.queue.leave(me.id), void send(200, { state: 'none' }), true);
       }
       if (req.method === 'GET' && url.pathname === '/api/leaderboard') {
         if (!this.writeLimit.take(`board:${ctx.ip}`)) return (void fail(429, 'Slow down a little.'), true);

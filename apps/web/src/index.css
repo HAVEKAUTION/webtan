@@ -929,3 +929,15 @@ body {
 .home-panel {
   translate: calc(-1 * var(--safe-r)) 0;
 }
+
+/* ranked matchmaking (RankedQueue.tsx, D161) */
+.ranked-queue {
+  max-width: 380px;
+  text-align: center;
+}
+.rq-clock {
+  font-size: 2.4rem;
+  font-weight: bold;
+  margin: 0.4rem 0;
+  font-variant-numeric: tabular-nums;
+}

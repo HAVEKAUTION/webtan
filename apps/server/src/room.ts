@@ -92,6 +92,9 @@ export function rankedProblem(o: RoomOptions): string | null {
 }
 
 /** A player who drops out mid-game gets this long to come back before a bot stands in for them (D57). */
+/** How long a matchmade table waits for everyone to arrive (D161). */
+export const RESERVE_WAIT_MS = 90_000;
+
 /** Most people connected to one table at once (players plus watchers). */
 export const MAX_CLIENTS_PER_ROOM = 16;
 
@@ -115,6 +118,8 @@ export interface SavedRoom {
   ranked: { accounts: string[]; done: boolean } | null;
   rankedResult: RankedSeatResult[] | null;
   removed: string[];
+  /** Matchmade table: the accounts it is for (D161). */
+  reserved?: string[];
   clients: {
     id: string;
     name: string;
@@ -203,6 +208,7 @@ export class Room {
     if (this.botTimer) clearTimeout(this.botTimer);
     this.botTimer = null;
     this.clock.stop();
+    if (this.reserveTimer) clearTimeout(this.reserveTimer);
     this.disposed = true;
   }
   private disposed = false;
@@ -227,6 +233,7 @@ export class Room {
       ranked: this.ranked,
       rankedResult: this.rankedResult,
       removed: [...this.removed],
+      ...(this.reserved ? { reserved: this.reserved } : {}),
       clients: [...this.clients.values()].map((c) => ({
         id: c.id,
         name: c.name,
@@ -256,6 +263,10 @@ export class Room {
     room.ranked = saved.ranked;
     room.rankedResult = saved.rankedResult;
     room.removed = new Set(saved.removed);
+    if (saved.reserved) {
+      room.reserved = saved.reserved;
+      if (!saved.log) room.calledOff = true; // it was still waiting for players: the queue starts again
+    }
     room.hostId = saved.hostId;
     for (const c of saved.clients)
       room.clients.set(c.id, { ...c, connected: false, send: () => {}, eventCursor: 0 });
@@ -350,9 +361,10 @@ export class Room {
   }
 
   /** Is there room for this client (a returning client always fits)? */
-  canJoin(id: string): boolean {
+  canJoin(id: string, accountId?: string): boolean {
     if (this.removed.has(id)) return false;
     if (this.clients.has(id)) return true;
+    if (this.reserved && (this.calledOff || !accountId || !this.reserved.includes(accountId))) return false;
     return [...this.clients.values()].filter((x) => x.connected).length < MAX_CLIENTS_PER_ROOM;
   }
 
@@ -374,6 +386,7 @@ export class Room {
       this.awaySince.delete(seat);
     }
     this.broadcast();
+    this.seatReserved(this.clients.get(c.id)!);
   }
 
   /**
@@ -409,6 +422,64 @@ export class Room {
     this.seats[seat] = this.botSeat(seat);
   }
 
+  /**
+   * A matchmade ranked table (D161): only these accounts may come in, each has their seat waiting, and the game
+   * starts by itself once all of them are here. If anyone hasn't arrived within RESERVE_WAIT_MS it is called off
+   * (no penalty: the game never started) and everyone goes back to the queue.
+   */
+  reserve(accounts: string[]) {
+    this.options = {
+      ...DEFAULT_ROOM_OPTIONS,
+      ranked: true,
+      playerCount: accounts.length === 3 ? 3 : 4,
+      cardTracker: false,
+    };
+    this.resetSeats();
+    this.seats = this.seats.map((s, i) => ({
+      kind: 'human',
+      clientId: null,
+      name: 'Waiting for a player',
+      connected: false,
+      color: s.color ?? this.colors[i]!,
+    }));
+    this.reserved = [...accounts];
+    this.reserveTimer = setTimeout(() => {
+      this.reserveTimer = null;
+      if (this.game || this.disposed) return;
+      this.calledOff = true;
+      for (const c of this.clients.values())
+        if (c.connected) {
+          c.send({
+            t: 'noRoom',
+            message: 'Not everyone arrived, so the game was called off. Join the queue again.',
+          });
+          c.close?.();
+        }
+    }, RESERVE_WAIT_MS);
+    this.reserveTimer.unref?.();
+  }
+
+  /** Matchmade: the accounts this table is for (null for a normal table). */
+  private reserved: string[] | null = null;
+  private reserveTimer: ReturnType<typeof setTimeout> | null = null;
+  private calledOff = false;
+
+  /** Matchmade table: seat an arriving player in their own seat, and start when everyone is here. */
+  private seatReserved(c: Client) {
+    if (!this.reserved || this.game || this.calledOff || !c.accountId) return;
+    const seat = this.reserved.indexOf(c.accountId);
+    if (seat < 0 || this.seats[seat]!.clientId === c.id) return;
+    this.sit(c.id, seat);
+    const all = this.seats.every((s) => s.clientId && this.clients.get(s.clientId)?.connected);
+    if (all) {
+      this.hostId = this.seats[0]!.clientId;
+      const why = this.start(this.hostId!);
+      if (why) {
+        for (const x of this.clients.values()) x.send({ t: 'error', message: why });
+      }
+    }
+  }
+
   sit(clientId: string, seat: number): string | null {
     if (seat < 0 || seat >= this.seats.length) return 'No such seat.';
     const s = this.seats[seat]!;
@@ -418,6 +489,12 @@ export class Room {
       // Mid-game you may only take over a seat that is a bot or whose human left.
       if (this.seatOf(clientId) !== null) return 'You already have a seat.';
       if (s.kind === 'human' && s.connected) return 'That seat is taken.';
+      if (
+        this.ranked &&
+        !this.ranked.done &&
+        this.ranked.accounts[seat] !== this.clients.get(clientId)?.accountId
+      )
+        return 'Only the player whose seat this is can take it back in a ranked game.';
     } else {
       this.standUp(clientId);
     }
@@ -437,6 +514,7 @@ export class Room {
   }
 
   stand(clientId: string): string | null {
+    if (this.reserved && !this.game) return 'Your seat at a matchmade table waits for you.';
     if (this.game) return "You can't leave your seat during a game (the host can turn it into a bot).";
     this.standUp(clientId);
     this.broadcast();
@@ -444,6 +522,7 @@ export class Room {
   }
 
   setSeat(clientId: string, seat: number, kind: 'human' | 'bot'): string | null {
+    if (this.reserved) return 'A matchmade table has its seats set.';
     if (clientId !== this.hostId) return 'Only the host can change seats.';
     const s = this.seats[seat];
     if (!s) return 'No such seat.';
@@ -465,6 +544,7 @@ export class Room {
   }
 
   setOptions(clientId: string, o: Partial<RoomOptions>): string | null {
+    if (this.reserved) return 'A matchmade table uses the standard ranked rules.';
     if (clientId !== this.hostId) return 'Only the host can change options.';
     if (this.game) return 'The game has already started.';
     const next = { ...this.options, ...o };
