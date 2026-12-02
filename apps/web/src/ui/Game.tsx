@@ -1,4 +1,5 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
+import { PauseBar } from './PauseBar';
 import { useCloseToWin } from '../audio/closeToWin';
 import { isDiscord, setPresence } from '../discord/discord';
 import { CardsPanel } from './CardsPanel';
@@ -406,6 +407,9 @@ export function Game({
 
         <PlayerBanners view={view} seats={seats} mySeat={seat} feed={snap.feed} names={names} />
         <TableShow feed={snap.feed} names={names} boardDice={use3d} />
+        {snap.pause && session instanceof NetSession && (
+          <PauseBar pause={snap.pause} me={snap.mySeat} name={names} session={session} />
+        )}
         {closeAlert && (
           <div className="close-alert" role="status">
             {closeAlert}

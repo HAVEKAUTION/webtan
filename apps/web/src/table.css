@@ -3351,3 +3351,37 @@ html.calm .your-turn {
     animation: none;
   }
 }
+
+/* vote to pause (PauseBar.tsx, D165) */
+.pause-vote {
+  position: absolute;
+  top: calc(140px + var(--safe-t, 0px));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 31;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.45rem 0.8rem;
+  border-radius: 10px;
+  background: #3a2a1cee;
+  color: #fdf3d8;
+  box-shadow: var(--shadow);
+}
+.pause-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: #0008;
+}
+.pause-card {
+  background: #fdf3d8;
+  color: #2b2117;
+  border-radius: 14px;
+  padding: 1.2rem 1.4rem;
+  max-width: 360px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}

@@ -2,6 +2,7 @@
  * One game room: lobby (seats, options), then a server-authoritative game. The room owns the GameLog; clients
  * only ever receive viewFor(their seat). Bots run here with a readable delay.
  */
+import { PauseVote } from './pause';
 import type { Opponent } from '@webtan/protocol/progress';
 import { randomBytes } from 'node:crypto';
 import {
@@ -212,6 +213,7 @@ export class Room {
     this.botTimer = null;
     this.clock.stop();
     if (this.reserveTimer) clearTimeout(this.reserveTimer);
+    if (this.pauseTimer) clearTimeout(this.pauseTimer);
     this.disposed = true;
   }
   private disposed = false;
@@ -604,6 +606,7 @@ export class Room {
       if (banned) return banned;
     }
     this.clock.newGame();
+    this.pauser.reset();
     // D33/D96: the seed mixes the server's committed secret (OS random) with every seated player's own random
     // string, so neither the server nor any player could have chosen it.
     const entropies = this.seats
@@ -655,6 +658,9 @@ export class Room {
     if (this.botTimer) clearTimeout(this.botTimer);
     this.botTimer = null;
     this.game = null;
+    this.pauser.reset();
+    if (this.pauseTimer) clearTimeout(this.pauseTimer);
+    this.pauseTimer = null;
     this.awaySince.clear();
     this.timeouts.clear();
     this.idle.clear();
@@ -673,6 +679,7 @@ export class Room {
   act(clientId: string, action: Action): string | null {
     const g = this.game;
     if (!g) return 'The game has not started.';
+    if (this.pauser.paused) return 'The game is paused.';
     const seat = this.seatOf(clientId);
     if (seat === null) return 'You are not sitting at this game.';
     if (!action || action.player !== seat) return 'You can only act for your own seat.';
@@ -740,6 +747,55 @@ export class Room {
     if (!this.disposed) this.broadcast();
   }
 
+  // ---------- vote to pause (D165)
+
+  private pauser = new PauseVote();
+  private pauseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** People who vote: seated humans who are here and playing (not stood in for). */
+  private people(): number[] {
+    const out = this.standIns();
+    return this.seats.flatMap((s, i) => (s.kind === 'human' && !out.has(i) ? [i] : []));
+  }
+
+  pause(clientId: string, what: 'ask' | 'yes' | 'no' | 'resume'): string | null {
+    const g = this.game;
+    if (!g || g.state.winner !== null) return 'There is no game to pause.';
+    const seat = this.seatOf(clientId);
+    if (seat === null) return 'Only players can pause.';
+    const people = this.people();
+    const now = Date.now();
+    const why =
+      what === 'ask'
+        ? this.pauser.ask(seat, people, now)
+        : what === 'resume'
+          ? this.pauser.resume(seat, people)
+          : this.pauser.vote(seat, what === 'yes', people, now);
+    if (why) return why;
+    this.afterPause();
+    return null;
+  }
+
+  /** After any pause change: clock, bots and the timer that ends the vote or pause by itself. */
+  private afterPause() {
+    if (this.pauseTimer) clearTimeout(this.pauseTimer);
+    this.pauseTimer = null;
+    const info = this.pauser.info;
+    if (info && !this.disposed) {
+      this.pauseTimer = setTimeout(
+        () => {
+          this.pauseTimer = null;
+          if (this.pauser.tick(Date.now())) this.afterPause();
+        },
+        Math.max(0, info.until - Date.now()) + 5,
+      );
+      this.pauseTimer.unref?.();
+    }
+    this.syncClock();
+    this.scheduleBots();
+    this.broadcast();
+  }
+
   /** Counts the finished game toward each signed-in player's server-side XP and achievements (D162). */
   private countProgress() {
     const g = this.game;
@@ -759,7 +815,7 @@ export class Room {
   /** Runs the turn clock only while a person (not a bot or a stand-in) is being waited on. */
   private syncClock() {
     const g = this.game;
-    if (!g) return this.clock.stop();
+    if (!g || this.pauser.paused) return this.clock.stop();
     const now = Date.now();
     const person = (p: number) =>
       this.seats[p]?.kind === 'human' &&
@@ -785,14 +841,14 @@ export class Room {
   }
 
   private scheduleBots() {
-    if (this.botTimer || !this.game) return;
+    if (this.botTimer || !this.game || this.pauser.paused) return;
     const p = this.botToAct();
     if (p === null) return;
     this.botTimer = setTimeout(
       () => {
         this.botTimer = null;
         const g = this.game;
-        if (!g) return;
+        if (!g || this.pauser.paused) return; // a move already queued waits for the pause to end
         const who = this.botToAct();
         if (who === null) return;
         let action: Action;
@@ -882,7 +938,15 @@ export class Room {
           kind: s.kind,
           connected: s.connected && !this.idle.has(i),
           color: s.color,
+          ...(s.platform ? { platform: s.platform } : {}),
+          ...(s.phone ? { phone: true } : {}),
         })),
+        pause: this.pauser.info && {
+          state: this.pauser.info.state,
+          by: this.pauser.info.by,
+          yes: this.pauser.info.yes,
+          leftMs: Math.max(0, this.pauser.info.until - Date.now()),
+        },
         events: g.events.slice(from).map((e) => eventFor(e, viewer)),
         from,
         remainingMs: this.clock.deadline === null ? null : Math.max(0, this.clock.deadline - Date.now()),

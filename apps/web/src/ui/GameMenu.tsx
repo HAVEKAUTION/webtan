@@ -2,6 +2,7 @@
  * The in-game menu (owner 2026-12-01: clear exits, tips on/off in the game). Opens from the rail's Menu button or
  * Esc; leaving always says what happens to the game, so nobody quits by accident.
  */
+import { NetSession } from '../session/net';
 import { useState } from 'react';
 import type { Session } from '../session/types';
 import { CloseButton } from './CloseButton';
@@ -66,6 +67,19 @@ export function GameMenu({
           <TipsSwitch />
           <ColorBlindSwitch />
         </section>
+        {session instanceof NetSession && (
+          <section className="game-menu-row">
+            <button
+              onClick={() => {
+                session.pause('ask');
+                onResume();
+              }}
+              title="Everyone at the table votes; a pause lasts up to 5 minutes. Two asks each per game."
+            >
+              Ask to pause
+            </button>
+          </section>
+        )}
         <section className="game-menu-row">
           <button onClick={onRules}>How to play</button>
           <FullScreenButton />

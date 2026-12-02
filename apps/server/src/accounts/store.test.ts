@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AccountStore, SESSION_DAYS, newAccountId, sha } from './store';
+import { publicCard } from './api';
 
 const key = (id = 'cred-1') => ({
   id,
@@ -91,8 +92,7 @@ describe('account backups (D138)', () => {
 });
 
 describe('server-counted progress (D162)', () => {
-  it('is stored per account, and a player card never shows the level a device uploaded', async () => {
-    const { publicCard } = await import('./api');
+  it('is stored per account, and a player card never shows the level a device uploaded', () => {
     const store = new AccountStore(':memory:');
     const a = store.create(newAccountId(), 'Sam', key()).account;
     expect(store.serverProgress(a.id)).toBeNull();

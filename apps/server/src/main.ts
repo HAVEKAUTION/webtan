@@ -406,6 +406,8 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         return fail(room.remove(clientId, m.clientId));
       case 'backToLobby':
         return fail(room.backToLobby(clientId));
+      case 'pause':
+        return fail(room.pause(clientId, m.do));
       case 'action':
         return fail(room.act(clientId, m.action));
       case 'entropy':

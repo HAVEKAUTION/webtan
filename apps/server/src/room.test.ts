@@ -396,3 +396,39 @@ describe('server-counted progress (D162)', () => {
     room.dispose();
   });
 });
+
+describe('vote to pause at the table (D165)', () => {
+  afterEach(() => vi.useRealTimers());
+  it('while paused nothing moves: no bots, no clock, no actions; resume carries on', () => {
+    vi.useFakeTimers();
+    const inbox: ServerMessage[] = [];
+    const room = new Room(() => {});
+    room.join({ id: 'ann', name: 'ann', connected: true, send: (m) => inbox.push(m), eventCursor: 0 });
+    room.sit('ann', 0);
+    expect(room.start('ann')).toBeNull();
+    vi.advanceTimersByTime(5_000);
+    expect(room.pause('ann', 'ask')).toBeNull(); // alone with bots: paused at once
+    const last = inbox.filter((m) => m.t === 'game').at(-1) as Extract<ServerMessage, { t: 'game' }>;
+    expect(last.pause?.state).toBe('paused');
+    expect(last.remainingMs).toBeNull();
+    const actions = room.game!.log.actions.length;
+    vi.advanceTimersByTime(60_000);
+    expect(room.game!.log.actions.length).toBe(actions); // bots wait too
+    expect(room.act('ann', { type: 'endTurn', player: 0 })).toMatch(/paused/);
+    expect(room.pause('ann', 'resume')).toBeNull();
+    vi.advanceTimersByTime(200_000); // the clock runs again (ann's own turn times out) and the bots play on
+    expect(room.game!.log.actions.length).toBeGreaterThan(actions);
+    room.dispose();
+  });
+
+  it('a pause ends by itself after five minutes', () => {
+    vi.useFakeTimers();
+    const room = new Room(() => {});
+    join(room, 'ann');
+    room.start('ann');
+    room.pause('ann', 'ask');
+    vi.advanceTimersByTime(5 * 60_000 + 100);
+    expect(room.act('ann', { type: 'endTurn', player: 0 })).not.toMatch(/paused/);
+    room.dispose();
+  });
+});

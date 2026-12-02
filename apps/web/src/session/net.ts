@@ -184,6 +184,7 @@ export class NetSession extends Emitter implements Session {
           error: this.error,
           version: ++this.version,
           clock: m.remainingMs === null ? null : { deadline: Date.now() + m.remainingMs, ms: m.periodMs },
+          pause: m.pause ? { ...m.pause, until: Date.now() + m.pause.leftMs } : null,
         };
         break;
       }
@@ -256,6 +257,11 @@ export class NetSession extends Emitter implements Session {
   start() {
     this.send({ t: 'start' });
   }
+  /** Vote to pause (D165). */
+  pause(what: 'ask' | 'yes' | 'no' | 'resume') {
+    this.send({ t: 'pause', do: what });
+  }
+
   backToLobby() {
     this.send({ t: 'backToLobby' });
   }

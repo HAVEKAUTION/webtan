@@ -34,6 +34,8 @@ export interface Snapshot {
   version: number;
   /** Turn timer: when it runs out (ms, this machine's clock) and its full length; null when none is running. */
   clock: { deadline: number; ms: number } | null;
+  /** Online: a pause vote or the game paused (D165); `until` on this machine's clock. */
+  pause?: { state: 'vote' | 'paused'; by: number; yes: number[]; until: number } | null;
   /** Table info the host chose (online, D140); missing = everything shown (solo games, replays). */
   table?: { cardTracker: boolean; showBank: boolean };
 }

@@ -158,13 +158,25 @@ export type ClientMessage =
   /** "I'm here": a person a bot was playing for (after timeouts) takes their seat back. */
   | { t: 'back' }
   /** Host only: remove someone from the table; they can't come back to it. */
-  | { t: 'remove'; clientId: string };
+  | { t: 'remove'; clientId: string }
+  /** Vote to pause (D165): ask, answer, or resume early. */
+  | { t: 'pause'; do: 'ask' | 'yes' | 'no' | 'resume' };
 
 export interface SeatPublic {
   name: string;
   kind: 'human' | 'bot';
   connected: boolean;
   color: number;
+  platform?: Platform;
+  phone?: boolean;
+}
+
+/** A pause vote, or the game paused (D165). `until`: when it ends by itself, as ms left. */
+export interface PausePublic {
+  state: 'vote' | 'paused';
+  by: number;
+  yes: number[];
+  leftMs: number;
 }
 
 export type ServerMessage =
@@ -184,6 +196,7 @@ export type ServerMessage =
       turnSeconds: number;
       /** Full length of the current countdown in ms (the turn's time, or a quick step's). */
       periodMs: number;
+      pause?: PausePublic | null;
     }
   | { t: 'error'; message: string }
   /** The table could not be joined (unknown code, server full): the client should stop reconnecting. */
