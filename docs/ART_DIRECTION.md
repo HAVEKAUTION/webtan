@@ -70,8 +70,9 @@ billboarded, so they lie on the board but stay legible). Font: an OFL serif/slab
 
 ## Dice
 Two ivory cubes with ink pips (the one in red) tossed onto the board from the camera's side, toward the middle of
-the view (`render/dice3d.ts`, colours in `THEME.dice`). The *result is decided by the engine first*; the toss is
-scripted to settle on the rolled faces (about 1.3 s), they rest a moment and fade. They grow with zoom-out like the
+the view (`render/dice3d.ts`, colours in `THEME.dice`). The *result is decided by the engine first*; the toss is a
+real physics simulation (cannon-es), and the face that lands up is relabelled to the roll before it is drawn; they
+rest a moment and fade. They grow with zoom-out like the
 number tokens. Nothing waits for them. Still motion or the 2D board: the flat dice in the corner and the roll banner
 instead. (Owner 2026-12-02: the flat spinning dice were bland.)
 

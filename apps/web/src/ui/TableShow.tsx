@@ -79,9 +79,10 @@ export function TableShow({
 
   useEffect(() => {
     if (!roll) return;
-    const t = setTimeout(() => setRoll(null), ROLL_MS);
+    // dice on the board roll for real (about 2 s) before the caption shows: keep it up a little longer
+    const t = setTimeout(() => setRoll(null), boardDice ? ROLL_MS + 1100 : ROLL_MS);
     return () => clearTimeout(t);
-  }, [roll]);
+  }, [roll, boardDice]);
   useEffect(() => {
     if (!moment) return;
     const t = setTimeout(() => setMoment(null), MOMENT_MS);
@@ -112,6 +113,13 @@ function RollShow({ roll, boardDice }: { roll: Roll; boardDice: boolean }) {
   const [faces, setFaces] = useState<[number, number]>([1 + ((roll.id * 7) % 6), 1 + ((roll.id * 3) % 6)]);
   const [landed, setLanded] = useState(false);
   useEffect(() => {
+    if (!boardDice) return;
+    // the board's dice are still rolling: the caption waits until they have settled
+    const id = setTimeout(() => setLanded(true), 2000);
+    return () => clearTimeout(id);
+  }, [boardDice]);
+  useEffect(() => {
+    if (boardDice) return;
     // Faces change quickly at first, then slow down as the dice settle (about 1.2 s in all).
     let n = 0;
     let id: ReturnType<typeof setTimeout>;
@@ -127,7 +135,7 @@ function RollShow({ roll, boardDice }: { roll: Roll; boardDice: boolean }) {
     };
     id = setTimeout(step, 60);
     return () => clearTimeout(id);
-  }, [roll]);
+  }, [roll, boardDice]);
   return (
     <div
       className={`roll-show ${landed ? 'landed' : ''} ${boardDice ? 'board-dice' : ''}`}

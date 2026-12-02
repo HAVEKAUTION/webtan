@@ -22,7 +22,8 @@ describe('passkeys explain themselves (owner 2026-12-01: failed from another dev
   });
   it('browser errors come out in plain words', () => {
     const err = (name: string) => Object.assign(new Error('raw'), { name });
-    expect(passkeyErrorText(err('NotAllowedError'))).toMatch(/closed or timed out/);
+    // owner 2026-12-02: usually a passkey made on another web address; say so and point to the recovery code
+    expect(passkeyErrorText(err('NotAllowedError'))).toMatch(/only works on the web address.*recovery code/);
     expect(passkeyErrorText(err('AbortError'))).toBe('Cancelled.');
     expect(passkeyErrorText(err('InvalidStateError'))).toMatch(/already has a passkey/);
     expect(passkeyErrorText(err('NotSupportedError'))).toMatch(/can't make passkeys/);

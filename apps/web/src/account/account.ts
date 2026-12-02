@@ -7,7 +7,7 @@ import { loadProfile, loadShowcase, saveProfile, saveShowcase } from '../profile
 import { onChanged } from '../progress/changes';
 import { loadProgress, replaceProgress } from '../progress/store';
 import { isCloudProfile, mergeProfiles, type CloudProfile } from './merge';
-import { apiBase, discordAuthHeader } from '../discord/discord';
+import { apiBase, discordAuthHeader, isDiscord } from '../discord/discord';
 
 export interface OwnAccount {
   name: string;
@@ -82,8 +82,12 @@ function friendly(e: unknown): string {
 export function passkeyErrorText(e: unknown): string {
   const name = (e as { name?: string })?.name;
   if (name === 'AbortError') return 'Cancelled.';
-  if (name === 'NotAllowedError')
-    return 'The passkey window was closed or timed out, so nothing changed. Press the button to try again.';
+  if (name === 'NotAllowedError') {
+    if (isDiscord())
+      return "Passkeys can't open inside Discord. Here you're signed in with your Discord account instead.";
+    // Usually "no passkey for this site": passkeys belong to one web address (owner 2026-12-02 hit this)
+    return `Nothing was signed in. If it said no passkey was found: a passkey only works on the web address it was made on (${globalThis.location?.host ?? 'this site'}), so one made on another address (for example localhost) won't show here. Use your recovery code below, or make a new account on this address.`;
+  }
   if (name === 'InvalidStateError') return 'This device already has a passkey for that account.';
   if (name === 'SecurityError') return passkeyProblem() ?? `This address can't use passkeys. ${SHARE_TIP}`;
   if (name === 'NotSupportedError') return "This browser or device can't make passkeys.";
