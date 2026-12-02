@@ -71,7 +71,7 @@ HOSTING_SECURITY, ASSETS, MUSIC, ROADMAP (mostly), README.
 | UX.md, VISION.md, ART_DIRECTION.md (2026-12-01/02) | Predate fonts (D187), CC0 (D188), interface size (D190). | Update with the visual review. |
 | docs/upgrade/ASSESSMENT.md (2026-12-01) | An earlier assessment; superseded by this audit. | Fold into docs/audit, keep as history. |
 | KICKOFF_PROMPT.md | History (the first brief). | Keep, marked as history. |
-| Missing | Tester guide, known-issues list, patch notes / changelog for testers. | Phase 4 roadmap (beta P1). |
+| Missing | Known-issues list (will live on Discord). Done 2026-12-04: tester guide (docs/TESTER_GUIDE.md), patch notes (Settings > What's new). | Phase 4 roadmap (beta P1). |
 
 ## 5. Where code and docs disagree (flagged, not silently fixed)
 
