@@ -293,7 +293,7 @@ Must have:
 - [ ] **One account everywhere:** "Sign in with Discord" on the website too, so the same Discord identity works in a
       browser and inside Discord (needs an OAuth redirect in the Discord portal; owner sets it, D153)
 - [ ] **Fresh start:** wipe every test account and rating once the account work is final (owner)
-- [ ] **Games survive a server restart / deploy:** running tables saved to disk and restored (today a deploy ends
+- [x] **Games survive a server restart / deploy** (D159): running tables saved to disk and restored (today a deploy ends
       every game in progress)
 - [ ] **Ranked matchmaking queue:** join a queue, the server seats 3-4 players of similar rating (no host needed)
 - [ ] **Server-counted XP and achievements**, so levels on player cards can't be faked (ratings already are, D148)

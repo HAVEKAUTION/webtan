@@ -267,3 +267,43 @@ describe('cross-play (D155)', () => {
     expect(room.seats[1]!.phone).toBeUndefined();
   });
 });
+
+describe('games survive a server restart (RELEASE_PLAN 1.3, D159)', () => {
+  afterEach(() => vi.useRealTimers());
+  it('a saved table comes back with the same game, and the player returns to their own seat', () => {
+    vi.useFakeTimers();
+    const room = new Room(() => {}, 'ABCDE');
+    join(room, 'ann');
+    room.setEntropy('ann', 'ann-random-1234');
+    expect(room.start('ann')).toBeNull();
+    vi.advanceTimersByTime(30_000); // bots take their setup turns
+    const seat = room.seatOf('ann')!;
+    const saved = JSON.parse(JSON.stringify(room.toSaved()));
+    const before = room.game!;
+    room.dispose();
+
+    const back = Room.restore(saved, () => {}, null)!;
+    expect(back).not.toBeNull();
+    expect(back.code).toBe('ABCDE');
+    expect(back.game!.log.actions.length).toBe(before.log.actions.length);
+    expect(back.game!.state).toEqual(before.state);
+    expect(back.seats[seat]!.connected).toBe(false); // away until they reconnect
+
+    const inbox: ServerMessage[] = [];
+    back.join({ id: 'ann', name: 'ann', connected: true, send: (m) => inbox.push(m), eventCursor: 0 });
+    expect(back.seatOf('ann')).toBe(seat);
+    expect(back.seats[seat]!.connected).toBe(true);
+    expect(inbox.length).toBeGreaterThan(0);
+    back.dispose();
+  });
+
+  it('a saved game that no longer replays is dropped, not half-restored', () => {
+    const room = new Room(() => {}, 'ABCDE');
+    join(room, 'ann');
+    expect(room.start('ann')).toBeNull();
+    const saved = room.toSaved();
+    saved.log!.actions.push({ type: 'endTurn', player: 3 });
+    room.dispose();
+    expect(Room.restore(saved, () => {}, null)).toBeNull();
+  });
+});

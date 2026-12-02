@@ -16,6 +16,8 @@ import {
   isBiomeId,
   legalActions,
   newLog,
+  replay,
+  type GameLog as EngineLog,
   seedRng,
   totalPoints,
   viewFor,
@@ -98,6 +100,31 @@ export const IDLE_STAND_IN = 3;
 
 export const STAND_IN_AFTER_MS = Number(process.env.STAND_IN_MS ?? 45_000);
 
+/** A table as written to disk (Room.toSaved). */
+export interface SavedRoom {
+  v: 1;
+  code: string;
+  hostId: string | null;
+  options: RoomOptions;
+  seats: LobbySeat[];
+  colors: number[];
+  gameId: number;
+  log: EngineLog | null;
+  secret: string;
+  lastProof: FairnessProof | null;
+  ranked: { accounts: string[]; done: boolean } | null;
+  rankedResult: RankedSeatResult[] | null;
+  removed: string[];
+  clients: {
+    id: string;
+    name: string;
+    profile?: string;
+    accountId?: string;
+    platform?: Platform;
+    phone?: boolean;
+  }[];
+}
+
 export class Room {
   clients = new Map<string, Client>();
   hostId: string | null = null;
@@ -179,6 +206,72 @@ export class Room {
     this.disposed = true;
   }
   private disposed = false;
+
+  /**
+   * Everything needed to bring this table back after a server restart or deploy (RELEASE_PLAN 1.3, D159): the
+   * game is stored as its action log and rebuilt by replaying it (the engine is deterministic), so nothing can
+   * drift. Connections are not stored: everyone comes back as "away" and reconnects to their own seat.
+   */
+  toSaved(): SavedRoom {
+    return {
+      v: 1,
+      code: this.code,
+      hostId: this.hostId,
+      options: this.options,
+      seats: this.seats,
+      colors: this.colors,
+      gameId: this.gameId,
+      log: this.game?.log ?? null,
+      secret: this.secret,
+      lastProof: this.lastProof,
+      ranked: this.ranked,
+      rankedResult: this.rankedResult,
+      removed: [...this.removed],
+      clients: [...this.clients.values()].map((c) => ({
+        id: c.id,
+        name: c.name,
+        ...(c.profile ? { profile: c.profile } : {}),
+        ...(c.accountId ? { accountId: c.accountId } : {}),
+        ...(c.platform ? { platform: c.platform } : {}),
+        ...(c.phone ? { phone: true } : {}),
+      })),
+    };
+  }
+
+  /** The table as it was saved; null if its game no longer replays (e.g. after a rules change). */
+  static restore(
+    saved: SavedRoom,
+    onLog: (log: EngineLog & { names: string[] }, gameId: number) => void,
+    rankedHooks: RankedHooks | null,
+  ): Room | null {
+    if (saved?.v !== 1) return null;
+    const room = new Room(onLog, saved.code, rankedHooks);
+    room.options = { ...DEFAULT_ROOM_OPTIONS, ...saved.options };
+    room.seats = saved.seats.map((x) => ({ ...x, connected: x.kind === 'bot' }));
+    room.colors = saved.colors;
+    room.gameId = saved.gameId;
+    room.secret = saved.secret;
+    room.commit = sha256(saved.secret);
+    room.lastProof = saved.lastProof;
+    room.ranked = saved.ranked;
+    room.rankedResult = saved.rankedResult;
+    room.removed = new Set(saved.removed);
+    room.hostId = saved.hostId;
+    for (const c of saved.clients)
+      room.clients.set(c.id, { ...c, connected: false, send: () => {}, eventCursor: 0 });
+    if (saved.log) {
+      const r = replay(saved.log);
+      if (r.error) return null;
+      room.game = { state: r.state, log: saved.log, events: r.events };
+      // everyone is away until they reconnect: the usual grace time before a bot stands in for them
+      const now = Date.now();
+      room.seats.forEach((x, p) => x.kind === 'human' && room.awaySince.set(p, now));
+      room.clock.newGame(); // the current turn starts a fresh clock (a restart shouldn't eat anyone's time)
+      setTimeout(() => !room.disposed && room.scheduleBots(), STAND_IN_AFTER_MS + 50);
+      room.syncClock();
+    }
+    return room;
+  }
 
   private resetSeats() {
     const old = this.seats;

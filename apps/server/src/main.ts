@@ -8,7 +8,17 @@
  * Other computers on the same network open http://<this computer's IP>:8787
  * On the internet, see hosting.ts for the settings (PUBLIC, TRUST_PROXY, LOG_DIR, LOG_KEEP_DAYS) and docs/DEPLOY.md.
  */
-import { createReadStream, existsSync, mkdirSync, rmSync, statSync, writeFile } from 'node:fs';
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFile,
+  writeFileSync,
+} from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
@@ -17,7 +27,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import type { GameLog } from '@webtan/engine';
 import { PROTOCOL_VERSION, checkText, type ServerMessage } from '@webtan/protocol';
 import type { Room } from './room';
-import { LAN_CODE, Rooms, accountSeatId, normaliseCode, publicId } from './rooms';
+import { LAN_CODE, Rooms, accountSeatId, normaliseCode, publicId, type SavedRooms } from './rooms';
 import { PerKeyLimit, RateLimit } from './rateLimit';
 import { parseClientMessage } from './validate';
 import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
@@ -156,6 +166,28 @@ const rooms = new Rooms(saveLog, Date.now, {
   check: (ids, names) => ranked.check(ids, names),
   record: (code, seats) => ranked.record(code, seats),
 });
+// Running tables survive a restart or deploy (RELEASE_PLAN 1.3, D159): written every few seconds and at
+// shutdown, read back at start-up; players reconnect to their own seats.
+const roomsFile = join(dataDir, 'rooms.json');
+if (process.env.E2E_FRESH === '1') rmSync(roomsFile, { force: true });
+function saveRooms() {
+  try {
+    writeFileSync(roomsFile + '.tmp', JSON.stringify(rooms.save()));
+    renameSync(roomsFile + '.tmp', roomsFile);
+  } catch (e) {
+    console.error('Could not save tables:', e);
+  }
+}
+try {
+  if (existsSync(roomsFile)) {
+    const back = rooms.restore(JSON.parse(readFileSync(roomsFile, 'utf8')) as SavedRooms);
+    if (back) console.log(`Restored ${back} table${back === 1 ? '' : 's'} from before the restart.`);
+  }
+} catch (e) {
+  console.error('Could not restore tables:', e);
+}
+setInterval(saveRooms, 5_000).unref();
+
 // 64 KB is far more than any real message; anything bigger is junk or an attack.
 // Discord's proxy may pass its "/.proxy" prefix through (docs/DISCORD.md): the same table either way
 const wss = new WebSocketServer({
@@ -370,6 +402,7 @@ server.listen(port, '0.0.0.0', () => {
 
 /** A host stopping or redeploying the server sends SIGTERM: finish writing game logs, then go. */
 function shutdown() {
+  saveRooms();
   for (const c of wss.clients) c.close(1012, 'Server restarting');
   const started = Date.now();
   const wait = () => {

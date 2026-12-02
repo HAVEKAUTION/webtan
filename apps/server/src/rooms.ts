@@ -4,7 +4,7 @@
  */
 import { createHash, randomInt } from 'node:crypto';
 import type { GameLog } from '@webtan/engine';
-import { Room, type RankedHooks } from './room';
+import { Room, type RankedHooks, type SavedRoom } from './room';
 
 /** No 0/O, 1/I/L: codes are read out loud and typed on phones. */
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -126,6 +126,33 @@ export class Rooms {
     }
   }
 
+  /** Every table, for writing to disk (RELEASE_PLAN 1.3, D159). Empty tables past their expiry are left out. */
+  save(): SavedRooms {
+    this.sweep();
+    return {
+      v: 1,
+      savedAt: this.now(),
+      rooms: [...this.rooms.values()].map((r) => r.room.toSaved()),
+      instances: [...this.instances],
+    };
+  }
+
+  /** Bring back saved tables (start-up). Returns how many came back; a table whose game won't replay is dropped. */
+  restore(saved: SavedRooms | null): number {
+    if (saved?.v !== 1) return 0;
+    let n = 0;
+    for (const sr of saved.rooms) {
+      if (this.rooms.has(sr.code)) continue;
+      const room = Room.restore(sr, (log, gameId) => this.onLog(sr.code, log, gameId), this.ranked);
+      if (!room) continue;
+      // empty until people reconnect: the normal expiry clock starts now, not from before the restart
+      this.rooms.set(sr.code, { room, emptySince: this.now() });
+      n++;
+    }
+    for (const [k, c] of saved.instances) if (this.rooms.has(c)) this.instances.set(k, c);
+    return n;
+  }
+
   dispose() {
     clearInterval(this.sweeper);
     for (const r of this.rooms.values()) r.room.dispose();
@@ -137,4 +164,11 @@ export class Rooms {
     this.rooms.set(code, { room, emptySince: this.now() });
     return room;
   }
+}
+
+export interface SavedRooms {
+  v: 1;
+  savedAt: number;
+  rooms: SavedRoom[];
+  instances: [string, string][];
 }
