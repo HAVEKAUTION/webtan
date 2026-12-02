@@ -24,6 +24,33 @@ export const THEME = {
   blocked: '#4a3524',
   /** The dice tossed onto the board (dice3d.ts): ivory with ink pips, a red one. */
   dice: { body: '#f6efe0', edge: '#d9ccb0', pip: '#2a2018', one: '#b3202a' },
+  /**
+   * The 3D world's light and sea (render/scene.ts, render/water.ts), gathered here for the visual review
+   * (audit 00-overview 5.1): change the mood of the whole board from one place.
+   */
+  world: {
+    sky: '#0d3442',
+    skyLight: '#d6ecff',
+    groundLight: '#6b4a2a',
+    sun: '#fff0d4',
+    beach: '#d8c38c',
+    islandSide: '#6e4b2c',
+    nightGlow: '#1d3b55',
+    pick: '#fff2a0',
+    sea: { deep: '#12485a', shallow: '#2f9fae', sky: '#bfe3ea', foam: '#f3fbfa', far: '#0d3442' },
+  },
+  /** Board pieces and signs (render/pieces.ts). */
+  pieces: {
+    outline: '#1a120b',
+    robber: '#34323a',
+    robberGlow: '#1a1620',
+    /** the number discs: paper gradient, ring, ink (red for 6 and 8) */
+    token: { light: '#fffaf0', dark: '#e3d2a6', ring: '#a88a5e', ink: '#24180e', hot: '#b8281c' },
+    tokenBase: '#d9c79c',
+    /** harbour signs and their little docks */
+    sign: { paper: '#f4ebd0', rim: '#7a5230', ink: '#2a1d12' },
+    dock: { post: '#6b4426', board: '#7a5230', plank: '#9a6a3e', leg: '#5b3a20' },
+  },
 };
 
 export const RESOURCE_NAME: Record<Resource, string> = {

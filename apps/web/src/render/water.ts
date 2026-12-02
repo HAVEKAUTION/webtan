@@ -5,6 +5,7 @@
  * deep teal, with fine moving ripples, sun glints, sky reflection, light through the wave tops, dancing light in
  * the shallows, and foam: the breaking lips, white water, a lace of foam behind, and the run-up on the sand.
  */
+import { THEME } from '../ui/theme';
 import * as THREE from 'three';
 
 export const MAX_HEXES = 128;
@@ -208,11 +209,11 @@ export function createWater(
       uShore: { value: shore },
       uMid: { value: new THREE.Vector2(mid.x, mid.z) },
       uFarStart: { value: radius + 4.5 },
-      uDeep: { value: new THREE.Color('#12485a') },
-      uShallow: { value: new THREE.Color('#2f9fae') },
-      uSky: { value: new THREE.Color('#bfe3ea') },
-      uFoam: { value: new THREE.Color('#f3fbfa') },
-      uFar: { value: new THREE.Color('#0d3442') },
+      uDeep: { value: new THREE.Color(THEME.world.sea.deep) },
+      uShallow: { value: new THREE.Color(THEME.world.sea.shallow) },
+      uSky: { value: new THREE.Color(THEME.world.sea.sky) },
+      uFoam: { value: new THREE.Color(THEME.world.sea.foam) },
+      uFar: { value: new THREE.Color(THEME.world.sea.far) },
       uSun: { value: new THREE.Vector3(0.45, 0.8, 0.35).normalize() },
       // frequency, amplitude, speed, phase
       uWaves: {

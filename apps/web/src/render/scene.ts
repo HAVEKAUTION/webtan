@@ -130,9 +130,9 @@ export class BoardScene {
     container.appendChild(this.renderer.domElement);
     this.renderer.domElement.style.touchAction = 'none';
 
-    this.scene.background = new THREE.Color('#0d3442');
-    this.scene.add(new THREE.HemisphereLight('#d6ecff', '#6b4a2a', 1.1));
-    const sun = new THREE.DirectionalLight('#fff0d4', 2.4);
+    this.scene.background = new THREE.Color(THEME.world.sky);
+    this.scene.add(new THREE.HemisphereLight(THEME.world.skyLight, THEME.world.groundLight, 1.1));
+    const sun = new THREE.DirectionalLight(THEME.world.sun, 2.4);
     sun.position.set(5, 9, 4);
     sun.castShadow = true;
     sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048);
@@ -188,8 +188,16 @@ export class BoardScene {
 
     // beach plinths, then tiles
     const beachGeom = this.hexPrism(BEACH_R, -0.9, BEACH_TOP, 0.015);
-    const beachMat = new THREE.MeshStandardMaterial({ color: '#d8c38c', flatShading: true, roughness: 0.95 });
-    const side = new THREE.MeshStandardMaterial({ color: '#6e4b2c', flatShading: true, roughness: 0.9 });
+    const beachMat = new THREE.MeshStandardMaterial({
+      color: THEME.world.beach,
+      flatShading: true,
+      roughness: 0.95,
+    });
+    const side = new THREE.MeshStandardMaterial({
+      color: THEME.world.islandSide,
+      flatShading: true,
+      roughness: 0.9,
+    });
     const kit = new Kit();
     const gems = new Kit();
     const propMat = new THREE.MeshStandardMaterial({
@@ -250,7 +258,7 @@ export class BoardScene {
         flatShading: true,
         roughness: 0.15,
         metalness: 0.55,
-        emissive: '#1d3b55',
+        emissive: THEME.world.nightGlow,
       }),
     );
     if (shiny) this.world.add(shiny);
@@ -438,7 +446,7 @@ export class BoardScene {
     // through (only pickables are hit-tested); now the eye can follow.
     const xray = (color: string, opacity: number) =>
       new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false });
-    const xHigh = xray('#fff6a8', 0.45);
+    const xHigh = xray(THEME.highlight, 0.45);
     const xActive = xray(activeColor, 0.6);
     const over = <T extends THREE.Object3D>(o: T) => {
       o.renderOrder = 20;
@@ -464,9 +472,9 @@ export class BoardScene {
     if (targets.blocked?.length) {
       const disc = new THREE.CylinderGeometry(0.11, 0.11, 0.02, 24);
       const bar = new THREE.BoxGeometry(0.16, 0.025, 0.04);
-      const cream = new THREE.MeshBasicMaterial({ color: '#f4ebd0' });
+      const cream = new THREE.MeshBasicMaterial({ color: THEME.tokenCream });
       const red = new THREE.MeshBasicMaterial({ color: THEME.blocked });
-      const xCream = xray('#f4ebd0', 0.4);
+      const xCream = xray(THEME.tokenCream, 0.4);
       const xRed = xray(THEME.blocked, 0.55);
       for (const v of targets.blocked) {
         const p = this.vertPos[v]!;
@@ -978,7 +986,7 @@ export class BoardScene {
       for (const h of this.glow.hexes) {
         const m = this.tileTops[h];
         if (m) {
-          m.emissive.set('#fff2a0');
+          m.emissive.set(THEME.world.pick);
           m.emissiveIntensity = v;
         }
       }

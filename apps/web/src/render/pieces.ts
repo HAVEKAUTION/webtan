@@ -7,8 +7,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { PortType, Resource } from '@webtan/engine';
 import { ResourceIcon } from '../ui/icons';
+import { THEME } from '../ui/theme';
 
-const OUTLINE = new THREE.MeshBasicMaterial({ color: '#1a120b', side: THREE.BackSide });
+const OUTLINE = new THREE.MeshBasicMaterial({ color: THEME.pieces.outline, side: THREE.BackSide });
 
 function withOutline(mesh: THREE.Mesh, k = 1.07): THREE.Group {
   const g = new THREE.Group();
@@ -102,7 +103,12 @@ export function robberMesh(): THREE.Group {
   ].map(([x, y]) => new THREE.Vector2(x, y));
   const m = new THREE.Mesh(
     new THREE.LatheGeometry(pts, 14),
-    new THREE.MeshStandardMaterial({ color: '#34323a', roughness: 0.4, metalness: 0.2, emissive: '#1a1620' }),
+    new THREE.MeshStandardMaterial({
+      color: THEME.pieces.robber,
+      roughness: 0.4,
+      metalness: 0.2,
+      emissive: THEME.pieces.robberGlow,
+    }),
   );
   return withOutline(m, 1.05);
 }
@@ -136,8 +142,8 @@ export function tokenMesh(n: number): THREE.Group {
   // above-left, a shadow below-right) so they read as raised out of the token (owner 2026-11-30).
   const [c, ctx] = canvas(512);
   const g = ctx.createRadialGradient(220, 200, 40, 256, 256, 256);
-  g.addColorStop(0, '#fffaf0');
-  g.addColorStop(1, '#e3d2a6');
+  g.addColorStop(0, THEME.pieces.token.light);
+  g.addColorStop(1, THEME.pieces.token.dark);
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.arc(256, 256, 250, 0, Math.PI * 2);
@@ -148,13 +154,13 @@ export function tokenMesh(n: number): THREE.Group {
     ctx.fillStyle = grain() < 0.5 ? '#0000000b' : '#ffffff18';
     ctx.fillRect(grain() * 512, grain() * 512, 2, 2);
   }
-  ctx.strokeStyle = '#a88a5e';
+  ctx.strokeStyle = THEME.pieces.token.ring;
   ctx.lineWidth = 10;
   ctx.beginPath();
   ctx.arc(256, 256, 226, 0, Math.PI * 2);
   ctx.stroke();
   const red = n === 6 || n === 8;
-  const ink = red ? '#b8281c' : '#24180e';
+  const ink = red ? THEME.pieces.token.hot : THEME.pieces.token.ink;
   const p = pipCount(n);
   ctx.font = `bold ${190 + p * 12}px Georgia, 'Times New Roman', serif`;
   ctx.textAlign = 'center';
@@ -183,7 +189,7 @@ export function tokenMesh(n: number): THREE.Group {
   const m = new THREE.Group();
   const body = new THREE.Mesh(
     new THREE.CylinderGeometry(0.29, 0.3, 0.045, 40),
-    new THREE.MeshStandardMaterial({ color: '#d9c79c', roughness: 0.7 }),
+    new THREE.MeshStandardMaterial({ color: THEME.pieces.tokenBase, roughness: 0.7 }),
   );
   body.castShadow = true;
   body.receiveShadow = true;
@@ -221,14 +227,14 @@ export function portSign(type: PortType): THREE.Group {
   const [c, ctx] = canvas();
   const draw = (img?: HTMLImageElement) => {
     ctx.clearRect(0, 0, 256, 256);
-    ctx.fillStyle = '#f4ebd0';
+    ctx.fillStyle = THEME.pieces.sign.paper;
     ctx.beginPath();
     ctx.arc(128, 128, 122, 0, Math.PI * 2);
     ctx.fill();
     ctx.lineWidth = 10;
-    ctx.strokeStyle = '#7a5230';
+    ctx.strokeStyle = THEME.pieces.sign.rim;
     ctx.stroke();
-    ctx.fillStyle = '#2a1d12';
+    ctx.fillStyle = THEME.pieces.sign.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (type === 'any') {
@@ -251,13 +257,16 @@ export function portSign(type: PortType): THREE.Group {
   }
   const g = new THREE.Group();
   // The post stops below the board (owner: it used to run up through the "3:1"); a small fork holds the board.
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.027, 0.5, 6), paint('#6b4426'));
+  const post = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.022, 0.027, 0.5, 6),
+    paint(THEME.pieces.dock.post),
+  );
   post.position.y = -0.03;
   post.castShadow = true;
   // An upright board; the scene turns the whole sign to face the camera so it is always readable.
   const disc = new THREE.Mesh(
     new THREE.CylinderGeometry(0.22, 0.22, 0.03, 32).rotateX(Math.PI / 2),
-    paint('#7a5230'),
+    paint(THEME.pieces.dock.board),
   );
   disc.castShadow = true;
   const face = new THREE.Mesh(
@@ -268,7 +277,7 @@ export function portSign(type: PortType): THREE.Group {
   // The head tilts back toward the camera (the scene sets its x rotation), the post stays upright.
   const head = new THREE.Group();
   head.position.y = 0.44;
-  const fork = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 0.05), paint('#6b4426'));
+  const fork = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 0.05), paint(THEME.pieces.dock.post));
   fork.position.set(0, -0.215, -0.01);
   head.add(disc, face, fork);
   g.add(post, head);
@@ -283,7 +292,7 @@ export function pier(from: THREE.Vector3, to: THREE.Vector3): THREE.Group {
   const len = from.distanceTo(to);
   const ang = Math.atan2(to.x - from.x, to.z - from.z);
   for (const side of [-1, 1]) {
-    const plank = new THREE.Mesh(BOX, paint('#9a6a3e'));
+    const plank = new THREE.Mesh(BOX, paint(THEME.pieces.dock.plank));
     plank.scale.set(0.07, 0.025, len);
     const off = new THREE.Vector3(Math.cos(ang) * 0.05 * side, 0, -Math.sin(ang) * 0.05 * side);
     plank.position.copy(from).lerp(to, 0.5).add(off);
@@ -292,7 +301,10 @@ export function pier(from: THREE.Vector3, to: THREE.Vector3): THREE.Group {
     g.add(plank);
   }
   for (let t = 0.15; t <= 0.95; t += 0.4) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.5, 5), paint('#5b3a20'));
+    const leg = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.018, 0.5, 5),
+      paint(THEME.pieces.dock.leg),
+    );
     leg.position.copy(from).lerp(to, t);
     leg.position.y -= 0.24;
     g.add(leg);
@@ -303,14 +315,14 @@ export function pier(from: THREE.Vector3, to: THREE.Vector3): THREE.Group {
 // ---------------------------------------------------------------- highlights
 
 export const HIGHLIGHT = new THREE.MeshBasicMaterial({
-  color: '#fff6a8',
+  color: THEME.highlight,
   transparent: true,
   opacity: 0.85,
   depthWrite: false,
 });
 /** A quieter highlight: every hex the robber could move to (the one under the pointer uses HIGHLIGHT). */
 export const RING_SOFT = new THREE.MeshBasicMaterial({
-  color: '#fff6a8',
+  color: THEME.highlight,
   transparent: true,
   opacity: 0.4,
   depthWrite: false,
