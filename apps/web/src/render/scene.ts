@@ -429,6 +429,17 @@ export class BoardScene {
       emissive: activeColor,
       emissiveIntensity: 0.3,
     });
+    // See-through copies drawn over everything (owner 2026-12-03: build spots hid behind trees, mountains and
+    // buildings): where the scenery covers a spot, its marker still shows through, softly. Clicks already went
+    // through (only pickables are hit-tested); now the eye can follow.
+    const xray = (color: string, opacity: number) =>
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false });
+    const xHigh = xray('#fff6a8', 0.45);
+    const xActive = xray(activeColor, 0.6);
+    const over = <T extends THREE.Object3D>(o: T) => {
+      o.renderOrder = 20;
+      return o;
+    };
 
     for (const v of targets.vertices ?? []) {
       const p = this.vertPos[v]!;
@@ -438,9 +449,10 @@ export class BoardScene {
       const d = new THREE.Mesh(dot, active);
       const pick = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), PICK);
       pick.userData = { kind: 'vertex', id: v };
-      g.add(r, d, pick);
+      const r2 = over(new THREE.Mesh(ring, xHigh));
+      g.add(r, d, pick, r2, over(new THREE.Mesh(dot, xActive)));
       this.targetsG.add(g);
-      this.pulsing.push(r);
+      this.pulsing.push(r, r2);
       this.pickables.push(pick);
     }
     // Corners you can't build on (tips): a flat cream disc with an ink cross, not clickable (a click there still
@@ -450,6 +462,8 @@ export class BoardScene {
       const bar = new THREE.BoxGeometry(0.16, 0.025, 0.04);
       const cream = new THREE.MeshBasicMaterial({ color: '#f4ebd0' });
       const red = new THREE.MeshBasicMaterial({ color: THEME.blocked });
+      const xCream = xray('#f4ebd0', 0.4);
+      const xRed = xray(THEME.blocked, 0.55);
       for (const v of targets.blocked) {
         const p = this.vertPos[v]!;
         const g = new THREE.Group();
@@ -460,7 +474,13 @@ export class BoardScene {
         const b = new THREE.Mesh(bar, red);
         b.rotation.y = -Math.PI / 4;
         b.position.y = 0.012;
-        g.add(new THREE.Mesh(disc, cream), a, b);
+        const xa = over(new THREE.Mesh(bar, xRed));
+        xa.rotation.y = Math.PI / 4;
+        xa.position.y = 0.012;
+        const xb = over(new THREE.Mesh(bar, xRed));
+        xb.rotation.y = -Math.PI / 4;
+        xb.position.y = 0.012;
+        g.add(new THREE.Mesh(disc, cream), a, b, over(new THREE.Mesh(disc, xCream)), xa, xb);
         this.targetsG.add(g);
       }
     }
@@ -473,7 +493,8 @@ export class BoardScene {
       const inner = new THREE.Mesh(new THREE.BoxGeometry(s.len * 0.5, 0.04, 0.04), active);
       const pick = new THREE.Mesh(new THREE.BoxGeometry(s.len * 0.8, 0.24, 0.38), PICK);
       pick.userData = { kind: 'edge', id: e };
-      g.add(bar, inner, pick);
+      const innerGeo = inner.geometry;
+      g.add(bar, inner, pick, over(new THREE.Mesh(innerGeo, xActive)));
       this.targetsG.add(g);
       this.pulsing.push(bar);
       this.pickables.push(pick);
@@ -499,8 +520,10 @@ export class BoardScene {
       const pick = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), PICK);
       pick.position.copy(r.position);
       pick.userData = { kind: 'victim', id: b.owner };
-      this.targetsG.add(r, pick);
-      this.pulsing.push(r);
+      const r2 = over(new THREE.Mesh(r.geometry, xHigh));
+      r2.position.copy(r.position);
+      this.targetsG.add(r, pick, r2);
+      this.pulsing.push(r, r2);
       this.pickables.push(pick);
     }
     if (ghost) {

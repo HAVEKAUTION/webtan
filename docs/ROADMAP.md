@@ -319,11 +319,11 @@ Also before launch (2026-12-02 review):
 
 Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [ ] Webtan Discord server and tester recruiting (owner)
-- [ ] In-game "Report a bug" with the game log attached; server stores it, webhook posts to #bug-reports
-- [ ] `pnpm reports`: pull bug reports and crash logs from the server into bug-reports/
+- [x] In-game "Report a bug" with the game log attached; server stores it, webhook posts to #bug-reports
+- [x] `pnpm reports`: pull bug reports and crash logs from the server into bug-reports/
 - [ ] One style: bundled OFL fonts (owner picks), every panel in the trade desk's style, screen-by-screen sign-off
 - [ ] Audio polish: wave/ambience loops fade and crossfade, loudness pass
-- [ ] Build-spot markers always visible over trees, mountains and buildings
+- [x] Build-spot markers always visible over trees, mountains and buildings
 - [ ] Founding Tester / Bug Hunter calling cards, granted by the server
 - [ ] Webtan Discord bot (same app, HTTP interactions): bug status posts, roles, DMs on fixes, slash commands (BETA.md 4b)
 - [ ] Terms page (Claude drafts, owner edits) and privacy page additions
