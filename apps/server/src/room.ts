@@ -32,6 +32,7 @@ import {
   PLAYER_COLOR_NAMES,
   type LobbySeat,
   type LobbyState,
+  type Platform,
   type RankedSeatResult,
   type RoomOptions,
   type ServerMessage,
@@ -58,6 +59,9 @@ export interface Client {
   profile?: string;
   /** Signed-in players: their account (ranked games, D148). Never sent to other clients. */
   accountId?: string;
+  /** Where they play from (D155). */
+  platform?: Platform;
+  phone?: boolean;
 }
 
 /** What a table needs from the ranked records (ranked/store.ts), so Room stays free of the database. */
@@ -325,7 +329,15 @@ export class Room {
       this.standUp(clientId);
     }
     const c = this.clients.get(clientId)!;
-    this.seats[seat] = { kind: 'human', clientId, name: c.name, connected: true, color: this.colors[seat]! };
+    this.seats[seat] = {
+      kind: 'human',
+      clientId,
+      name: c.name,
+      connected: true,
+      color: this.colors[seat]!,
+      ...(c.platform ? { platform: c.platform } : {}),
+      ...(c.phone ? { phone: true } : {}),
+    };
     this.broadcast();
     this.scheduleBots();
     return null;

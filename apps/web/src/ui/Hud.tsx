@@ -2,6 +2,7 @@
  * HUD pieces (layout after the owner's reference: banners on top, icon rail on the left, hand at the bottom,
  * dice and actions bottom-right, costs card bottom-left). Shows little by default; details on demand.
  */
+import { PlatformIcon } from './PlatformIcon';
 import { useContext, useEffect, useRef, useState, type ReactElement } from 'react';
 import { ExplainingContext } from './explain';
 import { RESOURCES, type DevCard, type PlayerView, type ResourceCounts } from '@webtan/engine';
@@ -111,6 +112,7 @@ export function PlayerBanners({
               <div className="banner-name">
                 {seat.kind === 'bot' && <BotIcon size={16} />}
                 <span>{seat.name}</span>
+                <PlatformIcon platform={seat.platform} phone={seat.phone} size={13} />
                 {id === mySeat && <span className="you">you</span>}
                 {!seat.connected && <span className="offline-tag">away</span>}
               </div>

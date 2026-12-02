@@ -28,3 +28,14 @@ describe('client message shapes (security pass)', () => {
     expect(parseClientMessage(raw)).toBeNull();
   });
 });
+
+describe('cross-play hello (D155)', () => {
+  it('accepts a known platform and refuses anything else', () => {
+    const hello = (extra: string) =>
+      parseClientMessage(`{"t":"hello","clientId":"abcdefgh","name":"Sam","protocol":3${extra}}`);
+    expect(hello(',"platform":"discord","phone":true')).not.toBeNull();
+    expect(hello(',"platform":"web"')).not.toBeNull();
+    expect(hello(',"platform":"<script>"')).toBeNull();
+    expect(hello(',"phone":"yes"')).toBeNull();
+  });
+});

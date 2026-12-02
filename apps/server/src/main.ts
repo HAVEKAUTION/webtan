@@ -296,6 +296,8 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         eventCursor: 0,
         close: () => ws.close(),
         ...(account ? { profile: account.friendCode, accountId: account.id } : {}),
+        ...(m.platform ? { platform: m.platform } : {}),
+        ...(m.phone ? { phone: true } : {}),
       });
       // friends can see which table you're at (not the LAN table: that one has no code to join with)
       accountId = account?.id ?? null;

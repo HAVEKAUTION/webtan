@@ -10,6 +10,9 @@ export interface SeatInfo {
   connected: boolean;
   /** Colour id (PLAYER_COLOR_NAMES); missing in old saves = the seat number. */
   color?: number;
+  /** Online: where they play from (D155). */
+  platform?: 'discord' | 'web';
+  phone?: boolean;
 }
 
 export interface FeedItem {

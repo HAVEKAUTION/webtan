@@ -246,3 +246,24 @@ describe('the host can remove someone (release plan, stage 1)', () => {
     expect(room.remove('host', 'nobody')).not.toBeNull();
   });
 });
+
+describe('cross-play (D155)', () => {
+  it("a player's platform (Discord or web, phone or not) shows on their seat", () => {
+    const room = new Room(() => {});
+    room.join({
+      id: 'ann',
+      name: 'ann',
+      connected: true,
+      send: () => {},
+      eventCursor: 0,
+      platform: 'discord',
+      phone: true,
+    });
+    room.join({ id: 'ben', name: 'ben', connected: true, send: () => {}, eventCursor: 0, platform: 'web' });
+    room.sit('ann', 0);
+    room.sit('ben', 1);
+    expect(room.seats[0]).toMatchObject({ platform: 'discord', phone: true });
+    expect(room.seats[1]).toMatchObject({ platform: 'web' });
+    expect(room.seats[1]!.phone).toBeUndefined();
+  });
+});

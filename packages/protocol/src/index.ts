@@ -81,7 +81,12 @@ export interface LobbySeat {
   connected: boolean;
   /** Colour id (PLAYER_COLOR_NAMES); unique per room. */
   color: number;
+  /** Where the person here is playing from (D155), as their game reports it. */
+  platform?: Platform;
+  phone?: boolean;
 }
+
+export type Platform = 'discord' | 'web';
 
 export interface LobbyClient {
   id: string;
@@ -127,7 +132,17 @@ export type ClientMessage =
    * `room`: a join code, 'new', or 'discord:<instanceId>' (the table for a Discord Activity). `session`: a sign-in
    * token, for pages where cookies may be blocked (inside Discord).
    */
-  | { t: 'hello'; clientId: string; name: string; protocol: number; room?: string; session?: string }
+  | {
+      t: 'hello';
+      clientId: string;
+      name: string;
+      protocol: number;
+      room?: string;
+      session?: string;
+      /** Where this player is playing from (D155): shown as a small icon by their name. Cosmetic only. */
+      platform?: Platform;
+      phone?: boolean;
+    }
   | { t: 'sit'; seat: number }
   | { t: 'stand' }
   /** Pick your seat's colour; if another seat has it, the two swap. */

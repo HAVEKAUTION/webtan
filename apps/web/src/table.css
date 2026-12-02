@@ -3313,3 +3313,13 @@ html.calm .your-turn {
   background: #b3202a;
   color: #fff;
 }
+
+/* where a player plays from (PlatformIcon.tsx, D155) */
+.platform-icon {
+  display: inline-flex;
+  gap: 1px;
+  align-items: center;
+  opacity: 0.75;
+  margin: 0 3px;
+  vertical-align: -2px;
+}

@@ -1,4 +1,5 @@
 /** Online (local network) session: the server owns the game; we send actions and render our own view. */
+import { isDiscord } from '../discord/discord';
 import type { Action, GameLog, PlayerView } from '@webtan/engine';
 import {
   PROTOCOL_VERSION,
@@ -116,6 +117,9 @@ export class NetSession extends Emitter implements Session {
         protocol: PROTOCOL_VERSION,
         ...(this.room === 'LAN' ? {} : { room: this.room }),
         ...(this.opts.session ? { session: this.opts.session } : {}),
+        platform: isDiscord() ? 'discord' : 'web',
+        // a touch screen whose short side is phone-sized
+        phone: matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600,
       });
       this.emit();
     };

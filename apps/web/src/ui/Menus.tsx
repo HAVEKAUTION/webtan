@@ -23,6 +23,7 @@ import { loadProfile } from '../profile';
 import { account } from '../account/account';
 import { friends } from '../account/friends';
 import { PlayerCard } from './profile/PlayerCard';
+import { PlatformIcon } from './PlatformIcon';
 
 const COLOR_NAMES: readonly string[] = PLAYER_COLOR_NAMES;
 
@@ -417,6 +418,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                       );
                     })()
                   : 'Open seat'}
+              {s.kind === 'human' && <PlatformIcon platform={s.platform} phone={s.phone} />}
               {s.clientId === me && ' (you)'}
               {s.kind === 'human' && s.clientId && !s.connected && ' (offline)'}
             </span>
