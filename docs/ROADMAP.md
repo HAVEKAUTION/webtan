@@ -304,6 +304,19 @@ Must have:
 - [ ] **Hosting at launch:** move to Cloudflare's free tier (or keep the home server if it copes); load-test many
       tables at once first
 
+Also before launch (2026-12-02 review):
+- [ ] **Name and look check:** "Webtan" and our art stay clearly our own (rules aren't protected, names and look
+      are); no wording or layouts lifted from the original game or its apps
+- [ ] **Age and privacy:** 13+ (Discord's own minimum), privacy page and a short terms page
+- [ ] **Know when it breaks:** uptime alert if the server goes down; game errors from players' browsers logged on
+      the server (no personal data)
+- [ ] **Talking without Discord:** browser players have no voice: quick chat (set phrases/emotes only, nothing to
+      moderate)
+- [ ] **Anti-collusion in ranked:** flag pairs who trade one-sidedly with each other game after game
+- [ ] **First game for a stranger:** a short guided first turn for someone who has never played
+- [ ] **Run PRO_UPGRADE_PROMPTS.md selectively after the must-haves:** Phase 4 (technical audit), 9 (performance),
+      10 (release readiness), 11 (fresh-eyes review); phases 1-3 and 7 are mostly covered by our docs already
+
 Nice to have (can follow launch):
 - [ ] **Open-table list:** a list of tables *waiting to start* that the host marks Public, to find a game with
       strangers. Spectating only in casual games with the public view (hands are already hidden from watchers),
