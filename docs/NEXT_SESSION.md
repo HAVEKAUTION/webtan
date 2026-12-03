@@ -1,6 +1,42 @@
-# Next session: start here (updated 2026-12-04)
+# Next session: start here (updated 2026-12-05)
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
+
+### Handover at the end of the 2026-12-05 session (D195-D209, all deployed)
+Done:
+- **Looks:** ships rebuilt and sailing bow first, Jimbob's buzz cut (D196); plank frames on every panel and New
+  game as a table setup over the island (D197); 12 player colours and the robber as a hooded bandit, in 3D and 2D
+  (D198, D200); Neutral tone mapping so wheat and forest keep their paint (D199); the lobby in the same style and
+  the island clear of the phone's tool rail (D206); menu panels as full sheets on phones, a bigger menu on big
+  screens (D205); profile name plate and seven profile themes with rarity (D204).
+- **Emotes:** six islanders, one per kind of island (Farmer, Shepherd, Lumberjack, Miner, Brickmaker, desert
+  Nomad), CSS-animated emotes, an emote deck of 8 and a collection with rarity in Profile > Emotes; the in-game
+  picker shows the deck (D201-D203). Rarity (Common, Rare, Epic, Legendary) also on calling cards, emblems,
+  titles and themes.
+- **Invites** pop up on the main screen (D196).
+- **Release steps:** anonymous play counts and the crash-free rate in `pnpm reports` (D200); Discord server plan
+  (docs/DISCORD_SERVER.md); /privacy, /terms, /fair-play, /credits pages (D207); app icons, manifest, link
+  preview, Discord app icon (D208, `ICONS=1 pnpm e2e icons` remakes them); security and speed check: path check
+  fixed, hardening headers, Brotli code (about a quarter of the download) (D209, docs/audit/03-security-and-speed.md).
+- **Server state:** OWNER_FRIEND_CODES holds both makers' codes; Ri and tdQau hold Bug Hunter, Founding Tester
+  and `maker` (every emote and theme). Keep both accounts in the fresh-start wipe.
+
+**Start next session with, in order:**
+1. The owner's retest (phone, Discord): especially that the Discord Activity still loads with compressed code.
+2. Owner's pick (asked 2026-12-05): a "calm sea" mode so phones can draw only on change (cooler in long games),
+   or redrawing the sheep emotes from reference photos (audit 02 item 6).
+3. When the Discord server exists: the bug webhook (owner sets it on the server), then the Discord bot (BETA 4b).
+4. Small leftovers: ~160 per-model 3D colours (props.ts, seascape.ts, jimbob.ts) move into THEME as models are
+   kept; online emote ownership isn't checked by the server (harmless); a CSP once testable inside Discord; zod 3
+   in Discord's SDK (accepted, D209).
+
+Waiting on the owner: retest; Webtan Discord server and bug webhook; Discord portal (app icon, privacy and terms
+links, App Testers); new music tracks (then the music player, RELEASE_PLAN 0b); network separation for the home
+server; testers; the fresh-start wipe (keep Ri and tdQau).
+
+Answered by the owner 2026-12-05: low power mode not needed for the beta; custom maps, map editor and size slider
+stay after release (can be brought forward); music can wait; no legal wording shown in the game or docs for
+players, just comply quietly.
 
 ### Handover at the end of the 2026-12-04 session (D187-D194, all deployed)
 Done: fonts (Fraunces + Nunito), Settings in tabs with What's new (`apps/web/src/patchNotes.ts`: add an entry with

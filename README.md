@@ -22,6 +22,8 @@ explanation of the game (screenshots retaken with `SHOWCASE=1 npx playwright tes
 - **Competitive:** ranked tables rated by the server, penalties for leaving, a leaderboard, provably fair dice,
   a turn timer.
 - **Your history:** XP, achievements, a calling-card showcase, game stories, and replays of any game.
+- **Things to collect, never sold:** calling cards, emblems, titles, profile themes and animated emotes (an emote
+  deck of 8, islanders for each kind of island), each with a rarity from Common to Legendary.
 
 ## Where things are
 
@@ -69,7 +71,16 @@ docs                everything below
 |---|---|
 | [`docs/SETUP.md`](docs/SETUP.md) | Install and run locally |
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | The home server, deploying with `pnpm server` |
-| [`docs/DISCORD.md`](docs/DISCORD.md) | The Discord Activity: portal settings, sign-in, proxy |
+| [`docs/DISCORD.md`](docs/DISCORD.md) | The Discord Activity: portal settings, sign-in, proxy, review material |
+| [`docs/HOSTING_SECURITY.md`](docs/HOSTING_SECURITY.md) | Is hosting at home safe; what the public can reach |
+
+**The beta and the community**
+| | |
+|---|---|
+| [`docs/BETA.md`](docs/BETA.md) | Closed beta: testers, the bug pipeline, tester rewards |
+| [`docs/DISCORD_SERVER.md`](docs/DISCORD_SERVER.md) | The Webtan Discord server: channels, roles, rules, moderation, build checklist |
+| [`docs/TESTER_GUIDE.md`](docs/TESTER_GUIDE.md) | For testers: how to play, what to try, how to report |
+| [`docs/audit/`](docs/audit/) | Beta readiness, visual review, security and speed check |
 
 **Background:** [`docs/research/`](docs/research/) (research on online clients),
 [`docs/upgrade/`](docs/upgrade/) (audit prompts and assessment), [`docs/KICKOFF_PROMPT.md`](docs/KICKOFF_PROMPT.md)

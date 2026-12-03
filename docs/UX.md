@@ -1,6 +1,12 @@
 # UX and interaction design
 
 ## Screens
+*(Current screens, 2026-12-05: Main menu (Solo, Multiplayer, Settings, How to play; panels open beside the buttons,
+as full sheets with Back on phones), New game (a table setup over a preview of your island, a card per seat), the
+online lobby in the same style, the game, the win screen, Profile (Showcase, Emotes, Voyage, Achievements,
+Statistics, Matches, Friends, Account) and the About pages (also at /privacy, /terms, /fair-play, /credits). The
+list below is the original plan.)*
+
 1. **Main menu:** New game, Continue (if a save exists), Replay a log, Settings.
 2. **New game:** players (3–4), each seat Human or Bot (Easy=heuristic), colours, map (Classic / Random / Load JSON),
    seed (auto, editable), beginner mode toggle, hidden-hands toggle.

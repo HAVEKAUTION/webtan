@@ -114,12 +114,15 @@ Cosmetics only, never gameplay (STRATEGY.md values). Granted by the server, so t
 
 Built (D185): the server's `grants` table; the owner gives Founding Tester (or Bug Hunter by hand) in Profile >
 Account > Tester rewards, by friend code; Bug Hunter is given automatically when a signed-in player's report is
-marked fixed (`pnpm reports status <id> fixed`). The beta island theme is still an idea.
+marked fixed (`pnpm reports status <id> fixed`). The beta island theme is still an idea; the **Gilded** profile
+theme (Legendary, D204) goes with Founding Tester. Both makers (Ri, tdQau) also hold `maker`: every emote and
+theme, set on the server by hand and never offered in the panel (D202).
 
 ## 6. Owner's to-do for the beta
 
-1. Create the Discord server and channels above; set up roles and AutoMod.
+1. Create the Discord server, following the step-by-step checklist in docs/DISCORD_SERVER.md section 9.
 2. Make a webhook in #bug-reports (Server Settings > Integrations > Webhooks), and put its URL in
    `~/webtan/data/webtan.env` on the server as `BUG_WEBHOOK_URL=...` (never paste it in chat).
+   (Owner friend codes are done: both makers' accounts see Player reports and Tester rewards, 2026-12-05.)
 3. Write a short welcome post (Claude drafts it; owner edits it to sound like them).
 4. Post in 2-3 communities (section 3).

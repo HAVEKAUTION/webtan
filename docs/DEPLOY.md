@@ -71,8 +71,10 @@ The container sets sensible defaults; you normally change nothing.
 
 ## Known limits (fine for friends, fixed before strangers)
 
-- **Redeploying ends the games in progress.** Players' screens reconnect, but their table is gone. Deploy when nobody
-  is playing. (Later: save tables to disk and restore them on start.)
+- **Redeploying keeps the games in progress** (D159): running tables are saved to disk and restored on start;
+  players' screens reconnect to the same table.
+- **The site's code is sent compressed** (Brotli or gzip, made once per file in memory on first request, D209):
+  nothing to set up; the first visitor after a deploy pays a moment of compression.
 - **One server only** (see above). A second region or copy needs shared table storage first.
 
 ## Checking it from your computer first

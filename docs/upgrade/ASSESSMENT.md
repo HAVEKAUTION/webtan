@@ -95,6 +95,10 @@ Still to do, in order of what a player notices:
 These are good for a 3D web game. On phones the renderer already uses fewer pixels and a smaller shadow map.
 Next: render-on-demand when nothing moves, so phones stay cool.
 
+Update 2026-12-05 (D209, docs/audit/03-security-and-speed.md): bundles have grown (195 KB app, 254 KB 3D gzipped);
+the server now sends them Brotli-compressed (about 0.45 MB on a first visit instead of 1.7 MB as before);
+new game to first frame 0.63 s, heap 51 MB.
+
 ## 8. Testing: 4.5/5
 
 - 285 unit and property tests, fuzz, 8 browser tests (including phone emulation and close/Esc behaviour), a LAN
@@ -103,12 +107,12 @@ Next: render-on-demand when nothing moves, so phones stay cool.
 
 ## 9. Release checklist (before inviting friends over the internet)
 
-- [ ] Deploy: one HTTPS host serving the client and the WebSocket server, with a health check and logs per room
+- [x] Deploy: one HTTPS host serving the client and the WebSocket server, with a health check and logs per room (home server + Tailscale Funnel, D133)
 - [ ] `pnpm check`, `pnpm e2e`, `pnpm fuzz`, `pnpm lan-smoke`, `pnpm cheat-smoke` green on the release commit
 - [ ] Phone pass on a real iPhone and Android: menus, a full game, sound sliders, Motion setting
-- [ ] Phone HUD crowding fixed (section 4, item 1)
+- [x] Phone HUD crowding fixed (section 4, item 1; menus D205, island clear of the rail D206)
 - [ ] Rate limits checked against a real public address (proxies can make many players share one address)
-- [ ] Credits and licences file up to date (sounds, music, fonts)
+- [x] Credits and licences file up to date (sounds, music, fonts): docs/ASSETS.md and About > Credits
 - [ ] No third-party reference images or the private prompt pack in the repository
 - [ ] Owner plays one online game end to end with a friend
 

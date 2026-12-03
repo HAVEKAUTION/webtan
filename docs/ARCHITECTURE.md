@@ -30,16 +30,22 @@ webtan/
                        # (WebSocket to a server table), replay.ts; localChat.ts (quick chat with bot answers)
         render/        # Three.js board: scene, tiles, pieces, picking, camera (HUD-aware), see-through markers
         ui/            # React: main menu (MainMenu.tsx), game screen (Game.tsx, Hud.tsx), trade desk, quick chat
-                       # (QuickChat.tsx, emotes.tsx), profile/, How to play, Settings controls, About pages
+                       # (QuickChat.tsx shows your emote deck; emotes.tsx draws them, parts tagged e-* animate in
+                       # CSS), profile/ (EmotesTab.tsx: deck + collection), How to play, Settings, About pages
+                       # (also served alone at /privacy /terms /fair-play /credits: AboutPage, main.tsx)
         audio/         # sound.ts (one SoundSystem), synth.ts (synthesised effects + ambience), musicDeck.ts
                        # (two-deck seamless music); tracks in public/audio as Opus + AAC, originals in audio-src/
-        progress/      # profile progress on this device: store.ts, cosmetics.ts (cards/emblems/titles/voyage),
-                       # emotes.ts (which emotes you own)
+        progress/      # profile progress on this device: store.ts, cosmetics.ts (cards/emblems/titles/voyage,
+                       # profile THEMES, rewardRarity), emotes.ts (which emotes you own, EMOTE_FAMILIES, the emote
+                       # deck, emote rarity); the Showcase (incl. deck and theme) syncs with the account
         account/       # sign-in (Discord OAuth), friends.ts (list, invites; polls every 20 s while shown)
         discord/       # Discord Activity glue (embedded SDK, presence)
         online/        # lobby / table views for online play
         uiScale.ts     # interface size: auto per screen + the user's slider (CSS zoom on HUD layers)
         patchNotes.ts  # Settings > What's new
+        playCounts.ts errorReports.ts  # anonymous play counts (event names only) and crash reports
+      public/          # icon.svg, icons/ (PNGs, Discord app icon, link preview: `ICONS=1 pnpm e2e icons`),
+                       # manifest.webmanifest, audio/
     server/            # Node + ws + node:sqlite, one process (src/main.ts)
       src/
         room.ts rooms.ts   # a table: runs the engine authoritatively, seats, stand-in bots, turn clock, chat,
@@ -49,7 +55,9 @@ webtan/
                            # player cards), discord.ts (OAuth), friends.ts, reports.ts (player reports)
         ranked/            # queue.ts (matchmaking), rating.ts, store.ts
         bugReports.ts clientErrors.ts  # in-game bug reports and crash logs (pulled with `pnpm reports`)
-        rateLimit.ts hosting.ts activity.ts
+        playCounts.ts      # anonymous daily totals: visits, visits with an error, games started/finished (D200)
+        compress.ts        # Brotli/gzip copies of the built site's text files, made once and kept in memory (D209)
+        rateLimit.ts hosting.ts activity.ts  # hosting.ts: config, headers, siteFile (safe path into the built site)
   deploy/              # Docker image + compose (non-root, no capabilities), setup.sh; `pnpm server` deploys
   tools/
     replay.ts  fuzz.ts
@@ -170,13 +178,15 @@ player.
 - `heuristicBot`: scores settlement spots by pips/diversity/ports, builds when it can, trades toward needed builds,
   robs the leader. "Fun to play against", not "strong". Bot randomness uses its own seeded RNG, not the game's.
 
-## Accounts, progress and trust (updated 2026-12-04)
+## Accounts, progress and trust (updated 2026-12-05)
 - **Who decides what:** the engine decides every game rule; online, only the server's copy of the game counts. The
   server counts XP, ratings and achievements from online games itself (D162); a public player card shows the
   server's numbers, plus only the device-only achievements listed in `DEVICE_ACHIEVEMENTS` (the offline guided
-  game, D191). Cosmetics are earned, never bought; tester rewards are server grants (D185).
-- **Data:** accounts, profiles, friends, grants, ratings in sqlite under `DATA_DIR` on the server; game logs as
-  files; bug reports and crash logs kept 14 days. Secrets only in the server's data folder.
+  game, D191). Cosmetics are earned, never bought; tester rewards are server grants (D185): founder, bugHunter (the
+  owner's panel can give these), and maker (every emote and theme; set by hand, D202). Rarity is display only.
+- **Data:** accounts, profiles, friends, grants, ratings and anonymous play counts (`play_counts`: day, event,
+  client kind, count; nothing else) in sqlite under `DATA_DIR` on the server; game logs as files; bug reports and
+  crash logs kept 14 days. Secrets only in the server's data folder.
 - **Quick chat:** fixed phrases and emotes by number, no typing, so nothing to moderate; 2-second limit shared by
   chat and emotes (D169, D192, D193).
 

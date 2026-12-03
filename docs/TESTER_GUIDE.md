@@ -19,9 +19,11 @@ broken or confusing before anyone else sees it.
 
 1. A guided first game, then a solo game against bots.
 2. A game with friends: Multiplayer > Casual > Create a table, and share the code (or invite them from Friends).
-3. Quick chat and emotes: the bubble on your own banner.
+3. Quick chat and emotes: the bubble on your own banner. Build your emote deck in Profile > Emotes; win on each
+   kind of island to unlock its islander.
 4. Ranked, once you have signed in (Profile > Account): Multiplayer > Ranked.
-5. Your profile: calling cards, titles, emblems, the Voyage rewards, achievements, statistics and replays.
+5. Your profile: calling cards, titles, emblems, profile themes, the Voyage rewards, achievements, statistics and
+   replays. Everything you can collect has a rarity: Common, Rare, Epic or Legendary.
 6. Settings: interface size, sound, colour-blind mode, and News (what changed).
 
 Play on whatever you normally use, and on a phone if you can: phones are where most layout problems hide.
@@ -38,8 +40,8 @@ Play on whatever you normally use, and on a phone if you can: phones are where m
 
 ## Rewards
 
-- Everyone who plays in the closed beta gets the **Founding Tester** calling card and emblem. They will never be
-  given out again.
+- Everyone who plays in the closed beta gets the **Founding Tester** calling card and emblem, and the Legendary
+  **Gilded** profile theme. They will never be given out again.
 - Report a bug that gets fixed and you earn the **Bug hunter** card and the Bug hunter role here.
 - Nothing in Webtan is sold, and cosmetics never change the game.
 
@@ -52,5 +54,6 @@ the owner: that's a bug too (and earns Bug hunter).
 ## Privacy, briefly
 
 We keep your Discord name and id (if you sign in), your profile and your game records. Bug reports and crash logs
-are deleted after 14 days. You can delete your account in Profile > Account. The full page is in Settings > Help >
-Privacy.
+are deleted after 14 days. Visits and games are counted anonymously (daily totals only), so we can see how stable
+the game is. You can delete your account in Profile > Account. The full page is in Settings > Help >
+Privacy, and at https://webtan.tail1d0aed.ts.net/privacy.

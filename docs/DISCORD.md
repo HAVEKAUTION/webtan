@@ -1,15 +1,16 @@
 # Webtan on Discord (Activity) — constraints and plan
 
-## Status (2026-12-01): live
+## Status (2026-12-05): live, preparing for Discord's review
 Webtan runs as an Activity from the owner's home server (docs/DEPLOY.md, "Home server"; D133–D136). Code:
 apps/web/src/discord/ (detection, SDK sign-in, join screen), apps/server/src/accounts/discord.ts (code swap,
 Discord-linked accounts), `rooms.forInstance` (one table per instance). Portal settings that must stay: Activities
 on, URL mapping `/` → `webtan.tail1d0aed.ts.net`, OAuth2 redirect `https://127.0.0.1`, App Testers for friends
-until Discord's review. Next: the Discord home screen and profile inside Discord (docs/NEXT_SESSION.md).
+until Discord's review; OAuth2 redirect `https://webtan.tail1d0aed.ts.net/api/discord/callback` for Sign in with
+Discord on the website (D160). Review material is ready (see "Things only the owner can do", step 5). The community
+server plan is docs/DISCORD_SERVER.md.
 
 
-Status: **planning** (owner asked 2026-11-30 to weigh the constraints before going deep). Nothing Discord-specific is
-built yet. Facts below come from Discord's developer docs (docs.discord.com, Activities section: How Activities Work,
+*(The rest of this page is the original 2026-11-30 plan, kept for its constraints; O1 and O2 are built.)* Facts below come from Discord's developer docs (docs.discord.com, Activities section: How Activities Work,
 Building an Activity, Networking, Local Development, Multiplayer Experience, Mobile, Layout, Production Readiness,
 Enabling Discovery), read 2026-11-30. Anything marked **(verify)** was not stated outright in those pages.
 
@@ -44,7 +45,10 @@ channel (or a DM / text channel) launch it together. The page talks to Discord t
 3. Copy the **client id** (public) and **client secret** (keep private: it goes into the server's environment, never
    into the code or a chat).
 4. Set URL mappings (`/` → our host) once we have one.
-5. Later, if going public: identity and app verification.
+5. Later, if going public: identity and app verification. Ready for it (2026-12-05): Privacy Policy URL
+   https://webtan.tail1d0aed.ts.net/privacy, Terms of Service URL https://webtan.tail1d0aed.ts.net/terms (D207),
+   app icon `apps/web/public/icons/discord-app-icon.png` (1024x1024, D208), support: the Webtan Discord server
+   (plan in docs/DISCORD_SERVER.md). Change the URLs if the hosting address moves.
 
 I will give exact click-by-click steps at that point. None of this is needed until the online milestone below is done.
 

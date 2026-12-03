@@ -19,21 +19,33 @@ table is for our own testing only (D156).
 The owner's view, which Claude shares: the game is feature-complete enough; **looks and sound** are what stand
 between it and a product people judge as good. Work in this order; anything not listed waits.
 
-1. **Owner retests the latest fixes on a real phone and in Discord** (menu layering, Settings links, interface
-   size slider, softer wind, music loop). Bugs found here go first.
-2. **Visual review and one style** (D188), then **profile themes** (0b): Claude screenshots every screen and the board on phone and computer,
-   marks each item "fix in code" or "replace with CC0", owner ticks priorities; then panels restyled like the trade
-   desk, the 3D number discs in Fraunces, models/lighting/colour pass, screen by screen with owner sign-off.
+**Status 2026-12-05:** steps 2 and most of 6 are done on Claude's side; what is left is mostly the owner's
+(retest, Discord server, music, testers). Done marks below; details in DECISIONS D195-D209.
+
+1. **Owner retests the latest fixes on a real phone and in Discord**: now also the new emotes, profile themes,
+   lobby, phone menu sheets, and that the Discord Activity still loads with compressed code (D209). Bugs found
+   here go first.
+2. **Done (D196-D206): visual review and one style, then profile themes.** Plank frames on every panel, New game
+   as a table setup, the lobby in the same style, menus as full sheets on phones and bigger on big screens, the
+   profile name plate, seven profile themes, a 12-colour palette, the bandit robber (3D and 2D), Neutral tone
+   mapping for the tiles. Islander emotes, emote deck and rarity (D201-D203). Left from the review: redraw the
+   sheep emotes from reference photos (audit 02 item 6).
 3. **Music and sound:** owner makes new tracks from docs/MUSIC.md (one theme, island variations, tension, victory), then the **music player with unlockable tracks** (0b);
    Claude wires them per island and does the loudness pass; recorded CC0 ambience (gulls, harbour) where synthesis
    falls short. Confirm the Suno plan allows the use (MUSIC.md licence note).
-4. **Beta plumbing (owner):** Webtan Discord server and channels, #bug-reports webhook, owner friend code, then the
-   fresh-start account wipe right before testers arrive.
-5. **Closed beta:** 10-30 testers (BETA.md); daily bug triage with `pnpm reports`; Founding Tester grants.
-6. **Before public release:** name and look check (section 4), Discord listing and app verification, final icons,
-   hosting decision (keep home server with network separation, or Cloudflare), uptime alert, security audit and
-   performance pass (PRO_UPGRADE phases 4 and 9), read-only container.
-7. **After release:** Discord bot (BETA 4b), seasons, campaign and lore (with the owner), expansions, map editor.
+4. **Beta plumbing (owner):** Webtan Discord server and channels (full plan: docs/DISCORD_SERVER.md), #bug-reports
+   webhook; owner friend codes **done** (both makers' accounts, D201); then the fresh-start account wipe right before
+   testers arrive (keep Ri and tdQau).
+5. **Closed beta:** 10-30 testers (BETA.md); daily bug triage with `pnpm reports` (also prints anonymous play counts
+   and the crash-free rate, D200); Founding Tester grants.
+6. **Before public release:** name and look check (section 4); Discord listing and app verification (privacy and
+   terms pages **done** at /privacy and /terms, D207; app icon **done**, `apps/web/public/icons/discord-app-icon.png`,
+   D208); hosting decision (keep home server with network separation, or Cloudflare); uptime alert; security
+   audit and performance pass **done** (D209, docs/audit/03-security-and-speed.md); read-only container; a
+   Content-Security-Policy once it can be tested inside Discord.
+7. **After release:** Discord bot (BETA 4b), seasons, campaign and lore (with the owner), expansions, map editor,
+   custom-game screen and island size slider (owner asked 2026-12-05 where these went: they are here, by choice,
+   and can be brought forward).
 
 ### 0b. Owner ideas placed in the plan (2026-12-04)
 
@@ -49,7 +61,7 @@ between it and a product people judge as good. Work in this order; anything not 
 - Stored with the profile like cosmetics (device first, account when signed in); counts toward a completionist
   achievement ("Every tune on the island").
 
-**Profile themes** (owner: "almost like Steam ... darker, different coloured, maybe animated glowing things").
+**Profile themes** (done 2026-12-05, D204: seven themes with rarity, shown on the player card too) (owner: "almost like Steam ... darker, different coloured, maybe animated glowing things").
 Placed: *with the visual review*, step 2 above, because the profile is restyled then anyway and themes are built on
 the same one-style panels. Design:
 - A **theme** is a full look for your profile page and the player card others see: background (parchment, night

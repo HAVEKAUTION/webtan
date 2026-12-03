@@ -123,7 +123,7 @@ Recommended order:
 - [x] Action area and hand redesign: round tokens, Trade menu, free-floating fanned cards (D62)
 - [x] Colour-blind palette, keyboard shortcuts, settings persistence
 - [x] Help book: rules in our own words, costs, odds, glossary (owner 2026-11-30)
-- [ ] Visual direction: warm and traditional (tabletop), never harsh/brutalist (owner 2026-11-30)
+- [x] Visual direction: warm and traditional (tabletop), never harsh/brutalist (owner 2026-11-30); plank frames, one style (D197-D206)
 
 ## M6 — Stretch (local)
 - [x] Biome presets: Temperate isle, Sunbaked badlands, Deep jungle, Iron highlands, Golden plains (D44)
@@ -227,7 +227,7 @@ Owner liked: replays, the matches tab, unlocks.
 - [x] Build feedback: clicking a spot you can't build on says why ("too close to another settlement", "needs one of your roads"...)
 
 **Profiles and progression (needs accounts, after O1):**
-- [ ] Profile with customisation (name, colour, avatar/banner, cosmetic island extras); stats; last 3-5 games playable in the Theatre (done on this device, D111/D114/D115: full-screen profile with tabs, showcase with calling card, emblem, title, featured achievements and stats, the free Voyage rewards track, statistics, matches; still to do: the same profile visible to others online, and profile comments with moderation, see docs/RELEASE_PLAN.md)
+- [x] Profile with customisation (name, colour, avatar/banner, cosmetic island extras); stats; last 3-5 games playable in the Theatre (done on this device, D111/D114/D115: full-screen profile with tabs, showcase with calling card, emblem, title, featured achievements and stats, the free Voyage rewards track, statistics, matches; visible to others online as a player card (D144) with its theme (D204); profile comments with moderation moved to after release, see docs/RELEASE_PLAN.md)
 - [ ] Player cards shown while loading into an online match (name, level, stats)
 - [x] Achievements (inspiration: Game Center / board-game apps): first win, Longest Road, Largest Army, win without trading, 3 cities, win on every biome, robbed 10 times, comeback win...
 - [x] XP + a cosmetic-only currency from wins and achievements: 1st most XP + currency, 2nd some, 3rd only rating change + a little XP. Never buys gameplay (D70)
@@ -296,13 +296,13 @@ testing only (`pnpm host`); it is no longer offered in the menu (D156).
 Must have:
 - [x] **One account everywhere** (D160; owner adds the redirect in the Discord portal): "Sign in with Discord" on the website too, so the same Discord identity works in a
       browser and inside Discord (needs an OAuth redirect in the Discord portal; owner sets it, D153)
-- [ ] **Fresh start:** wipe every test account and rating once the account work is final (owner)
+- [ ] **Fresh start:** wipe every test account and rating once the account work is final (owner); keep the accounts Ri and tdQau (Bug Hunter, Founding Tester and the makers' grant, D200, D202)
 - [x] **Games survive a server restart / deploy** (D159): running tables saved to disk and restored (today a deploy ends
       every game in progress)
 - [x] **Ranked matchmaking queue** (D161): join a queue, the server seats 3-4 players of similar rating (no host needed)
 - [x] **Server-counted XP and achievements** (D162), so levels on player cards can't be faked (ratings already are, D148)
 - [x] **Report a player** (D163) (name, behaviour) and a way for the owner to act on reports
-- [ ] **Phone layout pass** from the owner's screenshots (safe areas done, D152)
+- [x] **Phone layout pass** from the owner's screenshots (safe areas done, D152; menu sheets D205; island clear of the rail D206)
 - [ ] **Discord listing:** activity set public in the portal, App Directory details, privacy page mentions Discord
       sign-in data (only id and name)
 - [ ] **Hosting at launch:** move to Cloudflare's free tier (or keep the home server if it copes); load-test many
@@ -311,24 +311,26 @@ Must have:
 Also before launch (2026-12-02 review):
 - [ ] **Name and look check** (RELEASE_PLAN §4: the name "Webtan" is the one real question): "Webtan" and our art stay clearly our own (rules aren't protected, names and look
       are); no wording or layouts lifted from the original game or its apps
-- [ ] **Age and privacy:** 13+ (Discord's own minimum), privacy page and a short terms page
-- [ ] **Know when it breaks** (browser error reports done D168; uptime alert waits for the owner): uptime alert if the server goes down; game errors from players' browsers logged on
+- [x] **Age and privacy:** 13+ (Discord's own minimum), privacy page and a short terms page; both at their own addresses for Discord's review (/privacy, /terms, D207)
+- [ ] **Know when it breaks** (browser error reports done D168; crash-free rate from anonymous counts D200; uptime alert waits for the owner): uptime alert if the server goes down; game errors from players' browsers logged on
       the server (no personal data)
 - [x] **Talking without Discord:** browser players have no voice: quick chat (set phrases/emotes only, nothing to
       moderate)
 - [x] **Anti-collusion in ranked:** flag pairs who trade one-sidedly with each other game after game
 - [x] **First game for a stranger:** a short guided first turn for someone who has never played
-- [ ] **Run docs/upgrade/PRO_UPGRADE_PROMPTS.md selectively after the must-haves:** Phase 4 (technical audit), 9 (performance),
+- [x] (security and speed check done 2026-12-05, D209, docs/audit/03-security-and-speed.md) **Run docs/upgrade/PRO_UPGRADE_PROMPTS.md selectively after the must-haves:** Phase 4 (technical audit), 9 (performance),
       10 (release readiness), 11 (fresh-eyes review); phases 1-3 and 7 are mostly covered by our docs already
 
 Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [ ] Webtan Discord server and tester recruiting (owner)
 - [x] In-game "Report a bug" with the game log attached; server stores it, webhook posts to #bug-reports
 - [x] `pnpm reports`: pull bug reports and crash logs from the server into bug-reports/
-- [ ] One style: bundled OFL fonts (done D187: Fraunces + Nunito), every panel in the trade desk's style, screen-by-screen sign-off (to do, with the visual review)
+- [x] One style: bundled OFL fonts (done D187: Fraunces + Nunito), every panel in the trade desk's style (plank frames D197; New game D197; lobby D206; phone sheets and big screens D205); owner sign-off per screen as they play
 - [x] Quick chat like a mobile card battler (D193): a badge on your own banner, lines and emotes come out of the sender's banner, 12 sheep-mascot emotes (5 earned), answers and banter phrases. Before that (D192): 8 drawn emotes that pop over your banner, a Chat button on the toolbar, and in solo games the bots sometimes answer (D192)
-- [ ] **Low power mode** (owner 2026-12-04, for the notes): one switch that stops motion (Motion: Still), drops the ambience, lowers the frame rate and pixel count, and renders only on change; offered automatically when the device says it is on battery saver
-- [ ] Profile themes, Steam-style: backgrounds, tints, frames, gentle animations; earned, never sold for advantage (RELEASE_PLAN 0b)
+- [ ] (not needed for the beta, owner 2026-12-05 "low power mode really needed?") **Low power mode** (owner 2026-12-04, for the notes): one switch that stops motion (Motion: Still), drops the ambience, lowers the frame rate and pixel count, and renders only on change; offered automatically when the device says it is on battery saver
+- [x] Profile themes, Steam-style: backgrounds, tints, frames, gentle animations; earned, never sold for advantage (RELEASE_PLAN 0b): seven themes with rarity (D204)
+- [x] Emotes by island (owner 2026-12-05): six islanders, animated emotes, an emote deck and collection with rarity in Profile > Emotes (D201-D203)
+- [x] Anonymous play counts and the crash-free rate (D200); app icons, manifest and link preview (D208)
 - [ ] Music player with unlockable tracks, like old-school online RPGs: Music tab in the Profile, Auto or Manual (RELEASE_PLAN 0b, after new tracks)
 - [x] Settings in tabs (Sound, Display, Game, Help, What's new) with patch notes and a "new" marker (D193)
 - [x] Lighter in-game toolbar: 9 buttons to 5 (D193)

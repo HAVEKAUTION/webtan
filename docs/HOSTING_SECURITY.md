@@ -20,7 +20,12 @@ professional security audit (PRO_UPGRADE_PROMPTS Phase 4 is the next deeper look
   machines, not the server's SSH. Everything else on your network stays private.
 - **Player privacy:** the server stores accounts (name, friend code, passkey public key or Discord id), friends,
   ratings, game logs. No emails, passwords, payment data or real names. Discord sign-in asks only for "identify"
-  (id and display name). Crash reports carry no personal data (D168). This is all on the About > Privacy page.
+  (id and display name). Crash reports carry no personal data (D168); play counts are daily totals only (D200).
+  This is all on the About > Privacy page, also at /privacy.
+- **What the web server sends (D209):** only files inside the built site (a tested path check), compressed code,
+  and hardening headers (nosniff, referrer policy, Permissions-Policy with no camera/microphone/location,
+  Strict-Transport-Security). Checked 2026-12-05: `pnpm cheat-smoke` 20/20, `pnpm audit` one accepted browser-only
+  item; see docs/audit/03-security-and-speed.md.
 
 ## 3. The real risk
 

@@ -61,7 +61,9 @@ behaviour. Never delete these.
   harbour rates, progress/XP, colour-blind palette, the game story.
 - `pnpm e2e` (Playwright, installed Chrome, built app): a 4-bot and a 6-bot game finish with no page errors; the rule
   book opens; the pass-and-play curtain; a damaged save is set aside with a message; the first settlement and road
-  placed with the keyboard alone.
+  placed with the keyboard alone; also invites, quick chat and the emote deck, profile and themes, the Privacy and
+  Terms pages, phone layouts. `REVIEW=<dir> pnpm e2e review` screenshots every screen; `ICONS=1 pnpm e2e icons`
+  remakes the app icons and link preview (both skipped in a normal run).
 - Manual owner playtests at the end of each milestone.
 
 ## 7. Online tests

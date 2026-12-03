@@ -22,7 +22,7 @@ every piece can be tuned with numbers by Claude Code. Low-poly with good lightin
 - One warm directional "sun/lamp" with soft shadows (PCF soft shadow map, shadow camera tight to board).
 - Hemisphere light: sky-blue top, warm-brown ground for fill.
 - Optional (quality setting "High"): SSAO or baked-ish AO via vertex colours, slight bloom on highlights.
-- Tone mapping ACES, sRGB output.
+- Tone mapping Neutral (not ACES: ACES washed out the painted wheat and forest, D199), sRGB output.
 
 ## Tiles
 Each land hex = a slightly beveled hex prism (height ~0.25 of radius), top face coloured by terrain, side faces
@@ -89,7 +89,7 @@ instead. (Owner 2026-12-02: the flat spinning dice were bland.)
 | sand | `#E9D9A6` |
 | table | `#5A3E2B` |
 | token cream / red | `#F4EBD0` / `#C0392B` |
-| players | red `#D64541`, blue `#2E6FD8`, orange `#F08A24`, white `#F2F2F2` |
+| players | 12 colours (D198), in `THEME.players`: Red, Blue, Orange, White, Purple, Pink, Black, Yellow, Green, Teal, Brown, Lime; a colour-blind set of 12 too |
 
 ## Themes
 The renderer reads a `Theme` (colours, prop generators, materials). This lets us add fun styles later without
@@ -105,8 +105,27 @@ touching game code:
 
 ## UI (HUD) style
 Warm parchment cards, rounded corners, subtle drop shadows, wood-grain accents (CSS gradients, no images needed).
+Every panel and dialog has the same plank frame (D197): an SVG nine-slice of 18px planks with grain, butt joints,
+nails and brass hex bolts in the corners (`--plank-frame` in index.css); titles on a plank plate. A card inside a
+framed card is a plain inset, never a second frame. Phones open menu panels as a full framed sheet with Back (D205).
 Resource icons drawn as simple SVGs we make (log, brick, wool tuft, wheat sheaf, ore chunk). Clear type
 (OFL fonts, e.g. a rounded sans for UI plus a slab for numbers).
+
+## The robber
+A hooded bandit, not a pawn (D198): plinth, cloak, belt with a brass buckle, a dagger, a sack, a red mask and two
+glowing yellow eyes under the hood. Colours in `THEME.pieces.bandit`; the same figure in 3D (`robberMesh`) and in
+2D (`BanditArt`, ui/icons.tsx).
+
+## Emotes and collectables
+- **Style:** thick ink outline, flat warm colours, never emoji. Families: the island's sheep (moods), the islanders
+  (one person per kind of island, same face and build, told apart by hat, clothes and tool: Farmer, Shepherd,
+  Lumberjack, Miner, Brickmaker, desert Nomad), and signs (GG, dice, trophy, the hooded figure).
+- **Motion:** small CSS loops on parts tagged `e-*` (chop, sway, hop, float, tumble, blink); played when an emote
+  pops over a banner and on hover; off under Calm motion and reduced motion.
+- **Rarity colours** (one scale for emotes, calling cards, emblems, titles, themes; display only): Common blue
+  `#8fb8dc`, Rare orange `#f0952a`, Epic purple `#a858d4`, Legendary a slow rainbow shimmer (teal, pink, gold).
+- **Profile themes:** dark backgrounds with a soft glow (Harbour, Midnight sea, Deep forest, Ember, Royal court,
+  Aurora with drifting light, Gilded); the profile name sits on a dark plank plate over the calling card (D204).
 
 ## Jimbob (memorial, permanent: D75)
 
