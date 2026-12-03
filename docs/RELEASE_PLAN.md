@@ -28,8 +28,7 @@ between it and a product people judge as good. Work in this order; anything not 
 2. **Done (D196-D206): visual review and one style, then profile themes.** Plank frames on every panel, New game
    as a table setup, the lobby in the same style, menus as full sheets on phones and bigger on big screens, the
    profile name plate, seven profile themes, a 12-colour palette, the bandit robber (3D and 2D), Neutral tone
-   mapping for the tiles. Islander emotes, emote deck and rarity (D201-D203). Left from the review: redraw the
-   sheep emotes from reference photos (audit 02 item 6).
+   mapping for the tiles. Islander emotes, emote deck and rarity (D201-D203). The sheep emotes were redrawn too (D211).
 3. **Music and sound:** owner makes new tracks from docs/MUSIC.md (one theme, island variations, tension, victory), then the **music player with unlockable tracks** (0b);
    Claude wires them per island and does the loudness pass; recorded CC0 ambience (gulls, harbour) where synthesis
    falls short. Confirm the Suno plan allows the use (MUSIC.md licence note).

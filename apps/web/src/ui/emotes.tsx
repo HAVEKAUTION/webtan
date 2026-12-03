@@ -13,68 +13,96 @@ const FACE = '#3a3433';
 type Eyes = 'open' | 'wide' | 'happy' | 'closed' | 'narrow' | 'sad' | 'hearts';
 type Mouth = 'smile' | 'grin' | 'open' | 'flat' | 'frown' | 'o';
 
-/** The sheep: a woolly cloud, a dark face, ears; eyes and mouth make the mood. */
+const WOOL_SHADE = '#e6dbc3';
+const MUZZLE = '#544a48';
+
+/**
+ * The sheep (redrawn 2026-12-05, audit 02 item 6), after a black-faced breed like the Suffolk: a long face that
+ * narrows to a soft nose with nostrils, long ears held out sideways and a little down, a woolly fringe on the
+ * forehead, and the fleece of the body behind. Eyes and mouth make the mood.
+ */
 function Sheep({ eyes, mouth, tilt = 0, dy = 0 }: { eyes: Eyes; mouth: Mouth; tilt?: number; dy?: number }) {
-  // drawn a little small, then enlarged to fill the token
   return (
     <g className="e-body">
-      <g
-        transform={`translate(0 ${dy}) translate(32 34) scale(1.16) translate(-32 -34) rotate(${tilt} 32 36)`}
-      >
-        {/* wool */}
+      <g transform={`translate(0 ${dy}) rotate(${tilt} 32 38)`}>
+        {/* the fleece of the body */}
         <path
-          d="M14 34 Q8 28 13 22 Q12 13 21 13 Q25 6 32 9 Q39 6 43 13 Q52 13 51 22 Q56 28 50 34 Q54 42 46 46 Q44 54 36 52 Q32 57 28 52 Q20 54 18 46 Q10 42 14 34 Z"
+          d="M12 40 Q6 34 10 27 Q8 18 16 15 Q18 7 27 7 Q32 3 37 7 Q46 7 48 15 Q56 18 54 27 Q58 34 52 40 Q58 46 55 53 Q56 59 47 59.5 Q42 63 35 60.5 Q32 62.5 29 60.5 Q22 63 17 59.5 Q8 59 9 53 Q6 46 12 40 Z"
           fill={WOOL}
           stroke={INK}
           strokeWidth="2.4"
           strokeLinejoin="round"
         />
-        {/* ears */}
-        <ellipse
-          cx="17"
-          cy="31"
-          rx="6"
-          ry="3.2"
-          fill={FACE}
-          stroke={INK}
-          strokeWidth="1.6"
-          transform="rotate(-24 17 31)"
-        />
-        <ellipse
-          cx="47"
-          cy="31"
-          rx="6"
-          ry="3.2"
-          fill={FACE}
-          stroke={INK}
-          strokeWidth="1.6"
-          transform="rotate(24 47 31)"
-        />
-        {/* face */}
         <path
-          d="M22 30 Q22 20 32 20 Q42 20 42 30 L41 40 Q40 49 32 49 Q24 49 23 40 Z"
+          d="M10.5 51 Q15 56 22 55 Q32 60 42 55 Q49 56 53.5 51 Q55 57 47 58.2 Q42 61.4 35 59.2 Q32 61.2 29 59.2 Q22 61.4 17 58.2 Q9 57 10.5 51 Z"
+          fill={WOOL_SHADE}
+        />
+        {/* curls in the fleece */}
+        <path
+          d="M12 33 q2 -2 4 0 M49 31 q2 -2 4 0 M13 47 q2 -2 4 0 M47 46 q2 -2 4 0 M11 24 q2 -2 4 0 M50 22 q-2 -2 -4 0"
+          fill="none"
+          stroke={WOOL_SHADE}
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        {/* ears, out to the sides and a little down */}
+        {[1, -1].map((side) => (
+          <g key={side} transform={side < 0 ? 'translate(64 0) scale(-1 1)' : undefined}>
+            <path
+              d="M22 25 Q11 20 4 28 Q11 33.5 22 31 Z"
+              fill={FACE}
+              stroke={INK}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path d="M20 26.6 Q13 24 8.4 28.2 Q13.5 30.6 20 29.4 Z" fill="#c98585" />
+          </g>
+        ))}
+        {/* the long face, narrowing to the nose */}
+        <path
+          d="M20 24 Q20 15.5 32 15.5 Q44 15.5 44 24 Q44 33 40.5 42 Q38.5 54.5 32 54.5 Q25.5 54.5 23.5 42 Q20 33 20 24 Z"
           fill={FACE}
           stroke={INK}
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M24 22 Q22.6 30 25.6 38"
+          fill="none"
+          stroke="#ffffff1f"
           strokeWidth="2"
+          strokeLinecap="round"
         />
-        {/* tuft */}
+        <ellipse cx="32" cy="47.5" rx="7" ry="6" fill={MUZZLE} />
+        {/* nostrils */}
         <path
-          d="M25 22 Q27 16 32 18 Q37 16 39 22 Q35 20 32 22 Q29 20 25 22 Z"
+          d="M28.4 45.6 Q29.6 44 31 46.2 M35.6 45.6 Q34.4 44 33 46.2"
+          fill="none"
+          stroke="#1c1615"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+        />
+        {/* the woolly fringe on the forehead */}
+        <path
+          d="M18.5 22 Q15.5 15 21.5 13 Q23.5 7 29.5 9 Q32.5 5 36.5 9 Q42.5 8 42.5 13.5 Q48 16 45.5 22 Q41.5 19 37.5 21 Q33 17.5 30 20.6 Q25 18 18.5 22 Z"
           fill={WOOL}
           stroke={INK}
-          strokeWidth="1.4"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
         />
         <EyesArt kind={eyes} />
-        <MouthArt kind={mouth} />
+        <g transform="translate(0 7.5)">
+          <MouthArt kind={mouth} />
+        </g>
       </g>
     </g>
   );
 }
 
 function EyesArt({ kind }: { kind: Eyes }) {
-  const L = 27.5;
-  const R = 36.5;
-  const Y = 32;
+  const L = 26.8;
+  const R = 37.2;
+  const Y = 29.5;
   switch (kind) {
     case 'open':
       return (
@@ -661,7 +689,7 @@ function art(id: EmoteId) {
     case 'crown':
       return (
         <>
-          <Sheep eyes="happy" mouth="smile" dy={5} />
+          <Sheep eyes="happy" mouth="smile" dy={2.5} />
           <g className="e-hop">
             <g transform="translate(0 -1)">
               <path

@@ -31,7 +31,7 @@ Every screen photographed on a computer (1440x900) and a phone (390x844): `REVIE
    the whole menu, with its own Back button.
 5. **(Done 2026-12-05, D204: name plate)** **Profile header.** Your name sits on top of the ship's mast in the calling-card art. Proposal: the name on a
    small plate, or the ship drawn further right in every calling card.
-6. **Emotes.** Redraw the sheep from real reference photos (already planned).
+6. **(Done 2026-12-05, D211: redrawn after a black-faced breed)** **Emotes.** Redraw the sheep from real reference photos (already planned).
 7. **(Done 2026-12-05, D204: seven themes with rarity)** **Profile themes.** Darker and coloured profile backgrounds, some with a soft glow (planned, RELEASE_PLAN 0b).
 
 ## Round 2 (2026-12-05, D206)

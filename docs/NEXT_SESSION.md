@@ -23,8 +23,8 @@ Done:
 
 **Start next session with, in order:**
 1. The owner's retest (phone, Discord): especially that the Discord Activity still loads with compressed code.
-2. Phones stay cooler: done as frame pacing (D210, 30 frames a second while idle). Next from the list: redraw the
-   sheep emotes from reference photos (audit 02 item 6).
+2. Phones stay cooler: done as frame pacing (D210, 30 frames a second while idle). Sheep emotes redrawn (D211). Next:
+   ask the owner; candidates are the music player once tracks exist, and the Discord bot once the server exists.
 3. When the Discord server exists: the bug webhook (owner sets it on the server), then the Discord bot (BETA 4b).
 4. Small leftovers: ~160 per-model 3D colours (props.ts, seascape.ts, jimbob.ts) move into THEME as models are
    kept; online emote ownership isn't checked by the server (harmless); a CSP once testable inside Discord; zod 3
