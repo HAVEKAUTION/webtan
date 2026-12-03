@@ -1,0 +1,40 @@
+# Visual review, round 1 (2026-12-05)
+
+Every screen photographed on a computer (1440x900) and a phone (390x844): `REVIEW=<folder> pnpm e2e review`
+(e2e/review.spec.ts, 27 screens each). This page lists what looked wrong and what to do about it.
+
+## Fixed straight away (plain bugs, no taste involved)
+
+| Where | What was wrong | Fix |
+|---|---|---|
+| Settings > Sound (main menu) | A stray style drew a separate box around each slider's label, track and number | One clean row per slider, like the in-game menu |
+| Settings tabs | "What's new" fell onto a second row on its own (PC and phone), then got cut off | One row; the tab is now called **News** |
+| Game menu, phone | "How to play" broke over three lines | The four buttons sit 2 x 2 |
+| Banners, phone | Names cut to "Whi..." and "Ora..." | Smaller emblem and tighter lettering: full colour names |
+| Your banner, phone | The chat button covered your card count and the turn line | The button sits under your banner; the turn line moved down |
+| Profile > Showcase | Three identical "Earn achievements to show them here" boxes | One note until you have achievements to pick |
+| New game, PC | The seven colour dots wrapped, leaving the black one alone on a second line | The colours stay on one line |
+
+## Proposed restyle (needs the owner's taste: approve, change or drop each)
+
+1. **One style for every panel.** Menus, Settings, Multiplayer and Profile panels are plain cream cards with
+   small text; the trade desk the owner liked has a wooden frame, a title plate and bigger, warmer buttons. Proposal:
+   give every panel the trade-desk frame (wood border, title plate, the same button style), one at a time,
+   starting with the main menu panels.
+2. **New game screen.** Today a plain form on flat blue, no island behind it, small text. Proposal: a "table setup"
+   card over the island backdrop: each seat as a small player card (colour, name, Human / Easy / Normal / Hard /
+   Expert as chips), a little preview of the island type, and the rule options folded underneath.
+3. **Main menu on big screens.** The buttons and panels are small next to the island (most text 11-13 px at
+   1440x900). Proposal: bigger menu buttons and panels on large screens (or a larger default interface size there).
+4. **Main menu on phones.** An opened panel slides over the menu buttons with their titles peeking out behind it
+   (for example "How to play" behind Multiplayer). Proposal: on phones, open panels as a sheet that slides up over
+   the whole menu, with its own Back button.
+5. **Profile header.** Your name sits on top of the ship's mast in the calling-card art. Proposal: the name on a
+   small plate, or the ship drawn further right in every calling card.
+6. **Emotes.** Redraw the sheep from real reference photos (already planned).
+7. **Profile themes.** Darker and coloured profile backgrounds, some with a soft glow (planned, RELEASE_PLAN 0b).
+
+## Still to photograph
+
+The in-game side panels (log, cards) did not open in the script; to add next round, with online lobby screens,
+the win screen and the guided first game.

@@ -2271,7 +2271,9 @@ html.calm .roll-show .roll-caption {
   font-variant-numeric: tabular-nums;
 }
 .game-menu-row {
-  flex-direction: row !important;
+  /* 2 x 2 on narrow screens so "How to play" doesn't break over three lines */
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
   gap: 0.5rem;
 }
 .game-menu-row button {
@@ -3639,4 +3641,29 @@ html.calm .your-turn {
   background: #3a2a1c;
   color: #fdf3d8;
   border-color: #22180f;
+}
+
+/* Visual review 2026-12-05, phones: the chat badge sat on your card count and the turn line; names cut to "Whi…" */
+@media (max-width: 700px) and (min-height: 521px) {
+  .banner-chat {
+    right: 50%;
+    bottom: -30px;
+    transform: translateX(50%);
+    width: 28px;
+    height: 28px;
+  }
+  .status {
+    top: 90px;
+  }
+  .banner .emblem svg {
+    width: 24px;
+    height: 24px;
+  }
+  .banner-name span {
+    font-size: 0.66rem;
+    letter-spacing: -0.02em;
+  }
+  .banner .emblem {
+    margin: 0 -6px 0 -4px;
+  }
 }

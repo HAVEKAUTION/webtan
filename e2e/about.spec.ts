@@ -31,7 +31,7 @@ test("Settings has tabs, and What's new shows the patch notes and clears its mar
     await page.getByRole('tab', { name: t }).click();
     await expect(page.getByRole('tabpanel', { name: t })).toBeVisible();
   }
-  const news = page.getByRole('tab', { name: /What's new/ });
+  const news = page.getByRole('tab', { name: /^News/ });
   await expect(news.locator('.collect-pip')).toBeVisible();
   await news.click();
   await expect(page.locator('.patch-notes li').first()).toBeVisible();

@@ -280,7 +280,7 @@ function ShowcaseTab({
           ))}
         </div>
         <div className="pf-featured">
-          {[0, 1, 2].map((i) => {
+          {(gotAch.length ? [0, 1, 2] : [0]).map((i) => {
             const a = ACHIEVEMENTS.find((x) => x.id === showcase.featured[i]);
             return a ? (
               <div key={i} className="pf-feat got">

@@ -22,7 +22,7 @@ broken or confusing before anyone else sees it.
 3. Quick chat and emotes: the bubble on your own banner.
 4. Ranked, once you have signed in (Profile > Account): Multiplayer > Ranked.
 5. Your profile: calling cards, titles, emblems, the Voyage rewards, achievements, statistics and replays.
-6. Settings: interface size, sound, colour-blind mode, and What's new.
+6. Settings: interface size, sound, colour-blind mode, and News (what changed).
 
 Play on whatever you normally use, and on a phone if you can: phones are where most layout problems hide.
 

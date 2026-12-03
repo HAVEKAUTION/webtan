@@ -181,7 +181,7 @@ export function MainMenu({
           on={panel === 'settings'}
           onClick={() => toggle('settings')}
           label="Settings"
-          sub="Sound, display, help and what's new"
+          sub="Sound, display, help and news"
         />
         <HomeButton
           on={book}
@@ -376,8 +376,8 @@ function OnlinePanel({
   );
 }
 
-type SettingsTab = 'Sound' | 'Display' | 'Game' | 'Help' | "What's new";
-const SETTINGS_TABS: SettingsTab[] = ['Sound', 'Display', 'Game', 'Help', "What's new"];
+type SettingsTab = 'Sound' | 'Display' | 'Game' | 'Help' | 'News';
+const SETTINGS_TABS: SettingsTab[] = ['Sound', 'Display', 'Game', 'Help', 'News'];
 
 /** Settings in tabs (owner 2026-12-04: "separating the settings area between tabs"), with the patch notes. */
 function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onBug: () => void }) {
@@ -385,7 +385,7 @@ function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onB
   const [fresh, setFresh] = useState(unseenNotes);
   const open = (t: SettingsTab) => {
     setTab(t);
-    if (t === "What's new") {
+    if (t === 'News') {
       markNotesSeen();
       setFresh(false);
     }
@@ -397,7 +397,7 @@ function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onB
         {SETTINGS_TABS.map((t) => (
           <button key={t} role="tab" aria-selected={t === tab} onClick={() => open(t)}>
             {t}
-            {t === "What's new" && fresh && <span className="collect-pip" aria-label="new" />}
+            {t === 'News' && fresh && <span className="collect-pip" aria-label="new" />}
           </button>
         ))}
       </div>
@@ -433,7 +433,7 @@ function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onB
             </p>
           </>
         )}
-        {tab === "What's new" && (
+        {tab === 'News' && (
           <div className="patch-notes">
             {PATCH_NOTES.map((n) => (
               <section key={n.date}>
