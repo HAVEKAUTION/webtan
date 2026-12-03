@@ -21,6 +21,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'New game is a table setup: a card for each player and a preview of your island behind it.',
       'Twelve player colours, now with yellow, green, teal, brown and lime.',
       'The robber is a hooded bandit with a loot sack, not a plain pawn.',
+      'Richer tile colours on the 3D board: golden wheat and deep green forests, as painted.',
     ],
   },
   {

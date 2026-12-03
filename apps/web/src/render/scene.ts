@@ -123,7 +123,9 @@ export class BoardScene {
     const touch = window.matchMedia('(pointer: coarse)').matches;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.5 : 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // Neutral, not ACES (owner 2026-12-05: wheat and forest looked washed out next to the 2D board): ACES bleaches
+    // saturated yellows and greens; Neutral keeps the painted tiles' colours.
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoftShadowMap was removed from three; this is what it fell back to
