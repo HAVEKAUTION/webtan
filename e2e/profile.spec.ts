@@ -50,3 +50,34 @@ test('profile opens as its own screen; level rewards can be claimed and shown of
   await expect(page.locator('.profile-screen')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Your profile' })).toBeVisible();
 });
+
+/** The emote deck (owner 2026-12-05: pick the emotes you use in game from a collection with rarities). */
+test('the emote deck: choose a slot, then an emote, and it swaps in', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem(
+      'webtan.progress.v1',
+      JSON.stringify({ version: 1, xp: 300, shells: 0, achievements: {}, stats: { played: 1 } }),
+    );
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Your profile' }).click();
+  await page.getByRole('tab', { name: 'Emotes' }).click();
+  await expect(page.getByRole('button', { name: /^Deck slot/ })).toHaveCount(8);
+  await expect(page.getByRole('button', { name: 'Deck slot 1: Ahoy!' })).toBeVisible();
+  // a locked one says how to earn it
+  await page.getByRole('button', { name: /^Struck ore!, Epic, locked/ }).click();
+  await expect(page.locator('.qc-hint')).toContainText('Iron highlands');
+  // slot 1, then Good game: the two swap places
+  await page.getByRole('button', { name: 'Deck slot 1: Ahoy!' }).click();
+  await page.getByRole('button', { name: /^Good game, Common/ }).click();
+  await expect(page.getByRole('button', { name: 'Deck slot 1: Good game' })).toBeVisible();
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/emote-deck.png`, fullPage: true });
+  // kept after a reload
+  await page.reload();
+  await page.getByRole('button', { name: 'Your profile' }).click();
+  await page.getByRole('tab', { name: 'Emotes' }).click();
+  await expect(page.getByRole('button', { name: 'Deck slot 1: Good game' })).toBeVisible();
+});

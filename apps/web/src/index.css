@@ -1492,3 +1492,25 @@ body > .desk-shade {
   min-width: 0;
   max-width: 62%;
 }
+
+/* Rarity colours (D203), used by the profile collection and the in-game emote deck */
+.rar-common {
+  --rar: #8fb8dc;
+  --rar-bg: #e2edf6;
+  --rar-dark: #4f7596;
+}
+.rar-rare {
+  --rar: #f0952a;
+  --rar-bg: #fde7c8;
+  --rar-dark: #a35a0e;
+}
+.rar-epic {
+  --rar: #a858d4;
+  --rar-bg: #eedcf8;
+  --rar-dark: #66298c;
+}
+.rar-legendary {
+  --rar: #46c8d8;
+  --rar-bg: #fff4d6;
+  --rar-dark: #2a7884;
+}

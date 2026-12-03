@@ -9,6 +9,7 @@ import { friends } from '../../account/friends';
 import { markGrantsSeen, seenGrants } from '../collect';
 import { AccountTab } from './AccountTab';
 import { FriendsTab } from './FriendsTab';
+import { EmotesTab, RarityGem } from './EmotesTab';
 import { PLAYER_COLOR_NAMES, checkText, textProblemMessage } from '@webtan/protocol';
 import { ACHIEVEMENTS, levelOf } from '../../progress/progress';
 import { loadProgress, loadRecent } from '../../progress/store';
@@ -25,6 +26,7 @@ import {
   cleanShowcase,
   rewardName,
   statValue,
+  rewardRarity,
   unlockHint,
   unlocks,
   type CardId,
@@ -33,6 +35,7 @@ import {
   type Showcase,
   type StatKey,
 } from '../../progress/cosmetics';
+import type { Rarity } from '../../progress/emotes';
 import { loadProfile, loadShowcase, saveProfile, saveShowcase, type ShowcaseSave } from '../../profile';
 import { ReplaySession } from '../../session/replay';
 import { sound } from '../../audio/sound';
@@ -54,13 +57,14 @@ import {
 import { colorById } from '../theme';
 import './profile.css';
 
-type Tab = 'showcase' | 'voyage' | 'achievements' | 'stats' | 'matches' | 'friends' | 'account';
+type Tab = 'showcase' | 'emotes' | 'voyage' | 'achievements' | 'stats' | 'matches' | 'friends' | 'account';
 /** Which tab was open, kept across the reload that signing in causes. */
 const lastTab: { current: Tab } = { current: 'showcase' };
 /** Open the profile on this tab next time (coming back from Discord sign-in on the website, D160). */
 export const openProfileTab = (t: Tab) => (lastTab.current = t);
 const TABS: [Tab, string][] = [
   ['showcase', 'Showcase'],
+  ['emotes', 'Emotes'],
   ['voyage', 'Voyage'],
   ['achievements', 'Achievements'],
   ['stats', 'Statistics'],
@@ -208,6 +212,9 @@ function ProfileBody({
             choose={choose}
           />
         )}
+        {tab === 'emotes' && (
+          <EmotesTab deck={showcase.emotes} owned={u.emotes} onDeck={(emotes) => choose({ emotes })} />
+        )}
         {tab === 'voyage' && (
           <VoyageTab
             level={lv.level}
@@ -328,6 +335,7 @@ function ShowcaseTab({
               open={open}
               label={CARDS[id]}
               hint={unlockHint({ kind: 'card', id })}
+              rarity={rewardRarity({ kind: 'card', id })}
               onPick={() => choose({ card: id })}
               wide
             >
@@ -345,6 +353,7 @@ function ShowcaseTab({
             open={u.emblems.has(id)}
             label={EMBLEMS[id]}
             hint={unlockHint({ kind: 'emblem', id })}
+            rarity={rewardRarity({ kind: 'emblem', id })}
             onPick={() => choose({ emblem: id })}
           >
             <Emblem id={id} size={52} color={colorById(color)} />
@@ -360,6 +369,7 @@ function ShowcaseTab({
             open={u.titles.has(t)}
             label={t}
             hint={unlockHint({ kind: 'title', id: t })}
+            rarity={rewardRarity({ kind: 'title', id: t })}
             onPick={() => choose({ title: t })}
             text
           />
@@ -453,7 +463,9 @@ function PickTile({
   children,
   wide,
   text,
+  rarity,
 }: {
+  rarity?: Rarity;
   on: boolean;
   open: boolean;
   label: string;
@@ -465,7 +477,7 @@ function PickTile({
 }) {
   return (
     <button
-      className={`pf-pick ${on ? 'on' : ''} ${open ? '' : 'locked'} ${wide ? 'wide' : ''} ${text ? 'text' : ''}`}
+      className={`pf-pick ${on ? 'on' : ''} ${open ? '' : 'locked'} ${wide ? 'wide' : ''} ${text ? 'text' : ''} ${rarity ? `rar-${rarity}` : ''}`}
       disabled={!open}
       onClick={onPick}
       title={open ? label : `${label}: ${hint}`}
@@ -473,6 +485,7 @@ function PickTile({
     >
       {children}
       <span className="pf-pick-label">{label}</span>
+      {rarity && <RarityGem rarity={rarity} />}
       {!open && <small>{hint}</small>}
       {on && (
         <span className="pf-pick-check">

@@ -55,3 +55,46 @@ export function emotesOwned(p: Progress, grants: readonly string[] = []): Set<Em
   }
   return out;
 }
+
+/**
+ * Rarity (owner 2026-12-05: "they still hold their rarity", like a card battler's collection): Common for the free
+ * ones, then Rare, Epic and Legendary by how hard they are to earn. Shown as the card's colour; it never changes
+ * what an emote does.
+ */
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+export const RARITY_NAME: Record<Rarity, string> = {
+  common: 'Common',
+  rare: 'Rare',
+  epic: 'Epic',
+  legendary: 'Legendary',
+};
+const EMOTE_RARITY: Partial<Record<EmoteId, Rarity>> = {
+  zzz: 'rare',
+  dice: 'rare',
+  sneaky: 'rare',
+  trophy: 'epic',
+  farmer: 'epic',
+  shepherd: 'epic',
+  lumberjack: 'epic',
+  miner: 'epic',
+  brickmaker: 'epic',
+  crown: 'legendary',
+  nomad: 'legendary',
+};
+export const emoteRarity = (id: EmoteId): Rarity => EMOTE_RARITY[id] ?? 'common';
+
+/** The emote deck (owner 2026-12-05: "select xyz amount of emotes to then use in game"): what the in-game picker shows. */
+export const DECK_SIZE = 8;
+
+/** A saved deck made honest: owned, known and once each, topped up from what you have, in collection order. */
+export function emoteDeck(saved: readonly string[] | undefined, owned: Set<EmoteId>): EmoteId[] {
+  const deck: EmoteId[] = [];
+  for (const id of saved ?? []) {
+    if (deck.length < DECK_SIZE && owned.has(id as EmoteId) && !deck.includes(id as EmoteId))
+      deck.push(id as EmoteId);
+  }
+  for (const f of EMOTE_FAMILIES)
+    for (const id of f.emotes)
+      if (deck.length < DECK_SIZE && owned.has(id) && !deck.includes(id)) deck.push(id);
+  return deck;
+}

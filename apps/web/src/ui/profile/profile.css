@@ -856,3 +856,155 @@ html.calm .pf-node.ready {
   border-radius: 99px;
   background: #b3202a22;
 }
+
+/* Rarity (owner 2026-12-05: like a card battler's collection): one colour per tier, Legendary shimmers */
+.rarity-gem {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: var(--rar-dark);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.rarity-gem.rar-legendary {
+  background: linear-gradient(100deg, #2a9fb0, #b04fb0, #c9902a);
+}
+.pf-pick[class*='rar-'] {
+  border-color: var(--rar);
+}
+.pf-pick.rar-legendary,
+.emote-card.rar-legendary:not(.locked) {
+  border-color: transparent;
+  background:
+    radial-gradient(circle at 50% 35%, #fffaf0, var(--rar-bg)) padding-box,
+    linear-gradient(120deg, #5de0e6, #f78fd8, #ffe680, #5de0e6) border-box;
+  background-size:
+    100% 100%,
+    300% 300%;
+  animation: legend-shine 4s linear infinite;
+}
+@keyframes legend-shine {
+  from {
+    background-position:
+      0 0,
+      0% 50%;
+  }
+  to {
+    background-position:
+      0 0,
+      100% 50%;
+  }
+}
+
+/* The emote deck and collection (Profile > Emotes) */
+.pf-emotes {
+  display: grid;
+  gap: 1rem;
+}
+.emote-deck,
+.emote-collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+.emote-deck {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 480px;
+}
+.emote-family h3 {
+  margin: 0.8rem 0 0.4rem;
+  font-size: 1rem;
+}
+.emote-family h3 small {
+  opacity: 0.65;
+  font-weight: 600;
+}
+.emote-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 0;
+  padding: 8px 4px 6px;
+  border-radius: 12px;
+  border: 3px solid var(--rar, #3a2a1c33);
+  background: radial-gradient(circle at 50% 35%, #fffaf0, var(--rar-bg, #f4ebd0));
+  box-shadow: 0 3px 0 var(--rar-dark, #3a2a1c55);
+  color: var(--ink);
+  transition: transform 0.12s;
+}
+.emote-card small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+.emote-card:hover {
+  transform: translateY(-2px);
+}
+.emote-card.on {
+  transform: translateY(-4px);
+  outline: 3px solid #f2c14e;
+  outline-offset: 2px;
+}
+.emote-card.empty {
+  border-style: dashed;
+  min-height: 96px;
+  justify-content: center;
+  opacity: 0.7;
+}
+.emote-card.locked .emote-art {
+  filter: grayscale(1) brightness(0.55);
+  opacity: 0.6;
+}
+.emote-card.locked {
+  background: #e9e0cc;
+}
+.emote-in-deck {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #2f6b3a;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.emote-deck.choosing .emote-card {
+  animation: deck-wiggle 0.5s ease-in-out infinite alternate;
+}
+.emote-deck.choosing .emote-card:nth-child(2n) {
+  animation-delay: -0.25s;
+}
+@keyframes deck-wiggle {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+.pf-emote-cancel {
+  margin-top: 0.6rem;
+}
+html.calm .emote-card,
+html.calm .emote-deck.choosing .emote-card,
+html.calm .pf-pick.rar-legendary,
+html.calm .emote-card.rar-legendary {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .emote-deck.choosing .emote-card,
+  .pf-pick.rar-legendary,
+  .emote-card.rar-legendary {
+    animation: none;
+  }
+}

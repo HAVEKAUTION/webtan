@@ -4,6 +4,8 @@
  * game (STRATEGY §2). Pure data and rules; the art lives in ui/profile.
  */
 import { ACHIEVEMENTS, levelOf, type Progress } from './progress';
+import { emoteDeck, emotesOwned, type Rarity } from './emotes';
+import type { EmoteId } from '@webtan/protocol';
 
 export type CardId =
   | 'harbour'
@@ -206,6 +208,8 @@ export interface Showcase {
   featured: string[];
   /** Exactly 4 stats. */
   stats: StatKey[];
+  /** The emote deck (progress/emotes.ts, DECK_SIZE), in slot order. */
+  emotes: EmoteId[];
 }
 
 export const DEFAULT_SHOWCASE: Showcase = {
@@ -214,12 +218,14 @@ export const DEFAULT_SHOWCASE: Showcase = {
   title: 'Newcomer',
   featured: [],
   stats: ['games', 'wins', 'winRate', 'level'],
+  emotes: [],
 };
 
 export interface Unlocks {
   cards: Set<CardId>;
   emblems: Set<EmblemId>;
   titles: Set<string>;
+  emotes: Set<EmoteId>;
 }
 
 const key = (r: Reward) => `${r.kind}:${r.id}`;
@@ -234,7 +240,12 @@ export function unlocks(p: Progress, claimed: number[], grants: readonly string[
     const r = ACHIEVEMENT_REWARDS[id];
     if (r) got.push(r);
   }
-  const u: Unlocks = { cards: new Set(), emblems: new Set(), titles: new Set() };
+  const u: Unlocks = {
+    cards: new Set(),
+    emblems: new Set(),
+    titles: new Set(),
+    emotes: emotesOwned(p, grants),
+  };
   for (const r of got) {
     if (r.kind === 'card') u.cards.add(r.id);
     else if (r.kind === 'emblem') u.emblems.add(r.id);
@@ -260,6 +271,7 @@ export function cleanShowcase(s: Partial<Showcase> | null | undefined, p: Progre
     title: s?.title && u.titles.has(s.title) ? s.title : d.title,
     featured: [...new Set(featured)],
     stats: stats.length === 4 ? stats : d.stats,
+    emotes: emoteDeck(s?.emotes, u.emotes),
   };
 }
 
@@ -296,3 +308,20 @@ export const ALL_TITLES: string[] = [
     g.rewards.filter((r) => r.kind === 'title').map((r) => r.id),
   ),
 ];
+
+/**
+ * Rarity of a profile reward (owner 2026-12-05: "same with profile themes an all"), on the same scale as emotes:
+ * what everyone starts with and the early Voyage are Common; later Voyage levels Rare then Epic; achievements Epic;
+ * the hardest achievements, level 20 and rewards only the server gives are Legendary.
+ */
+const LEGENDARY_ACHIEVEMENTS = ['champion', 'islandHopper'];
+export function rewardRarity(r: Reward): Rarity {
+  const k = key(r);
+  if (STARTER.some((x) => key(x) === k)) return 'common';
+  if (Object.values(GRANT_REWARDS).some((g) => g.rewards.some((x) => key(x) === k))) return 'legendary';
+  const v = VOYAGE.find((x) => key(x.reward) === k);
+  if (v) return v.level >= 20 ? 'legendary' : v.level >= 15 ? 'epic' : v.level >= 8 ? 'rare' : 'common';
+  const a = Object.entries(ACHIEVEMENT_REWARDS).find(([, x]) => key(x) === k);
+  if (a) return LEGENDARY_ACHIEVEMENTS.includes(a[0]) ? 'legendary' : 'epic';
+  return 'common';
+}
