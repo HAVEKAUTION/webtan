@@ -17,6 +17,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'Ships sail like boats now: always bow first, turning in wide arcs and leaning into the turn, slowing to come alongside a harbour.',
       'Jimbob has a proper short buzz cut.',
       'When a friend invites you, a card pops up on the main screen with Join right on it. Invites also show at the top of every Multiplayer tab.',
+      'Menus and windows sit in wooden plank frames with brass bolts.',
+      'New game is a table setup: a card for each player and a preview of your island behind it.',
     ],
   },
   {

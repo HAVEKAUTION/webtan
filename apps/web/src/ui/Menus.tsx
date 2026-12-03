@@ -1,7 +1,9 @@
 /** Start menu, local new-game form, and the network lobby. */
 import { isDiscord, openDiscordInvite } from '../discord/discord';
 import { curtainOn, setCurtainOn } from './Game';
-import { useState, useSyncExternalStore } from 'react';
+import { Suspense, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { MenuBackdrop } from './Backdrop';
+import { webglAvailable } from '../render/webgl';
 import {
   BIOMES,
   BIOME_IDS,
@@ -65,6 +67,35 @@ const MAP_KINDS: [MapKind, string][] = [
   ['fullyRandom', 'Random (anything goes)'],
   ['classic', 'Classic layout'],
 ];
+
+/** Human or a bot level, as chips (visual review proposal 2): one tap, every choice in sight. */
+function WhoPlays({
+  seat,
+  value,
+  onPick,
+}: {
+  seat: number;
+  value: 'human' | BotLevel;
+  onPick: (v: 'human' | BotLevel) => void;
+}) {
+  const choices: ('human' | BotLevel)[] = ['human', ...BOT_LEVEL_CHOICES];
+  return (
+    <span className="who-plays" role="radiogroup" aria-label={`Seat ${seat + 1}: who plays`}>
+      {choices.map((c) => (
+        <button
+          key={c}
+          type="button"
+          role="radio"
+          aria-checked={c === value}
+          className={c === value ? 'on' : ''}
+          onClick={() => onPick(c)}
+        >
+          {c === 'human' ? 'Human' : BOT_LEVEL_NAMES[c]}
+        </button>
+      ))}
+    </span>
+  );
+}
 
 export function NewLocalGame({
   onStart,
@@ -165,182 +196,200 @@ export function NewLocalGame({
     seed.trim() !== '',
   ].filter(Boolean).length;
   return (
-    <div className="menu">
-      <h2>New game</h2>
-      <div className="menu-card form">
-        <label>
-          Players{' '}
-          <select
-            value={count}
-            onChange={(e) => {
-              const n = Number(e.target.value) as 2 | 3 | 4 | 5 | 6;
-              // RULES §1.9 duel preset (still editable below); leaving the duel restores the standard switches
-              if (n === 2) {
-                setVp(15);
-                setDiscardLimit(9);
-                setFriendlyRobber(true);
-              } else if (count === 2) {
-                setVp(10);
-                setDiscardLimit(7);
-                setFriendlyRobber(false);
-              }
-              setCount(n);
-            }}
-          >
-            <option value={2}>2 (duel: first to 15)</option>
-            <option value={3}>3</option>
-            <option value={4}>4</option>
-            <option value={5}>5 (large island)</option>
-            <option value={6}>6 (large island)</option>
-          </select>
-        </label>
-        {Array.from({ length: count }, (_, i) => (
-          <div key={i} className="seat-row">
-            <ColorPicker value={colors[i]!} taken={colors.slice(0, count)} onPick={(c) => pickColor(i, c)} />
-            <input
-              value={names[i]}
-              maxLength={20}
-              onChange={(e) => setNames(names.map((n, j) => (j === i ? e.target.value : n)))}
-            />
+    <div className="new-game-screen">
+      {webglAvailable() && (
+        <Suspense fallback={null}>
+          {/* a preview of the island you'll get: its type and size, a fresh layout each change */}
+          <MenuBackdrop biome={biome} size={mapSizeFor(count, islandSize)} />
+        </Suspense>
+      )}
+      <div className="home-shade" />
+      <div className="menu new-game">
+        <div className="menu-card form">
+          <h3>New game</h3>
+          <label>
+            Players{' '}
             <select
-              aria-label={`Seat ${i + 1}: who plays`}
-              value={kinds[i] === 'bot' ? levels[i] : 'human'}
+              value={count}
               onChange={(e) => {
-                const v = e.target.value;
-                const k = v === 'human' ? 'human' : 'bot';
-                if (isBotLevel(v)) setLevels(levels.map((x, j) => (j === i ? v : x)));
-                if (k === kinds[i]) return;
-                setKinds(kinds.map((x, j) => (j === i ? k : x)));
-                setNames(
-                  names.map((n, j) =>
-                    j === i
-                      ? k === 'bot'
-                        ? `${COLOR_NAMES[colors[i]!]} bot`
-                        : `${COLOR_NAMES[colors[i]!]}`
-                      : n,
-                  ),
-                );
+                const n = Number(e.target.value) as 2 | 3 | 4 | 5 | 6;
+                // RULES §1.9 duel preset (still editable below); leaving the duel restores the standard switches
+                if (n === 2) {
+                  setVp(15);
+                  setDiscardLimit(9);
+                  setFriendlyRobber(true);
+                } else if (count === 2) {
+                  setVp(10);
+                  setDiscardLimit(7);
+                  setFriendlyRobber(false);
+                }
+                setCount(n);
               }}
             >
-              <option value="human">Human</option>
-              {BOT_LEVEL_CHOICES.map((l) => (
-                <option key={l} value={l}>
-                  {BOT_LEVEL_NAMES[l]} bot
-                </option>
-              ))}
+              <option value={2}>2 (duel: first to 15)</option>
+              <option value={3}>3</option>
+              <option value={4}>4</option>
+              <option value={5}>5 (large island)</option>
+              <option value={6}>6 (large island)</option>
             </select>
-          </div>
-        ))}
-        {kinds.slice(0, count).filter((k) => k === 'human').length >= 2 && (
-          <label
-            className="check"
-            title="Between two people sharing this device, cover the screen so nobody sees the next player's cards"
-          >
-            <input
-              type="checkbox"
-              checked={curtain}
-              onChange={(e) => {
-                setCurtainOn(e.target.checked);
-                setCurtain(e.target.checked);
-              }}
-            />{' '}
-            Hide each player's cards when passing the device
           </label>
-        )}
-        <label>
-          Map{' '}
-          <select value={mapKind} onChange={(e) => setMapKind(e.target.value as MapKind)}>
-            {MAP_KINDS.map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
+          <div className="seat-grid">
+            {Array.from({ length: count }, (_, i) => (
+              <div
+                key={i}
+                className={`seat-card ${kinds[i] === 'bot' ? 'bot' : 'human'}`}
+                style={{ '--pc': colorById(colors[i]!) } as CSSProperties}
+              >
+                <div className="seat-card-top">
+                  <span className="seat-badge" aria-hidden>
+                    {kinds[i] === 'bot' ? <BotIcon /> : i + 1}
+                  </span>
+                  <input
+                    className="seat-name"
+                    aria-label={`Seat ${i + 1} name`}
+                    value={names[i]}
+                    maxLength={20}
+                    onChange={(e) => setNames(names.map((n, j) => (j === i ? e.target.value : n)))}
+                  />
+                </div>
+                <ColorPicker
+                  value={colors[i]!}
+                  taken={colors.slice(0, count)}
+                  onPick={(c) => pickColor(i, c)}
+                />
+                <WhoPlays
+                  seat={i}
+                  value={kinds[i] === 'bot' ? levels[i]! : 'human'}
+                  onPick={(v) => {
+                    const k = v === 'human' ? 'human' : 'bot';
+                    if (isBotLevel(v)) setLevels(levels.map((x, j) => (j === i ? v : x)));
+                    if (k === kinds[i]) return;
+                    setKinds(kinds.map((x, j) => (j === i ? k : x)));
+                    setNames(
+                      names.map((n, j) =>
+                        j === i
+                          ? k === 'bot'
+                            ? `${COLOR_NAMES[colors[i]!]} bot`
+                            : `${COLOR_NAMES[colors[i]!]}`
+                          : n,
+                      ),
+                    );
+                  }}
+                />
+              </div>
             ))}
-          </select>
-        </label>
-        <BiomePicker value={biome} onChange={setBiome} />
-        <IslandSizePicker value={islandSize} onChange={setIslandSize} />
-        <details className="more-options">
-          <summary>
-            More options <small>{changed === 0 ? 'standard rules' : `${changed} changed`}</small>
-          </summary>
-          <label>
-            Points to win{' '}
-            <input
-              type="number"
-              min={3}
-              max={20}
-              value={vp}
-              onChange={(e) => setVp(Number(e.target.value))}
-            />
-          </label>
-          <label title="On a 7, everyone holding more cards than this gives back half">
-            Discard on a 7 above{' '}
-            <select value={discardLimit} onChange={(e) => setDiscardLimit(Number(e.target.value))}>
-              <option value={7}>7 cards (standard)</option>
-              <option value={9}>9 cards (duel)</option>
-            </select>
-          </label>
-          <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
-            Dice{' '}
-            <select value={dice} onChange={(e) => setDice(e.target.value as 'random' | 'balanced')}>
-              <option value="random">Random</option>
-              <option value="balanced">Balanced (less luck)</option>
-            </select>
-          </label>
-          <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
-            Robber{' '}
-            <select
-              value={robberToll ? 'toll' : 'block'}
-              onChange={(e) => setRobberToll(e.target.value === 'toll')}
+          </div>
+          {kinds.slice(0, count).filter((k) => k === 'human').length >= 2 && (
+            <label
+              className="check"
+              title="Between two people sharing this device, cover the screen so nobody sees the next player's cards"
             >
-              <option value="block">Blocks its tile (standard)</option>
-              <option value="toll">Collects a toll (house rule)</option>
-            </select>
-          </label>
-          <label title="Friendly robber: the robber can't be moved next to anyone with 2 points or fewer, so new players get a fair start">
-            Protect players on 2 points or fewer{' '}
-            <select
-              value={friendlyRobber ? 'yes' : 'no'}
-              onChange={(e) => setFriendlyRobber(e.target.value === 'yes')}
-            >
-              <option value="no">No</option>
-              <option value="yes">Yes (they can't be robbed)</option>
-            </select>
-          </label>
+              <input
+                type="checkbox"
+                checked={curtain}
+                onChange={(e) => {
+                  setCurtainOn(e.target.checked);
+                  setCurtain(e.target.checked);
+                }}
+              />{' '}
+              Hide each player's cards when passing the device
+            </label>
+          )}
           <label>
-            Turn timer{' '}
-            <select value={turnSeconds} onChange={(e) => setTurnSeconds(Number(e.target.value))}>
-              {TURN_SECONDS_CHOICES.map((t) => (
-                <option key={t} value={t}>
-                  {t === 0 ? 'Off' : `${t} seconds`}
+            Map{' '}
+            <select value={mapKind} onChange={(e) => setMapKind(e.target.value as MapKind)}>
+              {MAP_KINDS.map(([k, l]) => (
+                <option key={k} value={k}>
+                  {l}
                 </option>
               ))}
             </select>
           </label>
-          <label>
-            Bot speed{' '}
-            <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
-              <option value={1500}>Slow</option>
-              <option value={900}>Normal</option>
-              <option value={350}>Fast</option>
-              <option value={30}>Instant</option>
-            </select>
-          </label>
-          <label>
-            Seed (optional){' '}
-            <input
-              value={seed}
-              placeholder="leave blank for a fresh random game"
-              onChange={(e) => setSeed(e.target.value)}
-            />
-          </label>
-        </details>
-        {err && <p className="error">{err}</p>}
-        <div className="pick-row">
-          <button className="primary" onClick={start}>
-            Start
-          </button>
-          <button onClick={onBack}>Back</button>
+          <BiomePicker value={biome} onChange={setBiome} />
+          <IslandSizePicker value={islandSize} onChange={setIslandSize} />
+          <details className="more-options">
+            <summary>
+              More options <small>{changed === 0 ? 'standard rules' : `${changed} changed`}</small>
+            </summary>
+            <label>
+              Points to win{' '}
+              <input
+                type="number"
+                min={3}
+                max={20}
+                value={vp}
+                onChange={(e) => setVp(Number(e.target.value))}
+              />
+            </label>
+            <label title="On a 7, everyone holding more cards than this gives back half">
+              Discard on a 7 above{' '}
+              <select value={discardLimit} onChange={(e) => setDiscardLimit(Number(e.target.value))}>
+                <option value={7}>7 cards (standard)</option>
+                <option value={9}>9 cards (duel)</option>
+              </select>
+            </label>
+            <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
+              Dice{' '}
+              <select value={dice} onChange={(e) => setDice(e.target.value as 'random' | 'balanced')}>
+                <option value="random">Random</option>
+                <option value="balanced">Balanced (less luck)</option>
+              </select>
+            </label>
+            <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
+              Robber{' '}
+              <select
+                value={robberToll ? 'toll' : 'block'}
+                onChange={(e) => setRobberToll(e.target.value === 'toll')}
+              >
+                <option value="block">Blocks its tile (standard)</option>
+                <option value="toll">Collects a toll (house rule)</option>
+              </select>
+            </label>
+            <label title="Friendly robber: the robber can't be moved next to anyone with 2 points or fewer, so new players get a fair start">
+              Protect players on 2 points or fewer{' '}
+              <select
+                value={friendlyRobber ? 'yes' : 'no'}
+                onChange={(e) => setFriendlyRobber(e.target.value === 'yes')}
+              >
+                <option value="no">No</option>
+                <option value="yes">Yes (they can't be robbed)</option>
+              </select>
+            </label>
+            <label>
+              Turn timer{' '}
+              <select value={turnSeconds} onChange={(e) => setTurnSeconds(Number(e.target.value))}>
+                {TURN_SECONDS_CHOICES.map((t) => (
+                  <option key={t} value={t}>
+                    {t === 0 ? 'Off' : `${t} seconds`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Bot speed{' '}
+              <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
+                <option value={1500}>Slow</option>
+                <option value={900}>Normal</option>
+                <option value={350}>Fast</option>
+                <option value={30}>Instant</option>
+              </select>
+            </label>
+            <label>
+              Seed (optional){' '}
+              <input
+                value={seed}
+                placeholder="leave blank for a fresh random game"
+                onChange={(e) => setSeed(e.target.value)}
+              />
+            </label>
+          </details>
+          {err && <p className="error">{err}</p>}
+          <div className="pick-row">
+            <button className="primary" onClick={start}>
+              Start
+            </button>
+            <button onClick={onBack}>Back</button>
+          </div>
         </div>
       </div>
     </div>

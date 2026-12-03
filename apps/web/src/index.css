@@ -385,7 +385,7 @@ code {
   left: calc(clamp(1.2rem, 6vw, 6rem) + min(360px, 86vw) + 2rem);
   top: 50%;
   transform: translateY(-50%);
-  width: min(340px, 86vw);
+  width: min(370px, 86vw);
   background: var(--parchment);
   color: var(--ink);
   border-radius: 16px;
@@ -427,6 +427,7 @@ code {
     background: #061c24a8;
   }
   .home-panel {
+    width: min(370px, 94vw);
     left: 50%;
     top: auto;
     bottom: 3rem;
@@ -1324,4 +1325,169 @@ body > .desk-shade {
   .invite-popup {
     animation: none;
   }
+}
+
+/* One style for every panel (visual review proposal 1, owner 2026-12-05 "go through the whole list"): the trade
+   desk's wood, around the parchment panels. A wooden frame with a dark outline, and the panel's title on a wooden
+   name plate. Panels keep their own layout; only the frame and title change. */
+/* Owner 2026-12-05: "more detailed with grains and knots". Four planks: grain runs along each one (an SVG
+   noise texture, tiled seamlessly) with a knot now and then; the top and bottom planks are a shade lighter. */
+:root {
+  --plank-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='h' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.42' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.07 0 0 0 0 0.03 0 0 0 3.4 -1.3'/%3E%3C/filter%3E%3Cfilter id='v' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42 0.008' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.07 0 0 0 0 0.03 0 0 0 3.4 -1.3'/%3E%3C/filter%3E%3Crect x='0' y='18' width='18' height='204' fill='%238a5d36'/%3E%3Crect x='0' y='18' width='18' height='204' filter='url(%23v)'/%3E%3Crect x='222' y='18' width='18' height='204' fill='%23845832'/%3E%3Crect x='222' y='18' width='18' height='204' filter='url(%23v)'/%3E%3Crect x='0' y='0' width='240' height='18' fill='%23a0703f'/%3E%3Crect x='0' y='0' width='240' height='18' filter='url(%23h)'/%3E%3Crect x='0' y='222' width='240' height='18' fill='%23946638'/%3E%3Crect x='0' y='222' width='240' height='18' filter='url(%23h)'/%3E%3Cpath d='M0 0.6H240M0 222.6H240M0.6 18V222M222.6 18V222' stroke='%23ffe2b066' stroke-width='1.2'/%3E%3Cpath d='M0 17.4H240M0 239.4H240M17.4 18V222M239.4 18V222' stroke='%231d140c99' stroke-width='1.2'/%3E%3Cpath d='M18.7 1V17M18.7 223V239M1 18.7H17M223 18.7H239' stroke='%231d140ccc' stroke-width='1.4'/%3E%3Ccircle cx='23' cy='5' r='1.4' fill='%232a1a10'/%3E%3Ccircle cx='22.6' cy='4.6' r='0.5' fill='%23ffffff55'/%3E%3Ccircle cx='23' cy='13' r='1.4' fill='%232a1a10'/%3E%3Ccircle cx='22.6' cy='12.6' r='0.5' fill='%23ffffff55'/%3E%3Ccircle cx='23' cy='227' r='1.4' fill='%232a1a10'/%3E%3Ccircle cx='22.6' cy='226.6' r='0.5' fill='%23ffffff55'/%3E%3Ccircle cx='23' cy='235' r='1.4' fill='%232a1a10'/%3E%3Ccircle cx='22.6' cy='234.6' r='0.5' fill='%23ffffff55'/%3E%3Ccircle cx='5' cy='23' r='1.4' fill='%232a1a10'/%3E%3Ccircle cx='4.6' cy='22.6' r='0.5' fill='%23ffffff55'/%3E%3Ccircle cx='13' cy='23' r='1.4' fill='%232a1a10'/%3E%3Ccircle cx='12.6' cy='22.6' r='0.5' fill='%23ffffff55'/%3E%3Ccircle cx='227' cy='23' r='1.4' fill='%232a1a10'/%3E%3Ccircle cx='226.6' cy='22.6' r='0.5' fill='%23ffffff55'/%3E%3Ccircle cx='235' cy='23' r='1.4' fill='%232a1a10'/%3E%3Ccircle cx='234.6' cy='22.6' r='0.5' fill='%23ffffff55'/%3E%3Cpolygon points='13.50,11.60 9.00,14.20 4.50,11.60 4.50,6.40 9.00,3.80 13.50,6.40' fill='%23c9a24a' stroke='%233a2414' stroke-width='1.2'/%3E%3Cpolygon points='11.03,10.17 9.00,11.34 6.97,10.17 6.97,7.83 9.00,6.66 11.03,7.83' fill='%238a6a2a'/%3E%3Cpolygon points='235.50,11.60 231.00,14.20 226.50,11.60 226.50,6.40 231.00,3.80 235.50,6.40' fill='%23c9a24a' stroke='%233a2414' stroke-width='1.2'/%3E%3Cpolygon points='233.03,10.17 231.00,11.34 228.97,10.17 228.97,7.83 231.00,6.66 233.03,7.83' fill='%238a6a2a'/%3E%3Cpolygon points='13.50,233.60 9.00,236.20 4.50,233.60 4.50,228.40 9.00,225.80 13.50,228.40' fill='%23c9a24a' stroke='%233a2414' stroke-width='1.2'/%3E%3Cpolygon points='11.03,232.17 9.00,233.34 6.97,232.17 6.97,229.83 9.00,228.66 11.03,229.83' fill='%238a6a2a'/%3E%3Cpolygon points='235.50,233.60 231.00,236.20 226.50,233.60 226.50,228.40 231.00,225.80 235.50,228.40' fill='%23c9a24a' stroke='%233a2414' stroke-width='1.2'/%3E%3Cpolygon points='233.03,232.17 231.00,233.34 228.97,232.17 228.97,229.83 231.00,228.66 233.03,229.83' fill='%238a6a2a'/%3E%3C/svg%3E");
+  --wood-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='10'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.01 0.55' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 3.2 -1.25'/%3E%3C/filter%3E%3Crect width='220' height='10' fill='%23a0703f'/%3E%3Crect width='220' height='10' filter='url(%23g)'/%3E%3Cellipse cx='64' cy='5' rx='8' ry='2.8' fill='none' stroke='%233a2414' stroke-opacity='.7' stroke-width='1'/%3E%3Cellipse cx='64' cy='5' rx='3.2' ry='1.3' fill='%233a2414'/%3E%3C/svg%3E");
+  --wood-h2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='10'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.01 0.55' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 3.2 -1.25'/%3E%3C/filter%3E%3Crect width='220' height='10' fill='%23946638'/%3E%3Crect width='220' height='10' filter='url(%23g)'/%3E%3Cellipse cx='168' cy='5' rx='8' ry='2.8' fill='none' stroke='%233a2414' stroke-opacity='.7' stroke-width='1'/%3E%3Cellipse cx='168' cy='5' rx='3.2' ry='1.3' fill='%233a2414'/%3E%3C/svg%3E");
+  --wood-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55 0.01' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 3.2 -1.25'/%3E%3C/filter%3E%3Crect width='10' height='220' fill='%238a5d36'/%3E%3Crect width='10' height='220' filter='url(%23g)'/%3E%3Cellipse cx='5' cy='120' rx='2.8' ry='8' fill='none' stroke='%233a2414' stroke-opacity='.7' stroke-width='1'/%3E%3Cellipse cx='5' cy='120' rx='1.3' ry='3.2' fill='%233a2414'/%3E%3C/svg%3E");
+  --wood-v2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55 0.01' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 3.2 -1.25'/%3E%3C/filter%3E%3Crect width='10' height='220' fill='%23845832'/%3E%3Crect width='10' height='220' filter='url(%23g)'/%3E%3Cellipse cx='5' cy='40' rx='2.8' ry='8' fill='none' stroke='%233a2414' stroke-opacity='.7' stroke-width='1'/%3E%3Cellipse cx='5' cy='40' rx='1.3' ry='3.2' fill='%233a2414'/%3E%3C/svg%3E");
+}
+.home-panel,
+.menu-card,
+.dialog {
+  /* owner 2026-12-05: "semi squared as planks", about twice as thick: four planks that overlap at the corners,
+     joints and nails along them, a brass hex bolt in each corner (the board's hexes). One SVG, nine-sliced. */
+  border: 18px solid transparent;
+  border-image: var(--plank-frame) 18 round;
+  border-radius: 4px;
+  background: linear-gradient(170deg, #f8efd5, #eadcb7) padding-box;
+  box-shadow:
+    0 0 0 2px #1d140c,
+    inset 0 0 0 1px #ffffff80,
+    inset 0 3px 8px #0004,
+    0 14px 34px #000a;
+}
+.home-panel > h3,
+.menu-card > h3,
+.dialog > h3,
+.dialog > h2 {
+  align-self: flex-start;
+  margin: 0 0 0.2rem;
+  padding: 0.22rem 1rem 0.28rem;
+  border-radius: 3px;
+  border: 2px solid #1d140c;
+  background:
+    linear-gradient(#ffffff22, #0000 40%, #0004),
+    var(--wood-h2) left center / 220px 100%,
+    #5a3d28;
+  color: var(--parchment);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 #0008;
+  box-shadow:
+    inset 0 1px 0 #ffffff33,
+    0 3px 0 #0005;
+}
+.dialog.about > h3 {
+  padding-right: 1rem;
+  margin-right: 44px;
+}
+
+/* New game as a table setup (visual review proposal 2): over a preview of the island you'll get, each seat a
+   player card in its colour with Human / Easy / Normal / Hard / Expert as chips. */
+.new-game-screen {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  isolation: isolate;
+  background: radial-gradient(circle at 60% 50%, #1a4a5a, #0d3442 60%, #082530);
+}
+.new-game-screen .home-shade {
+  position: fixed;
+}
+.new-game-screen .menu-backdrop {
+  position: fixed;
+}
+.menu.new-game {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 0 0 clamp(0.6rem, 6vw, 6rem);
+  padding: 1.5rem 0.5rem;
+}
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18.5rem, 1fr));
+  gap: 8px;
+}
+.seat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0.5rem 0.6rem 0.6rem;
+  border-radius: 12px;
+  background: #fffaf0;
+  border: 2px solid #3a2a1c33;
+  border-top: 6px solid var(--pc);
+  box-shadow: 0 2px 0 #0002;
+}
+.seat-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.seat-badge {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pc);
+  border: 2px solid #2a1d12;
+  color: #fff;
+  font-weight: 800;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 2px #000;
+}
+.seat-badge svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  filter: drop-shadow(0 0 1px #000);
+}
+.seat-card .seat-name {
+  min-width: 0;
+  font-weight: 700;
+}
+.who-plays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.who-plays button {
+  padding: 0.15rem 0.42rem;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  box-shadow: none;
+}
+.who-plays button.on {
+  background: var(--accent);
+  border-color: #6b2c14;
+  color: #fff;
+}
+@media (max-width: 700px) {
+  .menu.new-game {
+    margin: 0 auto;
+  }
+}
+
+/* the wooden frame is thicker: panels keep their inside width, and the tabs keep their names */
+.home-panel {
+  padding: 0.8rem 0.9rem;
+}
+.home-panel .close-x,
+.dialog .close-x {
+  top: 4px;
+  right: 4px;
+}
+.settings-tabs button {
+  padding: 0 0.2rem;
+  font-size: 0.78rem;
+}
+/* New game has the living island behind it instead of the plain sea */
+.menu.new-game::before {
+  content: none;
+}
+.menu.new-game .form label > select {
+  min-width: 0;
+  max-width: 62%;
 }

@@ -16,9 +16,9 @@ test('a 4-bot game plays to the end', async ({ page }) => {
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: 'New game' }).click();
 
-  const kinds = page.locator('.seat-row select');
+  const kinds = page.locator('.who-plays');
   await expect(kinds).toHaveCount(4);
-  for (let i = 0; i < 4; i++) await kinds.nth(i).selectOption('normal');
+  for (let i = 0; i < 4; i++) await kinds.nth(i).getByRole('radio', { name: 'Normal' }).click();
   await page.getByText('More options').click();
   await page.getByLabel(/Bot speed/).selectOption('30');
   await page.getByLabel(/Seed/).fill('e2e-smoke-1');
@@ -42,8 +42,10 @@ test('pass-and-play covers the screen between two humans', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: 'New game' }).click();
-  const kinds = page.locator('.seat-row select');
-  await kinds.nth(1).selectOption('human');
+  await page
+    .getByRole('radiogroup', { name: 'Seat 2: who plays' })
+    .getByRole('radio', { name: 'Human' })
+    .click();
   await expect(page.getByLabel(/Hide each player's cards/)).toBeChecked();
   await page.getByRole('button', { name: 'Start' }).click();
 
@@ -65,9 +67,9 @@ test('a 6-bot game on the large island plays to the end', async ({ page }) => {
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: 'New game' }).click();
   await page.getByLabel(/^Players/).selectOption('6');
-  const kinds = page.locator('.seat-row select');
+  const kinds = page.locator('.who-plays');
   await expect(kinds).toHaveCount(6);
-  for (let i = 0; i < 6; i++) await kinds.nth(i).selectOption('normal');
+  for (let i = 0; i < 6; i++) await kinds.nth(i).getByRole('radio', { name: 'Normal' }).click();
   await page.getByText('More options').click();
   await page.getByLabel(/Bot speed/).selectOption('30');
   await page.getByLabel(/Seed/).fill('e2e-six-1');
@@ -148,15 +150,10 @@ test('each bot can have its own difficulty (D195)', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: /^New game/ }).click();
-  const seat = page.getByLabel('Seat 2: who plays');
-  await expect(seat.locator('option')).toHaveText([
-    'Human',
-    'Easy bot',
-    'Normal bot',
-    'Hard bot',
-    'Expert bot',
-  ]);
-  await seat.selectOption('expert');
-  await expect(seat).toHaveValue('expert');
-  await expect(page.getByLabel('Seat 3: who plays')).toHaveValue('normal');
+  const seat = page.getByRole('radiogroup', { name: 'Seat 2: who plays' });
+  await expect(seat.getByRole('radio')).toHaveText(['Human', 'Easy', 'Normal', 'Hard', 'Expert']);
+  await seat.getByRole('radio', { name: 'Expert' }).click();
+  await expect(seat.getByRole('radio', { name: 'Expert' })).toHaveAttribute('aria-checked', 'true');
+  const third = page.getByRole('radiogroup', { name: 'Seat 3: who plays' });
+  await expect(third.getByRole('radio', { name: 'Normal' })).toHaveAttribute('aria-checked', 'true');
 });

@@ -12,7 +12,7 @@ import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch, UiSizeSlider 
 import { Emblem } from './profile/Emblem';
 import { cleanShowcase, unlocks } from '../progress/cosmetics';
 import { loadProgress } from '../progress/store';
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
 import { discordStart } from '../discord/discord';
@@ -57,10 +57,7 @@ function OnlineNow() {
   );
 }
 
-const MenuBackdrop = lazy(() =>
-  Promise.all([import('../render/MenuBackdrop'), boardFontsReady()]).then(([m]) => m),
-);
-import { boardFontsReady } from '../fontsReady';
+import { MenuBackdrop } from './Backdrop';
 
 type Panel = 'solo' | 'online' | 'settings' | null;
 

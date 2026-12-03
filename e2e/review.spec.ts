@@ -37,7 +37,7 @@ for (const [size, vp] of Object.entries(SIZES)) {
       await tap(page, /^Solo/);
       await shot(page, size, '02-solo');
       await tap(page, /^New game/);
-      await shot(page, size, '03-new-game');
+      await shot(page, size, '03-new-game', 2600); // after the island fades in
       await page
         .getByText('More options')
         .click()

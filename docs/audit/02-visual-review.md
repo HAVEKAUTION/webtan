@@ -17,11 +17,11 @@ Every screen photographed on a computer (1440x900) and a phone (390x844): `REVIE
 
 ## Proposed restyle (needs the owner's taste: approve, change or drop each)
 
-1. **One style for every panel.** Menus, Settings, Multiplayer and Profile panels are plain cream cards with
+1. **(Done 2026-12-05, D197: plank frames)** **One style for every panel.** Menus, Settings, Multiplayer and Profile panels are plain cream cards with
    small text; the trade desk the owner liked has a wooden frame, a title plate and bigger, warmer buttons. Proposal:
    give every panel the trade-desk frame (wood border, title plate, the same button style), one at a time,
    starting with the main menu panels.
-2. **New game screen.** Today a plain form on flat blue, no island behind it, small text. Proposal: a "table setup"
+2. **(Done 2026-12-05, D197)** **New game screen.** Today a plain form on flat blue, no island behind it, small text. Proposal: a "table setup"
    card over the island backdrop: each seat as a small player card (colour, name, Human / Easy / Normal / Hard /
    Expert as chips), a little preview of the island type, and the rule options folded underneath.
 3. **Main menu on big screens.** The buttons and panels are small next to the island (most text 11-13 px at
