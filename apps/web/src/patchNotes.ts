@@ -32,6 +32,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'The online table is set up like a new game: your island behind it and a card for each seat.',
       'On phones the island no longer hides under the buttons on the left.',
       'Privacy, Terms, Fair play and Credits now have their own web pages too, at /privacy, /terms, /fair-play and /credits.',
+      'A proper app icon when you add Webtan to your home screen, and a picture of the island when you share the link.',
     ],
   },
   {
