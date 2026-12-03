@@ -218,7 +218,8 @@ Kept to plain actions, no legal text in the server or the game (owner: "just be 
   request, reports gone after 14 days, play counts anonymous.
 - **Nothing sold.** If that ever changes, revisit refunds and pricing first.
 - **No messages sent** to players outside the game and the server they chose to join.
-- **Discord app verification** before public release: privacy page, terms, support contact (this server), honest
+- **Discord app verification** before public release: privacy page (https://webtan.tail1d0aed.ts.net/privacy), terms
+  (https://webtan.tail1d0aed.ts.net/terms), support contact (this server), honest
   description of the data the app uses.
 
 ## 9. Build checklist (owner, step by step; about an hour)

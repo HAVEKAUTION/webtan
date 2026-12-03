@@ -14,6 +14,58 @@ const TABS: [AboutTab, string][] = [
   ['terms', 'Terms'],
 ];
 
+/**
+ * The same pages at their own addresses (/privacy, /terms, /fair-play, /credits), for Discord's app review and for
+ * linking from the Discord server: one text, so the page and the in-game About can never disagree.
+ */
+export const ABOUT_PATHS: Record<string, AboutTab> = {
+  '/privacy': 'privacy',
+  '/terms': 'terms',
+  '/fair-play': 'conduct',
+  '/credits': 'credits',
+};
+const PATH_OF: Record<AboutTab, string> = {
+  privacy: '/privacy',
+  terms: '/terms',
+  conduct: '/fair-play',
+  credits: '/credits',
+};
+
+export function AboutPage({ tab }: { tab: AboutTab }) {
+  return (
+    <main className="about-page">
+      <div className="dialog about">
+        <h3>
+          <a href="/">Webtan</a>: {TABS.find(([id]) => id === tab)![1]}
+        </h3>
+        <nav className="about-tabs">
+          {TABS.map(([id, label]) => (
+            <a
+              key={id}
+              href={PATH_OF[id]}
+              className={tab === id ? 'on' : ''}
+              aria-current={tab === id ? 'page' : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="about-body">
+          {tab === 'credits' && <Credits />}
+          {tab === 'privacy' && <Privacy />}
+          {tab === 'conduct' && <Conduct />}
+          {tab === 'terms' && <Terms />}
+        </div>
+        <p>
+          <a className="about-play" href="/">
+            Play Webtan
+          </a>
+        </p>
+      </div>
+    </main>
+  );
+}
+
 export function About({ initial = 'credits', onClose }: { initial?: AboutTab; onClose: () => void }) {
   const [tab, setTab] = useState<AboutTab>(initial);
   return (

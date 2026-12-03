@@ -37,3 +37,15 @@ test("Settings has tabs, and What's new shows the patch notes and clears its mar
   await expect(page.locator('.patch-notes li').first()).toBeVisible();
   await expect(news.locator('.collect-pip')).toHaveCount(0);
 });
+
+/** Discord's app review needs the privacy policy and terms at their own addresses (D207). */
+test('Privacy and Terms have pages of their own', async ({ page }) => {
+  await page.goto('/privacy');
+  await expect(page.getByRole('heading', { name: 'Webtan: Privacy' })).toBeVisible();
+  await expect(page.getByText('we keep as little as we can')).toBeVisible();
+  await page.getByRole('link', { name: 'Terms' }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.getByRole('heading', { name: 'Webtan: Terms' })).toBeVisible();
+  await page.getByRole('link', { name: 'Play Webtan' }).click();
+  await expect(page.getByText('Settle the island')).toBeVisible();
+});
