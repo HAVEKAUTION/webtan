@@ -10,6 +10,14 @@ export interface PatchNote {
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    date: '2026-12-05',
+    title: 'Bots for every level',
+    items: [
+      'A new, gentle Easy bot for learning the game. The old bots moved up one step: Normal, Hard and the new Expert.',
+      'Each bot can have its own difficulty: in a solo game pick it in the seat list; at an online table the host picks it next to each bot.',
+    ],
+  },
+  {
     date: '2026-12-04',
     title: 'Chat, emotes and a tidier table',
     items: [

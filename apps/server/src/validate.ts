@@ -3,6 +3,7 @@
  * this only makes sure every field has the type it claims, so "0", 1.5 or null never reach them.
  */
 import type { ClientMessage } from '@webtan/protocol';
+import { isBotLevel } from '@webtan/engine';
 
 const isInt = (x: unknown, lo: number, hi: number): x is number =>
   typeof x === 'number' && Number.isInteger(x) && x >= lo && x <= hi;
@@ -41,6 +42,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return isInt(m.color, 0, 31) ? (m as ClientMessage) : null;
     case 'setSeat':
       return isInt(m.seat, 0, 5) && (m.kind === 'human' || m.kind === 'bot') ? (m as ClientMessage) : null;
+    case 'botLevel':
+      return isInt(m.seat, 0, 5) && isBotLevel(m.level) ? (m as ClientMessage) : null;
     case 'remove':
       return typeof m.clientId === 'string' && m.clientId.length <= 64 ? (m as ClientMessage) : null;
     case 'options':

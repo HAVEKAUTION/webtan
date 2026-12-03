@@ -14,6 +14,7 @@ import {
   generateMap,
   mapSizeFor,
   BOT_LEVELS,
+  type BotLevel,
   isBotLevel,
   isBiomeId,
   legalActions,
@@ -576,6 +577,25 @@ export class Room {
     return null;
   }
 
+  /** One bot's own difficulty (D195): host only, before the game starts. */
+  setBotLevel(clientId: string, seat: number, level: BotLevel): string | null {
+    if (this.reserved) return 'A matchmade table has its seats set.';
+    if (clientId !== this.hostId) return 'Only the host can change seats.';
+    if (this.game) return 'The game has started.';
+    const s = this.seats[seat];
+    if (!s || s.kind !== 'bot') return 'That seat is not a bot.';
+    if (!isBotLevel(level)) return 'Bad bot difficulty.';
+    s.level = level;
+    this.broadcast();
+    return null;
+  }
+
+  /** A bot seat's difficulty; stand-ins for people who left use the table's. */
+  private levelOf(p: number): BotLevel {
+    const s = this.seats[p];
+    return s?.kind === 'bot' && s.level ? s.level : this.options.botLevel;
+  }
+
   setOptions(clientId: string, o: Partial<RoomOptions>): string | null {
     if (this.reserved) return 'A matchmade table uses the standard ranked rules.';
     if (clientId !== this.hostId) return 'Only the host can change options.';
@@ -608,8 +628,11 @@ export class Room {
     // ranked tables come from the queue, and the LAN table is local: neither goes on the open list (D171)
     if (next.ranked || this.code === 'LAN') next.listed = false;
     next.botDelayMs = Math.min(5000, Math.max(0, next.botDelayMs));
+    // the table's bot skill is "all bots": changing it resets each bot's own (D195)
+    const allBots = next.botLevel !== this.options.botLevel;
     this.options = next;
     this.resetSeats();
+    if (allBots) for (const s of this.seats) delete s.level;
     this.broadcast();
     return null;
   }
@@ -880,12 +903,11 @@ export class Room {
   private countProgress() {
     const g = this.game;
     if (!g || !this.rankedHooks?.progress) return;
-    const level = this.options.botLevel;
     const seats = this.seats.flatMap((s, seat) => {
       const accountId = s.clientId ? this.clients.get(s.clientId)?.accountId : undefined;
       if (s.kind !== 'human' || !accountId) return [];
       const opponents = this.seats.flatMap((o, i): Opponent[] =>
-        i === seat ? [] : [o.kind === 'bot' ? level : 'online'],
+        i === seat ? [] : [o.kind === 'bot' ? this.levelOf(i) : 'online'],
       );
       return [{ accountId, seat, opponents }];
     });
@@ -933,7 +955,7 @@ export class Room {
         if (who === null) return;
         let action: Action;
         try {
-          action = BOT_LEVELS[this.options.botLevel](
+          action = BOT_LEVELS[this.levelOf(who)](
             viewFor(g.state, who),
             legalActions(g.state, who),
             this.botRng,

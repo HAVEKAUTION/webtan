@@ -164,13 +164,15 @@ export const ACHIEVEMENT_XP = 50;
  * average. People online count fully; a second person on your own device a bit less (it is easy to play both
  * seats); bots by how hard they are. Achievements are not scaled: each is earned once.
  */
-export type Opponent = 'online' | 'sameDevice' | 'easy' | 'normal' | 'hard';
+export type Opponent = 'online' | 'sameDevice' | 'easy' | 'normal' | 'hard' | 'expert';
+/** Bots by strength (D195: the old Easy/Normal/Hard are now Normal/Hard/Expert and keep their weights). */
 export const OPPONENT_WEIGHT: Record<Opponent, number> = {
   online: 1,
   sameDevice: 0.6,
-  easy: 0.3,
-  normal: 0.5,
-  hard: 0.7,
+  easy: 0.2,
+  normal: 0.3,
+  hard: 0.5,
+  expert: 0.7,
 };
 export function gameWeight(opponents: Opponent[]): number {
   if (!opponents.length) return 1;

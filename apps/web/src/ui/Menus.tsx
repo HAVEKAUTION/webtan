@@ -11,8 +11,13 @@ import {
   type IslandChoice,
   type BiomeId,
   type BotLevel,
+  BOT_LEVELS,
+  BOT_LEVEL_NAMES,
+  isBotLevel,
   type MapKind,
 } from '@webtan/engine';
+
+const BOT_LEVEL_CHOICES = Object.keys(BOT_LEVELS) as BotLevel[];
 import { LocalSession, clearSave } from '../session/local';
 import { ReplaySession } from '../session/replay';
 import type { NetSession } from '../session/net';
@@ -70,6 +75,8 @@ export function NewLocalGame({
 }) {
   const [count, setCount] = useState<2 | 3 | 4 | 5 | 6>(4);
   const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot', 'bot', 'bot']);
+  /** Each bot's own difficulty (owner 2026-12-05: "each bot to have their own difficulty"). */
+  const [levels, setLevels] = useState<BotLevel[]>(Array<BotLevel>(6).fill('normal'));
   const [curtain, setCurtain] = useState(curtainOn);
   // Seat 1 starts as you: your profile name and colour (the other seats take the next free colours).
   const [colors, setColors] = useState(() => {
@@ -98,7 +105,6 @@ export function NewLocalGame({
   const [mapKind, setMapKind] = useState<MapKind>('randomConstrained');
   const [biome, setBiome] = useState<BiomeId>('standard');
   const [seed, setSeed] = useState('');
-  const [botLevel, setBotLevel] = useState<BotLevel>('normal');
   const [turnSeconds, setTurnSeconds] = useState(0);
   const [vp, setVp] = useState(10);
   const [robberToll, setRobberToll] = useState(false);
@@ -125,6 +131,7 @@ export function NewLocalGame({
       const seats: SeatInfo[] = Array.from({ length: count }, (_, i) => ({
         name: names[i]!.trim() || `${COLOR_NAMES[colors[i]!]}`,
         kind: kinds[i]!,
+        ...(kinds[i] === 'bot' ? { level: levels[i]! } : {}),
         connected: true,
         color: colors[i]!,
       }));
@@ -136,7 +143,7 @@ export function NewLocalGame({
           s,
           seats,
           delay,
-          botLevel,
+          'normal',
           turnSeconds,
         ),
       );
@@ -154,7 +161,6 @@ export function NewLocalGame({
     dice !== 'random',
     robberToll,
     turnSeconds !== 0,
-    botLevel !== 'normal',
     delay !== 900,
     seed.trim() !== '',
   ].filter(Boolean).length;
@@ -197,9 +203,13 @@ export function NewLocalGame({
               onChange={(e) => setNames(names.map((n, j) => (j === i ? e.target.value : n)))}
             />
             <select
-              value={kinds[i]}
+              aria-label={`Seat ${i + 1}: who plays`}
+              value={kinds[i] === 'bot' ? levels[i] : 'human'}
               onChange={(e) => {
-                const k = e.target.value as 'human' | 'bot';
+                const v = e.target.value;
+                const k = v === 'human' ? 'human' : 'bot';
+                if (isBotLevel(v)) setLevels(levels.map((x, j) => (j === i ? v : x)));
+                if (k === kinds[i]) return;
                 setKinds(kinds.map((x, j) => (j === i ? k : x)));
                 setNames(
                   names.map((n, j) =>
@@ -213,7 +223,11 @@ export function NewLocalGame({
               }}
             >
               <option value="human">Human</option>
-              <option value="bot">Bot</option>
+              {BOT_LEVEL_CHOICES.map((l) => (
+                <option key={l} value={l}>
+                  {BOT_LEVEL_NAMES[l]} bot
+                </option>
+              ))}
             </select>
           </div>
         ))}
@@ -247,7 +261,7 @@ export function NewLocalGame({
         <IslandSizePicker value={islandSize} onChange={setIslandSize} />
         <details className="more-options">
           <summary>
-            More options <small>{changed === 0 ? 'standard rules, normal bots' : `${changed} changed`}</small>
+            More options <small>{changed === 0 ? 'standard rules' : `${changed} changed`}</small>
           </summary>
           <label>
             Points to win{' '}
@@ -301,14 +315,6 @@ export function NewLocalGame({
                   {t === 0 ? 'Off' : `${t} seconds`}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
-            Bot skill{' '}
-            <select value={botLevel} onChange={(e) => setBotLevel(e.target.value as BotLevel)}>
-              <option value="easy">Easy</option>
-              <option value="normal">Normal</option>
-              <option value="hard">Hard</option>
             </select>
           </label>
           <label>
@@ -430,6 +436,22 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
             {isHost && s.kind === 'human' && s.clientId !== me && (
               <button onClick={() => session.setSeat(i, 'bot')}>Make bot</button>
             )}
+            {s.kind === 'bot' &&
+              (isHost && !lobby.started && !o.ranked ? (
+                <select
+                  aria-label={`${s.name} difficulty`}
+                  value={s.level ?? o.botLevel}
+                  onChange={(e) => session.setBotLevel(i, e.target.value as BotLevel)}
+                >
+                  {BOT_LEVEL_CHOICES.map((l) => (
+                    <option key={l} value={l}>
+                      {BOT_LEVEL_NAMES[l]}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <small className="hint">{BOT_LEVEL_NAMES[s.level ?? o.botLevel]}</small>
+              ))}
             {isHost && s.kind === 'bot' && !lobby.started && (
               <button onClick={() => session.setSeat(i, 'human')}>Open for a person</button>
             )}
@@ -610,14 +632,16 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               </select>
             </label>
             <label>
-              Bot skill{' '}
+              All bots{' '}
               <select
                 value={o.botLevel}
                 onChange={(e) => session.setOptions({ botLevel: e.target.value as BotLevel })}
               >
-                <option value="easy">Easy</option>
-                <option value="normal">Normal</option>
-                <option value="hard">Hard</option>
+                {BOT_LEVEL_CHOICES.map((l) => (
+                  <option key={l} value={l}>
+                    {BOT_LEVEL_NAMES[l]}
+                  </option>
+                ))}
               </select>
             </label>
             <label>

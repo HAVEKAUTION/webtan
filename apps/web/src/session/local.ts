@@ -5,6 +5,7 @@ import {
   applyAction,
   eventFor,
   BOT_LEVELS,
+  isBotLevel,
   type BotLevel,
   legalActions,
   replay,
@@ -203,6 +204,12 @@ export class LocalSession extends Emitter implements Session {
     return this.botLevel;
   }
 
+  /** A bot seat's difficulty: its own (D195), else the table's (older saves). */
+  levelOf(seat: number): BotLevel {
+    const own = this.seats[seat]?.level;
+    return own && isBotLevel(own) ? own : this.botLevel;
+  }
+
   setBotDelay(ms: number) {
     this.botDelayMs = ms;
   }
@@ -277,7 +284,7 @@ export class LocalSession extends Emitter implements Session {
         this.timer = null;
         const who = this.botToAct();
         if (who === null) return;
-        const action = BOT_LEVELS[this.botLevel](
+        const action = BOT_LEVELS[this.levelOf(who)](
           viewFor(this.state, who),
           legalActions(this.state, who),
           this.botRng,

@@ -1152,7 +1152,19 @@ function opponentsOf(session: Session, seats: SeatInfo[], me: number): Opponent[
         ? (session.lobby?.options.botLevel ?? 'normal')
         : 'normal';
   return seats.flatMap((s, i): Opponent[] =>
-    i === me ? [] : [s.kind === 'bot' ? level : session.mode === 'net' ? 'online' : 'sameDevice'],
+    i === me
+      ? []
+      : [
+          s.kind === 'bot'
+            ? session instanceof LocalSession
+              ? session.levelOf(i)
+              : session instanceof NetSession
+                ? (session.lobby?.seats[i]?.level ?? level)
+                : level
+            : session.mode === 'net'
+              ? 'online'
+              : 'sameDevice',
+        ],
   );
 }
 

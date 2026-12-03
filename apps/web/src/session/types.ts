@@ -2,11 +2,13 @@
  * A Session is where the game lives. The UI only reads snapshots and dispatches actions; it never decides
  * legality (CLAUDE.md). LocalSession runs the engine in the browser; NetSession talks to the LAN server.
  */
-import type { Action, GameEvent, GameLog, LegalSummary, PlayerView } from '@webtan/engine';
+import type { Action, BotLevel, GameEvent, GameLog, LegalSummary, PlayerView } from '@webtan/engine';
 
 export interface SeatInfo {
   name: string;
   kind: 'human' | 'bot';
+  /** A bot's own difficulty (D195); missing = the table's level. */
+  level?: BotLevel;
   connected: boolean;
   /** Colour id (PLAYER_COLOR_NAMES); missing in old saves = the seat number. */
   color?: number;

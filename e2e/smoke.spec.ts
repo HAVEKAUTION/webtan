@@ -18,7 +18,7 @@ test('a 4-bot game plays to the end', async ({ page }) => {
 
   const kinds = page.locator('.seat-row select');
   await expect(kinds).toHaveCount(4);
-  for (let i = 0; i < 4; i++) await kinds.nth(i).selectOption('bot');
+  for (let i = 0; i < 4; i++) await kinds.nth(i).selectOption('normal');
   await page.getByText('More options').click();
   await page.getByLabel(/Bot speed/).selectOption('30');
   await page.getByLabel(/Seed/).fill('e2e-smoke-1');
@@ -67,7 +67,7 @@ test('a 6-bot game on the large island plays to the end', async ({ page }) => {
   await page.getByLabel(/^Players/).selectOption('6');
   const kinds = page.locator('.seat-row select');
   await expect(kinds).toHaveCount(6);
-  for (let i = 0; i < 6; i++) await kinds.nth(i).selectOption('bot');
+  for (let i = 0; i < 6; i++) await kinds.nth(i).selectOption('normal');
   await page.getByText('More options').click();
   await page.getByLabel(/Bot speed/).selectOption('30');
   await page.getByLabel(/Seed/).fill('e2e-six-1');
@@ -142,4 +142,21 @@ test('menu panels and the in-game menu can always be closed (button and Esc)', a
   await expect(menu.getByText('Music')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
+});
+
+test('each bot can have its own difficulty (D195)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Solo/ }).click();
+  await page.getByRole('button', { name: /^New game/ }).click();
+  const seat = page.getByLabel('Seat 2: who plays');
+  await expect(seat.locator('option')).toHaveText([
+    'Human',
+    'Easy bot',
+    'Normal bot',
+    'Hard bot',
+    'Expert bot',
+  ]);
+  await seat.selectOption('expert');
+  await expect(seat).toHaveValue('expert');
+  await expect(page.getByLabel('Seat 3: who plays')).toHaveValue('normal');
 });

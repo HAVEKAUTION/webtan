@@ -498,3 +498,30 @@ describe('open tables (D171)', () => {
     expect(lan.options.listed).toBe(false);
   });
 });
+
+describe('each bot its own difficulty (owner 2026-12-05, D195)', () => {
+  it('the host sets one bot; the others keep the table level', () => {
+    const room = new Room(() => {});
+    join(room, 'ann');
+    expect(room.setBotLevel('ann', 1, 'expert')).toBeNull();
+    expect(room.seats[1]!.level).toBe('expert');
+    expect(room.seats[2]!.level).toBeUndefined();
+  });
+
+  it('only the host, only bot seats, only known levels', () => {
+    const room = new Room(() => {});
+    join(room, 'ann');
+    room.join({ id: 'bob', name: 'bob', connected: true, send: () => {}, eventCursor: 0 });
+    expect(room.setBotLevel('bob', 1, 'easy')).not.toBeNull();
+    expect(room.setBotLevel('ann', room.seatOf('ann')!, 'easy')).not.toBeNull();
+    expect(room.setBotLevel('ann', 1, 'godlike' as never)).not.toBeNull();
+  });
+
+  it('changing "All bots" resets every bot to the table level', () => {
+    const room = new Room(() => {});
+    join(room, 'ann');
+    room.setBotLevel('ann', 1, 'expert');
+    expect(room.setOptions('ann', { botLevel: 'easy' })).toBeNull();
+    expect(room.seats[1]!.level).toBeUndefined();
+  });
+});

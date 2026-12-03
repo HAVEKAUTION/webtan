@@ -96,6 +96,8 @@ export interface LobbySeat {
   connected: boolean;
   /** Colour id (PLAYER_COLOR_NAMES); unique per room. */
   color: number;
+  /** A bot's own difficulty (D195); missing = the table's botLevel. */
+  level?: BotLevel;
   /** Where the person here is playing from (D155), as their game reports it. */
   platform?: Platform;
   phone?: boolean;
@@ -163,6 +165,8 @@ export type ClientMessage =
   /** Pick your seat's colour; if another seat has it, the two swap. */
   | { t: 'color'; color: number }
   | { t: 'setSeat'; seat: number; kind: 'human' | 'bot' }
+  /** Host: one bot's own difficulty (D195), before the game starts. */
+  | { t: 'botLevel'; seat: number; level: BotLevel }
   | { t: 'options'; options: Partial<RoomOptions> }
   | { t: 'start' }
   | { t: 'action'; action: Action }

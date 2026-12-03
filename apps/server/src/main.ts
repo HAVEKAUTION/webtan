@@ -438,6 +438,8 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
         return fail(room.setColor(clientId, m.color));
       case 'setSeat':
         return fail(room.setSeat(clientId, m.seat, m.kind));
+      case 'botLevel':
+        return fail(room.setBotLevel(clientId, m.seat, m.level));
       case 'options':
         return fail(room.setOptions(clientId, m.options));
       case 'start':

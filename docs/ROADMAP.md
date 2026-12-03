@@ -136,6 +136,7 @@ Recommended order:
 - [x] Sound effects
 - [x] Balanced dice + friendly robber variants
 - [x] Bot skill setting separate from speed: Easy / Normal (D51)
+- [x] Four bot levels (gentler Easy, Expert on top) and each bot its own level, solo and online (D195)
 - [x] Hard bot
 
 ## Research backlog (from docs/research/online-clients-best-practices.md, 2026-11-30)

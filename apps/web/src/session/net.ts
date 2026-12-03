@@ -1,6 +1,6 @@
 /** Online (local network) session: the server owns the game; we send actions and render our own view. */
 import { isDiscord } from '../discord/discord';
-import type { Action, GameLog, PlayerView } from '@webtan/engine';
+import type { Action, BotLevel, GameLog, PlayerView } from '@webtan/engine';
 import {
   PROTOCOL_VERSION,
   type ClientMessage,
@@ -260,6 +260,9 @@ export class NetSession extends Emitter implements Session {
   }
   setSeat(seat: number, kind: 'human' | 'bot') {
     this.send({ t: 'setSeat', seat, kind });
+  }
+  setBotLevel(seat: number, level: BotLevel) {
+    this.send({ t: 'botLevel', seat, level });
   }
   setOptions(options: Partial<RoomOptions>) {
     this.send({ t: 'options', options });
