@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
+import { clientIp, fileHeaders, pruneLogs, readConfig, siteFile } from './hosting';
 
 describe('hosting on the internet (docs/RELEASE_PLAN.md)', () => {
   it('defaults are the living-room server; PUBLIC keeps logs two weeks', () => {
@@ -48,5 +48,25 @@ describe('hosting on the internet (docs/RELEASE_PLAN.md)', () => {
     expect(readdirSync(dir).sort()).toEqual(['new.json', 'notes.txt']);
     expect(pruneLogs(dir, 0)).toBe(0);
     expect(pruneLogs(join(dir, 'missing'), 14)).toBe(0);
+  });
+});
+
+describe('serving the built site (security pass, D209)', () => {
+  const dist = join(tmpdir(), 'webtan-dist');
+  it('finds files inside the site', () => {
+    expect(siteFile(dist, '/index.html')).toBe(join(dist, 'index.html'));
+    expect(siteFile(dist, '/icons/icon-192.png')).toBe(join(dist, 'icons', 'icon-192.png'));
+  });
+  it('never leaves it: dot-dot, encoded dot-dot, a sibling with the same start, broken escapes', () => {
+    expect(siteFile(dist, '/../secret.txt')).toBeNull();
+    expect(siteFile(dist, '/%2e%2e/%2e%2e/etc/passwd')).toBeNull();
+    expect(siteFile(dist, '/../webtan-dist-old/x.js')).toBeNull();
+    expect(siteFile(dist, '/%E0%A4%A')).toBeNull();
+    expect(siteFile(dist, '/a%00b')).toBeNull();
+  });
+  it('sends the hardening headers', () => {
+    const h = fileHeaders('/', 'text/html');
+    expect(h['permissions-policy']).toContain('camera=()');
+    expect(h['strict-transport-security']).toContain('max-age');
   });
 });

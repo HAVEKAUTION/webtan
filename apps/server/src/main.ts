@@ -10,6 +10,7 @@
  */
 import { BugReports } from './bugReports';
 import { handleClientError } from './clientErrors';
+import { compressed, pickEncoding } from './compress';
 import { PlayCounts, handlePlayCount } from './playCounts';
 import { Reports, lopsidedTrades, readOwners } from './accounts/reports';
 import { applyResult, assessGame, emptyProgress, type Progress } from '@webtan/protocol/progress';
@@ -28,7 +29,7 @@ import {
 import { rename as renameAsync, writeFile as writeFileAsync } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
-import { dirname, extname, join, normalize, resolve } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { GameLog } from '@webtan/engine';
@@ -37,7 +38,7 @@ import type { Room } from './room';
 import { LAN_CODE, Rooms, accountSeatId, normaliseCode, publicId, type SavedRooms } from './rooms';
 import { PerKeyLimit, RateLimit } from './rateLimit';
 import { parseClientMessage } from './validate';
-import { clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
+import { siteFile, clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
 import { RankedStore } from './ranked/store';
 import { AccountStore } from './accounts/store';
 import { AccountApi, COOKIE, readCookie, readJson, siteOf } from './accounts/api';
@@ -165,13 +166,26 @@ function serveFile(req: IncomingMessage, res: ServerResponse) {
     res.end(JSON.stringify({ ok: true, protocol: PROTOCOL_VERSION, tables: rooms.size }));
     return;
   }
-  let file = normalize(join(dist, decodeURIComponent(url.pathname)));
-  if (!file.startsWith(dist)) {
+  let file = siteFile(dist, url.pathname);
+  if (!file) {
     res.writeHead(403).end();
     return;
   }
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(dist, 'index.html');
-  res.writeHead(200, fileHeaders(url.pathname, TYPES[extname(file)] ?? 'application/octet-stream'));
+  const headers = fileHeaders(url.pathname, TYPES[extname(file)] ?? 'application/octet-stream');
+  const encoding = pickEncoding(req.headers['accept-encoding'] as string | undefined);
+  const body = compressed(file, encoding);
+  if (body) {
+    res.writeHead(200, {
+      ...headers,
+      'content-encoding': encoding!,
+      vary: 'accept-encoding',
+      'content-length': body.length,
+    });
+    res.end(req.method === 'HEAD' ? undefined : body);
+    return;
+  }
+  res.writeHead(200, { ...headers, vary: 'accept-encoding' });
   createReadStream(file).pipe(res);
 }
 

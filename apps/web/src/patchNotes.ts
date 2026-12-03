@@ -33,6 +33,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'On phones the island no longer hides under the buttons on the left.',
       'Privacy, Terms, Fair play and Credits now have their own web pages too, at /privacy, /terms, /fair-play and /credits.',
       'A proper app icon when you add Webtan to your home screen, and a picture of the island when you share the link.',
+      'The game downloads about four times less on your first visit, so it opens faster on phones and in Discord.',
     ],
   },
   {
