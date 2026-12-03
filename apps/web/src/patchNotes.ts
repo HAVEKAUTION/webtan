@@ -34,6 +34,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Privacy, Terms, Fair play and Credits now have their own web pages too, at /privacy, /terms, /fair-play and /credits.',
       'A proper app icon when you add Webtan to your home screen, and a picture of the island when you share the link.',
       'The game downloads about four times less on your first visit, so it opens faster on phones and in Discord.',
+      'Phones stay cooler in long games: the board draws fewer frames while nothing is happening, and full speed returns as soon as you touch it.',
     ],
   },
   {

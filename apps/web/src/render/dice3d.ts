@@ -238,6 +238,11 @@ export class Dice3D {
     this.tick(now);
   }
 
+  /** Dice are in the air or fading (the board draws every frame meanwhile). */
+  get rolling(): boolean {
+    return this.throws.length > 0;
+  }
+
   /** Hide the dice at once (a new game, a skip). */
   clear() {
     this.throws = [];

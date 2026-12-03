@@ -95,7 +95,7 @@ Recommended order:
 - [x] Pan/zoom/tilt/turn camera, already working on the 2D board (CSS 3D, D47); carry the same controls into Three.js
 - [x] Visible opponent turns: their dice tumble, bank trades and builds animate on the board, so waiting is watchable (owner 2026-11-30)
 - [x] ~~Animation queue, skippable, speed setting~~ dropped (owner 2026-12-04: no longer wanted)
-- [ ] Graphics quality setting; render-on-demand (phones already get fewer pixels and smaller shadows; Motion setting Follow device / Full / Still done, D110)
+- [ ] Graphics quality setting; render-on-demand (phones already get fewer pixels and smaller shadows; Motion setting Follow device / Full / Still done, D110; fewer frames while idle on phones and under Still, D210)
 - [x] Round 2 from owner feedback: lower relief, waves washing over beach and piers, tight tile joins, bigger pieces, ships and islets, fewer on-screen buttons (D63)
 - [x] Brick and Ore art redone in 2D and 3D (D64)
 - [x] Painted edge-to-edge tile landscapes on both boards (D71)

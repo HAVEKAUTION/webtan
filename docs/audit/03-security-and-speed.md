@@ -30,5 +30,6 @@ The server compresses each text file (code, styles, the page) once, the first ti
 memory, and sends Brotli or gzip as the browser accepts (`compress.ts`). Pictures and music are already compressed.
 The biggest gain is for phones and Discord over a slow connection: about a quarter of the download.
 
-Next, when needed: draw only when something moves on phones (the sea is always moving, so this needs a "calm sea"
-mode first); split the 3D code so the menu island loads less.
+Done after this check (D210): phones draw 30 frames a second instead of 60 while nothing of the game moves and
+nobody touches the screen; Motion: Still draws 10. Next, when needed: split the 3D code so the menu island loads
+less.

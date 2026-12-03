@@ -27,6 +27,7 @@ import { buildProps } from './props';
 import { groundLayout, paintGround } from '../ui/groundPaint';
 import { createWater } from './water';
 import { calmMotion } from '../ui/motion';
+import { frameGap, shouldDraw } from './pacing';
 import { Dice3D } from './dice3d';
 import { createSeascape, type Mooring, type Seascape } from './seascape';
 
@@ -69,6 +70,12 @@ export class BoardScene {
   private camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
   private clock = new THREE.Timer();
   private raf = 0;
+  private lastInput = performance.now();
+  private lastDraw = 0;
+  private touch = false;
+  private onInput = () => {
+    this.lastInput = performance.now();
+  };
   private boardRef: BoardData | null = null;
   private boardKeyStr = '';
   private world = new THREE.Group(); // static island
@@ -121,6 +128,9 @@ export class BoardScene {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     // Phones and tablets: fewer pixels and a smaller shadow map keep the frame rate up.
     const touch = window.matchMedia('(pointer: coarse)').matches;
+    this.touch = touch;
+    for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove'] as const)
+      window.addEventListener(ev, this.onInput, { passive: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.5 : 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     // Neutral, not ACES (owner 2026-12-05: wheat and forest looked washed out next to the 2D board): ACES bleaches
@@ -927,9 +937,18 @@ export class BoardScene {
   private loop = () => {
     this.raf = requestAnimationFrame(this.loop);
     if (document.hidden) return;
-    this.clock.update();
     // "Reduce motion" (system setting): the sea, boats, windmills and camera hold still, pieces appear in place.
     const calm = calmMotion();
+    const wall = performance.now();
+    const gap = frameGap({
+      sinceInputMs: wall - this.lastInput,
+      busy: this.anims.length > 0 || this.dice3d.rolling || this.glow !== null,
+      touch: this.touch,
+      calm,
+    });
+    if (!shouldDraw(wall, this.lastDraw, gap)) return;
+    this.lastDraw = wall;
+    this.clock.update();
     const t = calm ? 0 : this.clock.getElapsed();
     const now = calm ? Infinity : performance.now();
     this.water?.tick(t);
@@ -1011,6 +1030,8 @@ export class BoardScene {
 
   dispose() {
     cancelAnimationFrame(this.raf);
+    for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove'] as const)
+      window.removeEventListener(ev, this.onInput);
     this.offZoom();
     this.clearGroup(this.world);
     this.clearGroup(this.piecesG);
