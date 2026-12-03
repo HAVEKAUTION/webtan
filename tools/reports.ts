@@ -90,3 +90,41 @@ for (const f of logs) {
 console.log(
   `\n${fresh} new report(s); ${crashes} crash line(s) in ${logs.length} day(s) of crash logs (bug-reports/crashes/).`,
 );
+
+// Anonymous play counts (apps/server/src/playCounts.ts): the last 14 days, and the crash-free rate
+const COUNTS_JS = `
+const { DatabaseSync } = require('node:sqlite');
+const d = new DatabaseSync('/data/accounts.db', { readOnly: true });
+let rows = [];
+try {
+  rows = d.prepare("SELECT day, event, SUM(n) n FROM play_counts WHERE day >= date('now', '-14 day') GROUP BY day, event ORDER BY day").all();
+} catch {}
+console.log(JSON.stringify(rows));
+`;
+try {
+  const raw = execFileSync(
+    'ssh',
+    [
+      '-o',
+      'BatchMode=yes',
+      login,
+      'docker exec -i webtan-webtan-1 node - || sudo -n docker exec -i webtan-webtan-1 node -',
+    ],
+    { input: COUNTS_JS, encoding: 'utf8' },
+  );
+  const rows = JSON.parse(raw) as { day: string; event: string; n: number }[];
+  const days = [...new Set(rows.map((r) => r.day))];
+  const get = (day: string, e: string) => rows.find((r) => r.day === day && r.event === e)?.n ?? 0;
+  console.log(
+    '\nPlay counts (anonymous): day, visits, visits with an error, games started, finished, crash-free',
+  );
+  for (const day of days) {
+    const v = get(day, 'session');
+    const err = get(day, 'sessionError');
+    const free = v ? `${(100 * (1 - err / v)).toFixed(1)}%` : '-';
+    console.log(`  ${day}  ${v}  ${err}  ${get(day, 'gameStart')}  ${get(day, 'gameFinish')}  ${free}`);
+  }
+  if (!days.length) console.log('  none yet');
+} catch {
+  console.log('\n(Play counts: could not read them from the server.)');
+}

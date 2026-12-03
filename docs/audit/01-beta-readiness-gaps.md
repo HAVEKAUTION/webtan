@@ -8,7 +8,7 @@ bug tools), so treat them as common practice, not rules.
 
 | Need | Common practice | Webtan today | Gap / action | Pri |
 |---|---|---|---|---|
-| Crash capture without asking testers | Automatic crash reports; testers rarely report crashes they shrug off [1][2] | Browser errors sent automatically (D168); in-game Report a bug carries the game log (D176); `pnpm reports` pulls both | Track a **crash-free session rate** (sessions vs. sessions with an error) so we can see it improve | P1 |
+| Crash capture without asking testers | Automatic crash reports; testers rarely report crashes they shrug off [1][2] | Browser errors sent automatically (D168); in-game Report a bug carries the game log (D176); `pnpm reports` pulls both | Done 2026-12-05 (D200): anonymous counts; `pnpm reports` prints the crash-free rate | done |
 | Version on every report | Tag every report with the build version [2] | Engine version shown in Settings > Help; reports carry it? (verify) | Done 2026-12-04: build id (commit + date) on Settings > Help, in every bug report and crash log (vite.config.ts) | done |
 | Structured feedback, not open email | In-game reporting + dedicated Discord channels + short surveys; separate bugs from opinions [1][3] | In-game report (done); Discord channels planned (BETA.md section 2) | Owner creates #bug-reports, #feedback, #known-issues; a 5-question survey after a tester's 3rd game (later) | P1 (owner) |
 | Known-issues list | Public list; every changelog lists what's still known [1][3] | Patch notes in Settings > What's new (D193); known issues will live on Discord (owner) | Pin #known-issues; link it from Settings > Help once the server exists; add a "Still known" line to patch notes | P1 |
@@ -19,7 +19,7 @@ bug tools), so treat them as common practice, not rules.
 | Onboarding | Clear first 15 minutes | Guided first game, tips, How to play book, explain mode | First-15-minutes walkthrough in Phase 3 (UX), on a phone | P1 |
 | Settings and accessibility basics | Sound, text size, reduced motion, colour-blind | Sound, interface size, motion (Full/Still/auto), colour-blind; tips | Low power mode (noted); keyboard-only play check in Phase 3 | P2 |
 | Privacy and age | Clear privacy page; COPPA / Discord 13+ | Privacy page (14-day report retention, account deletion), Terms draft (D184) | Owner reads Terms and decides the under-13 line | P1 (owner) |
-| Analytics | Some measure of play | Online counts only (privacy-first) | Decide with the owner: anonymous counts (games started/finished, crash-free rate) only | P2 (owner) |
+| Analytics | Some measure of play | Online counts only (privacy-first) | Done 2026-12-05: owner said yes; anonymous daily totals only (D200) | done |
 
 ## Comparable games (to fill in Phase 3)
 

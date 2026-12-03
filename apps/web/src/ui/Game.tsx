@@ -1,4 +1,5 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
+import { count } from '../playCounts';
 import { ChatPicker, useSpeech } from './QuickChat';
 import { LocalChat } from '../session/localChat';
 import type { Chatter } from '../session/types';
@@ -11,6 +12,7 @@ import {
   Suspense,
   useContext,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactElement,
@@ -112,6 +114,19 @@ export function Game({
   onRematch?: (s: LocalSession) => void;
 }) {
   const snap = useSyncExternalStore(session.subscribe, session.getSnapshot);
+  // anonymous play counts (playCounts.ts): a game counts as started when it is seen at its first setup step, and
+  // as finished when it is seen ending (so reopening a saved or finished game counts nothing)
+  const phaseKind = snap?.view.phase.kind;
+  const freshStart =
+    phaseKind === 'setup' && snap?.view.phase.kind === 'setup' && snap.view.phase.round === 1;
+  const seenPlaying = useRef(false);
+  const [playKey] = useState(() => Math.random().toString(36).slice(2));
+  useEffect(() => {
+    if (session.mode === 'replay' || !phaseKind) return;
+    if (freshStart) count('gameStart', `start:${playKey}`);
+    if (phaseKind !== 'gameOver') seenPlaying.current = true;
+    else if (seenPlaying.current) count('gameFinish', `finish:${playKey}`);
+  }, [phaseKind, freshStart, session.mode, playKey]);
   const [buildSel, setBuildSel] = useState<{ mode: BuildMode; key: string }>({ mode: null, key: '' });
   const [dialog, setDialog] = useState<Dialog>(null);
   const [panel, setPanel] = useState<Panel>(session.mode === 'replay' ? 'log' : null);

@@ -8,7 +8,7 @@ import {
   type PortType,
   type Terrain,
 } from '@webtan/engine';
-import { ResourceIcon } from './icons';
+import { BanditArt, ResourceIcon } from './icons';
 import { setHexLocator } from './flights';
 import { GROUND, TerrainArt } from './terrainArt';
 import { groundLayout, groundUrl } from './groundPaint';
@@ -389,24 +389,11 @@ function City({ x, y, color }: { x: number; y: number; color: string }) {
   );
 }
 
+/** The robber in 2D: the same hooded bandit as on the 3D board (pieces.ts, D198), seen from the front. */
 function Robber({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <ellipse cx={2} cy={20} rx={13} ry={5} fill="#0007" />
-      <path
-        d="M -11 20 C -11 4 -7 -2 0 -2 C 7 -2 11 4 11 20 Z"
-        fill="#2b2b33"
-        stroke="#c9c3b5"
-        strokeWidth={1.6}
-      />
-      <circle cx={0} cy={-9} r={8} fill="#2b2b33" stroke="#c9c3b5" strokeWidth={1.6} />
-      <path
-        d="M -4 -12 C -2 -16 3 -15 4 -12"
-        fill="none"
-        stroke="#ffffff40"
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
+      <BanditArt />
     </g>
   );
 }

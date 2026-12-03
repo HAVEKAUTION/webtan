@@ -5,6 +5,8 @@
 import type { ReactElement, ReactNode, SVGProps } from 'react';
 import type { DevCard, Resource } from '@webtan/engine';
 
+import { THEME } from './theme';
+
 const INK = '#3a2a1c';
 
 type IconProps = { size?: number; title?: string } & Omit<SVGProps<SVGSVGElement>, 'children'>;
@@ -887,6 +889,51 @@ export function SoundIcon({ muted = false, ...p }: IconProps & { muted?: boolean
           <path d="M 47 18 Q 56 32 47 46" />
         </g>
       )}
+    </Svg>
+  );
+}
+
+/**
+ * The robber as a hooded bandit (D198), drawn round (0, 0) about 44 units tall: the 2D board's robber and the
+ * RobberIcon share it, so they always match the 3D piece.
+ */
+export function BanditArt() {
+  const B = THEME.pieces.bandit;
+  const line = { stroke: THEME.pieces.outline, strokeWidth: 1.4, strokeLinejoin: 'round' as const };
+  return (
+    <>
+      <ellipse cx={2} cy={21} rx={14} ry={5} fill="#0007" />
+      {/* loot sack behind the shoulder */}
+      <ellipse cx={-9} cy={-2} rx={7} ry={8} fill={B.sack} {...line} />
+      <path d="M -6 -9 l 3 -3" stroke={B.rope} strokeWidth={2.2} strokeLinecap="round" />
+      {/* plinth */}
+      <ellipse cx={0} cy={19} rx={12.5} ry={3.6} fill={B.plinth} {...line} />
+      {/* cloak, flaring to the hem */}
+      <path d="M -10 18 C -9 8 -7 2 -6.5 -3 L 6.5 -3 C 7 2 9 8 10 18 Z" fill={B.cloak} {...line} />
+      <path d="M 0 0 L 0 17" stroke="#00000033" strokeWidth={1.2} />
+      {/* strap across the chest, belt and buckle */}
+      <path d="M -6 -2 L 6.5 7" stroke={B.rope} strokeWidth={1.6} />
+      <rect x={-8} y={7.5} width={16} height={2.6} fill={B.belt} />
+      <rect x={-1.8} y={7} width={3.6} height={3.6} fill={B.buckle} stroke={B.rope} strokeWidth={0.6} />
+      {/* dagger at the hip */}
+      <path d="M 8.5 9 l 3 7" stroke={B.blade} strokeWidth={1.6} strokeLinecap="round" />
+      <path d="M 7.4 9.6 l 2.6 -1.2" stroke={B.buckle} strokeWidth={1.4} strokeLinecap="round" />
+      {/* hood, pointed at the top, its dark opening with glowing eyes over a red mask */}
+      <path d="M -8.5 -2 C -9.5 -10 -5 -18 0 -21 C 5 -18 9.5 -10 8.5 -2 Z" fill={B.hood} {...line} />
+      <ellipse cx={0} cy={-8.5} rx={5.3} ry={5.6} fill={B.shadow} stroke={B.hood} strokeWidth={1.6} />
+      <path d="M -4.6 -7.4 Q 0 -4.8 4.6 -7.4 L 4 -5 Q 0 -2.8 -4 -5 Z" fill={B.mask} />
+      <ellipse cx={-2.1} cy={-9.6} rx={1.3} ry={0.8} fill={B.eyes} />
+      <ellipse cx={2.1} cy={-9.6} rx={1.3} ry={0.8} fill={B.eyes} />
+    </>
+  );
+}
+
+export function RobberIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <g transform="translate(32 35) scale(1.25)">
+        <BanditArt />
+      </g>
     </Svg>
   );
 }

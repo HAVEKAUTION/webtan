@@ -11,9 +11,11 @@ import '@fontsource/nunito/800.css';
 import './index.css';
 import './table.css';
 import { installErrorReports } from './errorReports';
+import { count } from './playCounts';
 import { installUiScale } from './uiScale';
 
 installErrorReports();
+count('session');
 installUiScale();
 
 const root = document.getElementById('root');

@@ -24,7 +24,7 @@ inviter's row, audit Phase 1 (docs/audit/00-overview.md, baselines via `pnpm e2e
    (done: heuristic.ts + plan.ts);
    3D colours: world light, sea and pieces are in THEME (ui/theme.ts); the ~160 left are per-model (boats, lighthouse, huts, wreck in props.ts, seascape.ts, jimbob.ts) and should move as each model is kept or replaced in the art pass; online emote ownership isn't checked by the server (harmless).
 5. Waiting on the owner: new Suno tracks (then the music player, RELEASE_PLAN 0b), Webtan Discord server and bug
-   webhook, owner friend code, reading the Terms page, the fresh-start account wipe before testers.
+   webhook, owner friend code, reading the Terms page, the fresh-start account wipe before testers (keep the accounts Ri and tdQau: they hold Bug Hunter and Founding Tester, D200).
 
 Dropped by the owner: animation speed setting. Deferred: living island / off-turn fun. Noted: low power mode.
 

@@ -3,6 +3,7 @@
  * text, where, and the app version. No name, no account. At most a few per page, each different error once.
  */
 import { apiBase } from './discord/discord';
+import { count as countPlay } from './playCounts';
 
 const sent = new Set<string>();
 let count = 0;
@@ -13,6 +14,7 @@ export function reportError(e: unknown, where: string) {
   if (sent.has(key) || count >= 5) return;
   sent.add(key);
   count++;
+  countPlay('sessionError'); // for the crash-free rate
   try {
     void fetch(apiBase() + '/api/client-error', {
       method: 'POST',

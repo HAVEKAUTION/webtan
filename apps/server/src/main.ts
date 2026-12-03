@@ -10,6 +10,7 @@
  */
 import { BugReports } from './bugReports';
 import { handleClientError } from './clientErrors';
+import { PlayCounts, handlePlayCount } from './playCounts';
 import { Reports, lopsidedTrades, readOwners } from './accounts/reports';
 import { applyResult, assessGame, emptyProgress, type Progress } from '@webtan/protocol/progress';
 import { Matchmaker } from './ranked/queue';
@@ -105,6 +106,7 @@ const server = createServer((req, res) => {
     return;
   }
   handleClientError(req, res, ip, logDir, () => readJson(req))
+    .then((handled) => handled || handlePlayCount(req, res, ip, playCounts, () => readJson(req)))
     .then((handled) => handled || discord.handle(req, res, ip, () => readJson(req)))
     .then((handled) =>
       handled
@@ -192,6 +194,7 @@ function flush() {
 }
 
 const ranked = new RankedStore(accounts.db);
+const playCounts = new PlayCounts(accounts.db);
 const reports = new Reports(accounts.db);
 const owners = readOwners(process.env.OWNER_FRIEND_CODES);
 /** Ranked cooldowns (D148) and bans from reports (D163). */

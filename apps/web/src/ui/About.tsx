@@ -76,6 +76,7 @@ function Privacy() {
     <>
       <p>
         Short version: we keep as little as we can, we never sell anything, and there are no ads or trackers.
+        We count visits and games anonymously (below).
       </p>
       <h4>On your device</h4>
       <p>
@@ -101,6 +102,13 @@ function Privacy() {
         If you send a bug report, we get what you wrote, your device type, screen size and, if you ticked it,
         a record of that game (names and moves). If you're signed in, the report is linked to your account so
         a fix can earn you a reward; your name is only shown with it if you said we may contact you.
+      </p>
+      <h4>Play counts</h4>
+      <p>
+        To see how the game is doing, each visit sends a count: that you opened the game, whether it hit an
+        error, and when a game starts or ends, with only whether you're in Discord, on a phone or on a
+        computer. We keep daily totals and nothing else: no name, account, address or anything that tells one
+        player from another.
       </p>
       <h4>Cookies</h4>
       <p>One cookie keeps you signed in, if you have an account. Nothing else.</p>
