@@ -18,6 +18,9 @@ signed up to find them, and keeps the first public impression good.
 
 ## 2. The Webtan Discord server
 
+**The full plan (channels, roles, rules, moderation, build checklist) is docs/DISCORD_SERVER.md.** The table
+below is the early sketch.
+
 Owner creates it (free). Suggested channels:
 
 | Channel | Who sees it | For |
