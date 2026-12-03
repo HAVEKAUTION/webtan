@@ -4,6 +4,7 @@
  * protocol (EMOTES).
  */
 import type { EmoteId } from '@webtan/protocol';
+import type { ReactNode } from 'react';
 
 const INK = '#2a1d12';
 const WOOL = '#fbf7ee';
@@ -205,6 +206,221 @@ function MouthArt({ kind }: { kind: Mouth }) {
   }
 }
 
+/**
+ * The islanders (owner 2026-12-05: emotes by biome): one person per kind of island, same face and build, told
+ * apart by hat, clothes and tool. Drawn in this file's sheep style: thick ink outline, flat warm colours.
+ */
+const SKIN = '#e9b48a';
+const CHEEK = '#e48a7a';
+
+function Islander({
+  shirt,
+  skin = SKIN,
+  beard,
+  wink = false,
+  children,
+  hat,
+  detail,
+}: {
+  shirt: string;
+  skin?: string;
+  beard?: string;
+  wink?: boolean;
+  /** drawn behind the person (tools held over the shoulder) */
+  children?: ReactNode;
+  /** drawn on top of the head */
+  hat?: ReactNode;
+  /** drawn over the shirt (straps, checks) */
+  detail?: ReactNode;
+}) {
+  return (
+    <g stroke={INK} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round">
+      {children}
+      {/* shoulders */}
+      <path d="M11 64 Q11 47 32 45 Q53 47 53 64 Z" fill={shirt} />
+      {detail}
+      {/* neck */}
+      <path d="M27 41 L27 47 Q32 50 37 47 L37 41 Z" fill={skin} strokeWidth="1.8" />
+      {/* ears and head */}
+      <circle cx="19.6" cy="31" r="3.2" fill={skin} strokeWidth="1.8" />
+      <circle cx="44.4" cy="31" r="3.2" fill={skin} strokeWidth="1.8" />
+      <circle cx="32" cy="30" r="12.6" fill={skin} />
+      {beard && (
+        <path
+          d="M20.5 31 Q21 45 32 46 Q43 45 43.5 31 Q41 37 37 37.5 Q32 35.5 27 37.5 Q23 37 20.5 31 Z"
+          fill={beard}
+        />
+      )}
+      {/* cheeks, eyes, smile */}
+      <g stroke="none">
+        <ellipse cx="24.4" cy="34.4" rx="2.4" ry="1.5" fill={CHEEK} opacity="0.7" />
+        <ellipse cx="39.6" cy="34.4" rx="2.4" ry="1.5" fill={CHEEK} opacity="0.7" />
+        <ellipse cx="27.4" cy="30" rx="1.7" ry="2.2" fill={INK} />
+        {!wink && <ellipse cx="36.6" cy="30" rx="1.7" ry="2.2" fill={INK} />}
+        <circle cx="28" cy="29.2" r="0.6" fill="#fff" />
+        {!wink && <circle cx="37.2" cy="29.2" r="0.6" fill="#fff" />}
+      </g>
+      {wink && <path d="M34.6 30.6 Q36.6 28.6 38.6 30.6" fill="none" strokeWidth="1.8" />}
+      <path d="M28 36 Q32 39.6 36 36" fill={beard ? '#7a2f2a' : 'none'} strokeWidth="1.8" />
+      {hat}
+    </g>
+  );
+}
+
+function islander(id: 'farmer' | 'shepherd' | 'lumberjack' | 'miner' | 'brickmaker') {
+  switch (id) {
+    case 'farmer':
+      // straw hat, overalls, a sheaf of wheat and a stalk to chew
+      return (
+        <Islander
+          shirt="#f4ebd0"
+          detail={
+            <g strokeWidth="1.8">
+              <path d="M21 64 L21 54 Q32 51 43 54 L43 64 Z" fill="#3f6fb0" />
+              <path d="M21 55 L18 47.4 M43 55 L46 47.4" fill="none" stroke="#3f6fb0" strokeWidth="3.4" />
+              <circle cx="24.4" cy="56.6" r="1.4" fill="#f2c14e" strokeWidth="1" />
+              <circle cx="39.6" cy="56.6" r="1.4" fill="#f2c14e" strokeWidth="1" />
+            </g>
+          }
+          hat={
+            <g>
+              <path d="M10 23 Q32 15 54 23 Q48 27 32 26 Q16 27 10 23 Z" fill="#e8c35a" />
+              <path d="M20 22 Q20 9 32 9 Q44 9 44 22 Q32 25 20 22 Z" fill="#f0d278" />
+              <path d="M20.6 19 Q32 22 43.4 19" fill="none" stroke="#c0392b" strokeWidth="3" />
+              <path d="M37 37 L48 41" fill="none" strokeWidth="1.6" stroke="#c99a2e" />
+            </g>
+          }
+        >
+          {/* sheaf of wheat behind the right shoulder */}
+          <g strokeWidth="1.6">
+            <path d="M49 62 L56 18" fill="none" stroke="#b8892a" strokeWidth="2.4" />
+            <path d="M45 62 L50 22" fill="none" stroke="#b8892a" strokeWidth="2.4" />
+            {[0, 1, 2, 3].map((i) => (
+              <g key={i} fill="#f2c14e">
+                <ellipse
+                  cx={56.5 - i * 0.6}
+                  cy={17 + i * 4.2}
+                  rx="2.4"
+                  ry="3.4"
+                  transform={`rotate(-20 ${56.5 - i * 0.6} ${17 + i * 4.2})`}
+                />
+                <ellipse
+                  cx={50.5 - i * 0.5}
+                  cy={21 + i * 4.2}
+                  rx="2.2"
+                  ry="3.2"
+                  transform={`rotate(18 ${50.5 - i * 0.5} ${21 + i * 4.2})`}
+                />
+              </g>
+            ))}
+          </g>
+        </Islander>
+      );
+    case 'shepherd':
+      // a felt hat, a green cloak, the crook, and a lamb peeking in
+      return (
+        <>
+          <Islander
+            shirt="#5f8a3e"
+            hat={
+              <g>
+                <path d="M13 22 Q32 16 51 22 Q46 25 32 24.5 Q18 25 13 22 Z" fill="#7a5a3a" />
+                <path d="M21 21 Q22 10 32 10 Q42 10 43 21 Q32 23 21 21 Z" fill="#8f6b45" />
+                <path d="M21.4 18.5 Q32 21 42.6 18.5" fill="none" stroke="#3a2a1c" strokeWidth="2.4" />
+              </g>
+            }
+          >
+            <path d="M10 64 L10 18 Q10 8 17 8 Q23 8 23 15" fill="none" stroke="#8a5a2b" strokeWidth="3.4" />
+          </Islander>
+          {/* lamb at the bottom right */}
+          <g stroke={INK} strokeWidth="1.8" strokeLinejoin="round">
+            <path
+              d="M44 60 Q40 56 44 52 Q44 47 49 47 Q52 43 56 46 Q61 46 61 51 Q64 55 60 59 Q57 63 52 61 Q47 64 44 60 Z"
+              fill={WOOL}
+            />
+            <ellipse cx="51.5" cy="55" rx="4" ry="4.8" fill={FACE} />
+            <circle cx="50" cy="54" r="0.9" fill="#fff" stroke="none" />
+            <circle cx="53" cy="54" r="0.9" fill="#fff" stroke="none" />
+          </g>
+        </>
+      );
+    case 'lumberjack':
+      // red check shirt, knitted cap, big beard, axe over the shoulder
+      return (
+        <Islander
+          shirt="#b8322e"
+          beard="#7a4a26"
+          detail={
+            <g stroke="#6e1c1a" strokeWidth="2.2" opacity="0.8">
+              <path
+                d="M22 47.6 L22 64 M32 45.4 L32 64 M42 47.6 L42 64 M13 54 L51 54 M11.6 60 L52.4 60"
+                fill="none"
+              />
+            </g>
+          }
+          wink
+          hat={
+            <g>
+              <path d="M19.6 25 Q19 11 32 10.5 Q45 11 44.4 25 Z" fill="#2f5a7a" />
+              <path d="M19 25 L45 25 L45 21 L19 21 Z" fill="#244864" />
+              <circle cx="32" cy="9.4" r="3" fill="#e9e1cf" />
+            </g>
+          }
+        >
+          <g>
+            <path d="M49 62 L56 18" fill="none" stroke="#9a6a3e" strokeWidth="3.4" />
+            <path d="M53 15 Q63 13 63 23 Q58 22 55.5 26 Z" fill="#c9ced4" />
+          </g>
+        </Islander>
+      );
+    case 'miner':
+      // hard hat with a lamp, sooty cheek, pickaxe
+      return (
+        <Islander
+          shirt="#6b6f78"
+          hat={
+            <g>
+              <path d="M18.4 25 Q18 11 32 10.5 Q46 11 45.6 25 Z" fill="#f2c14e" />
+              <path d="M16 25 L48 25 L48 22 L16 22 Z" fill="#d8a23a" />
+              <path d="M32 10.8 L32 22" fill="none" strokeWidth="1.6" />
+              <rect x="27.5" y="13" width="9" height="7" rx="2.4" fill="#fff6c8" />
+              <ellipse cx="40.6" cy="37" rx="2.6" ry="1.4" fill="#4a4648" stroke="none" opacity="0.55" />
+            </g>
+          }
+        >
+          <g>
+            <path d="M48 63 L56 22" fill="none" stroke="#8a5a2b" strokeWidth="3.2" />
+            <path d="M45 22 Q55 14 64 22 Q55 19 45 22 Z" fill="#9aa0a8" />
+          </g>
+        </Islander>
+      );
+    case 'brickmaker':
+      // flat cap, leather apron, trowel and a brick
+      return (
+        <>
+          <Islander
+            shirt="#d8c08a"
+            hat={
+              <g>
+                <path d="M19.4 23 Q19 12 32 11.5 Q45 12 44.6 23 Z" fill="#8a6a4a" />
+                <path d="M20 23 Q34 19 50 24 Q44 27 32 25.5 Q24 25.4 20 23 Z" fill="#76583b" />
+              </g>
+            }
+          />
+          {/* apron bib */}
+          <path d="M24 64 L24 52 Q32 50 40 52 L40 64 Z" fill="#9a6a3e" stroke={INK} strokeWidth="2" />
+          {/* brick and trowel at the bottom corners */}
+          <g stroke={INK} strokeWidth="2" strokeLinejoin="round">
+            <path d="M3 52 L17 49 L19 57 L5 60 Z" fill="#c4683f" />
+            <path d="M5 60 L3 52 L1 54 L2.6 61.4 Z" fill="#9a4a2a" />
+            <path d="M48 47 L61 41 L60 50 Z" fill="#c9ced4" />
+            <path d="M53 47 L49 58" fill="none" stroke="#8a5a2b" strokeWidth="3.2" />
+          </g>
+        </>
+      );
+  }
+}
+
 export function EmoteArt({ id, size = 48 }: { id: EmoteId; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="emote-art">
@@ -215,6 +431,12 @@ export function EmoteArt({ id, size = 48 }: { id: EmoteId; size?: number }) {
 
 function art(id: EmoteId) {
   switch (id) {
+    case 'farmer':
+    case 'shepherd':
+    case 'lumberjack':
+    case 'miner':
+    case 'brickmaker':
+      return islander(id);
     case 'ahoy':
       // the sheep waves a little flag
       return (

@@ -20,4 +20,13 @@ describe('earned emotes (D193)', () => {
     const own = emotesOwned(p);
     for (const id of ['zzz', 'dice', 'trophy', 'crown', 'sneaky'] as const) expect(own.has(id)).toBe(true);
   });
+  it('each islander is earned by winning on its kind of island', () => {
+    expect(emotesOwned(emptyProgress()).has('farmer')).toBe(false);
+    const p = { ...emptyProgress(), achievements: { win_plains: 'x', win_highlands: 'x' } };
+    const own = emotesOwned(p);
+    expect(own.has('farmer')).toBe(true);
+    expect(own.has('miner')).toBe(true);
+    expect(own.has('lumberjack')).toBe(false);
+    expect(emoteHint('brickmaker')).toMatch(/badlands/);
+  });
 });

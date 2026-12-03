@@ -14,6 +14,11 @@ const EARNED: Partial<Record<EmoteId, { rule: Rule; hint: string }>> = {
   dice: { rule: { level: 6 }, hint: 'Reach level 6' },
   trophy: { rule: { achievement: 'firstWin' }, hint: 'Win a game' },
   crown: { rule: { achievement: 'champion' }, hint: 'Win 10 games (Island champion)' },
+  farmer: { rule: { achievement: 'win_plains' }, hint: 'Win on the Golden plains' },
+  shepherd: { rule: { achievement: 'win_standard' }, hint: 'Win on the Temperate isle' },
+  lumberjack: { rule: { achievement: 'win_jungle' }, hint: 'Win in the Deep jungle' },
+  miner: { rule: { achievement: 'win_highlands' }, hint: 'Win on the Iron highlands' },
+  brickmaker: { rule: { achievement: 'win_badlands' }, hint: 'Win on the Sunbaked badlands' },
 };
 
 /** How to earn an emote, or null if everyone has it. */

@@ -252,6 +252,13 @@ export const EMOTES = [
   { id: 'dice', label: 'Roll it!' },
   { id: 'trophy', label: 'Victory!' },
   { id: 'crown', label: 'All hail!' },
+  // the islanders, one per kind of island (owner 2026-12-05: "go by biome ... a farmer for wheat, sheep for sheep,
+  // miner for ore"); earned by winning there
+  { id: 'farmer', label: 'Good harvest!' },
+  { id: 'shepherd', label: 'Wool for sale!' },
+  { id: 'lumberjack', label: 'Timber!' },
+  { id: 'miner', label: 'Struck ore!' },
+  { id: 'brickmaker', label: 'Solid as brick!' },
 ] as const;
 export type EmoteId = (typeof EMOTES)[number]['id'];
 
