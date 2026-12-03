@@ -206,9 +206,10 @@ code {
 
 /* colour picker (owner: choose your own colour) */
 .color-picker {
-  display: inline-flex;
+  /* twelve colours in two neat rows of six */
+  display: inline-grid;
+  grid-template-columns: repeat(6, 20px);
   gap: 3px;
-  flex-wrap: wrap;
 }
 .swatch-btn {
   width: 20px;

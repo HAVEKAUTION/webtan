@@ -16,9 +16,36 @@ export const THEME = {
   tokenCream: '#F4EBD0',
   tokenRed: '#C0392B',
   ink: '#3a2a1c',
-  /** Player colour choices, in PLAYER_COLOR_NAMES order (protocol): Red, Blue, Orange, White, Purple, Pink, Black. */
-  players: ['#D64541', '#2E6FD8', '#F08A24', '#F2F2F2', '#8E4FC4', '#E8649E', '#34302d'],
-  playerInk: ['#fff', '#fff', '#fff', '#3a2a1c', '#fff', '#fff', '#fff'],
+  /** Player colour choices, in PLAYER_COLOR_NAMES order (protocol): Red, Blue, Orange, White, Purple, Pink, Black,
+   * Yellow, Green, Teal, Brown, Lime. */
+  players: [
+    '#D64541',
+    '#2E6FD8',
+    '#F08A24',
+    '#F2F2F2',
+    '#8E4FC4',
+    '#E8649E',
+    '#34302d',
+    '#F5CF1F',
+    '#2E9B4A',
+    '#17A6B3',
+    '#8A5A2E',
+    '#A8D93D',
+  ],
+  playerInk: [
+    '#fff',
+    '#fff',
+    '#fff',
+    '#3a2a1c',
+    '#fff',
+    '#fff',
+    '#fff',
+    '#3a2a1c',
+    '#fff',
+    '#fff',
+    '#fff',
+    '#3a2a1c',
+  ],
   highlight: '#fff6a8',
   /** Corners you can't build on (beginner tips): a dark ink cross on cream, unlike any player colour. */
   blocked: '#4a3524',
@@ -44,6 +71,20 @@ export const THEME = {
     outline: '#1a120b',
     robber: '#34323a',
     robberGlow: '#1a1620',
+    /** the hooded bandit (owner 2026-12-05: "more than a simple black pawn") */
+    bandit: {
+      plinth: '#2a2830',
+      cloak: '#3b3547',
+      hood: '#332e3e',
+      shadow: '#0b0a0f',
+      eyes: '#ffcf4a',
+      mask: '#7a1f24',
+      sack: '#9a7650',
+      rope: '#3a2a1c',
+      belt: '#5a3a22',
+      buckle: '#d4a73a',
+      blade: '#c9ced4',
+    },
     /** the number discs: paper gradient, ring, ink (red for 6 and 8) */
     token: { light: '#fffaf0', dark: '#e3d2a6', ring: '#a88a5e', ink: '#24180e', hot: '#b8281c' },
     tokenBase: '#d9c79c',
@@ -123,8 +164,26 @@ export const COLORBLIND_PLAYERS = [
   '#4B2C7F',
   '#F5A3C7',
   '#1a1a1a',
+  '#F0E442',
+  '#009E73',
+  '#56B4E9',
+  '#7A4A20',
+  '#B9E28C',
 ];
-const COLORBLIND_INK = ['#fff', '#fff', '#3a2a1c', '#3a2a1c', '#fff', '#3a2a1c', '#fff'];
+const COLORBLIND_INK = [
+  '#fff',
+  '#fff',
+  '#3a2a1c',
+  '#3a2a1c',
+  '#fff',
+  '#3a2a1c',
+  '#fff',
+  '#3a2a1c',
+  '#fff',
+  '#3a2a1c',
+  '#fff',
+  '#3a2a1c',
+];
 const CB_KEY = 'webtan.colorblind';
 
 export function colorBlind(): boolean {

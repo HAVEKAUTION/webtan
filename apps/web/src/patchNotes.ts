@@ -19,6 +19,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'When a friend invites you, a card pops up on the main screen with Join right on it. Invites also show at the top of every Multiplayer tab.',
       'Menus and windows sit in wooden plank frames with brass bolts.',
       'New game is a table setup: a card for each player and a preview of your island behind it.',
+      'Twelve player colours, now with yellow, green, teal, brown and lime.',
+      'The robber is a hooded bandit with a loot sack, not a plain pawn.',
     ],
   },
   {

@@ -5,11 +5,12 @@
  */
 import * as THREE from 'three';
 import { islet, ship, type Variant } from '../render/seascape';
+import { robberMesh } from '../render/pieces';
 import type { Jimbob } from '../render/jimbob';
 
 const q = new URLSearchParams(location.search);
 const num = (k: string, d: number) => (q.has(k) ? Number(q.get(k)) : d);
-const variant = (q.get('v') ?? 'paradise') as Variant | 'ship';
+const variant = (q.get('v') ?? 'paradise') as Variant | 'ship' | 'robber';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(devicePixelRatio);
@@ -35,7 +36,12 @@ const glow = new THREE.MeshStandardMaterial({
 });
 // v=ship: one trading ship (rotate with yaw; heel and turn to check the rig)
 const boat = variant === 'ship' ? ship(q.get('color') ?? '#c0392b', num('seed', 101), material) : null;
-const g = boat ? boat.g : islet(num('seed', 101), variant as Variant, material, glow);
+const g =
+  variant === 'robber'
+    ? robberMesh()
+    : boat
+      ? boat.g
+      : islet(num('seed', 101), variant as Variant, material, glow);
 if (boat) {
   g.rotation.order = 'YXZ';
   g.rotation.set(num('heel', 0), num('heading', 0), 0);

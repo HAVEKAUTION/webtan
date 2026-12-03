@@ -88,29 +88,125 @@ export function roadMesh(color: string, length: number): THREE.Group {
   return withOutline(part(BOX, paint(color), 0, 0.04, 0, length, 0.075, 0.11), 1.1);
 }
 
+/**
+ * The robber: a hooded bandit (owner 2026-12-05: "more than a simple black pawn"), still standing on a round piece
+ * plinth so it reads as a game piece. A flared cloak with a belt and brass buckle, a deep hood with a dark face and
+ * two glowing eyes over a red mask, a loot sack slung on its back and a little dagger at the hip. Same footprint and
+ * height as the old pawn (about 0.11 across, 0.42 tall); faces +z.
+ */
 export function robberMesh(): THREE.Group {
-  const pts = [
-    [0, 0],
-    [0.11, 0],
-    [0.11, 0.03],
-    [0.07, 0.05],
-    [0.085, 0.2],
-    [0.05, 0.26],
-    [0.075, 0.3],
-    [0.07, 0.36],
-    [0.035, 0.4],
-    [0, 0.41],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  const m = new THREE.Mesh(
-    new THREE.LatheGeometry(pts, 14),
-    new THREE.MeshStandardMaterial({
-      color: THEME.pieces.robber,
-      roughness: 0.4,
-      metalness: 0.2,
-      emissive: THEME.pieces.robberGlow,
-    }),
+  const B = THEME.pieces.bandit;
+  const g = new THREE.Group();
+  const v = (pts: number[][]) => pts.map(([x, y]) => new THREE.Vector2(x, y));
+  const lathe = (pts: number[][], color: string, seg = 14) =>
+    new THREE.Mesh(new THREE.LatheGeometry(v(pts), seg), paint(color));
+  // plinth
+  g.add(
+    withOutline(
+      lathe(
+        [
+          [0, 0],
+          [0.11, 0],
+          [0.11, 0.025],
+          [0.095, 0.035],
+          [0, 0.035],
+        ],
+        B.plinth,
+      ),
+      1.05,
+    ),
   );
-  return withOutline(m, 1.05);
+  // cloak: wide at the hem, narrowing to the shoulders
+  const cloak = lathe(
+    [
+      [0, 0.035],
+      [0.088, 0.035],
+      [0.08, 0.09],
+      [0.066, 0.18],
+      [0.062, 0.24],
+      [0.07, 0.27],
+      [0.05, 0.3],
+      [0, 0.3],
+    ],
+    B.cloak,
+    12,
+  );
+  g.add(withOutline(cloak, 1.05));
+  // belt and buckle
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.0655, 0.067, 0.016, 12), paint(B.belt));
+  belt.position.y = 0.19;
+  g.add(belt);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.02, 0.008), paint(B.buckle));
+  buckle.position.set(0, 0.19, 0.067);
+  g.add(buckle);
+  // dagger at the hip: a little hilt and blade
+  const dagger = new THREE.Group();
+  const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.026, 0.008), paint(B.belt));
+  hilt.position.y = 0.013;
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.005, 0.008), paint(B.buckle));
+  const blade = new THREE.Mesh(new THREE.ConeGeometry(0.006, 0.05, 4), paint(B.blade));
+  blade.position.y = -0.027;
+  blade.rotation.x = Math.PI;
+  dagger.add(hilt, guard, blade);
+  dagger.position.set(0.064, 0.17, 0.02);
+  dagger.rotation.z = 0.35;
+  g.add(dagger);
+  // hood: a deep, slightly pointed hood, a dark opening for the face
+  const hood = lathe(
+    [
+      [0, 0.27],
+      [0.05, 0.275],
+      [0.058, 0.31],
+      [0.055, 0.35],
+      [0.04, 0.385],
+      [0.018, 0.41],
+      [0, 0.42],
+    ],
+    B.hood,
+    12,
+  );
+  g.add(withOutline(hood, 1.06));
+  const face = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), paint(B.shadow));
+  face.scale.set(0.034, 0.036, 0.02);
+  face.position.set(0, 0.333, 0.038);
+  g.add(face);
+  const mask = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+    paint(B.mask),
+  );
+  mask.scale.set(0.033, 0.022, 0.02);
+  mask.position.set(0, 0.326, 0.041);
+  g.add(mask);
+  const glow = new THREE.MeshStandardMaterial({ color: B.eyes, emissive: B.eyes, emissiveIntensity: 1.4 });
+  for (const x of [-0.013, 0.013]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 8, 6), glow);
+    eye.scale.set(1.25, 0.7, 0.6);
+    eye.position.set(x, 0.338, 0.054);
+    g.add(eye);
+  }
+  // the hood's rim stands proud of the face, so the face sits back in shadow
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.009, 6, 16), paint(B.hood));
+  rim.scale.set(1, 1.1, 1);
+  rim.position.set(0, 0.333, 0.05);
+  g.add(rim);
+  // loot sack slung over the shoulder, tied at the neck, with its rope across the chest
+  const sack = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), paint(B.sack));
+  sack.scale.set(0.048, 0.055, 0.042);
+  sack.position.set(-0.03, 0.25, -0.06);
+  sack.rotation.z = 0.3;
+  g.add(withOutline(sack, 1.08));
+  const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.02, 8), paint(B.rope));
+  tie.position.set(-0.012, 0.3, -0.05);
+  tie.rotation.z = 0.3;
+  g.add(tie);
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.0045, 5, 20), paint(B.rope));
+  strap.position.set(0, 0.235, 0);
+  strap.rotation.set(Math.PI / 2 - 0.15, 0.5, 0);
+  g.add(strap);
+  g.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) o.castShadow = true;
+  });
+  return g;
 }
 
 // ---------------------------------------------------------------- textures

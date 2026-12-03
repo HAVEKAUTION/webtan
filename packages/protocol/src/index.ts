@@ -17,7 +17,24 @@ import type {
 export const PROTOCOL_VERSION = 5;
 
 /** Player colours a seat can pick (index = colour id). The web theme holds the matching paint, in this order. */
-export const PLAYER_COLOR_NAMES = ['Red', 'Blue', 'Orange', 'White', 'Purple', 'Pink', 'Black'] as const;
+/**
+ * Player colours. Ids are positions here, so new colours only ever go on the end. Twelve (owner 2026-12-05: the
+ * primaries, and enough for tables of 10-12 one day).
+ */
+export const PLAYER_COLOR_NAMES = [
+  'Red',
+  'Blue',
+  'Orange',
+  'White',
+  'Purple',
+  'Pink',
+  'Black',
+  'Yellow',
+  'Green',
+  'Teal',
+  'Brown',
+  'Lime',
+] as const;
 export const PLAYER_COLOR_COUNT = PLAYER_COLOR_NAMES.length;
 
 export interface RoomOptions {
