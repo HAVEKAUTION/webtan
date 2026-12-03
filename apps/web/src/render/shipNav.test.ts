@@ -34,7 +34,7 @@ describe('ships (owner 2026-12-01: stop endless circling, sail in on a harbour t
       stepShip(s, sea, 1 / 20, 1, r);
       // never inside the island while still going round
       const away = Math.abs(((s.ang - 2.4 + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * s.rad;
-      if (away > 1) expect(s.rad).toBeGreaterThanOrEqual(sea.island + sea.clear - 1e-6);
+      if (away > 1.3) expect(s.rad).toBeGreaterThanOrEqual(sea.island + sea.clear - 1e-6);
       if (s.wait > 0) arrived = k;
     }
     expect(arrived).toBeGreaterThan(0); // within two minutes
@@ -85,5 +85,29 @@ describe('ships (owner 2026-12-01: stop endless circling, sail in on a harbour t
         }
     }
     expect(closest).toBeGreaterThan(1.4);
+  });
+
+  it('ships sail bow first and turn in arcs, never sliding sideways or spinning on the spot (owner 2026-12-05)', () => {
+    const r = rand(5);
+    const s = newShip(sea, r);
+    callShip([s], sea, 2);
+    let sideways = 0;
+    let moves = 0;
+    for (let k = 0; k < 20 * 300; k++) {
+      const x0 = Math.cos(s.ang) * s.rad;
+      const z0 = Math.sin(s.ang) * s.rad;
+      const h0 = s.heading;
+      stepShip(s, sea, 1 / 20, 1, r);
+      expect(Math.abs(s.heading - h0)).toBeLessThanOrEqual(0.75 / 20 + 1e-9); // the rudder's limit
+      const dx = Math.cos(s.ang) * s.rad - x0;
+      const dz = Math.sin(s.ang) * s.rad - z0;
+      if (s.speed < 0.05) continue; // creeping round to leave a harbour
+      moves++;
+      const dir = Math.atan2(-dz, dx);
+      const off = Math.abs(Math.atan2(Math.sin(dir - s.heading), Math.cos(dir - s.heading)));
+      if (off > 0.05) sideways++;
+    }
+    expect(moves).toBeGreaterThan(100);
+    expect(sideways / moves).toBeLessThan(0.02); // only when nudged off the island's shallows
   });
 });

@@ -7,42 +7,135 @@ import { createJimbob, dedicationNote, makeFish, type Jimbob } from './jimbob';
 import { callShip, keepApart, newShip, stepShip, type Sea } from './shipNav';
 import { createRig, windAt, type Rig } from './sails';
 import { Kit, mat, rng, roughen } from './kit';
+import { BOW, STERN, beamAt, deckGeom, deckY, hullBand, hullGeom } from './hull';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 7);
 const CONE = new THREE.ConeGeometry(1, 1, 7);
 const HEMI = new THREE.SphereGeometry(1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2);
 const DODECA = new THREE.DodecahedronGeometry(1, 0);
+const TORUS = new THREE.TorusGeometry(1, 0.3, 5, 10);
 
-function hullGeom(): THREE.BufferGeometry {
-  // A boat outline seen from above, extruded downwards: pointed bow (+x), square stern.
-  const s = new THREE.Shape();
-  s.moveTo(-0.22, -0.07);
-  s.lineTo(0.12, -0.075);
-  s.quadraticCurveTo(0.26, -0.05, 0.3, 0);
-  s.quadraticCurveTo(0.26, 0.05, 0.12, 0.075);
-  s.lineTo(-0.22, 0.07);
-  s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: false });
-  g.rotateX(Math.PI / 2); // extrude goes down (-y)
-  g.translate(0, 0.05, 0);
-  return g;
+/** A thin round spar or rope from a to b (rigging, bowsprit). */
+function rod(k: Kit, a: THREE.Vector3, b: THREE.Vector3, r: number, color: string) {
+  const d = new THREE.Vector3().subVectors(b, a);
+  const len = d.length();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5),
+    q,
+    new THREE.Vector3(r, len, r),
+  );
+  k.add(CYL, color, m);
 }
 
-function ship(
+const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+/**
+ * A little square-rigged trading ship (owner 2026-12-05: "more boat like, the same detail as the other builders"):
+ * a lofted hull with a painted stripe in the ship's colour, a deck with planks, bulwarks and a rail, a raised
+ * stern cabin with lit windows, a rudder, a bowsprit, shrouds and stays, a crow's nest, gun-port hatches, an
+ * anchor, a barrel and a coil of rope. Bow along +x; the sails themselves are in sails.ts.
+ */
+export function ship(
   color: string,
   seed: number,
   material: THREE.Material,
 ): { g: THREE.Group; rig: Rig; cargo: THREE.Object3D } {
   const r = rng(seed);
   const k = new Kit();
-  k.add(hullGeom(), '#6b4426', mat(0, 0, 0), 0.06, r);
-  k.add(BOX, '#a8774a', mat(0, 0.052, 0, 0, 0, 0, 0.4, 0.008, 0.13));
-  k.add(BOX, color, mat(-0.12, 0.07, 0, 0, 0, 0, 0.12, 0.04, 0.12));
-  k.add(CYL, '#4a3220', mat(0.02, 0.24, 0, 0, 0, 0, 0.008, 0.38, 0.008));
-  // yards for the two square sails (the cloth itself is in sails.ts)
-  k.add(CYL, '#4a3220', mat(0.02, 0.375, 0, Math.PI / 2, 0, 0, 0.005, 0.22, 0.005));
-  k.add(CYL, '#4a3220', mat(0.02, 0.21, 0, Math.PI / 2, 0, 0, 0.005, 0.26, 0.005));
+  const P = Math.PI;
+  const dark = '#4a3220';
+  const wood = '#7a5030';
+  const plank = '#b88a58';
+  // hull, painted in bands: dark top strake, the ship's colour, natural wood, and a red bottom under the water
+  const bands: [number, number, string][] = [
+    [0, 0.2, '#5a3a22'],
+    [0.2, 0.36, color],
+    [0.36, 0.62, wood],
+    [0.62, P - 0.62, '#8e3b2a'],
+    [P - 0.62, P - 0.36, wood],
+    [P - 0.36, P - 0.2, color],
+    [P - 0.2, P, '#5a3a22'],
+  ];
+  for (const [a, b, c] of bands) k.add(hullBand(a, b), c, mat(0, 0, 0), 0.05, r);
+  k.add(deckGeom(), plank, mat(0, 0, 0), 0.04, r);
+  for (const z of [-0.045, -0.015, 0.015, 0.045])
+    k.add(BOX, '#8d6640', mat(0.02, deckY(0.02) + 0.0006, z, 0, 0, 0, 0.42, 0.0012, 0.0016)); // plank seams
+  // keel and stem post, rudder at the stern
+  k.add(BOX, dark, mat(0.0, -0.037, 0, 0, 0, 0, 0.44, 0.008, 0.008));
+  rod(k, v3(0.24, -0.028, 0), v3(BOW + 0.004, 0.082, 0), 0.006, dark);
+  k.add(BOX, dark, mat(STERN - 0.01, 0.0, 0, 0, 0, 0.12, 0.022, 0.075, 0.006));
+  // bowsprit, angled up off the bow
+  const sprit = v3(BOW + 0.13, 0.12, 0);
+  rod(k, v3(0.24, 0.07, 0), sprit, 0.005, dark);
+  // raised stern cabin: walls, a roof trimmed in the ship's colour, lit windows aft and along the sides
+  const cx0 = STERN + 0.012;
+  const cx1 = -0.1;
+  const cy = deckY(-0.17);
+  const cw = beamAt(-0.17) * 2 - 0.014;
+  const ch = 0.045;
+  k.add(BOX, '#a8774a', mat((cx0 + cx1) / 2, cy + ch / 2, 0, 0, 0, 0, cx1 - cx0, ch, cw), 0.04, r);
+  k.add(BOX, color, mat((cx0 + cx1) / 2, cy + ch + 0.003, 0, 0, 0, 0, cx1 - cx0 + 0.01, 0.006, cw + 0.01));
+  for (const z of [-0.03, 0, 0.03])
+    k.add(BOX, '#ffd98a', mat(cx0 - 0.0005, cy + ch * 0.55, z, 0, 0, 0, 0.002, 0.014, 0.014));
+  for (const side of [-1, 1])
+    for (const x of [-0.19, -0.145])
+      k.add(BOX, '#ffd98a', mat(x, cy + ch * 0.55, side * (cw / 2 + 0.0005), 0, 0, 0, 0.016, 0.012, 0.002));
+  // a little rail round the cabin roof
+  for (const side of [-1, 1]) {
+    for (const x of [cx0 + 0.005, (cx0 + cx1) / 2, cx1 - 0.005])
+      k.add(CYL, dark, mat(x, cy + ch + 0.014, side * (cw / 2), 0, 0, 0, 0.0025, 0.02, 0.0025));
+    k.add(
+      BOX,
+      dark,
+      mat((cx0 + cx1) / 2, cy + ch + 0.024, side * (cw / 2), 0, 0, 0, cx1 - cx0, 0.004, 0.004),
+    );
+  }
+  // posts and a rail along the waist
+  for (const side of [-1, 1]) {
+    for (let x = -0.08; x <= 0.24; x += 0.04) {
+      const b = beamAt(x) - 0.003;
+      k.add(CYL, dark, mat(x, deckY(x, 0) + 0.01, side * b, 0, 0, 0, 0.0022, 0.02, 0.0022));
+    }
+    for (let x = -0.08; x < 0.24; x += 0.04)
+      rod(
+        k,
+        v3(x, deckY(x, 0) + 0.02, side * (beamAt(x) - 0.003)),
+        v3(x + 0.04, deckY(x + 0.04, 0) + 0.02, side * (beamAt(x + 0.04) - 0.003)),
+        0.0025,
+        dark,
+      );
+    // gun-port hatches along the coloured stripe
+    for (const x of [-0.04, 0.04, 0.12]) {
+      const b = beamAt(x);
+      k.add(BOX, '#2a1d14', mat(x, 0.034, side * (b - 0.001), 0, 0, 0, 0.018, 0.012, 0.004));
+    }
+  }
+  // the mast, a crow's nest, yards for the two square sails (the cloth itself is in sails.ts)
+  k.add(CYL, dark, mat(0.02, 0.24, 0, 0, 0, 0, 0.008, 0.38, 0.008));
+  k.add(CYL, '#6b4426', mat(0.02, 0.4, 0, 0, 0, 0, 0.022, 0.012, 0.022));
+  k.add(CYL, '#4a3220', mat(0.02, 0.408, 0, 0, 0, 0, 0.023, 0.003, 0.023));
+  k.add(CYL, dark, mat(0.02, 0.375, 0, P / 2, 0, 0, 0.005, 0.22, 0.005));
+  k.add(CYL, dark, mat(0.02, 0.21, 0, P / 2, 0, 0, 0.005, 0.26, 0.005));
+  // rigging: forestay to the bowsprit, backstay to the stern, shrouds down to each side
+  const rope = '#3a2c20';
+  const top = v3(0.02, 0.425, 0);
+  rod(k, top, sprit, 0.0018, rope);
+  rod(k, v3(0.02, 0.39, 0), v3(STERN + 0.02, cy + ch + 0.02, 0), 0.0018, rope);
+  for (const side of [-1, 1])
+    for (const x of [-0.03, 0.06])
+      rod(k, v3(0.02, 0.38, 0), v3(x, deckY(x, 0), side * beamAt(x)), 0.0015, rope);
+  // an anchor hanging at the bow, a barrel and a coil of rope on deck
+  for (const side of [-1, 1]) {
+    const ax = 0.22;
+    const az = side * (beamAt(ax) + 0.004);
+    k.add(CYL, '#3b3b40', mat(ax, 0.035, az, 0, 0, 0, 0.003, 0.04, 0.003));
+    k.add(BOX, '#3b3b40', mat(ax, 0.016, az, 0, 0, 0, 0.026, 0.004, 0.004));
+  }
+  k.add(CYL, '#7a4f2c', mat(-0.06, deckY(-0.06) + 0.014, 0.035, 0, 0, 0, 0.013, 0.028, 0.013), 0.05, r);
+  k.add(CYL, '#5a3a22', mat(-0.06, deckY(-0.06) + 0.014, 0.035, 0, 0, 0, 0.0135, 0.004, 0.0135));
+  k.add(TORUS, '#c8b98a', mat(-0.07, deckY(-0.07) + 0.003, -0.035, P / 2, 0, 0, 0.012, 0.012, 0.012));
   const g = new THREE.Group();
   const m = k.build(material);
   if (m) g.add(m);
@@ -50,10 +143,11 @@ function ship(
   g.add(rig.object);
   // goods on deck, shown while the ship is loaded (it picks them up or delivers them at harbours)
   const c = new Kit();
-  c.add(BOX, '#9a7650', mat(0.1, 0.075, 0.025, 0, 0.2, 0, 0.05, 0.04, 0.045));
-  c.add(BOX, '#8a6a44', mat(0.1, 0.075, -0.03, 0, -0.1, 0, 0.045, 0.04, 0.04));
-  c.add(CYL, '#7a4f2c', mat(0.155, 0.08, 0, 0, 0, 0, 0.02, 0.05, 0.02));
-  c.add(BOX, '#9a7650', mat(0.1, 0.112, 0, 0, 0.5, 0, 0.04, 0.034, 0.04));
+  const dy = deckY(0.12);
+  c.add(BOX, '#9a7650', mat(0.1, dy + 0.02, 0.025, 0, 0.2, 0, 0.05, 0.04, 0.045));
+  c.add(BOX, '#8a6a44', mat(0.1, dy + 0.02, -0.03, 0, -0.1, 0, 0.045, 0.04, 0.04));
+  c.add(CYL, '#7a4f2c', mat(0.155, dy + 0.025, 0, 0, 0, 0, 0.018, 0.05, 0.018));
+  c.add(BOX, '#9a7650', mat(0.1, dy + 0.057, 0, 0, 0.5, 0, 0.04, 0.034, 0.04));
   const cargo = c.build(material) ?? new THREE.Group();
   g.add(cargo);
   return { g, rig, cargo };
@@ -212,7 +306,11 @@ export function islet(
         dark,
         mat(hx + 0.137 + i * 0.006, 0.01 + i * 0.03, -0.04, Math.PI / 2, 0, 0, 0.004, 0.05, 0.004),
       );
-    k.add(hullGeom(), '#6b4426', mat(hx + 0.2, 0.0, -0.12, 0, 0.2, 0, 0.45, 0.6, 0.45), 0.06, r);
+    const row = mat(hx + 0.2, 0.0, -0.12, 0, 0.2, 0, 0.45, 0.6, 0.45);
+    k.add(hullGeom(), '#6b4426', row, 0.06, r);
+    k.add(deckGeom(0.03), '#8a6a44', row, 0.05, r); // inside the rowboat
+    for (const x of [-0.08, 0.06])
+      k.add(BOX, '#9a7650', row.clone().multiply(mat(x, 0.035, 0, 0, 0, 0, 0.03, 0.008, 0.15))); // thwarts
     k.add(CYL, '#c8b98a', mat(hx + 0.16, 0.04, -0.08, 0.9, 0, 0.4, 0.002, 0.1, 0.002)); // mooring rope
     // drying net strung between two poles on the beach
     const nx = -w * 0.2;
@@ -245,6 +343,7 @@ export function islet(
     // an old ship run aground, tilted, with a broken mast and a chest on the sand
     const wreck = mat(w * 0.7, -0.02, 0.05, 0.35, 0.8, 0.25, 1.4, 1.4, 1.4);
     k.add(hullGeom(), '#4f3420', wreck, 0.08, r);
+    k.add(deckGeom(), '#6b5238', wreck, 0.1, r);
     k.add(CYL, '#4a3220', wreck.clone().multiply(mat(0.02, 0.13, 0, 0, 0, 0.5, 0.008, 0.2, 0.008)));
     k.add(BOX, '#d8ccae', wreck.clone().multiply(mat(0.06, 0.13, 0, 0, 0, 0.5, 0.01, 0.08, 0.12)), 0.08, r);
     k.add(BOX, '#7a4a2a', mat(-w * 0.15, 0.06, w * 0.05, 0, 0.4, 0, 0.08, 0.05, 0.055));
@@ -330,7 +429,7 @@ export function createSeascape(
     group.add(s);
     r(); // two draws that used to set the old circling orbit: kept so the islets stay where they were
     r();
-    return { s, rig, cargo, nav: newShip(sea, shipR), phase: r() * 6.28 };
+    return { s, rig, cargo, nav: newShip(sea, shipR), phase: r() * 6.28, lean: 0 };
   });
   const glow = new THREE.MeshStandardMaterial({
     color: '#ffe9a0',
@@ -395,11 +494,16 @@ export function createSeascape(
           0.02 + Math.sin(t * 1.6 + sh.phase) * 0.018,
           centre.z + Math.sin(n.ang) * n.rad,
         );
-        // bow along the direction of travel; heel away from the wind plus a gentle roll and pitch on the swell
+        // bow along the direction of travel; heel away from the wind and outward in a turn, a gentle roll and pitch
+        // on the swell, and the bow lifting a touch with way on. Yaw first, so heel and pitch are about the ship's
+        // own axes whichever way it faces (they used to tip about the world's axes: a ship heading north pitched
+        // instead of heeling).
+        sh.lean += (n.turn * n.speed * 0.35 - sh.lean) * Math.min(1, dt * 2.5);
+        sh.s.rotation.order = 'YXZ';
         sh.s.rotation.set(
-          (n.speed > 0 ? heel : 0) + Math.sin(t * 1.3 + sh.phase) * 0.05,
+          (n.speed > 0 ? heel : 0) + sh.lean + Math.sin(t * 1.3 + sh.phase) * 0.04,
           n.heading,
-          Math.sin(t * 1.1 + sh.phase * 2) * 0.05,
+          Math.sin(t * 1.1 + sh.phase * 2) * 0.035 + n.speed * 0.06,
         );
       }
       for (const [i, g] of islets.entries()) {

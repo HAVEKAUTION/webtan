@@ -26,6 +26,8 @@ export interface ShipNav extends Spot {
   heading: number;
   /** Current speed (scene units a second); 0 when tied up. */
   speed: number;
+  /** Rate of turn (radians a second, + to port); the hull heels with it. */
+  turn: number;
   target: Spot & { harbour: number | null; called: boolean };
   /** Seconds left tied up at a harbour. */
   wait: number;
@@ -78,6 +80,7 @@ export function newShip(sea: Sea, rand: () => number): ShipNav {
     rad: sea.island + sea.clear + rand() * 1.5,
     heading: 0,
     speed: 0,
+    turn: 0,
     target: openWater(sea, rand),
     wait: 0,
     loaded: rand() < 0.5,
@@ -115,7 +118,31 @@ export function callShip(ships: ShipNav[], sea: Sea, port: number): number {
   return best;
 }
 
-/** Move one ship on by dt seconds. `pace` scales speed (the wind). */
+/** Rudder: the fastest a ship turns at full way (radians a second). Gives a turning circle of about half a hull. */
+const TURN_RATE = 0.75;
+/** How far ahead along its route a ship steers for. */
+const LOOK = 0.9;
+
+/**
+ * The point a ship steers for: a little way along its route (round the island at a safe distance, then in to the
+ * target). Same route as before; the ship now sails toward this point bow first instead of sliding along the route.
+ */
+function aimPoint(s: ShipNav, sea: Sea): { x: number; z: number } {
+  const dAng = angleTo(s.ang, s.target.ang);
+  const along = Math.abs(dAng) * s.rad;
+  // a little outside the clear water, so the chord it steers along never dips into it
+  const cruise = Math.max(s.target.rad, sea.island + sea.clear + 0.2);
+  const wantRad = along > 1.2 ? cruise : s.target.rad;
+  const rad = s.rad + Math.sign(wantRad - s.rad) * Math.min(Math.abs(wantRad - s.rad), LOOK * 0.7);
+  const ang = s.ang + Math.sign(dAng) * Math.min(Math.abs(dAng), LOOK / Math.max(0.5, s.rad));
+  return { x: Math.cos(ang) * rad, z: Math.sin(ang) * rad };
+}
+
+/**
+ * Move one ship on by dt seconds. `pace` scales speed (the wind). Ships sail like boats (owner 2026-12-05): always
+ * bow first, the rudder turning them at a limited rate so they carve arcs, slowing for sharp turns and as they come
+ * alongside, and swinging round gently to leave a harbour. `turn` records the rate of turn, for the heel.
+ */
 export function stepShip(
   s: ShipNav,
   sea: Sea,
@@ -127,38 +154,48 @@ export function stepShip(
   if (s.wait > 0) {
     s.wait -= dt;
     s.speed = 0;
+    s.turn = 0;
     const lie = sea.harbours.find((h) => h.port === s.target.harbour)?.heading;
-    if (lie !== undefined) s.heading += Math.max(-0.8 * dt, Math.min(0.8 * dt, angleTo(s.heading, lie)));
+    if (lie !== undefined) {
+      const d = Math.max(-0.5 * dt, Math.min(0.5 * dt, angleTo(s.heading, lie)));
+      s.heading += d;
+    }
     if (s.wait <= 0) s.target = nextTarget(sea, rand, s, taken);
     return;
   }
-  const v = 0.32 * pace;
-  const dAng = angleTo(s.ang, s.target.ang);
-  const along = Math.abs(dAng) * s.rad;
-  // keep out at sea while going round; turn in once level with the target
-  const cruise = Math.max(s.target.rad, sea.island + sea.clear);
-  const wantRad = along > 1.2 ? cruise : s.target.rad;
   const x0 = Math.cos(s.ang) * s.rad;
   const z0 = Math.sin(s.ang) * s.rad;
-  const radStep = Math.sign(wantRad - s.rad) * Math.min(Math.abs(wantRad - s.rad), v * 0.7 * dt);
-  // never cut inside the island's clear water while still going round
-  const minRad = along > 0.6 ? Math.min(s.rad, sea.island + sea.clear) : 0;
-  s.rad = Math.max(minRad, s.rad + radStep);
-  const angStep = Math.sign(dAng) * Math.min(Math.abs(dAng), (v / Math.max(0.5, s.rad)) * dt);
-  s.ang += angStep;
-  const dx = Math.cos(s.ang) * s.rad - x0;
-  const dz = Math.sin(s.ang) * s.rad - z0;
-  const moved = Math.hypot(dx, dz);
-  s.speed = dt > 0 ? moved / dt : 0;
-  if (moved > 1e-6) {
-    // turn the bow toward the way it is going, not instantly
-    const want = Math.atan2(-dz, dx);
-    s.heading += Math.max(-1.6 * dt, Math.min(1.6 * dt, angleTo(s.heading, want)));
-  }
-  if (Math.abs(angleTo(s.ang, s.target.ang)) * s.rad < 0.08 && Math.abs(s.rad - s.target.rad) < 0.08) {
+  const tx = Math.cos(s.target.ang) * s.target.rad;
+  const tz = Math.sin(s.target.ang) * s.target.rad;
+  const dist = Math.hypot(tx - x0, tz - z0);
+  const aim = aimPoint(s, sea);
+  const want = Math.atan2(-(aim.z - z0), aim.x - x0);
+  const err = angleTo(s.heading, want);
+  // way on: full speed when lined up, easing off for a sharp turn and when coming alongside
+  const ease = Math.min(1, 0.2 + dist / 1.4);
+  const lined = Math.max(0.06, 0.3 + 0.7 * Math.cos(err)); // facing away: barely creeping while it swings round
+  const v = 0.32 * pace * ease * lined;
+  // the rudder bites harder with way on, but a ship barely moving can still swing round slowly
+  const rate = TURN_RATE * (0.45 + 0.55 * Math.min(1, v / 0.3));
+  const turned = Math.max(-rate * dt, Math.min(rate * dt, err));
+  s.heading += turned;
+  s.turn = dt > 0 ? turned / dt : 0;
+  const x = x0 + Math.cos(s.heading) * v * dt;
+  const z = z0 - Math.sin(s.heading) * v * dt;
+  s.ang = Math.atan2(z, x);
+  let rad = Math.hypot(x, z);
+  // never cut inside the island's clear water while still going round; a ship leaving a harbour (already inside
+  // it) swings round freely, but never onto the shore
+  const along = Math.abs(angleTo(s.ang, s.target.ang)) * rad;
+  if (along > 1.3 && s.rad >= sea.island + sea.clear) rad = Math.max(rad, sea.island + sea.clear);
+  rad = Math.max(rad, Math.min(s.rad, sea.island + 0.45));
+  s.rad = rad;
+  s.speed = v;
+  if (Math.hypot(tx - Math.cos(s.ang) * s.rad, tz - Math.sin(s.ang) * s.rad) < 0.1) {
     if (s.target.harbour !== null) {
       s.wait = s.target.called ? 7 : 4 + rand() * 4;
       s.speed = 0;
+      s.turn = 0;
       s.loaded = !s.loaded; // picks up or delivers the goods
       s.target = { ...s.target, called: false };
     } else s.target = nextTarget(sea, rand, s, taken);

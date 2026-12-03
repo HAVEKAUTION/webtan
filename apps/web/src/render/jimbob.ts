@@ -14,6 +14,7 @@ import { Kit, mat } from './kit';
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 7);
 const SPHERE = new THREE.SphereGeometry(1, 10, 8);
+const HEMI = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);
 
 /** Water level relative to where he sits. */
 export const WATER = -0.06;
@@ -46,11 +47,13 @@ function body(material: THREE.Material): THREE.Mesh | null {
   k.add(BOX, shirt, mat(-0.002, 0.11, -0.038, 0, 0, -0.1, 0.022, 0.022, 0.016));
   k.add(BOX, skin, mat(0.02, 0.092, 0.036, 0, 0, -0.9, 0.05, 0.013, 0.013)); // forearms to the rod
   k.add(BOX, skin, mat(0.02, 0.092, -0.02, 0.5, 0, -0.9, 0.05, 0.013, 0.013));
-  // head: face, three-day growth on the jaw, a short black buzz cut close to the scalp (full hairline, not receding)
+  // head: face, three-day growth on the jaw, a short black buzz cut (below)
   k.add(SPHERE, skin, mat(0.002, 0.142, 0, 0, 0, 0, 0.024, 0.025, 0.023));
   k.add(SPHERE, '#4a3c33', mat(0.008, 0.132, 0, 0, 0, 0, 0.0205, 0.013, 0.0205)); // stubble
   k.add(SPHERE, skin, mat(0.016, 0.142, 0, 0, 0, 0, 0.012, 0.012, 0.012)); // nose/cheeks over the stubble line
-  k.add(SPHERE, '#121110', mat(-0.003, 0.148, 0, 0, 0, 0, 0.0248, 0.018, 0.0238)); // buzz cut
+  // a military buzz cut (owner 2026-12-05: the old one read as a receding hairline): a thin cap hugging the whole
+  // scalp, tipped so the hairline sits low and straight across the forehead and runs down to the ears and nape
+  k.add(HEMI, '#2b2420', mat(0.0018, 0.1435, 0, 0, 0, 0.55, 0.0247, 0.0257, 0.0237));
   // on the jetty behind him: cigarettes (plain, no brand), a six-pack, his bucket and tackle box
   k.add(BOX, '#f1ede4', mat(-0.034, 0.0065, 0.032, 0, 0.5, 0, 0.026, 0.012, 0.016));
   k.add(BOX, '#8a2a22', mat(-0.034, 0.0128, 0.032, 0, 0.5, 0, 0.0262, 0.002, 0.0162));

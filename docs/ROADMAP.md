@@ -250,6 +250,7 @@ screen because it comes from the game state) is fine and may be added in the sou
 - [x] Proper main menu (online-first like the big web clients: Play online / Create table / Join code / Play vs bots, profile name + colour, settings), local options folded into it
 - [x] Explain mode: while on, everything clickable (tiles, ports, roads, settlements, cities, buttons) glows/pulses
 - [x] Ships: sails that fill and flap with the wind, heel and wake, so they move like sailing boats
+- [x] Ships rebuilt in full detail and sailing bow first in arcs; Jimbob's buzz cut; invites pop up on the main screen (D196)
 - [x] Sound: Web Audio-generated effects + CC0 packs; music playlists per biome (owner may bring AI-made tracks), see docs/NEXT_SESSION.md
 - [ ] (later, owner 2026-12-04: "can definitely wait") "Soul" pass after the main menu: sound + music, living island, big moments, personality (docs/NEXT_SESSION.md)
 

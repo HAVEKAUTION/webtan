@@ -11,6 +11,16 @@ export interface PatchNote {
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2026-12-05',
+    title: 'Proper ships and invites you can see',
+    items: [
+      'The trading ships are rebuilt: a curved hull in the ship colour, a deck with rails, a cabin with lit windows, rigging and a crow nest.',
+      'Ships sail like boats now: always bow first, turning in wide arcs and leaning into the turn, slowing to come alongside a harbour.',
+      'Jimbob has a proper short buzz cut.',
+      'When a friend invites you, a card pops up on the main screen with Join right on it. Invites also show at the top of every Multiplayer tab.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'Bots for every level',
     items: [
       'A new, gentle Easy bot for learning the game. The old bots moved up one step: Normal, Hard and the new Expert.',

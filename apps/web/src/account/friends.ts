@@ -1,6 +1,6 @@
 /**
  * Friends (server: apps/server/src/accounts/friends.ts). Add by friend code, accept, see who is online and at which
- * table, invite to yours, block. Signed-in players only. The list refreshes every 20 s while anything shows it.
+ * table, invite to yours, block. Signed-in players only. The list refreshes every 10 s while anything shows it.
  */
 import { account, call } from './account';
 
@@ -30,7 +30,7 @@ export interface FriendsList {
 }
 
 const EMPTY: FriendsList = { friends: [], incoming: [], outgoing: [], blocked: [], invites: [] };
-const POLL_MS = 20_000;
+const POLL_MS = 10_000; // invites should pop up quickly (owner 2026-12-05)
 
 class FriendsStore {
   state: FriendsList = EMPTY;

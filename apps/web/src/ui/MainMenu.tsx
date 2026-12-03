@@ -3,6 +3,7 @@
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
 import { FriendsPlay, useNewestInvite } from './FriendsPlay';
+import { InviteList, InvitePopup } from './InvitePopup';
 import { PATCH_NOTES, markNotesSeen, unseenNotes } from '../patchNotes';
 import { RankedQueue } from './RankedQueue';
 import { HelpBook } from './HelpBook';
@@ -141,18 +142,7 @@ export function MainMenu({
       <nav className="home-nav">
         <Wordmark size={84} />
         <p className="home-tag">Settle the island. Trade. Build. Win.</p>
-        {invite && panel !== 'online' && (
-          <button
-            className="collect-note invite-note"
-            onClick={() => {
-              setMpTab('Friends');
-              setPanel('online');
-            }}
-          >
-            {invite.from} invited you to a table ›
-          </button>
-        )}
-        {note && !panel && !invite && (
+        {note && !panel && (
           <button
             className="collect-note"
             onClick={() => {
@@ -214,7 +204,7 @@ export function MainMenu({
               profile={profile}
               onNet={onNet}
               onProfile={onProfile}
-              tab={invite && mpTab === 'Casual' ? 'Friends' : mpTab}
+              tab={mpTab}
               setTab={setMpTab}
             />
           )}
@@ -222,6 +212,19 @@ export function MainMenu({
         </section>
       )}
 
+      {panel !== 'online' && (
+        <InvitePopup
+          onJoin={(table) => {
+            const name = profile.name.trim() || discordStart()?.name || '';
+            if (name) onNet(name, table);
+            else setPanel('online'); // asks for a name first
+          }}
+          onMore={() => {
+            setMpTab('Friends');
+            setPanel('online');
+          }}
+        />
+      )}
       <OnlineNow />
       {about && <About initial={about} onClose={() => setAbout(null)} />}
       {bug && <BugReport where="menu" onClose={() => setBug(false)} />}
@@ -244,9 +247,9 @@ function HomeButton({
 }) {
   return (
     <button className={`home-btn ${on ? 'on' : ''}`} onClick={onClick}>
-      {pip && <span className="collect-pip home-btn-pip" aria-label="something waiting" />}
       <span className="home-btn-label">{label}</span>
       <span className="home-btn-sub">{sub}</span>
+      {pip && <span className="collect-pip home-btn-pip" aria-label="something waiting" />}
     </button>
   );
 }
@@ -314,6 +317,7 @@ function OnlinePanel({
         ))}
       </div>
       <div className="settings-body mp-body" role="tabpanel" aria-label={tab}>
+        {tab !== 'Friends' && <InviteList onJoin={(t) => onNet(name, t)} />}
         {tab === 'Casual' && (
           <>
             <p className="hint">Playing as {discord?.name ?? name}.</p>
