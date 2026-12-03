@@ -65,27 +65,29 @@ export function PlayerCard({ code, onClose }: { code: string; onClose: () => voi
     const lv = levelOf(progress.xp);
     body = (
       <>
-        <header className="pc-hero">
-          <CallingCard id={s.card} className="pf-hero-card" />
-          <div className="pf-hero-shade" />
-          <div className="pf-identity">
-            <Emblem id={s.emblem} size={72} color={colorById(data.card?.color ?? 0)} />
-            <div className="pf-who">
-              <h2>{data.name}</h2>
-              <div className="pf-title">{s.title}</div>
-              <div className="pf-level">
-                <span className="pf-level-badge">{lv.level}</span>
+        <div className={`pc-themed theme-${s.theme}`}>
+          <header className="pc-hero">
+            <CallingCard id={s.card} className="pf-hero-card" />
+            <div className="pf-hero-shade" />
+            <div className="pf-identity">
+              <Emblem id={s.emblem} size={72} color={colorById(data.card?.color ?? 0)} />
+              <div className="pf-who">
+                <h2>{data.name}</h2>
+                <div className="pf-title">{s.title}</div>
+                <div className="pf-level">
+                  <span className="pf-level-badge">{lv.level}</span>
+                </div>
               </div>
             </div>
+          </header>
+          <div className="pf-stat-row">
+            {s.stats.map((k) => (
+              <div key={k} className="pf-stat">
+                <b>{statValue(progress, k)}</b>
+                <small>{STAT_NAMES[k]}</small>
+              </div>
+            ))}
           </div>
-        </header>
-        <div className="pf-stat-row">
-          {s.stats.map((k) => (
-            <div key={k} className="pf-stat">
-              <b>{statValue(progress, k)}</b>
-              <small>{STAT_NAMES[k]}</small>
-            </div>
-          ))}
         </div>
         {data.ranked && data.ranked.games > 0 && (
           <div className="pc-ranked">

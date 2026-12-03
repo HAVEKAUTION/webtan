@@ -210,6 +210,8 @@ export interface Showcase {
   stats: StatKey[];
   /** The emote deck (progress/emotes.ts, DECK_SIZE), in slot order. */
   emotes: EmoteId[];
+  /** The profile background. */
+  theme: ThemeId;
 }
 
 export const DEFAULT_SHOWCASE: Showcase = {
@@ -219,6 +221,7 @@ export const DEFAULT_SHOWCASE: Showcase = {
   featured: [],
   stats: ['games', 'wins', 'winRate', 'level'],
   emotes: [],
+  theme: 'harbour',
 };
 
 export interface Unlocks {
@@ -226,7 +229,40 @@ export interface Unlocks {
   emblems: Set<EmblemId>;
   titles: Set<string>;
   emotes: Set<EmoteId>;
+  themes: Set<ThemeId>;
 }
+
+/**
+ * Profile themes (audit 02 proposal 7, owner 2026-12-05: "same with profile themes an all", rarity included): the
+ * background of your profile and of your player card when others open it. Earned like emotes, never bought.
+ */
+export const THEME_IDS = ['harbour', 'midnight', 'forest', 'ember', 'royal', 'aurora', 'gilded'] as const;
+export type ThemeId = (typeof THEME_IDS)[number];
+type ThemeRule = { level: number } | { achievement: string } | { grant: string[] } | null;
+export const THEMES: Record<ThemeId, { name: string; rarity: Rarity; rule: ThemeRule; hint: string }> = {
+  harbour: { name: 'Harbour', rarity: 'common', rule: null, hint: 'Everyone starts with this' },
+  midnight: { name: 'Midnight sea', rarity: 'rare', rule: { level: 5 }, hint: 'Reach level 5' },
+  forest: { name: 'Deep forest', rarity: 'rare', rule: { level: 10 }, hint: 'Reach level 10' },
+  ember: { name: 'Ember', rarity: 'epic', rule: { achievement: 'warlord' }, hint: 'Achievement: Warlord' },
+  royal: {
+    name: 'Royal court',
+    rarity: 'epic',
+    rule: { achievement: 'cityBuilder' },
+    hint: 'Achievement: City builder',
+  },
+  aurora: {
+    name: 'Aurora',
+    rarity: 'legendary',
+    rule: { achievement: 'champion' },
+    hint: 'Achievement: Island champion',
+  },
+  gilded: {
+    name: 'Gilded',
+    rarity: 'legendary',
+    rule: { grant: ['founder', 'maker'] },
+    hint: 'Played in the closed beta',
+  },
+};
 
 const key = (r: Reward) => `${r.kind}:${r.id}`;
 
@@ -245,6 +281,15 @@ export function unlocks(p: Progress, claimed: number[], grants: readonly string[
     emblems: new Set(),
     titles: new Set(),
     emotes: emotesOwned(p, grants),
+    themes: new Set(
+      THEME_IDS.filter((id) => {
+        const r = THEMES[id].rule;
+        if (!r || grants.includes('maker')) return true;
+        if ('level' in r) return level >= r.level;
+        if ('achievement' in r) return r.achievement in p.achievements;
+        return r.grant.some((g) => grants.includes(g));
+      }),
+    ),
   };
   for (const r of got) {
     if (r.kind === 'card') u.cards.add(r.id);
@@ -272,6 +317,7 @@ export function cleanShowcase(s: Partial<Showcase> | null | undefined, p: Progre
     featured: [...new Set(featured)],
     stats: stats.length === 4 ? stats : d.stats,
     emotes: emoteDeck(s?.emotes, u.emotes),
+    theme: s?.theme && u.themes.has(s.theme) ? s.theme : d.theme,
   };
 }
 

@@ -29,10 +29,10 @@ Every screen photographed on a computer (1440x900) and a phone (390x844): `REVIE
 4. **Main menu on phones.** An opened panel slides over the menu buttons with their titles peeking out behind it
    (for example "How to play" behind Multiplayer). Proposal: on phones, open panels as a sheet that slides up over
    the whole menu, with its own Back button.
-5. **Profile header.** Your name sits on top of the ship's mast in the calling-card art. Proposal: the name on a
+5. **(Done 2026-12-05, D204: name plate)** **Profile header.** Your name sits on top of the ship's mast in the calling-card art. Proposal: the name on a
    small plate, or the ship drawn further right in every calling card.
 6. **Emotes.** Redraw the sheep from real reference photos (already planned).
-7. **Profile themes.** Darker and coloured profile backgrounds, some with a soft glow (planned, RELEASE_PLAN 0b).
+7. **(Done 2026-12-05, D204: seven themes with rarity)** **Profile themes.** Darker and coloured profile backgrounds, some with a soft glow (planned, RELEASE_PLAN 0b).
 
 ## Still to photograph
 

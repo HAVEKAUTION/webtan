@@ -3,6 +3,7 @@ import { emptyProgress } from './progress';
 import {
   ACHIEVEMENT_REWARDS,
   DEFAULT_SHOWCASE,
+  THEME_IDS,
   VOYAGE,
   claimable,
   cleanShowcase,
@@ -95,5 +96,23 @@ describe('unlock hints', () => {
     expect(u.titles.has('Founding Tester') && u.titles.has('Bug Hunter')).toBe(true);
     expect(ALL_TITLES).toContain('Bug Hunter');
     expect(unlockHint({ kind: 'card', id: 'founder' })).toBe('Played in the closed beta');
+  });
+});
+
+describe('profile themes (audit 02 proposal 7)', () => {
+  it('start with Harbour; levels, achievements and server rewards unlock the rest', () => {
+    const fresh = unlocks(emptyProgress(), []);
+    expect([...fresh.themes]).toEqual(['harbour']);
+    const p = { ...emptyProgress(), xp: 100_000, achievements: { warlord: 'x' } };
+    const u = unlocks(p, []);
+    expect(u.themes.has('midnight')).toBe(true);
+    expect(u.themes.has('ember')).toBe(true);
+    expect(u.themes.has('aurora')).toBe(false);
+    expect(unlocks(emptyProgress(), [], ['founder']).themes.has('gilded')).toBe(true);
+    expect(unlocks(emptyProgress(), [], ['maker']).themes.size).toBe(THEME_IDS.length);
+  });
+  it('a chosen theme you no longer have falls back to Harbour', () => {
+    const p = emptyProgress();
+    expect(cleanShowcase({ theme: 'aurora' }, p, unlocks(p, [])).theme).toBe('harbour');
   });
 });

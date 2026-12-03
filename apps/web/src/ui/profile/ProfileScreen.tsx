@@ -27,6 +27,8 @@ import {
   rewardName,
   statValue,
   rewardRarity,
+  THEMES,
+  THEME_IDS,
   unlockHint,
   unlocks,
   type CardId,
@@ -134,7 +136,7 @@ function ProfileBody({
   }, [onBack]);
 
   return (
-    <div className="profile-screen">
+    <div className={`profile-screen theme-${showcase.theme}`}>
       <header className="pf-hero">
         <CallingCard id={showcase.card} className="pf-hero-card" />
         <div className="pf-hero-shade" />
@@ -343,6 +345,22 @@ function ShowcaseTab({
             </PickTile>
           );
         })}
+      </Picker>
+
+      <Picker title="Profile theme">
+        {THEME_IDS.map((id) => (
+          <PickTile
+            key={id}
+            on={showcase.theme === id}
+            open={u.themes.has(id)}
+            label={THEMES[id].name}
+            hint={THEMES[id].hint}
+            rarity={THEMES[id].rarity}
+            onPick={() => choose({ theme: id })}
+          >
+            <span className={`pf-theme-swatch theme-${id}`} aria-hidden="true" />
+          </PickTile>
+        ))}
       </Picker>
 
       <Picker title="Emblem">

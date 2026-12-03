@@ -26,6 +26,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'Six new emotes to earn: an islander for each kind of island (Farmer, Shepherd, Lumberjack, Miner, Brickmaker) and the desert Nomad for winning on all five.',
       'Emotes move now: the axe chops, the dice tumble, the sheep bounce.',
       'New Emotes tab in your profile: build a deck of 8 emotes to use in games from your collection. Every emote, calling card, emblem and title now has a rarity: Common, Rare, Epic or Legendary.',
+      'Profile themes: seven backgrounds for your profile and player card, from Midnight sea to the drifting Aurora. Pick one in Profile, Showcase.',
+      'Your name on your profile sits on its own wooden plate.',
     ],
   },
   {
