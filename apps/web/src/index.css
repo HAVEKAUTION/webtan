@@ -1578,3 +1578,63 @@ html.calm .home-panel {
     font-size: 1.05rem;
   }
 }
+
+/* The lobby, like New game: the island behind, a card per seat (audit 02 round 2, D206) */
+.seat-card.mine {
+  box-shadow:
+    0 0 0 2px #f2c14e,
+    0 2px 0 #0002;
+}
+.seat-card .seat-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seat-open {
+  font-style: italic;
+  opacity: 0.6;
+}
+.seat-tag {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #3a2a1c1a;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.seat-tag.off {
+  background: #c0392b22;
+  color: #8a2a1e;
+}
+.seat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.seat-actions button,
+.seat-actions select {
+  min-height: 34px;
+  padding: 0 0.7rem;
+  font-size: 0.85rem;
+}
+.seat-actions:empty {
+  display: none;
+}
+.lobby-screen .table-code {
+  margin: 0;
+}
+.lobby-start {
+  min-height: 52px;
+  font-size: 1.15rem;
+}
+/* a card inside a framed card is a plain inset, not a second frame */
+.menu-card .menu-card {
+  border: 2px solid #3a2a1c26;
+  border-image: none;
+  border-radius: 12px;
+  background: #fffaf0;
+  box-shadow: none;
+  padding: 0.6rem 0.8rem;
+}

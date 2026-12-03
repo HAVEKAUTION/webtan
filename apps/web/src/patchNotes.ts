@@ -29,6 +29,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'Profile themes: seven backgrounds for your profile and player card, from Midnight sea to the drifting Aurora. Pick one in Profile, Showcase.',
       'Your name on your profile sits on its own wooden plate.',
       'On phones, menu panels open as a full page with a Back button; on big screens the menu is larger.',
+      'The online table is set up like a new game: your island behind it and a card for each seat.',
+      'On phones the island no longer hides under the buttons on the left.',
     ],
   },
   {

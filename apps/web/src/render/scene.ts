@@ -602,8 +602,9 @@ export class BoardScene {
     const z = uiSize.zoom; // a bigger interface takes more of the screen (D190)
     const free = this.attract ? 1 : (h - z * (hudTop(h, w) + hudBottom(h, w))) / h;
     const fitV = this.radius / Math.tan(fov / 2) / free;
-    const freeW = this.attract ? 1 : (w - hudLeft(h, w)) / w;
-    const fitH = this.radius / (Math.tan(fov / 2) * this.camera.aspect) / freeW;
+    const freeW = this.attract ? 1 : (w - z * hudLeft(h, w)) / w;
+    // across, the harbour signs stand out past the tiles' radius: leave them room (a tall phone is width-bound)
+    const fitH = (this.radius * 1.1) / (Math.tan(fov / 2) * this.camera.aspect) / freeW;
     this.dist = Math.max(fitV, fitH) * 1.02;
     // a tall phone needs the camera further out than a desktop: zooming out must reach at least the home view
     // (it was capped at 26 while a phone's home view is ~33, so the first pinch snapped in; owner 2026-12-03)
@@ -1029,7 +1030,8 @@ export function hudTop(h: number, w = 1280): number {
 
 /** Screen pixels on the left taken by the tool rail on a phone held upright (the rail floats over wider screens). */
 export function hudLeft(h: number, w = 1280): number {
-  return w <= 700 && h > 520 ? 50 : 0;
+  // the rail ends at 52px; a little more so the harbour signs on the island's edge clear it too
+  return w <= 700 && h > 520 ? 62 : 0;
 }
 
 /** Screen pixels at the bottom taken by your cards, the dice and the action bar (kept clear of the island). */

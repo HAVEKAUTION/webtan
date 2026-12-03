@@ -92,7 +92,7 @@ export function EmotesTab({
         </div>
         {(picked || slot !== null) && (
           <button
-            className="ghost pf-emote-cancel"
+            className="pf-emote-cancel"
             onClick={() => {
               setPicked(null);
               setSlot(null);

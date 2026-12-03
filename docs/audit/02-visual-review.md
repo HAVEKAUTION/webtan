@@ -34,7 +34,11 @@ Every screen photographed on a computer (1440x900) and a phone (390x844): `REVIE
 6. **Emotes.** Redraw the sheep from real reference photos (already planned).
 7. **(Done 2026-12-05, D204: seven themes with rarity)** **Profile themes.** Darker and coloured profile backgrounds, some with a soft glow (planned, RELEASE_PLAN 0b).
 
-## Still to photograph
+## Round 2 (2026-12-05, D206)
+
+Lobby restyled like New game; win screen fine; guided game on phones: island moved clear of the tool rail.
+
+## Still to photograph (before round 2)
 
 The in-game side panels (log, cards) did not open in the script; to add next round, with online lobby screens,
 the win screen and the guided first game.
