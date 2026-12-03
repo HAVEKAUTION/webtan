@@ -21,7 +21,7 @@ import {
 } from '@simplewebauthn/server';
 import { cleanDisplayName } from '@webtan/protocol';
 import { PerKeyLimit } from '../rateLimit';
-import { SESSION_DAYS, isGrantId, newAccountId, type Account, type AccountStore } from './store';
+import { SESSION_DAYS, isGivableGrant, newAccountId, type Account, type AccountStore } from './store';
 import type { Friends } from './friends';
 import { isRegion, type Activity } from '../activity';
 
@@ -198,7 +198,7 @@ export class AccountApi {
           const body = await readJson(req);
           const who = ctx.store.byFriendCode(String(body?.friendCode ?? '').trim());
           if (!who) return (void fail(400, 'No player with that friend code.'), true);
-          if (!isGrantId(body?.grant)) return (void fail(400, 'Unknown reward.'), true);
+          if (!isGivableGrant(body?.grant)) return (void fail(400, 'Unknown reward.'), true);
           if (body?.on === false) ctx.store.revoke(who.id, body.grant);
           else ctx.store.grant(who.id, body.grant, `given by the owner`);
         }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { emoteHint, emotesOwned } from './emotes';
+import { EMOTES } from '@webtan/protocol';
+import { EMOTE_FAMILIES, emoteHint, emotesOwned } from './emotes';
 import { emptyProgress } from './progress';
 
 describe('earned emotes (D193)', () => {
@@ -28,5 +29,11 @@ describe('earned emotes (D193)', () => {
     expect(own.has('miner')).toBe(true);
     expect(own.has('lumberjack')).toBe(false);
     expect(emoteHint('brickmaker')).toMatch(/badlands/);
+  });
+  it('the makers have every emote; every emote is in exactly one family', () => {
+    expect(emotesOwned(emptyProgress(), ['maker']).size).toBe(EMOTES.length);
+    const listed = EMOTE_FAMILIES.flatMap((f) => f.emotes);
+    expect([...listed].sort()).toEqual(EMOTES.map((e) => e.id).sort());
+    expect(emoteHint('nomad')).toMatch(/all five/);
   });
 });

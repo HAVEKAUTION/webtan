@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AccountStore, SESSION_DAYS, newAccountId, sha } from './store';
+import { AccountStore, SESSION_DAYS, newAccountId, sha, isGivableGrant } from './store';
 import { publicCard } from './api';
 
 const key = (id = 'cred-1') => ({
@@ -120,6 +120,11 @@ describe('server-counted progress (D162)', () => {
     });
     s.revoke(id, 'founder');
     expect(s.grantsOf(id)).toEqual(['bugHunter']);
+    // the makers' grant is kept and sent, but no panel can hand it out
+    s.grant(id, 'maker', 'made the game');
+    expect(s.grantsOf(id)).toContain('maker');
+    expect(isGivableGrant('maker')).toBe(false);
+    expect(isGivableGrant('bugHunter')).toBe(true);
     s.delete(id);
     expect(s.allGrants()).toEqual([]);
   });

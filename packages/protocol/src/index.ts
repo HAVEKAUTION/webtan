@@ -259,6 +259,7 @@ export const EMOTES = [
   { id: 'lumberjack', label: 'Timber!' },
   { id: 'miner', label: 'Struck ore!' },
   { id: 'brickmaker', label: 'Solid as brick!' },
+  { id: 'nomad', label: 'Onward!' },
 ] as const;
 export type EmoteId = (typeof EMOTES)[number]['id'];
 

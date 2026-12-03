@@ -16,9 +16,14 @@ export const SESSION_DAYS = 90;
 const DAY = 86_400_000;
 
 /** Rewards only the server can give (D185): Founding Tester (played in the closed beta), Bug Hunter (a report led to a fix). */
-export const GRANT_IDS = ['founder', 'bugHunter'] as const;
+export const GIVABLE_GRANTS = ['founder', 'bugHunter'] as const;
+/** 'maker': the two who made the game (owner 2026-12-05), every emote; set on the server by hand, never from a panel. */
+export const GRANT_IDS = [...GIVABLE_GRANTS, 'maker'] as const;
 export type GrantId = (typeof GRANT_IDS)[number];
 export const isGrantId = (x: unknown): x is GrantId => (GRANT_IDS as readonly unknown[]).includes(x);
+/** What the owner's Tester rewards panel may hand out. */
+export const isGivableGrant = (x: unknown): x is GrantId =>
+  (GIVABLE_GRANTS as readonly unknown[]).includes(x);
 
 export interface Account {
   id: string;

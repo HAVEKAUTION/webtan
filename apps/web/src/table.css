@@ -3604,6 +3604,268 @@ html.calm .your-turn {
 .qc-emotes button.locked small {
   opacity: 0.6;
 }
+/* Emote families (owner 2026-12-05: one of each, click to see them all) */
+.qc-families {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.qc-families button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  padding: 6px 2px 4px;
+  border-radius: 10px;
+}
+.qc-families button[aria-selected='true'] {
+  background: linear-gradient(#ffe9a8, #f2c14e);
+  color: #3a2a1c;
+  box-shadow:
+    inset 0 0 0 2px #b8892a,
+    0 2px 0 #7a5a2b;
+}
+.qc-families small {
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+/* Emote loops (owner 2026-12-05: "animate some of them"): play over a banner, and in the picker on hover */
+.emote-art .e-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.emote-art.animate .e-body,
+.qc-emotes button:not(.locked):hover .e-body,
+.qc-emotes button:not(.locked):focus-visible .e-body {
+  animation: emote-squash 0.9s ease-in-out infinite;
+}
+.emote-art .e-flag {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+}
+.emote-art.animate .e-flag,
+.qc-emotes button:not(.locked):hover .e-flag,
+.qc-emotes button:not(.locked):focus-visible .e-flag {
+  animation: emote-wave 0.6s ease-in-out infinite alternate;
+}
+.emote-art .e-pulse {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.emote-art.animate .e-pulse,
+.qc-emotes button:not(.locked):hover .e-pulse,
+.qc-emotes button:not(.locked):focus-visible .e-pulse {
+  animation: emote-pulse 0.5s ease-in-out infinite alternate;
+}
+.emote-art .e-twinkle {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.emote-art.animate .e-twinkle,
+.qc-emotes button:not(.locked):hover .e-twinkle,
+.qc-emotes button:not(.locked):focus-visible .e-twinkle {
+  animation: emote-twinkle 0.7s ease-in-out infinite alternate;
+}
+.emote-art .e-float {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.emote-art.animate .e-float,
+.qc-emotes button:not(.locked):hover .e-float,
+.qc-emotes button:not(.locked):focus-visible .e-float {
+  animation: emote-float 1.2s ease-in-out infinite alternate;
+}
+.emote-art .e-blink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.emote-art.animate .e-blink,
+.qc-emotes button:not(.locked):hover .e-blink,
+.qc-emotes button:not(.locked):focus-visible .e-blink {
+  animation: emote-blink 1.8s ease-in-out infinite;
+}
+.emote-art .e-rain {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.emote-art.animate .e-rain,
+.qc-emotes button:not(.locked):hover .e-rain,
+.qc-emotes button:not(.locked):focus-visible .e-rain {
+  animation: emote-rain 0.4s ease-in-out infinite alternate;
+}
+.emote-art .e-tumble {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.emote-art.animate .e-tumble,
+.qc-emotes button:not(.locked):hover .e-tumble,
+.qc-emotes button:not(.locked):focus-visible .e-tumble {
+  animation: emote-tumble 0.5s ease-in-out infinite alternate;
+}
+.emote-art .e-tumble2 {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.emote-art.animate .e-tumble2,
+.qc-emotes button:not(.locked):hover .e-tumble2,
+.qc-emotes button:not(.locked):focus-visible .e-tumble2 {
+  animation: emote-tumble 0.5s ease-in-out -0.25s infinite alternate-reverse;
+}
+.emote-art .e-hop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.emote-art.animate .e-hop,
+.qc-emotes button:not(.locked):hover .e-hop,
+.qc-emotes button:not(.locked):focus-visible .e-hop {
+  animation: emote-hop 0.45s ease-out infinite alternate;
+}
+.emote-art .e-chop {
+  transform-box: fill-box;
+  transform-origin: 5% 100%;
+}
+.emote-art.animate .e-chop,
+.qc-emotes button:not(.locked):hover .e-chop,
+.qc-emotes button:not(.locked):focus-visible .e-chop {
+  animation: emote-chop 1.1s ease-in-out infinite;
+}
+.emote-art .e-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.emote-art.animate .e-sway,
+.qc-emotes button:not(.locked):hover .e-sway,
+.qc-emotes button:not(.locked):focus-visible .e-sway {
+  animation: emote-sway 1.2s ease-in-out infinite alternate;
+}
+.emote-art .e-tap {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+}
+.emote-art.animate .e-tap,
+.qc-emotes button:not(.locked):hover .e-tap,
+.qc-emotes button:not(.locked):focus-visible .e-tap {
+  animation: emote-tap 0.4s ease-in-out infinite alternate;
+}
+.emote-art .e-swing {
+  transform-box: fill-box;
+  transform-origin: 100% 0%;
+}
+.emote-art.animate .e-swing,
+.qc-emotes button:not(.locked):hover .e-swing,
+.qc-emotes button:not(.locked):focus-visible .e-swing {
+  animation: emote-swing 0.9s ease-in-out infinite alternate;
+}
+@keyframes emote-squash {
+  50% {
+    transform: translateY(1px) scale(1.04, 0.95);
+  }
+}
+@keyframes emote-wave {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes emote-pulse {
+  to {
+    transform: scale(1.22);
+  }
+}
+@keyframes emote-twinkle {
+  from {
+    transform: scale(0.8) rotate(-10deg);
+  }
+  to {
+    transform: scale(1.15) rotate(12deg);
+  }
+}
+@keyframes emote-float {
+  to {
+    transform: translate(2px, -5px);
+    opacity: 0.55;
+  }
+}
+@keyframes emote-blink {
+  0%,
+  42%,
+  58%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes emote-rain {
+  to {
+    transform: translateY(2px);
+  }
+}
+@keyframes emote-tumble {
+  from {
+    transform: rotate(-10deg) translateY(1px);
+  }
+  to {
+    transform: rotate(10deg) translateY(-3px);
+  }
+}
+@keyframes emote-hop {
+  to {
+    transform: translateY(-4px);
+  }
+}
+@keyframes emote-chop {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-32deg);
+  }
+  52% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes emote-sway {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes emote-tap {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes emote-swing {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+html.calm .emote-art *,
+html.calm .qc-emotes button .emote-art * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .emote-art * {
+    animation: none !important;
+  }
+}
 .qc-phrases {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

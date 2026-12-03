@@ -5,8 +5,9 @@
  * in games on this device (LocalChat, where the bots sometimes answer).
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { EMOTES, QUICK_CHAT, type EmoteId } from '@webtan/protocol';
-import { emoteHint, emotesOwned } from '../progress/emotes';
+import { EMOTES, QUICK_CHAT } from '@webtan/protocol';
+import { EMOTE_FAMILIES, emoteHint, emotesOwned } from '../progress/emotes';
+import { myGrants } from '../account/account';
 import { loadProgress } from '../progress/store';
 import type { ChatLine, Chatter } from '../session/types';
 import { EmoteArt } from './emotes';
@@ -84,7 +85,7 @@ export function Speech({ line, onMute }: { line: ChatLine; onMute?: () => void }
   if (e)
     return (
       <div className="speech-emote" key={line.id} title={e.label}>
-        <EmoteArt id={e.id} size={92} />
+        <EmoteArt id={e.id} size={92} animate />
       </div>
     );
   return (
@@ -102,7 +103,8 @@ export function Speech({ line, onMute }: { line: ChatLine; onMute?: () => void }
 /** The picker, opened from the chat badge on your own banner. */
 export function ChatPicker({ chatter, onClose }: { chatter: Chatter; onClose: () => void }) {
   const [tab, setTab] = useState('Emotes');
-  const [owned] = useState(() => emotesOwned(loadProgress()));
+  const [owned] = useState(() => emotesOwned(loadProgress(), myGrants()));
+  const [family, setFamily] = useState(EMOTE_FAMILIES[0]!.id);
   const [hint, setHint] = useState<string | null>(null);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -132,24 +134,51 @@ export function ChatPicker({ chatter, onClose }: { chatter: Chatter; onClose: ()
           ))}
         </div>
       ) : (
-        <div className="qc-emotes">
-          {EMOTES.map((e, i) => {
-            const have = owned.has(e.id as EmoteId);
-            return (
-              <button
-                key={e.id}
-                role="menuitem"
-                aria-label={have ? e.label : `${e.label} (locked)`}
-                title={have ? e.label : `Locked: ${emoteHint(e.id)}`}
-                className={have ? '' : 'locked'}
-                onClick={have ? say(() => chatter.emote(i)) : () => setHint(`${e.label}: ${emoteHint(e.id)}`)}
-              >
-                <EmoteArt id={e.id} size={54} />
-                <small>{have ? e.label : 'Locked'}</small>
-              </button>
-            );
-          })}
-        </div>
+        <>
+          <div className="qc-families" role="tablist" aria-label="Emote families">
+            {EMOTE_FAMILIES.map((f) => {
+              const face = f.emotes.find((id) => owned.has(id)) ?? f.emotes[0]!;
+              const have = f.emotes.filter((id) => owned.has(id)).length;
+              return (
+                <button
+                  key={f.id}
+                  role="tab"
+                  aria-selected={f.id === family}
+                  aria-label={`${f.label}: ${have} of ${f.emotes.length}`}
+                  onClick={() => {
+                    setFamily(f.id);
+                    setHint(null);
+                  }}
+                >
+                  <EmoteArt id={face} size={40} animate={f.id === family} />
+                  <small>
+                    {f.label} {have}/{f.emotes.length}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+          <div className="qc-emotes">
+            {EMOTE_FAMILIES.find((f) => f.id === family)!.emotes.map((id) => {
+              const i = EMOTES.findIndex((e) => e.id === id);
+              const e = EMOTES[i]!;
+              const have = owned.has(id);
+              return (
+                <button
+                  key={id}
+                  role="menuitem"
+                  aria-label={have ? e.label : `${e.label} (locked)`}
+                  title={have ? e.label : `Locked: ${emoteHint(id)}`}
+                  className={have ? '' : 'locked'}
+                  onClick={have ? say(() => chatter.emote(i)) : () => setHint(`${e.label}: ${emoteHint(id)}`)}
+                >
+                  <EmoteArt id={id} size={54} />
+                  <small>{have ? e.label : 'Locked'}</small>
+                </button>
+              );
+            })}
+          </div>
+        </>
       )}
       {hint && tab === 'Emotes' && <p className="qc-hint">Locked. {hint}</p>}
     </div>

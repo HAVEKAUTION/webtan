@@ -23,7 +23,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'The robber is a hooded bandit with a loot sack, not a plain pawn.',
       'Richer tile colours on the 3D board: golden wheat and deep green forests, as painted.',
       'The flat 2D board has the new bandit robber too.',
-      'Five new emotes to earn, one islander for each kind of island: the Farmer, Shepherd, Lumberjack, Miner and Brickmaker. Win on an island to unlock its islander.',
+      'Six new emotes to earn: an islander for each kind of island (Farmer, Shepherd, Lumberjack, Miner, Brickmaker) and the desert Nomad for winning on all five.',
+      'Emotes are grouped into Sheep, Islanders and Signs, and they move now: the axe chops, the dice tumble, the sheep bounce.',
     ],
   },
   {

@@ -27,6 +27,12 @@ for (const size of [
     // a locked emote says how to earn it instead of sending
     await panel.getByRole('menuitem', { name: 'All hail! (locked)' }).click();
     await expect(panel.locator('.qc-hint')).toContainText('Win 10 games');
+    // the families: one face each, the chosen one's emotes below
+    await panel.getByRole('tab', { name: /^Islanders/ }).click();
+    await expect(panel.getByRole('menuitem', { name: 'Timber! (locked)' })).toBeVisible();
+    if (process.env.SHOTS)
+      await page.screenshot({ path: `${process.env.SHOTS}/chat-islanders-${size.name}.png` });
+    await panel.getByRole('tab', { name: /^Sheep/ }).click();
 
     await panel.getByRole('menuitem', { name: 'Baa!' }).click();
     await expect(mine.locator('.speech-emote')).toBeVisible();
