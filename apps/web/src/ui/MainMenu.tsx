@@ -182,6 +182,10 @@ export function MainMenu({
       {panel && (
         <section className="home-panel" key={panel}>
           <CloseButton onClose={() => setPanel(null)} />
+          {/* phones: the panel is a full sheet over the menu, with a plain way back (audit 02 proposal 4) */}
+          <button className="sheet-back" onClick={() => setPanel(null)}>
+            ‹ Back
+          </button>
           {panel === 'solo' && (
             <>
               <h3>Solo</h3>

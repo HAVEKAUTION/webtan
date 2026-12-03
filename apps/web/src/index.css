@@ -1514,3 +1514,67 @@ body > .desk-shade {
   --rar-bg: #fff4d6;
   --rar-dark: #2a7884;
 }
+
+/* Phones: an opened menu panel is a sheet over the whole menu, with its own Back (audit 02 proposal 4, D205) */
+.sheet-back {
+  display: none;
+}
+@media (max-width: 700px) {
+  .home-panel {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    max-height: none;
+    transform: none;
+    translate: none;
+    border-radius: 0;
+    padding: calc(0.8rem + var(--safe-t, 0px)) 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    animation: sheet-up 0.26s ease-out;
+  }
+  .home-panel .close-x {
+    display: none;
+  }
+  .sheet-back {
+    display: inline-flex;
+    align-self: flex-start;
+    min-height: 40px;
+    padding: 0 0.9rem;
+    font-weight: 700;
+  }
+}
+@keyframes sheet-up {
+  from {
+    opacity: 0.4;
+    transform: translateY(40px);
+  }
+}
+html.calm .home-panel {
+  animation: none;
+}
+
+/* Big screens: the menu grows with the room it has (audit 02 proposal 3, D205) */
+@media (min-width: 1360px) and (min-height: 820px) {
+  .home-nav {
+    width: 420px;
+    gap: 1.1rem;
+  }
+  .home-btn {
+    padding: 1rem 1.5rem;
+  }
+  .home-btn-label {
+    font-size: 1.7rem;
+  }
+  .home-btn-sub {
+    font-size: 1rem;
+  }
+  .home-panel {
+    left: calc(clamp(1.2rem, 6vw, 6rem) + 420px + 2.4rem);
+    width: 440px;
+    font-size: 1.08rem;
+  }
+  .home-panel button {
+    min-height: 48px;
+    font-size: 1.05rem;
+  }
+}

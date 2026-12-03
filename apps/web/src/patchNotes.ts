@@ -28,6 +28,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'New Emotes tab in your profile: build a deck of 8 emotes to use in games from your collection. Every emote, calling card, emblem and title now has a rarity: Common, Rare, Epic or Legendary.',
       'Profile themes: seven backgrounds for your profile and player card, from Midnight sea to the drifting Aurora. Pick one in Profile, Showcase.',
       'Your name on your profile sits on its own wooden plate.',
+      'On phones, menu panels open as a full page with a Back button; on big screens the menu is larger.',
     ],
   },
   {

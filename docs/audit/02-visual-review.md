@@ -24,9 +24,9 @@ Every screen photographed on a computer (1440x900) and a phone (390x844): `REVIE
 2. **(Done 2026-12-05, D197)** **New game screen.** Today a plain form on flat blue, no island behind it, small text. Proposal: a "table setup"
    card over the island backdrop: each seat as a small player card (colour, name, Human / Easy / Normal / Hard /
    Expert as chips), a little preview of the island type, and the rule options folded underneath.
-3. **Main menu on big screens.** The buttons and panels are small next to the island (most text 11-13 px at
+3. **(Done 2026-12-05, D205)** **Main menu on big screens.** The buttons and panels are small next to the island (most text 11-13 px at
    1440x900). Proposal: bigger menu buttons and panels on large screens (or a larger default interface size there).
-4. **Main menu on phones.** An opened panel slides over the menu buttons with their titles peeking out behind it
+4. **(Done 2026-12-05, D205)** **Main menu on phones.** An opened panel slides over the menu buttons with their titles peeking out behind it
    (for example "How to play" behind Multiplayer). Proposal: on phones, open panels as a sheet that slides up over
    the whole menu, with its own Back button.
 5. **(Done 2026-12-05, D204: name plate)** **Profile header.** Your name sits on top of the ship's mast in the calling-card art. Proposal: the name on a
