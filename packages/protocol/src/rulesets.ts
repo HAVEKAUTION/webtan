@@ -122,6 +122,12 @@ export function sameRules(
   return fields.every((k) => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
 }
 
+/** How many rules differ from the standard game for this many players (setup tab label, D223). */
+export function changedRules(r: RuleChoices, players: number, turnSeconds?: number): number {
+  const std = standardRules(players, turnSeconds ?? r.turnSeconds);
+  return RULE_FIELDS.filter((k) => JSON.stringify(r[k] ?? null) !== JSON.stringify(std[k] ?? null)).length;
+}
+
 /** Saved sets are checked field by field, so a hand-edited or old entry can never set a bad rule. */
 export function validRules(x: unknown): x is RuleChoices {
   if (!x || typeof x !== 'object') return false;

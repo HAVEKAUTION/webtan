@@ -9,7 +9,9 @@ test('a map from the shelf starts a game on its own shape', async ({ browser }) 
   await page.goto('/');
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: 'New game' }).click();
-  await page.getByLabel(/^Map/).selectOption('shelf:lagoon');
+  await page.getByRole('tab', { name: /^Island/ }).click();
+  await page.getByRole('tab', { name: 'Map shelf' }).click();
+  await page.getByRole('button', { name: /^Lagoon/ }).click();
   await expect(page.getByText(/A ring of land round a calm lake/)).toBeVisible();
   await page.getByRole('button', { name: 'Start' }).click();
   await page.locator('.tip-bubble').waitFor({ timeout: 30000 });

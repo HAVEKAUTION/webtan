@@ -39,6 +39,10 @@ for (const [size, vp] of Object.entries(SIZES)) {
       await tap(page, /^New game/);
       await shot(page, size, '03-new-game', 2600); // after the island fades in
       await page
+        .getByRole('tab', { name: /^Rules/ })
+        .click()
+        .catch(() => {});
+      await page
         .getByText('More options')
         .click()
         .catch(() => {});

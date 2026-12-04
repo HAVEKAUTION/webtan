@@ -17,7 +17,8 @@ test('a board code copied from one game starts another on the same board', async
   await page.goto('/');
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: 'New game' }).click();
-  await page.getByLabel(/^Map/).selectOption('fullyRandom');
+  await page.getByRole('tab', { name: /^Island/ }).click();
+  await page.getByRole('button', { name: /^Anything goes/ }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await page.locator('.tip-bubble').waitFor({ timeout: 30000 });
   const code = await copyCode();
@@ -26,7 +27,8 @@ test('a board code copied from one game starts another on the same board', async
 
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: 'New game' }).click();
-  await page.getByLabel(/^Map/).selectOption('code');
+  await page.getByRole('tab', { name: /^Island/ }).click();
+  await page.getByRole('tab', { name: 'Board code' }).click();
   await page.getByLabel(/^Board code/).fill('nonsense');
   await expect(page.getByText('That code is not a board')).toBeVisible();
   await page.getByLabel(/^Board code/).fill(code.toLowerCase());

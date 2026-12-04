@@ -5,6 +5,7 @@ test('rule sets apply in one pick and your own set is remembered', async ({ page
   await page.goto('/');
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByRole('tab', { name: /^Rules/ }).click();
   const rules = page.getByLabel(/^Rules/);
   await expect(rules).toHaveValue('standard');
   await rules.selectOption('quick');
@@ -28,6 +29,7 @@ test('rule extras: an own development deck and the other extras start a game (D2
   await page.goto('/');
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByRole('tab', { name: /^Rules/ }).click();
   await page.getByText('More options').click();
   await page.getByLabel(/^2 and 12/).selectOption('yes');
   await page.getByLabel(/^Starting resources/).selectOption('both');
@@ -47,6 +49,7 @@ test('duel seat bidding: bid for the first seat, the bot bids, and setup starts 
   await page.getByRole('button', { name: /^Solo/ }).click();
   await page.getByRole('button', { name: 'New game' }).click();
   await page.getByLabel(/^Players/).selectOption('2');
+  await page.getByRole('tab', { name: /^Rules/ }).click();
   await page.getByText('More options').click();
   await page.getByLabel(/^First seat/).selectOption('bid');
   await page.getByRole('button', { name: 'Start' }).click();

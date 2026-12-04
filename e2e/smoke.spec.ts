@@ -19,6 +19,7 @@ test('a 4-bot game plays to the end', async ({ page }) => {
   const kinds = page.locator('.who-plays');
   await expect(kinds).toHaveCount(4);
   for (let i = 0; i < 4; i++) await kinds.nth(i).getByRole('radio', { name: 'Normal' }).click();
+  await page.getByRole('tab', { name: /^Rules/ }).click();
   await page.getByText('More options').click();
   await page.getByLabel(/Bot speed/).selectOption('30');
   await page.getByLabel(/Seed/).fill('e2e-smoke-1');
@@ -70,6 +71,7 @@ test('a 6-bot game on the large island plays to the end', async ({ page }) => {
   const kinds = page.locator('.who-plays');
   await expect(kinds).toHaveCount(6);
   for (let i = 0; i < 6; i++) await kinds.nth(i).getByRole('radio', { name: 'Normal' }).click();
+  await page.getByRole('tab', { name: /^Rules/ }).click();
   await page.getByText('More options').click();
   await page.getByLabel(/Bot speed/).selectOption('30');
   await page.getByLabel(/Seed/).fill('e2e-six-1');

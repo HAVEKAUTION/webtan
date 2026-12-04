@@ -3,7 +3,9 @@ import { isDiscord, openDiscordInvite } from '../discord/discord';
 import { curtainOn, setCurtainOn } from './Game';
 import { Suspense, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { MenuBackdrop } from './Backdrop';
-import { BoardChoice, FairnessBadge, readCode } from './BoardCode';
+import { FairnessBadge, readCode } from './BoardCode';
+import { IslandLook, MapPicker } from './MapPicker';
+import { SetupShell } from './SetupShell';
 import { RuleBadges } from './OpenTables';
 import { RuleSetPicker } from './RuleSets';
 import { RuleExtras, type ExtraRules } from './RuleExtras';
@@ -22,8 +24,6 @@ const SOLO_RULES = [
 ] as const;
 import { webglAvailable } from '../render/webgl';
 import {
-  BIOMES,
-  BIOME_IDS,
   DEFAULT_CONFIG,
   generateMap,
   mapSizeFor,
@@ -45,6 +45,8 @@ import { secureSeed, type SeatInfo } from '../session/types';
 import {
   PLAYER_COLOR_NAMES,
   TURN_SECONDS_CHOICES,
+  changedRules,
+  mapName,
   pickRules,
   ruleBadges,
   type RoomOptions,
@@ -232,6 +234,8 @@ export function NewLocalGame({
     delay !== 900,
     seed.trim() !== '',
   ].filter(Boolean).length;
+  const humans = kinds.slice(0, count).filter((k) => k === 'human').length;
+  const islandName = useCode ? (coded ? 'Board from a code' : 'Board code') : mapName(mapKind);
   return (
     <div className="new-game-screen">
       {webglAvailable() && (
@@ -247,225 +251,265 @@ export function NewLocalGame({
       )}
       <div className="home-shade" />
       <div className="menu new-game">
-        <div className="menu-card form">
-          <h3>New game</h3>
-          <label>
-            Players{' '}
-            <select
-              value={count}
-              onChange={(e) => {
-                const n = Number(e.target.value) as 2 | 3 | 4 | 5 | 6;
-                // RULES §1.9 duel preset (still editable below); leaving the duel restores the standard switches
-                if (n === 2) {
-                  setVp(15);
-                  setDiscardLimit(9);
-                  setFriendlyRobber(true);
-                } else if (count === 2) {
-                  setVp(10);
-                  setDiscardLimit(7);
-                  setFriendlyRobber(false);
-                }
-                setCount(n);
-              }}
-            >
-              <option value={2}>2 (duel: first to 15)</option>
-              <option value={3}>3</option>
-              <option value={4}>4</option>
-              <option value={5}>5 (large island)</option>
-              <option value={6}>6 (large island)</option>
-            </select>
-          </label>
-          <div className="seat-grid">
-            {Array.from({ length: count }, (_, i) => (
-              <div
-                key={i}
-                className={`seat-card ${kinds[i] === 'bot' ? 'bot' : 'human'}`}
-                style={{ '--pc': colorById(colors[i]!) } as CSSProperties}
-              >
-                <div className="seat-card-top">
-                  <span className="seat-badge" aria-hidden>
-                    {kinds[i] === 'bot' ? <BotIcon /> : i + 1}
-                  </span>
-                  <input
-                    className="seat-name"
-                    aria-label={`Seat ${i + 1} name`}
-                    value={names[i]}
-                    maxLength={20}
-                    onChange={(e) => setNames(names.map((n, j) => (j === i ? e.target.value : n)))}
+        <SetupShell
+          title="New game"
+          first={startCode ? 'island' : undefined}
+          tabs={[
+            {
+              id: 'players',
+              label: 'Players',
+              sub: `${count} at the table`,
+              body: (
+                <>
+                  <label>
+                    Players{' '}
+                    <select
+                      value={count}
+                      onChange={(e) => {
+                        const n = Number(e.target.value) as 2 | 3 | 4 | 5 | 6;
+                        // RULES §1.9 duel preset (still editable below); leaving the duel restores the standard switches
+                        if (n === 2) {
+                          setVp(15);
+                          setDiscardLimit(9);
+                          setFriendlyRobber(true);
+                        } else if (count === 2) {
+                          setVp(10);
+                          setDiscardLimit(7);
+                          setFriendlyRobber(false);
+                        }
+                        setCount(n);
+                      }}
+                    >
+                      <option value={2}>2 (duel: first to 15)</option>
+                      <option value={3}>3</option>
+                      <option value={4}>4</option>
+                      <option value={5}>5 (large island)</option>
+                      <option value={6}>6 (large island)</option>
+                    </select>
+                  </label>
+                  <div className="seat-grid">
+                    {Array.from({ length: count }, (_, i) => (
+                      <div
+                        key={i}
+                        className={`seat-card ${kinds[i] === 'bot' ? 'bot' : 'human'}`}
+                        style={{ '--pc': colorById(colors[i]!) } as CSSProperties}
+                      >
+                        <div className="seat-card-top">
+                          <span className="seat-badge" aria-hidden>
+                            {kinds[i] === 'bot' ? <BotIcon /> : i + 1}
+                          </span>
+                          <input
+                            className="seat-name"
+                            aria-label={`Seat ${i + 1} name`}
+                            value={names[i]}
+                            maxLength={20}
+                            onChange={(e) => setNames(names.map((n, j) => (j === i ? e.target.value : n)))}
+                          />
+                        </div>
+                        <ColorPicker
+                          value={colors[i]!}
+                          taken={colors.slice(0, count)}
+                          onPick={(c) => pickColor(i, c)}
+                        />
+                        <WhoPlays
+                          seat={i}
+                          value={kinds[i] === 'bot' ? levels[i]! : 'human'}
+                          onPick={(v) => {
+                            const k = v === 'human' ? 'human' : 'bot';
+                            if (isBotLevel(v)) setLevels(levels.map((x, j) => (j === i ? v : x)));
+                            if (k === kinds[i]) return;
+                            setKinds(kinds.map((x, j) => (j === i ? k : x)));
+                            setNames(
+                              names.map((n, j) =>
+                                j === i
+                                  ? k === 'bot'
+                                    ? `${COLOR_NAMES[colors[i]!]} bot`
+                                    : `${COLOR_NAMES[colors[i]!]}`
+                                  : n,
+                              ),
+                            );
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  {kinds.slice(0, count).filter((k) => k === 'human').length >= 2 && (
+                    <label
+                      className="check"
+                      title="Between two people sharing this device, cover the screen so nobody sees the next player's cards"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={curtain}
+                        onChange={(e) => {
+                          setCurtainOn(e.target.checked);
+                          setCurtain(e.target.checked);
+                        }}
+                      />{' '}
+                      Hide each player's cards when passing the device
+                    </label>
+                  )}
+                </>
+              ),
+            },
+            {
+              id: 'island',
+              label: 'Island',
+              sub: islandName,
+              body: (
+                <>
+                  <MapPicker
+                    kind={mapKind}
+                    code={boardCode}
+                    useCode={useCode}
+                    onKind={setMapKind}
+                    onCode={setBoardCode}
+                    onUseCode={setUseCode}
+                    players={count}
                   />
-                </div>
-                <ColorPicker
-                  value={colors[i]!}
-                  taken={colors.slice(0, count)}
-                  onPick={(c) => pickColor(i, c)}
-                />
-                <WhoPlays
-                  seat={i}
-                  value={kinds[i] === 'bot' ? levels[i]! : 'human'}
-                  onPick={(v) => {
-                    const k = v === 'human' ? 'human' : 'bot';
-                    if (isBotLevel(v)) setLevels(levels.map((x, j) => (j === i ? v : x)));
-                    if (k === kinds[i]) return;
-                    setKinds(kinds.map((x, j) => (j === i ? k : x)));
-                    setNames(
-                      names.map((n, j) =>
-                        j === i
-                          ? k === 'bot'
-                            ? `${COLOR_NAMES[colors[i]!]} bot`
-                            : `${COLOR_NAMES[colors[i]!]}`
-                          : n,
-                      ),
-                    );
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-          {kinds.slice(0, count).filter((k) => k === 'human').length >= 2 && (
-            <label
-              className="check"
-              title="Between two people sharing this device, cover the screen so nobody sees the next player's cards"
-            >
-              <input
-                type="checkbox"
-                checked={curtain}
-                onChange={(e) => {
-                  setCurtainOn(e.target.checked);
-                  setCurtain(e.target.checked);
-                }}
-              />{' '}
-              Hide each player's cards when passing the device
-            </label>
-          )}
-          <BoardChoice
-            kind={mapKind}
-            code={boardCode}
-            useCode={useCode}
-            onKind={setMapKind}
-            onCode={setBoardCode}
-            onUseCode={setUseCode}
-            players={count}
-          />
-          {!useCode && !mapKind.startsWith('shelf:') && (
+                  {!useCode && !mapKind.startsWith('shelf:') && (
+                    <IslandLook biome={biome} size={islandSize} onBiome={setBiome} onSize={setIslandSize} />
+                  )}
+                </>
+              ),
+            },
+            {
+              id: 'rules',
+              label: 'Rules',
+              sub: changed === 0 ? 'Standard' : `${changed} changed`,
+              body: (
+                <>
+                  <RuleSetPicker
+                    players={count}
+                    fields={SOLO_RULES}
+                    rules={{
+                      victoryPoints: vp,
+                      discardLimit: discardLimit as 7 | 9,
+                      dice,
+                      robberToll,
+                      friendlyRobber,
+                      robberSteal: 'choose',
+                      turnSeconds,
+                      cardTracker: false,
+                      ...extras,
+                    }}
+                    onApply={(r) => {
+                      // solo keeps its own timer (off unless you pick one below)
+                      setVp(r.victoryPoints);
+                      setDiscardLimit(r.discardLimit);
+                      setDice(r.dice);
+                      setRobberToll(r.robberToll);
+                      setFriendlyRobber(r.friendlyRobber);
+                      setExtras({
+                        pairedExtremes: r.pairedExtremes,
+                        startingResources: r.startingResources,
+                        devCardMix: r.devCardMix,
+                        seatBidding: r.seatBidding ?? false,
+                      });
+                    }}
+                  />
+                  <details className="more-options">
+                    <summary>
+                      More options <small>{changed === 0 ? 'standard rules' : `${changed} changed`}</small>
+                    </summary>
+                    <label>
+                      Points to win{' '}
+                      <input
+                        type="number"
+                        min={3}
+                        max={20}
+                        value={vp}
+                        onChange={(e) => setVp(Number(e.target.value))}
+                      />
+                    </label>
+                    <label title="On a 7, everyone holding more cards than this gives back half">
+                      Discard on a 7 above{' '}
+                      <select value={discardLimit} onChange={(e) => setDiscardLimit(Number(e.target.value))}>
+                        <option value={7}>7 cards (standard)</option>
+                        <option value={9}>9 cards (duel)</option>
+                      </select>
+                    </label>
+                    <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
+                      Dice{' '}
+                      <select value={dice} onChange={(e) => setDice(e.target.value as 'random' | 'balanced')}>
+                        <option value="random">Random</option>
+                        <option value="balanced">Balanced (less luck)</option>
+                      </select>
+                    </label>
+                    <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
+                      Robber{' '}
+                      <select
+                        value={robberToll ? 'toll' : 'block'}
+                        onChange={(e) => setRobberToll(e.target.value === 'toll')}
+                      >
+                        <option value="block">Blocks its tile (standard)</option>
+                        <option value="toll">Collects a toll (house rule)</option>
+                      </select>
+                    </label>
+                    <label title="Friendly robber: the robber can't be moved next to anyone with 2 points or fewer, so new players get a fair start">
+                      Protect players on 2 points or fewer{' '}
+                      <select
+                        value={friendlyRobber ? 'yes' : 'no'}
+                        onChange={(e) => setFriendlyRobber(e.target.value === 'yes')}
+                      >
+                        <option value="no">No</option>
+                        <option value="yes">Yes (they can't be robbed)</option>
+                      </select>
+                    </label>
+                    <RuleExtras
+                      value={extras}
+                      players={count}
+                      onChange={(v) => setExtras({ ...extras, ...v })}
+                    />
+                    <label>
+                      Turn timer{' '}
+                      <select value={turnSeconds} onChange={(e) => setTurnSeconds(Number(e.target.value))}>
+                        {TURN_SECONDS_CHOICES.map((t) => (
+                          <option key={t} value={t}>
+                            {t === 0 ? 'Off' : `${t} seconds`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Bot speed{' '}
+                      <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
+                        <option value={1500}>Slow</option>
+                        <option value={900}>Normal</option>
+                        <option value={350}>Fast</option>
+                        <option value={30}>Instant</option>
+                      </select>
+                    </label>
+                    <label>
+                      Seed (optional){' '}
+                      <input
+                        value={seed}
+                        placeholder="leave blank for a fresh random game"
+                        onChange={(e) => setSeed(e.target.value)}
+                      />
+                    </label>
+                  </details>
+                </>
+              ),
+            },
+          ]}
+          summary={
             <>
-              <BiomePicker value={biome} onChange={setBiome} />
-              <IslandSizePicker value={islandSize} onChange={setIslandSize} />
+              {count} players ({humans === 1 ? 'you' : `${humans} people`}
+              {count - humans > 0 ? ` and ${count - humans} bot${count - humans === 1 ? '' : 's'}` : ''}) on{' '}
+              <b>{islandName}</b>, {changed === 0 ? 'standard rules' : `${changed} rules changed`}
+              {err && <span className="error"> {err}</span>}
             </>
-          )}
-          <RuleSetPicker
-            players={count}
-            fields={SOLO_RULES}
-            rules={{
-              victoryPoints: vp,
-              discardLimit: discardLimit as 7 | 9,
-              dice,
-              robberToll,
-              friendlyRobber,
-              robberSteal: 'choose',
-              turnSeconds,
-              cardTracker: false,
-              ...extras,
-            }}
-            onApply={(r) => {
-              // solo keeps its own timer (off unless you pick one below)
-              setVp(r.victoryPoints);
-              setDiscardLimit(r.discardLimit);
-              setDice(r.dice);
-              setRobberToll(r.robberToll);
-              setFriendlyRobber(r.friendlyRobber);
-              setExtras({
-                pairedExtremes: r.pairedExtremes,
-                startingResources: r.startingResources,
-                devCardMix: r.devCardMix,
-                seatBidding: r.seatBidding ?? false,
-              });
-            }}
-          />
-          <details className="more-options">
-            <summary>
-              More options <small>{changed === 0 ? 'standard rules' : `${changed} changed`}</small>
-            </summary>
-            <label>
-              Points to win{' '}
-              <input
-                type="number"
-                min={3}
-                max={20}
-                value={vp}
-                onChange={(e) => setVp(Number(e.target.value))}
-              />
-            </label>
-            <label title="On a 7, everyone holding more cards than this gives back half">
-              Discard on a 7 above{' '}
-              <select value={discardLimit} onChange={(e) => setDiscardLimit(Number(e.target.value))}>
-                <option value={7}>7 cards (standard)</option>
-                <option value={9}>9 cards (duel)</option>
-              </select>
-            </label>
-            <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
-              Dice{' '}
-              <select value={dice} onChange={(e) => setDice(e.target.value as 'random' | 'balanced')}>
-                <option value="random">Random</option>
-                <option value="balanced">Balanced (less luck)</option>
-              </select>
-            </label>
-            <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
-              Robber{' '}
-              <select
-                value={robberToll ? 'toll' : 'block'}
-                onChange={(e) => setRobberToll(e.target.value === 'toll')}
-              >
-                <option value="block">Blocks its tile (standard)</option>
-                <option value="toll">Collects a toll (house rule)</option>
-              </select>
-            </label>
-            <label title="Friendly robber: the robber can't be moved next to anyone with 2 points or fewer, so new players get a fair start">
-              Protect players on 2 points or fewer{' '}
-              <select
-                value={friendlyRobber ? 'yes' : 'no'}
-                onChange={(e) => setFriendlyRobber(e.target.value === 'yes')}
-              >
-                <option value="no">No</option>
-                <option value="yes">Yes (they can't be robbed)</option>
-              </select>
-            </label>
-            <RuleExtras value={extras} players={count} onChange={(v) => setExtras({ ...extras, ...v })} />
-            <label>
-              Turn timer{' '}
-              <select value={turnSeconds} onChange={(e) => setTurnSeconds(Number(e.target.value))}>
-                {TURN_SECONDS_CHOICES.map((t) => (
-                  <option key={t} value={t}>
-                    {t === 0 ? 'Off' : `${t} seconds`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Bot speed{' '}
-              <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
-                <option value={1500}>Slow</option>
-                <option value={900}>Normal</option>
-                <option value={350}>Fast</option>
-                <option value={30}>Instant</option>
-              </select>
-            </label>
-            <label>
-              Seed (optional){' '}
-              <input
-                value={seed}
-                placeholder="leave blank for a fresh random game"
-                onChange={(e) => setSeed(e.target.value)}
-              />
-            </label>
-          </details>
-          {err && <p className="error">{err}</p>}
-          <div className="pick-row">
-            <button className="primary" onClick={start}>
-              Start
-            </button>
-            <button onClick={onBack}>Back</button>
-          </div>
-        </div>
+          }
+          actions={
+            <>
+              <button className="primary" onClick={start}>
+                Start
+              </button>
+              <button onClick={onBack}>Back</button>
+            </>
+          }
+        />
       </div>
     </div>
   );
@@ -503,6 +547,33 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
   const o = lobby.options;
   // only the first seat you could take is the big orange one
   const firstFree = lobby.seats.findIndex((s) => !s.clientId || (lobby.started && !s.connected));
+  const setup = isHost && !lobby.started;
+  const invite = (
+    <>
+      <div className="hint people">
+        <span>{lobby.clients.filter((c) => c.connected).length} connected:</span>
+        {lobby.clients
+          .filter((c) => c.connected)
+          .map((c) => (
+            <span key={c.id} className="person">
+              {c.name}
+              {c.id === lobby.hostId && ' (host)'}
+              {c.id === me && ' (you)'}
+              {isHost && c.id !== me && (
+                <button
+                  className="link-button"
+                  title={`Remove ${c.name} from this table. They won't be able to rejoin it.`}
+                  onClick={() => session.remove(c.id)}
+                >
+                  Remove
+                </button>
+              )}
+            </span>
+          ))}
+      </div>
+      {lobby.code !== 'LAN' && !lobby.started && <InviteFriends table={lobby.code} />}
+    </>
+  );
   return (
     <div className="new-game-screen lobby-screen">
       {webglAvailable() && (
@@ -519,387 +590,519 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
       <div className="home-shade" />
       <div className="menu new-game">
         {card && <PlayerCard code={card} onClose={() => setCard(null)} />}
-        <div className="menu-card form">
-          <h3>
-            {lobby.started ? 'Table: game running' : 'Table'}{' '}
-            {o.ranked && (
+        <SetupShell
+          title={lobby.started ? 'Table: game running' : 'Table'}
+          badge={
+            o.ranked && (
               <span
                 className="ranked-badge"
                 title="Rated game: every seat a signed-in person, standard rules"
               >
                 Ranked
               </span>
-            )}
-          </h3>
-          {o.ranked && (
-            <p className="hint">
-              Ranked: everyone must be signed in and no seat can be a bot. Leaving or going AFK places you
-              last and gives a short ranked cooldown.
-            </p>
-          )}
-          {lobby.code !== 'LAN' && <TableCode code={lobby.code} />}
-          <div className="seat-grid">
-            {lobby.seats.map((s, i) => {
-              const profile = s.clientId
-                ? lobby.clients.find((c) => c.id === s.clientId)?.profile
-                : undefined;
-              return (
-                <div
-                  key={i}
-                  className={`seat-card ${s.kind === 'bot' ? 'bot' : 'human'} ${s.clientId === me ? 'mine' : ''}`}
-                  style={{ '--pc': colorById(s.color) } as CSSProperties}
-                >
-                  <div className="seat-card-top">
-                    <span className="seat-badge" aria-hidden>
-                      {s.kind === 'bot' ? <BotIcon /> : i + 1}
-                    </span>
-                    <span className="seat-name">
-                      {s.kind === 'bot' ? (
-                        s.name
-                      ) : !s.clientId ? (
-                        <span className="seat-open">Open seat</span>
-                      ) : profile ? (
-                        <button
-                          className="link-btn"
-                          title="See their player card"
-                          onClick={() => setCard(profile)}
-                        >
-                          {s.name}
-                        </button>
-                      ) : (
-                        s.name
-                      )}
-                    </span>
-                    {s.kind === 'human' && <PlatformIcon platform={s.platform} phone={s.phone} />}
-                    {s.clientId === me && <span className="seat-tag">you</span>}
-                    {s.clientId && s.clientId === lobby.hostId && <span className="seat-tag">host</span>}
-                    {s.kind === 'human' && s.clientId && !s.connected && (
-                      <span className="seat-tag off">offline</span>
-                    )}
-                  </div>
-                  {mySeat === i && !lobby.started && (
-                    <ColorPicker
-                      value={s.color}
-                      taken={lobby.seats.map((x) => x.color)}
-                      onPick={(c) => session.setColor(c)}
-                    />
-                  )}
-                  <div className="seat-actions">
-                    {mySeat !== i && (!s.clientId || (lobby.started && !s.connected)) && (
-                      <button
-                        className={mySeat < 0 && i === firstFree ? 'primary' : ''}
-                        onClick={() => session.sit(i)}
-                      >
-                        Sit here
-                      </button>
-                    )}
-                    {mySeat === i && !lobby.started && (
-                      <button onClick={() => session.stand()}>Stand up</button>
-                    )}
-                    {isHost && s.kind === 'human' && s.clientId !== me && (
-                      <button onClick={() => session.setSeat(i, 'bot')}>Make bot</button>
-                    )}
-                    {s.kind === 'bot' &&
-                      (isHost && !lobby.started && !o.ranked ? (
-                        <select
-                          aria-label={`${s.name} difficulty`}
-                          value={s.level ?? o.botLevel}
-                          onChange={(e) => session.setBotLevel(i, e.target.value as BotLevel)}
-                        >
-                          {BOT_LEVEL_CHOICES.map((l) => (
-                            <option key={l} value={l}>
-                              {BOT_LEVEL_NAMES[l]}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <small className="hint">{BOT_LEVEL_NAMES[s.level ?? o.botLevel]}</small>
-                      ))}
-                    {isHost && s.kind === 'bot' && !lobby.started && (
-                      <button onClick={() => session.setSeat(i, 'human')}>Open for a person</button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="hint people">
-            <span>{lobby.clients.filter((c) => c.connected).length} connected:</span>
-            {lobby.clients
-              .filter((c) => c.connected)
-              .map((c) => (
-                <span key={c.id} className="person">
-                  {c.name}
-                  {c.id === lobby.hostId && ' (host)'}
-                  {c.id === me && ' (you)'}
-                  {isHost && c.id !== me && (
-                    <button
-                      className="link-button"
-                      title={`Remove ${c.name} from this table. They won't be able to rejoin it.`}
-                      onClick={() => session.remove(c.id)}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </span>
-              ))}
-          </div>
-          {lobby.code !== 'LAN' && !lobby.started && <InviteFriends table={lobby.code} />}
-          {isHost && !lobby.started ? (
+            )
+          }
+          top={
             <>
-              <label>
-                Players{' '}
-                <select
-                  value={o.playerCount}
-                  onChange={(e) => {
-                    const n = Number(e.target.value) as RoomOptions['playerCount'];
-                    // RULES §1.9 duel preset (still editable); leaving the duel restores the standard switches
-                    session.setOptions(
-                      n === 2
-                        ? { playerCount: 2, victoryPoints: 15, discardLimit: 9, friendlyRobber: true }
-                        : o.playerCount === 2
-                          ? { playerCount: n, victoryPoints: 10, discardLimit: 7, friendlyRobber: false }
-                          : { playerCount: n },
-                    );
-                  }}
-                >
-                  <option value={2}>2 (duel: first to 15)</option>
-                  <option value={3}>3</option>
-                  <option value={4}>4</option>
-                  <option value={5}>5 (large island)</option>
-                  <option value={6}>6 (large island)</option>
-                </select>
-              </label>
-              <BoardChoice
-                kind={o.mapKind}
-                code={codeDraft}
-                useCode={codeOn}
-                onKind={(k) => session.setOptions({ mapKind: k })}
-                onCode={(c) => {
-                  setCodeDraft(c);
-                  // only a real board reaches the server; the box says what's wrong meanwhile
-                  if (readCode(c).map) session.setOptions({ mapCode: c.trim() });
-                }}
-                onUseCode={(on) => {
-                  setCodeOn(on);
-                  if (!on && o.mapCode) session.setOptions({ mapCode: '' });
-                }}
-                players={o.playerCount}
-              />
-              {lobby.lastBoard && o.mapCode !== lobby.lastBoard && (
-                <button
-                  className="same-board"
-                  title="Play the island from your last game again, with these rules"
-                  onClick={() => {
-                    setCodeOn(true);
-                    setCodeDraft(lobby.lastBoard!);
-                    session.setOptions({ mapCode: lobby.lastBoard! });
-                  }}
-                >
-                  Same board again
+              {o.ranked && (
+                <p className="hint">
+                  Ranked: everyone must be signed in and no seat can be a bot. Leaving or going AFK places you
+                  last and gives a short ranked cooldown.
+                </p>
+              )}
+              {lobby.code !== 'LAN' && <TableCode code={lobby.code} />}
+            </>
+          }
+          tabs={
+            setup
+              ? [
+                  {
+                    id: 'players',
+                    label: 'Players',
+                    sub: `${o.playerCount} at the table`,
+                    body: (
+                      <>
+                        <label>
+                          Players{' '}
+                          <select
+                            value={o.playerCount}
+                            onChange={(e) => {
+                              const n = Number(e.target.value) as RoomOptions['playerCount'];
+                              // RULES §1.9 duel preset (still editable); leaving the duel restores the standard switches
+                              session.setOptions(
+                                n === 2
+                                  ? {
+                                      playerCount: 2,
+                                      victoryPoints: 15,
+                                      discardLimit: 9,
+                                      friendlyRobber: true,
+                                    }
+                                  : o.playerCount === 2
+                                    ? {
+                                        playerCount: n,
+                                        victoryPoints: 10,
+                                        discardLimit: 7,
+                                        friendlyRobber: false,
+                                      }
+                                    : { playerCount: n },
+                              );
+                            }}
+                          >
+                            <option value={2}>2 (duel: first to 15)</option>
+                            <option value={3}>3</option>
+                            <option value={4}>4</option>
+                            <option value={5}>5 (large island)</option>
+                            <option value={6}>6 (large island)</option>
+                          </select>
+                        </label>
+                        <label title="Ranked: every seat a signed-in person, standard rules, a turn timer. The server rates the result; leaving or going AFK places you last and gives a short ranked cooldown.">
+                          Ranked{' '}
+                          <select
+                            value={o.ranked ? 'yes' : 'no'}
+                            onChange={(e) => session.setOptions({ ranked: e.target.value === 'yes' })}
+                          >
+                            <option value="no">No (casual)</option>
+                            <option value="yes">Yes (rated, standard rules)</option>
+                          </select>
+                        </label>
+                        {!o.ranked && (
+                          <label title="Public: your table shows in Multiplayer > Open tables while it waits, so anyone can join a free seat. Set seats to Person for them to sit in.">
+                            Public table{' '}
+                            <select
+                              value={o.listed ? 'yes' : 'no'}
+                              onChange={(e) => session.setOptions({ listed: e.target.value === 'yes' })}
+                            >
+                              <option value="no">No (code only)</option>
+                              <option value="yes">Yes (in Open tables)</option>
+                            </select>
+                          </label>
+                        )}
+                        <div className="seat-grid">
+                          {lobby.seats.map((s, i) => {
+                            const profile = s.clientId
+                              ? lobby.clients.find((c) => c.id === s.clientId)?.profile
+                              : undefined;
+                            return (
+                              <div
+                                key={i}
+                                className={`seat-card ${s.kind === 'bot' ? 'bot' : 'human'} ${s.clientId === me ? 'mine' : ''}`}
+                                style={{ '--pc': colorById(s.color) } as CSSProperties}
+                              >
+                                <div className="seat-card-top">
+                                  <span className="seat-badge" aria-hidden>
+                                    {s.kind === 'bot' ? <BotIcon /> : i + 1}
+                                  </span>
+                                  <span className="seat-name">
+                                    {s.kind === 'bot' ? (
+                                      s.name
+                                    ) : !s.clientId ? (
+                                      <span className="seat-open">Open seat</span>
+                                    ) : profile ? (
+                                      <button
+                                        className="link-btn"
+                                        title="See their player card"
+                                        onClick={() => setCard(profile)}
+                                      >
+                                        {s.name}
+                                      </button>
+                                    ) : (
+                                      s.name
+                                    )}
+                                  </span>
+                                  {s.kind === 'human' && (
+                                    <PlatformIcon platform={s.platform} phone={s.phone} />
+                                  )}
+                                  {s.clientId === me && <span className="seat-tag">you</span>}
+                                  {s.clientId && s.clientId === lobby.hostId && (
+                                    <span className="seat-tag">host</span>
+                                  )}
+                                  {s.kind === 'human' && s.clientId && !s.connected && (
+                                    <span className="seat-tag off">offline</span>
+                                  )}
+                                </div>
+                                {mySeat === i && !lobby.started && (
+                                  <ColorPicker
+                                    value={s.color}
+                                    taken={lobby.seats.map((x) => x.color)}
+                                    onPick={(c) => session.setColor(c)}
+                                  />
+                                )}
+                                <div className="seat-actions">
+                                  {mySeat !== i && (!s.clientId || (lobby.started && !s.connected)) && (
+                                    <button
+                                      className={mySeat < 0 && i === firstFree ? 'primary' : ''}
+                                      onClick={() => session.sit(i)}
+                                    >
+                                      Sit here
+                                    </button>
+                                  )}
+                                  {mySeat === i && !lobby.started && (
+                                    <button onClick={() => session.stand()}>Stand up</button>
+                                  )}
+                                  {isHost && s.kind === 'human' && s.clientId !== me && (
+                                    <button onClick={() => session.setSeat(i, 'bot')}>Make bot</button>
+                                  )}
+                                  {s.kind === 'bot' &&
+                                    (isHost && !lobby.started && !o.ranked ? (
+                                      <select
+                                        aria-label={`${s.name} difficulty`}
+                                        value={s.level ?? o.botLevel}
+                                        onChange={(e) => session.setBotLevel(i, e.target.value as BotLevel)}
+                                      >
+                                        {BOT_LEVEL_CHOICES.map((l) => (
+                                          <option key={l} value={l}>
+                                            {BOT_LEVEL_NAMES[l]}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    ) : (
+                                      <small className="hint">{BOT_LEVEL_NAMES[s.level ?? o.botLevel]}</small>
+                                    ))}
+                                  {isHost && s.kind === 'bot' && !lobby.started && (
+                                    <button onClick={() => session.setSeat(i, 'human')}>
+                                      Open for a person
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        {invite}
+                      </>
+                    ),
+                  },
+                  {
+                    id: 'island',
+                    label: 'Island',
+                    sub: o.mapCode ? 'Board from a code' : mapName(o.mapKind),
+                    body: (
+                      <>
+                        <MapPicker
+                          kind={o.mapKind}
+                          code={codeDraft}
+                          useCode={codeOn}
+                          onKind={(k) => session.setOptions({ mapKind: k })}
+                          onCode={(c) => {
+                            setCodeDraft(c);
+                            // only a real board reaches the server; the box says what's wrong meanwhile
+                            if (readCode(c).map) session.setOptions({ mapCode: c.trim() });
+                          }}
+                          onUseCode={(on) => {
+                            setCodeOn(on);
+                            if (!on && o.mapCode) session.setOptions({ mapCode: '' });
+                          }}
+                          players={o.playerCount}
+                        />
+                        {lobby.lastBoard && o.mapCode !== lobby.lastBoard && (
+                          <button
+                            className="same-board"
+                            title="Play the island from your last game again, with these rules"
+                            onClick={() => {
+                              setCodeOn(true);
+                              setCodeDraft(lobby.lastBoard!);
+                              session.setOptions({ mapCode: lobby.lastBoard! });
+                            }}
+                          >
+                            Same board again
+                          </button>
+                        )}
+                        {!codeOn && !o.mapKind.startsWith('shelf:') && (
+                          <IslandLook
+                            biome={o.biome}
+                            size={o.islandSize}
+                            onBiome={(b) => session.setOptions({ biome: b })}
+                            onSize={(v) => session.setOptions({ islandSize: v })}
+                          />
+                        )}
+                      </>
+                    ),
+                  },
+                  {
+                    id: 'rules',
+                    label: 'Rules',
+                    sub: o.ranked
+                      ? 'Ranked'
+                      : changedRules(pickRules(o), o.playerCount)
+                        ? `${changedRules(pickRules(o), o.playerCount)} changed`
+                        : 'Standard',
+                    body: (
+                      <>
+                        {!o.ranked && (
+                          <RuleSetPicker
+                            players={o.playerCount}
+                            rules={pickRules(o)}
+                            onApply={(r) => session.setOptions(r)}
+                          />
+                        )}
+                        <details className="more-options">
+                          <summary>More options</summary>
+                          <label>
+                            Points to win{' '}
+                            <input
+                              type="number"
+                              min={3}
+                              max={20}
+                              value={o.victoryPoints}
+                              onChange={(e) => session.setOptions({ victoryPoints: Number(e.target.value) })}
+                            />
+                          </label>
+                          <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
+                            Dice{' '}
+                            <select
+                              value={o.dice}
+                              onChange={(e) =>
+                                ((d: 'random' | 'balanced') => session.setOptions({ dice: d }))(
+                                  e.target.value as 'random' | 'balanced',
+                                )
+                              }
+                            >
+                              <option value="random">Random</option>
+                              <option value="balanced">Balanced (less luck)</option>
+                            </select>
+                          </label>
+                          <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
+                            Robber{' '}
+                            <select
+                              value={o.robberToll ? 'toll' : 'block'}
+                              onChange={(e) =>
+                                ((t: boolean) => session.setOptions({ robberToll: t }))(
+                                  e.target.value === 'toll',
+                                )
+                              }
+                            >
+                              <option value="block">Blocks its tile (standard)</option>
+                              <option value="toll">Collects a toll (house rule)</option>
+                            </select>
+                          </label>
+                          <label title="Friendly robber: the robber can't be moved next to anyone with 2 points or fewer, so new players get a fair start">
+                            Protect players on 2 points or fewer{' '}
+                            <select
+                              value={o.friendlyRobber ? 'yes' : 'no'}
+                              onChange={(e) =>
+                                ((t: boolean) => session.setOptions({ friendlyRobber: t }))(
+                                  e.target.value === 'yes',
+                                )
+                              }
+                            >
+                              <option value="no">No</option>
+                              <option value="yes">Yes (they can't be robbed)</option>
+                            </select>
+                          </label>
+                          <RuleExtras
+                            value={o}
+                            players={o.playerCount}
+                            onChange={(v) => session.setOptions(v)}
+                          />
+                          <label title="Card tracker: everyone can open a panel showing what each player is probably holding, worked out from what the whole table saw">
+                            Card tracker{' '}
+                            <select
+                              value={(o.cardTracker ?? false) ? 'yes' : 'no'}
+                              onChange={(e) => session.setOptions({ cardTracker: e.target.value === 'yes' })}
+                            >
+                              <option value="yes">On</option>
+                              <option value="no">Off (keep count yourself)</option>
+                            </select>
+                          </label>
+                          <label title="How many cards of each kind the bank has left">
+                            Bank cards left{' '}
+                            <select
+                              value={(o.showBank ?? true) ? 'yes' : 'no'}
+                              onChange={(e) => session.setOptions({ showBank: e.target.value === 'yes' })}
+                            >
+                              <option value="yes">Shown</option>
+                              <option value="no">Hidden</option>
+                            </select>
+                          </label>
+                          <label title="On a 7, everyone holding more cards than this gives back half">
+                            Discard on a 7 above{' '}
+                            <select
+                              value={o.discardLimit}
+                              onChange={(e) =>
+                                session.setOptions({ discardLimit: Number(e.target.value) as 7 | 9 })
+                              }
+                            >
+                              <option value={7}>7 cards (standard)</option>
+                              <option value={9}>9 cards (duel)</option>
+                            </select>
+                          </label>
+                          <label>
+                            Turn timer{' '}
+                            <select
+                              value={o.turnSeconds}
+                              onChange={(e) => session.setOptions({ turnSeconds: Number(e.target.value) })}
+                            >
+                              {TURN_SECONDS_CHOICES.map((t) => (
+                                <option key={t} value={t}>
+                                  {t === 0 ? 'Off' : `${t} seconds`}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            All bots{' '}
+                            <select
+                              value={o.botLevel}
+                              onChange={(e) => session.setOptions({ botLevel: e.target.value as BotLevel })}
+                            >
+                              {BOT_LEVEL_CHOICES.map((l) => (
+                                <option key={l} value={l}>
+                                  {BOT_LEVEL_NAMES[l]}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            Bot speed{' '}
+                            <select
+                              value={o.botDelayMs}
+                              onChange={(e) => session.setOptions({ botDelayMs: Number(e.target.value) })}
+                            >
+                              <option value={1500}>Slow</option>
+                              <option value={900}>Normal</option>
+                              <option value={350}>Fast</option>
+                              <option value={60}>Instant</option>
+                            </select>
+                          </label>
+                        </details>
+                      </>
+                    ),
+                  },
+                ]
+              : [
+                  {
+                    id: 'table',
+                    label: 'Table',
+                    body: (
+                      <>
+                        <div className="seat-grid">
+                          {lobby.seats.map((s, i) => {
+                            const profile = s.clientId
+                              ? lobby.clients.find((c) => c.id === s.clientId)?.profile
+                              : undefined;
+                            return (
+                              <div
+                                key={i}
+                                className={`seat-card ${s.kind === 'bot' ? 'bot' : 'human'} ${s.clientId === me ? 'mine' : ''}`}
+                                style={{ '--pc': colorById(s.color) } as CSSProperties}
+                              >
+                                <div className="seat-card-top">
+                                  <span className="seat-badge" aria-hidden>
+                                    {s.kind === 'bot' ? <BotIcon /> : i + 1}
+                                  </span>
+                                  <span className="seat-name">
+                                    {s.kind === 'bot' ? (
+                                      s.name
+                                    ) : !s.clientId ? (
+                                      <span className="seat-open">Open seat</span>
+                                    ) : profile ? (
+                                      <button
+                                        className="link-btn"
+                                        title="See their player card"
+                                        onClick={() => setCard(profile)}
+                                      >
+                                        {s.name}
+                                      </button>
+                                    ) : (
+                                      s.name
+                                    )}
+                                  </span>
+                                  {s.kind === 'human' && (
+                                    <PlatformIcon platform={s.platform} phone={s.phone} />
+                                  )}
+                                  {s.clientId === me && <span className="seat-tag">you</span>}
+                                  {s.clientId && s.clientId === lobby.hostId && (
+                                    <span className="seat-tag">host</span>
+                                  )}
+                                  {s.kind === 'human' && s.clientId && !s.connected && (
+                                    <span className="seat-tag off">offline</span>
+                                  )}
+                                </div>
+                                {mySeat === i && !lobby.started && (
+                                  <ColorPicker
+                                    value={s.color}
+                                    taken={lobby.seats.map((x) => x.color)}
+                                    onPick={(c) => session.setColor(c)}
+                                  />
+                                )}
+                                <div className="seat-actions">
+                                  {mySeat !== i && (!s.clientId || (lobby.started && !s.connected)) && (
+                                    <button
+                                      className={mySeat < 0 && i === firstFree ? 'primary' : ''}
+                                      onClick={() => session.sit(i)}
+                                    >
+                                      Sit here
+                                    </button>
+                                  )}
+                                  {mySeat === i && !lobby.started && (
+                                    <button onClick={() => session.stand()}>Stand up</button>
+                                  )}
+                                  {isHost && s.kind === 'human' && s.clientId !== me && (
+                                    <button onClick={() => session.setSeat(i, 'bot')}>Make bot</button>
+                                  )}
+                                  {s.kind === 'bot' &&
+                                    (isHost && !lobby.started && !o.ranked ? (
+                                      <select
+                                        aria-label={`${s.name} difficulty`}
+                                        value={s.level ?? o.botLevel}
+                                        onChange={(e) => session.setBotLevel(i, e.target.value as BotLevel)}
+                                      >
+                                        {BOT_LEVEL_CHOICES.map((l) => (
+                                          <option key={l} value={l}>
+                                            {BOT_LEVEL_NAMES[l]}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    ) : (
+                                      <small className="hint">{BOT_LEVEL_NAMES[s.level ?? o.botLevel]}</small>
+                                    ))}
+                                  {isHost && s.kind === 'bot' && !lobby.started && (
+                                    <button onClick={() => session.setSeat(i, 'human')}>
+                                      Open for a person
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        {invite}
+                        <p>
+                          {lobby.started
+                            ? 'The game is running. Take a free seat to join it.'
+                            : `Waiting for the host to start… (${o.playerCount} players)`}
+                        </p>
+                        <RuleBadges badges={ruleBadges(o)} />
+                        {o.mapCode && readCode(o.mapCode).map && (
+                          <FairnessBadge map={readCode(o.mapCode).map!} players={o.playerCount} />
+                        )}
+                      </>
+                    ),
+                  },
+                ]
+          }
+          summary={
+            <>
+              {lobby.seats.filter((x) => x.clientId).length} of {o.playerCount} seats taken
+              {session.lastError && <span className="error"> {session.lastError.message}</span>}
+            </>
+          }
+          actions={
+            <>
+              {setup && (
+                <button className="primary lobby-start" onClick={() => session.start()}>
+                  Start game
                 </button>
               )}
-              {!codeOn && !o.mapKind.startsWith('shelf:') && (
-                <>
-                  <BiomePicker value={o.biome} onChange={(b) => session.setOptions({ biome: b })} />
-                  <IslandSizePicker
-                    value={o.islandSize}
-                    onChange={(v) => session.setOptions({ islandSize: v })}
-                  />
-                </>
+              {isHost && lobby.started && (
+                <button onClick={() => session.backToLobby()}>End this game and set up a new one</button>
               )}
-              <label title="Ranked: every seat a signed-in person, standard rules, a turn timer. The server rates the result; leaving or going AFK places you last and gives a short ranked cooldown.">
-                Ranked{' '}
-                <select
-                  value={o.ranked ? 'yes' : 'no'}
-                  onChange={(e) => session.setOptions({ ranked: e.target.value === 'yes' })}
-                >
-                  <option value="no">No (casual)</option>
-                  <option value="yes">Yes (rated, standard rules)</option>
-                </select>
-              </label>
-              {!o.ranked && (
-                <label title="Public: your table shows in Multiplayer > Open tables while it waits, so anyone can join a free seat. Set seats to Person for them to sit in.">
-                  Public table{' '}
-                  <select
-                    value={o.listed ? 'yes' : 'no'}
-                    onChange={(e) => session.setOptions({ listed: e.target.value === 'yes' })}
-                  >
-                    <option value="no">No (code only)</option>
-                    <option value="yes">Yes (in Open tables)</option>
-                  </select>
-                </label>
-              )}
-              {!o.ranked && (
-                <RuleSetPicker
-                  players={o.playerCount}
-                  rules={pickRules(o)}
-                  onApply={(r) => session.setOptions(r)}
-                />
-              )}
-              <details className="more-options">
-                <summary>More options</summary>
-                <label>
-                  Points to win{' '}
-                  <input
-                    type="number"
-                    min={3}
-                    max={20}
-                    value={o.victoryPoints}
-                    onChange={(e) => session.setOptions({ victoryPoints: Number(e.target.value) })}
-                  />
-                </label>
-                <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
-                  Dice{' '}
-                  <select
-                    value={o.dice}
-                    onChange={(e) =>
-                      ((d: 'random' | 'balanced') => session.setOptions({ dice: d }))(
-                        e.target.value as 'random' | 'balanced',
-                      )
-                    }
-                  >
-                    <option value="random">Random</option>
-                    <option value="balanced">Balanced (less luck)</option>
-                  </select>
-                </label>
-                <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
-                  Robber{' '}
-                  <select
-                    value={o.robberToll ? 'toll' : 'block'}
-                    onChange={(e) =>
-                      ((t: boolean) => session.setOptions({ robberToll: t }))(e.target.value === 'toll')
-                    }
-                  >
-                    <option value="block">Blocks its tile (standard)</option>
-                    <option value="toll">Collects a toll (house rule)</option>
-                  </select>
-                </label>
-                <label title="Friendly robber: the robber can't be moved next to anyone with 2 points or fewer, so new players get a fair start">
-                  Protect players on 2 points or fewer{' '}
-                  <select
-                    value={o.friendlyRobber ? 'yes' : 'no'}
-                    onChange={(e) =>
-                      ((t: boolean) => session.setOptions({ friendlyRobber: t }))(e.target.value === 'yes')
-                    }
-                  >
-                    <option value="no">No</option>
-                    <option value="yes">Yes (they can't be robbed)</option>
-                  </select>
-                </label>
-                <RuleExtras value={o} players={o.playerCount} onChange={(v) => session.setOptions(v)} />
-                <label title="Card tracker: everyone can open a panel showing what each player is probably holding, worked out from what the whole table saw">
-                  Card tracker{' '}
-                  <select
-                    value={(o.cardTracker ?? false) ? 'yes' : 'no'}
-                    onChange={(e) => session.setOptions({ cardTracker: e.target.value === 'yes' })}
-                  >
-                    <option value="yes">On</option>
-                    <option value="no">Off (keep count yourself)</option>
-                  </select>
-                </label>
-                <label title="How many cards of each kind the bank has left">
-                  Bank cards left{' '}
-                  <select
-                    value={(o.showBank ?? true) ? 'yes' : 'no'}
-                    onChange={(e) => session.setOptions({ showBank: e.target.value === 'yes' })}
-                  >
-                    <option value="yes">Shown</option>
-                    <option value="no">Hidden</option>
-                  </select>
-                </label>
-                <label title="On a 7, everyone holding more cards than this gives back half">
-                  Discard on a 7 above{' '}
-                  <select
-                    value={o.discardLimit}
-                    onChange={(e) => session.setOptions({ discardLimit: Number(e.target.value) as 7 | 9 })}
-                  >
-                    <option value={7}>7 cards (standard)</option>
-                    <option value={9}>9 cards (duel)</option>
-                  </select>
-                </label>
-                <label>
-                  Turn timer{' '}
-                  <select
-                    value={o.turnSeconds}
-                    onChange={(e) => session.setOptions({ turnSeconds: Number(e.target.value) })}
-                  >
-                    {TURN_SECONDS_CHOICES.map((t) => (
-                      <option key={t} value={t}>
-                        {t === 0 ? 'Off' : `${t} seconds`}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  All bots{' '}
-                  <select
-                    value={o.botLevel}
-                    onChange={(e) => session.setOptions({ botLevel: e.target.value as BotLevel })}
-                  >
-                    {BOT_LEVEL_CHOICES.map((l) => (
-                      <option key={l} value={l}>
-                        {BOT_LEVEL_NAMES[l]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Bot speed{' '}
-                  <select
-                    value={o.botDelayMs}
-                    onChange={(e) => session.setOptions({ botDelayMs: Number(e.target.value) })}
-                  >
-                    <option value={1500}>Slow</option>
-                    <option value={900}>Normal</option>
-                    <option value={350}>Fast</option>
-                    <option value={60}>Instant</option>
-                  </select>
-                </label>
-              </details>
-              <button className="primary lobby-start" onClick={() => session.start()}>
-                Start game
-              </button>
+              <button onClick={onBack}>Leave</button>
             </>
-          ) : (
-            <>
-              <p>
-                {lobby.started
-                  ? 'The game is running. Take a free seat to join it.'
-                  : `Waiting for the host to start… (${o.playerCount} players)`}
-              </p>
-              <RuleBadges badges={ruleBadges(o)} />
-              {o.mapCode && readCode(o.mapCode).map && (
-                <FairnessBadge map={readCode(o.mapCode).map!} players={o.playerCount} />
-              )}
-            </>
-          )}
-          {isHost && lobby.started && (
-            <button onClick={() => session.backToLobby()}>End this game and set up a new one</button>
-          )}
-          {session.lastError && <p className="error">{session.lastError.message}</p>}
-          <button onClick={onBack}>Leave</button>
-        </div>
+          }
+        />
       </div>
     </div>
-  );
-}
-
-function BiomePicker({ value, onChange }: { value: BiomeId; onChange: (b: BiomeId) => void }) {
-  return (
-    <>
-      <label>
-        Island type{' '}
-        <select value={value} onChange={(e) => onChange(e.target.value as BiomeId)}>
-          {BIOME_IDS.map((id) => (
-            <option key={id} value={id}>
-              {BIOMES[id].name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p className="hint biome-blurb">{BIOMES[value].blurb}</p>
-    </>
   );
 }
 
@@ -1005,15 +1208,3 @@ function TableCode({ code }: { code: string }) {
 }
 
 /** Island size (owner wishlist "pick island size"): automatic, or either island for any number of players. */
-function IslandSizePicker({ value, onChange }: { value: IslandChoice; onChange: (v: IslandChoice) => void }) {
-  return (
-    <label title="The large island has 30 tiles instead of 19: more room to expand, longer games">
-      Island size{' '}
-      <select value={value} onChange={(e) => onChange(e.target.value as IslandChoice)}>
-        <option value="auto">Automatic (large for 5–6 players)</option>
-        <option value="standard">Standard (19 tiles)</option>
-        <option value="large">Large (30 tiles)</option>
-      </select>
-    </label>
-  );
-}

@@ -48,6 +48,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'New house rules in More options: 2 and 12 pay together, starting resources from both settlements, and your own development card deck.',
       'Duels can let players bid for the first seat: the higher bid goes first but needs that many more points to win.',
       'Players maps: publish your workshop islands for everyone from level 3, like the ones you enjoy, and play the most liked from the map picker.',
+      'New game and the table screen are centred and split into Players, Island and Rules, with island cards that show each shape.',
     ],
   },
   {

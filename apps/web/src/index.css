@@ -2114,3 +2114,199 @@ html.calm .home-panel {
   gap: 4px;
   align-items: center;
 }
+
+/* Table setup (D223): one centred card, three tabs, a footer that always shows Start */
+.menu.new-game {
+  margin: 0 auto;
+  max-width: 760px;
+  /* top-aligned, so switching tabs never moves the card */
+  padding-top: clamp(1rem, 9vh, 6rem);
+}
+.setup-shell {
+  gap: 0.7rem;
+}
+.setup-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.setup-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.setup-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0.35rem 0.4rem;
+  border-radius: 10px;
+  line-height: 1.15;
+}
+.setup-tabs button span {
+  font-weight: 800;
+  font-size: 1rem;
+}
+.setup-tabs button small {
+  font-size: 0.72rem;
+  opacity: 0.75;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setup-tabs button.on {
+  background: var(--accent);
+  border-color: #6b2c14;
+  color: #fff;
+}
+.setup-tabs button.on small {
+  opacity: 0.95;
+}
+.setup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 21rem;
+}
+.setup-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: 0 -0.4rem -0.4rem;
+  padding: 0.6rem 0.4rem 0.4rem;
+  background: linear-gradient(#f3e8cbee, #eadcb7);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  border-top: 2px solid #3a2a1c22;
+}
+.setup-summary {
+  margin: 0;
+  font-size: 0.9rem;
+  flex: 1 1 16rem;
+}
+.setup-foot .pick-row {
+  margin-left: auto;
+}
+/* a description in its own box, not loose text under a field */
+.setup-note {
+  margin: -0.2rem 0 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: #3a2a1c12;
+  border-left: 4px solid #3a2a1c55;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+.island-look {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.4rem;
+  border-top: 1px dashed #3a2a1c33;
+}
+
+/* the island picker */
+.map-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip-row button {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  box-shadow: none;
+}
+.chip-row button.on {
+  background: #3a2a1c;
+  border-color: #3a2a1c;
+  color: var(--parchment);
+}
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: 8px;
+  max-height: 24rem;
+  overflow-y: auto;
+  padding: 2px;
+}
+.map-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+  padding: 0.45rem 0.55rem;
+  border-radius: 12px;
+  background: #fffaf0;
+  border: 2px solid #3a2a1c33;
+  box-shadow: 0 2px 0 #0002;
+  color: var(--ink);
+  font: inherit;
+}
+.map-card:hover {
+  border-color: #3a2a1c88;
+}
+.map-card.on {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 2px 0 #0002;
+  background: #fff3df;
+}
+.map-thumb {
+  flex: none;
+  width: 4.2rem;
+  height: 3.6rem;
+  background: radial-gradient(circle, #3e9aa8, #1e5f74);
+  border-radius: 8px;
+  padding: 3px;
+}
+.map-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.map-card-text b {
+  font-size: 0.95rem;
+}
+.map-card-text small {
+  font-size: 0.75rem;
+  line-height: 1.25;
+  opacity: 0.8;
+}
+.map-card-meta {
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #3a2a1c18;
+}
+.map-card-meta.warn {
+  background: #f0952a33;
+  color: #8a4a08;
+}
+@media (max-width: 560px) {
+  .setup-tabs button span {
+    font-size: 0.9rem;
+  }
+  .setup-body {
+    min-height: 0;
+  }
+  .map-grid {
+    grid-template-columns: 1fr;
+    max-height: none;
+  }
+}

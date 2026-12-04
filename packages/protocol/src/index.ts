@@ -341,6 +341,7 @@ export { mapName, ruleBadges } from './badges';
 export {
   BUILT_IN_RULE_SETS,
   RULE_FIELDS,
+  changedRules,
   pickRules,
   sameRules,
   standardRules,

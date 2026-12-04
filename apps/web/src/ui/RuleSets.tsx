@@ -110,7 +110,7 @@ export function RuleSetPicker({
           )}
         </select>
       </label>
-      {built && <small className="hint">{built.blurb}</small>}
+      {built && <p className="setup-note">{built.blurb}</p>}
       {!disabled && current === null && naming === null && (
         <button className="small" onClick={() => setNaming('')}>
           Save these rules

@@ -24,7 +24,7 @@ Done:
 **Start next session with, in order:**
 1. The owner's retest (phone, Discord): especially that the Discord Activity still loads with compressed code.
 2. **Custom matches, approved by the owner 2026-12-05: build all ten in order** (docs/audit/04-custom-matches.md,
-   with the owner's answers and status). Items 1-3 done (D212 board codes, D213 fairness meter + spread map, D214 rule badges + same board again, D215 map shelf of ten named islands, D216 map workshop, D217 rule sets, D218 featured ranked map, D219 weekly cup, D220-D221 rule extras and duel seat bidding, D222 players' maps): all 10 done. Next: owner asked (2026-12-05) to rework the New game / lobby screens: centred, less thrown at you at once, a clearer map picker.
+   with the owner's answers and status). Items 1-3 done (D212 board codes, D213 fairness meter + spread map, D214 rule badges + same board again, D215 map shelf of ten named islands, D216 map workshop, D217 rule sets, D218 featured ranked map, D219 weekly cup, D220-D221 rule extras and duel seat bidding, D222 players' maps): all 10 done. D223 reworked New game and the table into a centred, tabbed setup with a picture island picker. Next: owner feedback on it; then the audience-research items.
 3. When the Discord server exists: the bug webhook (owner sets it on the server), then the Discord bot (BETA 4b).
 4. Small leftovers: ~160 per-model 3D colours (props.ts, seascape.ts, jimbob.ts) move into THEME as models are
    kept; online emote ownership isn't checked by the server (harmless); a CSP once testable inside Discord; zod 3
