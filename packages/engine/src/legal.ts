@@ -45,6 +45,8 @@ export interface LegalSummary {
   tradeRates: ResourceCounts;
   canTrade: boolean;
   playable: { knight: boolean; roadBuilding: boolean; yearOfPlenty: boolean; monopoly: boolean };
+  /** RULES §3.5: this player still has to bid for the first seat (bidding duel). */
+  canBid: boolean;
   /** > 0 when this player must discard exactly this many cards. */
   discardCount: number;
   robberHexes: HexId[];
@@ -56,10 +58,11 @@ export interface LegalSummary {
   canCancelTrade: boolean;
 }
 
-/** Who is expected to act next. Discard: every pending player. Open offer: the recipients and the active player. */
+/** Who is expected to act next. Discard: every pending player. Bidding: everyone yet to bid. Open offer: the recipients and the active player. */
 export function actorsFor(s: GameState): PlayerId[] {
   const ph = s.phase;
   if (ph.kind === 'gameOver') return [];
+  if (ph.kind === 'bidding') return s.players.map((x) => x.id).filter((p) => ph.bids[p] === undefined);
   if (ph.kind === 'discard')
     return Object.keys(ph.pending)
       .map(Number)
@@ -161,6 +164,7 @@ export function legalActions(s: GameState, p: PlayerId): LegalSummary {
     tradeRates,
     canTrade,
     playable,
+    canBid: ph.kind === 'bidding' && ph.bids[p] === undefined,
     discardCount: ph.kind === 'discard' ? (ph.pending[p] ?? 0) : 0,
     robberHexes,
     stealCandidates: active && ph.kind === 'steal' ? ph.candidates.slice() : [],

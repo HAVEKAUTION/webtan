@@ -63,6 +63,8 @@ export interface RoomOptions {
   startingResources: 'second' | 'both';
   /** RULES §1.5 variant (D220): the table's own development deck; null = standard. */
   devCardMix: Record<DevCard, number> | null;
+  /** RULES §3.5 variant (D221): in the duel, players bid points for the first seat. */
+  seatBidding: boolean;
   victoryPoints: number;
   /** Pause before each bot action, so humans can follow. */
   botDelayMs: number;
@@ -112,6 +114,7 @@ export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   pairedExtremes: false,
   startingResources: 'second',
   devCardMix: null,
+  seatBidding: false,
   victoryPoints: 10,
   botDelayMs: 900,
   botLevel: 'normal',

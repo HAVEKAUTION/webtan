@@ -3,7 +3,7 @@
  * Returns a list of human-readable violations (empty = healthy). Pure and side-effect free.
  */
 import { LARGEST_ARMY_MIN, LONGEST_ROAD_MIN, longestRoadLength } from './rules/awards';
-import { totalPoints } from './rules/common';
+import { pointsToWin, totalPoints } from './rules/common';
 import { stealCandidates } from './rules/robber';
 import type { GameState } from './state';
 import {
@@ -156,12 +156,13 @@ export function checkInvariants(s: GameState): string[] {
   if (needsRoll && !s.turn.rolled) out.push(`phase ${ph.kind} before rolling`);
   if (ph.kind === 'preRoll' && s.turn.rolled) out.push('preRoll after rolling');
   if ((ph.kind === 'gameOver') !== (s.winner !== null)) out.push('winner and gameOver disagree');
-  if (s.winner !== null && s.endReason !== 'stalemate' && totalPoints(s, s.winner) < s.config.victoryPoints)
+  if (s.winner !== null && s.endReason !== 'stalemate' && totalPoints(s, s.winner) < pointsToWin(s, s.winner))
     out.push('winner lacks points');
   if (
     ph.kind !== 'gameOver' &&
     ph.kind !== 'setup' &&
-    totalPoints(s, s.turn.active) >= s.config.victoryPoints
+    ph.kind !== 'bidding' &&
+    totalPoints(s, s.turn.active) >= pointsToWin(s, s.turn.active)
   ) {
     out.push(`active P${s.turn.active} has enough points but the game is not over`);
   }

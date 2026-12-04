@@ -117,9 +117,13 @@ export function PlayerBanners({
             data-seat={id}
             style={{ ['--pc' as string]: playerColor(id), ['--pi' as string]: playerInk(id) }}
           >
-            <div className="emblem" title={`${points} victory points`}>
+            <div
+              className="emblem"
+              title={`${points} victory points${view.handicap?.[id] ? `, needs ${view.config.victoryPoints + view.handicap[id]} to win (the first seat's bid)` : ''}`}
+            >
               <StarIcon size={44} />
               <span className="emblem-vp">{points}</span>
+              {!!view.handicap?.[id] && <span className="emblem-bid">+{view.handicap[id]}</span>}
             </div>
             <div className="banner-body">
               <div className="banner-name">

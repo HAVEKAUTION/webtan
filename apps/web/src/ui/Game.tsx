@@ -17,6 +17,7 @@ import {
   useSyncExternalStore,
   type ReactElement,
 } from 'react';
+import { MAX_SEAT_BID } from '@webtan/engine';
 import {
   emptyCounts,
   totalCards,
@@ -852,6 +853,10 @@ function statusLine(
   const mine = seat === active;
   const who = mine ? (hotSeat ? names(active) : 'You') : names(active);
   switch (ph.kind) {
+    case 'bidding':
+      return legal?.canBid
+        ? 'Bid for the first seat: how many extra points would you play to, to go first?'
+        : 'Waiting for the other bid…';
     case 'setup':
       return mine
         ? `${who}: place a ${ph.step === 'settlement' ? 'settlement' : 'road next to it'} (round ${ph.round} of 2)`
@@ -903,6 +908,30 @@ function ActionBar({
   const main = legal.phase === 'main' && view.turn.active === seat && !view.tradeOffer;
   const toggle = (b: Exclude<BuildMode, null>) => setBuild(build === b ? null : b);
   const hasCards = totalCards(view.players[seat]!.resources ?? emptyCounts()) > 0;
+  if (legal.canBid) {
+    // RULES §3.5 (D221): a secret bid; the higher one starts and plays to that many more points
+    return (
+      <div className="actions seat-bid">
+        <ClockRing clock={clock}>
+          <span className="seat-bid-row" role="group" aria-label="Bid for the first seat">
+            {Array.from({ length: MAX_SEAT_BID + 1 }, (_, n) => (
+              <button
+                key={n}
+                title={
+                  n === 0
+                    ? 'No bid: go first only if the other player bids 0 too and wins the coin'
+                    : `Play to ${view.config.victoryPoints + n} if you go first`
+                }
+                onClick={() => act({ type: 'bidSeat', player: seat, points: n })}
+              >
+                +{n}
+              </button>
+            ))}
+          </span>
+        </ClockRing>
+      </div>
+    );
+  }
   if (legal.canRoll) {
     return (
       <div className="actions">

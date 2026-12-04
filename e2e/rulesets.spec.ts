@@ -39,3 +39,22 @@ test('rule extras: an own development deck and the other extras start a game (D2
   await page.locator('.tip-bubble').waitFor({ timeout: 30000 });
   expect(errors).toEqual([]);
 });
+
+test('duel seat bidding: bid for the first seat, the bot bids, and setup starts (D221)', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Solo/ }).click();
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByLabel(/^Players/).selectOption('2');
+  await page.getByText('More options').click();
+  await page.getByLabel(/^First seat/).selectOption('bid');
+  await page.getByRole('button', { name: 'Start' }).click();
+  const bids = page.getByRole('group', { name: 'Bid for the first seat' });
+  await expect(bids).toBeVisible({ timeout: 30000 });
+  await bids.getByRole('button', { name: '+5' }).click();
+  // a bid of 5 beats the bot's, so we place first
+  await expect(page.getByText(/place a settlement/).first()).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.emblem-bid')).toHaveText('+5');
+  expect(errors).toEqual([]);
+});

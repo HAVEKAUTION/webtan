@@ -21,7 +21,7 @@ import type { Bot } from './common';
 export function nextActor(s: GameState): PlayerId | null {
   const actors = actorsFor(s);
   if (actors.length === 0) return null;
-  if (s.phase.kind === 'discard') return actors[0]!;
+  if (s.phase.kind === 'discard' || s.phase.kind === 'bidding') return actors[0]!;
   const others = actors.filter((p) => p !== s.turn.active);
   return others[0] ?? s.turn.active;
 }

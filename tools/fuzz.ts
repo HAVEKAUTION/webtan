@@ -87,6 +87,12 @@ for (let i = shard; i < games && failures < maxFailures; i += shards) {
       discardLimit: playerCount === 2 ? 9 : 7,
       victoryPoints: playerCount === 2 ? 15 : 10,
       dice: i % 4 === 2 ? 'balanced' : 'random',
+      // rule extras (D220, D221)
+      pairedExtremes: i % 6 === 1,
+      startingResources: i % 8 === 3 ? 'both' : 'second',
+      devCardMix:
+        i % 9 === 4 ? { knight: 8, roadBuilding: 4, yearOfPlenty: 4, monopoly: 3, victoryPoint: 4 } : null,
+      seatBidding: i % 2 === 0,
     },
     bots: mix.bots,
     maxTurns: 1500,

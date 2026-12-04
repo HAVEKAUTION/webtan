@@ -20,6 +20,7 @@ export const randomBot: Bot = (view, legal, rng) => {
   const hand = myHand(view);
   const ph = view.phase;
 
+  if (legal.canBid) return { type: 'bidSeat', player: p, points: rng.int(3) };
   if (legal.discardCount > 0) {
     return { type: 'discard', player: p, resources: discardRandom(hand, legal.discardCount, rng) };
   }

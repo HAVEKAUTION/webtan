@@ -47,6 +47,10 @@ export type GameEvent =
       value: number;
     }
   | { type: 'TurnEnded'; player: PlayerId }
+  /** RULES §3.5: a bid is in (its amount stays secret until both are). */
+  | { type: 'SeatBidPlaced'; player: PlayerId }
+  /** Both bids, the first seat, and whether a tie was settled at random. */
+  | { type: 'SeatBidsRevealed'; bids: number[]; first: PlayerId; tie: boolean }
   | {
       type: 'GameWon';
       player: PlayerId;

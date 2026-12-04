@@ -6,6 +6,7 @@ import { ACTION_TYPES, type Action } from './actions';
 import { ruleError, type RuleError } from './errors';
 import type { GameState } from './state';
 import { emptyCounts, isResource, type ResourceCounts } from './types';
+import { MAX_SEAT_BID } from './rules/bidding';
 
 const bad = (why: string) => ruleError('INVALID_ACTION', `Malformed action: ${why}.`);
 
@@ -96,6 +97,9 @@ export function normaliseAction(s: GameState, raw: unknown): Action | RuleError 
     case 'respondTrade':
       if (typeof a.accept !== 'boolean') return bad('accept');
       return { type: 'respondTrade', player, accept: a.accept };
+    case 'bidSeat':
+      if (!isIndex(a.points, MAX_SEAT_BID + 1)) return bad('points');
+      return { type: 'bidSeat', player, points: a.points };
     case 'confirmTrade':
       if (!isIndex(a.with, nPlayers)) return bad('with');
       return { type: 'confirmTrade', player, with: a.with };

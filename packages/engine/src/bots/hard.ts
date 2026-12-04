@@ -172,6 +172,7 @@ export const hardBot: Bot = (view, legal, rng) => {
   const goal = goalOf(view, canSettle, p, hand);
   const keep: Partial<ResourceCounts> = COSTS[goal];
 
+  if (legal.canBid) return { type: 'bidSeat', player: p, points: 1 };
   if (legal.discardCount > 0)
     return { type: 'discard', player: p, resources: smartDiscard(hand, legal.discardCount, keep) };
 

@@ -145,6 +145,11 @@ export function hiddenPoints(s: GameState, id: PlayerId): number {
   return [...p.devCards, ...p.newDevCards].filter((c) => c === 'victoryPoint').length;
 }
 
+/** RULES §11.2 with §3.5: the points this player needs to win (the target plus any seat-bid handicap). */
+export function pointsToWin(s: Pick<GameState, 'config' | 'handicap'>, id: PlayerId): number {
+  return s.config.victoryPoints + (s.handicap?.[id] ?? 0);
+}
+
 export function totalPoints(s: GameState, id: PlayerId): number {
   return publicPoints(s, id) + hiddenPoints(s, id);
 }

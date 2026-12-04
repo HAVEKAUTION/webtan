@@ -4,6 +4,7 @@
  *
  * Phase transition table (keep accurate):
  *
+ *   bidding --bidSeat (last bid)--> setup(r1, settlement) [the higher bid's seat first] (duel variant, §3.5)
  *   setup(r1, settlement) --buildSettlement--> setup(r1, road) --buildRoad--> setup(r1, settlement) [next seat]
  *                                                                       \--> setup(r2, settlement) [last seat]
  *   setup(r2, settlement) --buildSettlement (+starting resources)--> setup(r2, road)
@@ -27,7 +28,8 @@ import type { Action, ActionType } from './actions';
 import { ruleError, type ApplyResult, type RuleError } from './errors';
 import { Rng } from './rng';
 import { buildCity, buildRoad, buildSettlement, buyDevCard } from './rules/build';
-import { cloneState, totalPoints, type Ctx, type Handler } from './rules/common';
+import { cloneState, pointsToWin, totalPoints, type Ctx, type Handler } from './rules/common';
+import { bidSeat } from './rules/bidding';
 import { playKnight, playMonopoly, playRoadBuilding, playYearOfPlenty } from './rules/devcards';
 import { discard, moveRobber, randomRobber, steal, stealRandom } from './rules/robber';
 import { endTurn, rollDice } from './rules/roll';
@@ -66,14 +68,15 @@ const HANDLERS: { [T in ActionType]: Handler<T> } = {
   counterTrade,
   acceptCounter,
   cancelTrade,
+  bidSeat,
 };
 
 /** RULES §11.2: the active player wins as soon as they have enough points during their turn. */
 function checkWin(s: GameState, ctx: Ctx): void {
-  if (s.phase.kind === 'setup' || s.phase.kind === 'gameOver') return;
+  if (s.phase.kind === 'setup' || s.phase.kind === 'bidding' || s.phase.kind === 'gameOver') return;
   const p = s.turn.active;
   const points = totalPoints(s, p);
-  if (points >= s.config.victoryPoints) {
+  if (points >= pointsToWin(s, p)) {
     s.phase = { kind: 'gameOver' };
     s.winner = p;
     s.tradeOffer = null;

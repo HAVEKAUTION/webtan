@@ -44,6 +44,8 @@ export interface PlayerView {
   endReason?: 'stalemate';
   stats: { rolls: number[]; /** rollsBy[player][n]: the same, per player who rolled. */ rollsBy: number[][] };
   actionCount: number;
+  /** RULES §3.5: extra points each player needs to win (a seat bid's price); missing = none. */
+  handicap?: number[];
 }
 
 /**
@@ -81,7 +83,7 @@ export function viewFor(s: GameState, viewer: Viewer, opts: { revealHands?: bool
     }),
     bank: { ...s.bank },
     devDeckCount: s.devDeck.length,
-    phase: JSON.parse(JSON.stringify(s.phase)) as Phase,
+    phase: hideBids(JSON.parse(JSON.stringify(s.phase)) as Phase, viewer),
     turn: { ...s.turn },
     awards: { ...s.awards },
     tradeOffer: s.tradeOffer ? (JSON.parse(JSON.stringify(s.tradeOffer)) as TradeOffer) : null,
@@ -89,7 +91,15 @@ export function viewFor(s: GameState, viewer: Viewer, opts: { revealHands?: bool
     ...(s.endReason ? { endReason: s.endReason } : {}),
     stats: { rolls: s.stats.rolls.slice(), rollsBy: s.stats.rollsBy.map((r) => r.slice()) },
     actionCount: s.actionCount,
+    ...(s.handicap ? { handicap: s.handicap.slice() } : {}),
   };
+}
+
+/** RULES §3.5: another player's seat bid shows only that it was made (-1), never how much. */
+function hideBids(ph: Phase, viewer: Viewer): Phase {
+  if (ph.kind !== 'bidding') return ph;
+  for (const k of Object.keys(ph.bids)) if (Number(k) !== viewer) ph.bids[Number(k)] = -1;
+  return ph;
 }
 
 /** Redacts the private parts of an event for a viewer. */

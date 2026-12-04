@@ -15,7 +15,8 @@ import { randomBot } from './random';
  * what it could, and robs at random. Discards and answers trades sensibly, so it never feels broken, only new.
  */
 export const easyBot: Bot = (view, legal, rng) => {
-  if (legal.discardCount > 0 || legal.canRespondToTrade) return heuristicBot(view, legal, rng);
+  if (legal.canBid || legal.discardCount > 0 || legal.canRespondToTrade)
+    return heuristicBot(view, legal, rng);
   const ph = view.phase;
   if (ph.kind === 'setup')
     return rng.int(100) < 30 ? heuristicBot(view, legal, rng) : randomBot(view, legal, rng);

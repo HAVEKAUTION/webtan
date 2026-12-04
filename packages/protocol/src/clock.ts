@@ -49,7 +49,7 @@ function quickMs(turnSeconds: number): number {
 
 /** Steps where people other than the active player decide: they get their own short clock (the turn pauses). */
 function quickStep(s: GameState): boolean {
-  return s.phase.kind === 'discard';
+  return s.phase.kind === 'discard' || s.phase.kind === 'bidding';
 }
 
 export class TurnClock {

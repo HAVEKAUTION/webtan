@@ -92,6 +92,13 @@ Variant (`startingResources: "both"`, D220): the round-1 settlement pays the sam
 ### 3.4 Robber start
 The robber starts on the desert. If a map has no desert, it starts off-board (no hex blocked) until the first 7.
 
+### 3.5 Variant: duel seat bidding (off by default, D221)
+With `seatBidding` on in a two-player game, setup is preceded by a bidding step. Each player secretly bids 0 to 5
+points; neither sees the other's amount until both are in. The higher bid takes the first seat and needs that
+many points more than `victoryPoints` to win (§11.2); the other player's target is unchanged. Equal bids: the
+game RNG picks the first seat, which pays its bid. Then setup (§3.2) starts from the first seat. On any other
+table the switch has no effect.
+
 ## 4. Turn structure
 
 ### 4.1 Phases
@@ -270,6 +277,7 @@ nobody could ever score again.)
 | `pairedExtremes` | false | §5.4: a 2 or a 12 pays both the 2 and the 12 tiles |
 | `startingResources` | `"second"` | §3.3: `"both"` = the first settlement pays at the start too |
 | `devCardMix` | null | §1.5: the table's own development deck (counts per card) |
+| `seatBidding` | false | §3.5: duel only; players bid extra points to win for the first seat |
 
 ## 13. Information visibility
 - Public: board, buildings, robber, each player's hand **count**, dev card **count**, played knights, awards, visible VP.

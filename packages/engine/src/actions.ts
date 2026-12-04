@@ -38,7 +38,9 @@ export type Action =
   | { type: 'counterTrade'; player: PlayerId; give: ResourceCounts; get: ResourceCounts }
   /** The offerer takes a counter-offer as it stands. */
   | { type: 'acceptCounter'; player: PlayerId; with: PlayerId }
-  | { type: 'cancelTrade'; player: PlayerId };
+  | { type: 'cancelTrade'; player: PlayerId }
+  /** RULES §3.5 (D221): a secret bid of extra points to win, for the first seat. */
+  | { type: 'bidSeat'; player: PlayerId; points: number };
 
 export type ActionType = Action['type'];
 export type ActionOf<T extends ActionType> = Extract<Action, { type: T }>;
@@ -66,4 +68,5 @@ export const ACTION_TYPES: readonly ActionType[] = [
   'counterTrade',
   'acceptCounter',
   'cancelTrade',
+  'bidSeat',
 ];

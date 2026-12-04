@@ -658,6 +658,7 @@ export class Room {
     if (typeof next.pairedExtremes !== 'boolean') return 'Unknown 2 and 12 option.';
     if (next.startingResources !== 'second' && next.startingResources !== 'both')
       return 'Unknown starting resources option.';
+    if (typeof next.seatBidding !== 'boolean') return 'Unknown seat bidding option.';
     if (next.devCardMix !== null && !validDeck(next.devCardMix))
       return 'A deck holds 0 to 25 of each card and at most 50 cards.';
     if (!Number.isFinite(next.botDelayMs)) return 'Bad bot speed.';
@@ -746,6 +747,7 @@ export class Room {
       pairedExtremes: this.options.pairedExtremes,
       startingResources: this.options.startingResources,
       devCardMix: this.options.devCardMix,
+      seatBidding: this.options.seatBidding,
       numberPlacement: placementFor(this.options.mapKind),
     };
     const coded = this.options.mapCode ? decodeMap(this.options.mapCode) : null;
@@ -1019,7 +1021,9 @@ export class Room {
       return away !== undefined && now - away >= STAND_IN_AFTER_MS; // stand-in for a dropped player
     };
     const actors = actorsFor(s);
-    const others = actors.filter((p) => p !== s.turn.active || s.phase.kind === 'discard');
+    const others = actors.filter(
+      (p) => p !== s.turn.active || s.phase.kind === 'discard' || s.phase.kind === 'bidding',
+    );
     if (others.length > 0) return others.find(isBot) ?? null;
     return actors.find(isBot) ?? null;
   }

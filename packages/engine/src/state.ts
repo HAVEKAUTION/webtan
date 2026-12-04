@@ -37,6 +37,8 @@ export interface GameConfig {
   startingResources: 'second' | 'both';
   /** Variant (RULES §1.5, D220): your own development deck (cards of each kind); null = the standard deck. */
   devCardMix: Record<DevCard, number> | null;
+  /** Variant (RULES §3.5, D221): the duel's players bid points for the first seat. Two players only. */
+  seatBidding: boolean;
 }
 
 export const DEFAULT_CONFIG: GameConfig = {
@@ -52,6 +54,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   pairedExtremes: false,
   startingResources: 'second',
   devCardMix: null,
+  seatBidding: false,
 };
 
 export interface HexState {
@@ -108,6 +111,11 @@ export interface TradeOffer {
 }
 
 export type Phase =
+  /**
+   * RULES §3.5 (D221): before setup in a bidding duel, each player's secret bid. In a view, another player's bid
+   * reads -1 (placed, amount hidden) until both are in.
+   */
+  | { kind: 'bidding'; bids: Partial<Record<PlayerId, number>> }
   | { kind: 'setup'; round: 1 | 2; step: 'settlement' | 'road'; lastSettlement?: VertexId }
   | { kind: 'preRoll' }
   | { kind: 'discard'; pending: Partial<Record<PlayerId, number>> }
@@ -159,6 +167,8 @@ export interface GameState {
    * each reached them (the tie-break). Missing in games from before the rule; filled in at the next turn's end.
    */
   stall?: { since: number; points: number[]; reached: number[] };
+  /** RULES §3.5 (D221): extra points each player needs to win (the seat bid's price); missing = none. */
+  handicap?: number[];
   /** How the game ended, when not by reaching the target (D167). */
   endReason?: 'stalemate';
 }

@@ -8,6 +8,7 @@ export interface ExtraRules {
   pairedExtremes: boolean;
   startingResources: 'second' | 'both';
   devCardMix: Record<DevCard, number> | null;
+  seatBidding: boolean;
 }
 
 const CARD_NAMES: Record<DevCard, string> = {
@@ -32,6 +33,18 @@ export function RuleExtras({
   const total = deck ? DEV_CARDS.reduce((a, k) => a + deck[k], 0) : 0;
   return (
     <>
+      {players === 2 && (
+        <label title="Going first is a big edge between two players. Each player secretly bids extra points they will play to, to go first; the higher bid starts.">
+          First seat{' '}
+          <select
+            value={value.seatBidding ? 'bid' : 'random'}
+            onChange={(e) => onChange({ seatBidding: e.target.value === 'bid' })}
+          >
+            <option value="random">Chosen at random (standard)</option>
+            <option value="bid">Players bid points for it</option>
+          </select>
+        </label>
+      )}
       <label title="The 2 and 12 tiles rarely pay. With this on, a roll of 2 or 12 pays both kinds of tile.">
         2 and 12{' '}
         <select

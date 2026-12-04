@@ -45,6 +45,7 @@ export function ruleBadges(o: RoomOptions): string[] {
   if (o.pairedExtremes) out.push('2 and 12 pay together');
   if (o.startingResources === 'both') out.push('Start with more');
   if (o.devCardMix) out.push('Own card deck');
+  if (o.seatBidding && o.playerCount === 2) out.push('Seat bidding');
   out.push(o.turnSeconds ? `${o.turnSeconds}s turns` : 'No turn timer');
   if (o.cardTracker) out.push('Card tracker');
   return out;

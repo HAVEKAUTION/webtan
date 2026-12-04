@@ -18,6 +18,7 @@ const SOLO_RULES = [
   'pairedExtremes',
   'startingResources',
   'devCardMix',
+  'seatBidding',
 ] as const;
 import { webglAvailable } from '../render/webgl';
 import {
@@ -171,6 +172,7 @@ export function NewLocalGame({
     pairedExtremes: false,
     startingResources: 'second',
     devCardMix: null,
+    seatBidding: false,
   });
   const [delay, setDelay] = useState(900);
   const [err, setErr] = useState('');
@@ -224,6 +226,7 @@ export function NewLocalGame({
     extras.pairedExtremes,
     extras.startingResources !== 'second',
     extras.devCardMix !== null,
+    extras.seatBidding && count === 2,
     robberToll,
     turnSeconds !== 0,
     delay !== 900,
@@ -374,6 +377,7 @@ export function NewLocalGame({
                 pairedExtremes: r.pairedExtremes,
                 startingResources: r.startingResources,
                 devCardMix: r.devCardMix,
+                seatBidding: r.seatBidding ?? false,
               });
             }}
           />

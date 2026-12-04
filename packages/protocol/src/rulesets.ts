@@ -19,6 +19,7 @@ export type RuleChoices = Pick<
   | 'pairedExtremes'
   | 'startingResources'
   | 'devCardMix'
+  | 'seatBidding'
 >;
 export const RULE_FIELDS: readonly (keyof RuleChoices)[] = [
   'victoryPoints',
@@ -32,6 +33,7 @@ export const RULE_FIELDS: readonly (keyof RuleChoices)[] = [
   'pairedExtremes',
   'startingResources',
   'devCardMix',
+  'seatBidding',
 ];
 
 export interface RuleSet {
@@ -57,6 +59,7 @@ export function standardRules(players: number, turnSeconds = 90): RuleChoices {
     pairedExtremes: false,
     startingResources: 'second',
     devCardMix: null,
+    seatBidding: false,
   };
 }
 
@@ -139,7 +142,8 @@ export function validRules(x: unknown): x is RuleChoices {
     (r.startingResources === undefined ||
       r.startingResources === 'second' ||
       r.startingResources === 'both') &&
-    (r.devCardMix === undefined || r.devCardMix === null || validDeck(r.devCardMix))
+    (r.devCardMix === undefined || r.devCardMix === null || validDeck(r.devCardMix)) &&
+    (r.seatBidding === undefined || typeof r.seatBidding === 'boolean')
   );
 }
 

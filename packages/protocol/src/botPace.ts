@@ -18,6 +18,7 @@ export function botBaseMs(s: GameState, who: PlayerId): number {
     case 'preRoll':
       return 1400;
     case 'discard':
+    case 'bidding':
       return 2000;
     case 'moveRobber':
       return 2000;

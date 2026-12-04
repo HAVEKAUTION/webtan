@@ -76,6 +76,12 @@ export function eventText(e: GameEvent, name: (p: number) => string): string | n
     }
     case 'TurnEnded':
       return null;
+    case 'SeatBidPlaced':
+      return `${name(e.player)} has bid for the first seat`;
+    case 'SeatBidsRevealed':
+      return e.tie
+        ? `Both bid ${e.bids[e.first]}: the coin gave ${name(e.first)} the first seat${e.bids[e.first]! > 0 ? `, playing to ${e.bids[e.first]} more points` : ''}`
+        : `${name(e.first)} bid ${e.bids[e.first]} and goes first, playing to ${e.bids[e.first]} more point${e.bids[e.first] === 1 ? '' : 's'}`;
     case 'GameWon':
       return `${name(e.player)} wins with ${e.points} points! {star}`;
   }

@@ -2060,3 +2060,26 @@ html.calm .home-panel {
 .deck-mix .hint {
   grid-column: 1 / -1;
 }
+
+/* duel seat bidding (D221) */
+.seat-bid-row {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.seat-bid-row button {
+  min-width: 3rem;
+  font-weight: 800;
+}
+.emblem-bid {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #2a1d12;
+  color: #fff;
+}

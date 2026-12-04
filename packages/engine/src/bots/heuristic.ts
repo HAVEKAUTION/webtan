@@ -30,6 +30,8 @@ export const heuristicBot: Bot = (view, legal, rng) => {
   const hand = myHand(view);
   const ph = view.phase;
 
+  // RULES §3.5: the first seat is worth about a point between two players
+  if (legal.canBid) return { type: 'bidSeat', player: p, points: rng.int(3) === 0 ? 2 : 1 };
   if (legal.discardCount > 0)
     return { type: 'discard', player: p, resources: discardLargest(hand, legal.discardCount) };
 

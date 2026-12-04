@@ -11,6 +11,8 @@ import { heuristicBot } from './heuristic';
 
 export const timeoutAction: Bot = (view, legal, rng) => {
   const p = legal.player;
+  // out of time to bid for the first seat: bid nothing (RULES §3.5)
+  if (legal.canBid) return { type: 'bidSeat', player: p, points: 0 };
   if (legal.discardCount > 0)
     return { type: 'discard', player: p, resources: discardLargest(myHand(view), legal.discardCount) };
   if (legal.canRespondToTrade) return { type: 'respondTrade', player: p, accept: false };

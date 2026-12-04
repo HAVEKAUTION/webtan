@@ -63,6 +63,9 @@ export function normaliseConfig(config: Partial<GameConfig>): GameConfig {
   if (typeof c.pairedExtremes !== 'boolean') throw new Error('pairedExtremes must be true or false');
   if (c.startingResources !== 'second' && c.startingResources !== 'both')
     throw new Error("startingResources must be 'second' or 'both'");
+  if (typeof c.seatBidding !== 'boolean') throw new Error('seatBidding must be true or false');
+  // RULES §3.5: seat bidding is for the duel only
+  if (c.playerCount !== 2) c.seatBidding = false;
   if (c.devCardMix !== null) {
     const d = c.devCardMix;
     if (
@@ -129,7 +132,8 @@ export function createGame(config: Partial<GameConfig>, map: ResolvedMapDef, see
     players: ids.map(newPlayer),
     bank,
     devDeck,
-    phase: { kind: 'setup', round: 1, step: 'settlement' },
+    // RULES §3.5 (D221): a bidding duel decides the first seat before setup
+    phase: cfg.seatBidding ? { kind: 'bidding', bids: {} } : { kind: 'setup', round: 1, step: 'settlement' },
     turn: { number: 0, active: turnOrder[0]!, rolled: false, devCardPlayed: false, dice: null },
     awards: { longestRoad: null, largestArmy: null },
     tradeOffer: null,
