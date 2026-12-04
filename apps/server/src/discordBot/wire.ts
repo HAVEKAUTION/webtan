@@ -3,6 +3,7 @@
  * DISCORD_BOT_TOKEN (secret, data/discord.env on the server only), DISCORD_PUBLIC_KEY (for slash commands) and the
  * app's DISCORD_CLIENT_ID. Without them nothing changes: bug reports still go to the webhook if one is set.
  */
+import type { Files } from '../files';
 import type { Account } from '../accounts/store';
 import type { BugReport } from '../bugReports';
 import { WebtanBot, type BotAccounts } from './bot';
@@ -12,7 +13,8 @@ import { PATCH_NOTES } from './patchNotes';
 import { DiscordRest } from './rest';
 
 export interface BotWiring {
-  dataDir: string;
+  /** The data folder (home server) or the server's files (Cloudflare, D245). */
+  files: string | Files;
   accounts: BotAccounts & {
     linkedAccount(discordId: string): Account | null;
     linkDiscord(discordId: string, accountId: string): 'linked' | 'same' | 'taken' | 'already';
@@ -36,7 +38,7 @@ export function startDiscordBot(
   if (!token) return null;
   const bot = new WebtanBot(
     new DiscordRest(token),
-    w.dataDir,
+    w.files,
     w.accounts,
     w.owners,
     undefined,

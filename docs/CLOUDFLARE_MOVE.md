@@ -47,8 +47,8 @@ Everything the server does lives in `apps/server/src` and talks only to small in
 |---|---|---|
 | `Db` (db.ts): SQLite | Node's `DatabaseSync` | the Durable Object's `ctx.storage.sql`, through `durableDb` |
 | `HttpReq` / `HttpRes` (http.ts) | `fromNode` around Node's request | a fetch `Request` in, a `Response` out |
-| `Files` (files.ts, to do): logs, bug reports, saved tables, bot state | files in data/ and logs/ | a `files` table in the same SQLite |
-| `GameSocket` (to do): a player's connection | `ws` | Cloudflare's `WebSocketPair` |
+| `Files` (files.ts): logs, bug reports, saved tables, bot state | files in data/ and logs/ | a `files` table in the same SQLite |
+| `GameSocket` (app.ts): a player's connection | `ws` | Cloudflare's `WebSocketPair` |
 | static web app | `serveFile` in main.ts | Workers Static Assets |
 
 `apps/cloud` (to do) holds only the Worker entry, the hub Durable Object and `wrangler.toml`.
@@ -58,10 +58,10 @@ Everything the server does lives in `apps/server/src` and talks only to small in
 1. [x] `Db` interface; every store takes it; a test runs the stores on an imitation of Cloudflare's SQLite rules
    (no BEGIN, no PRAGMA, positional parameters).
 2. [x] `HttpReq`/`HttpRes`; every handler takes them.
-3. [ ] `Files` interface for logs, bug reports, saved tables, bot state and browser-error lines; write budget.
-4. [ ] Split `main.ts` into `app.ts` (builds everything from a platform: db, files, env, clock) and the Node entry
+3. [x] `Files` interface for logs, bug reports, saved tables, bot state and browser-error lines; write budget.
+4. [x] Split `main.ts` into `app.ts` (builds everything from a platform: db, files, env, clock) and the Node entry
    (http server, ws, static files, backups, listen). The home server must behave exactly as before.
-5. [ ] `GameSocket` interface for the WebSocket handler.
+5. [x] `GameSocket` interface for the WebSocket handler (`app.connect`).
 6. [ ] `apps/cloud`: Worker + hub Durable Object + wrangler.toml; `pnpm cloud-dev` runs it locally (workerd, no
    account needed); `pnpm e2e`, `pnpm lan-smoke` and `pnpm cheat-smoke` pass against it.
 7. [ ] Owner-only admin API for what `pnpm reports` reads over ssh today (bug reports, browser errors), with an

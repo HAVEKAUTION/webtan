@@ -10,7 +10,7 @@
  * Where things are comes from data/discord-server.json, written by `pnpm discord-setup`; until that exists the bot
  * stays quiet.
  */
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { nodeFiles, type Files } from '../files';
 import { join } from 'node:path';
 import type { BugReport } from '../bugReports';
 import { COMMANDS } from './commands';
@@ -43,26 +43,29 @@ export const STATUS_LINES: Record<string, string> = {
   closed: 'Closed.',
 };
 
+/** Written by `pnpm discord-setup` (setupMain.ts); the bot's own memory of threads, notes and roles given. */
+export const SERVER_FILE = 'discord-server.json';
+const STATE_FILE = 'discord-bot.json';
+
 export class WebtanBot {
-  private serverFile: string;
-  private stateFile: string;
+  private files: Files;
   private cache: { mtime: number; ids: ServerIds } | null = null;
   private state: BotState;
   private tags = new Map<string, { id: string; name: string }[]>();
 
   constructor(
     private rest: Rest,
-    dataDir: string,
+    /** The data folder (tests) or the server's files (D245). */
+    dataDir: string | Files,
     private accounts: BotAccounts,
     private owners: Set<string>,
     private log: (line: string) => void = (l) => console.log(`[bot] ${l}`),
     private appId?: string,
   ) {
-    this.serverFile = join(dataDir, 'discord-server.json');
-    this.stateFile = join(dataDir, 'discord-bot.json');
+    this.files = typeof dataDir === 'string' ? nodeFiles(dataDir, join(dataDir, 'logs')) : dataDir;
     let st: Partial<BotState> = {};
     try {
-      st = JSON.parse(readFileSync(this.stateFile, 'utf8')) as Partial<BotState>;
+      st = JSON.parse(this.files.read(STATE_FILE) ?? '{}') as Partial<BotState>;
     } catch {
       /* first run */
     }
@@ -71,15 +74,15 @@ export class WebtanBot {
 
   /** The server's layout, re-read when `pnpm discord-setup` rewrites it. */
   ids(): ServerIds | null {
-    if (!existsSync(this.serverFile)) return null;
-    const mtime = statSync(this.serverFile).mtimeMs;
+    const mtime = this.files.modified(SERVER_FILE);
+    if (mtime === null) return null;
     if (this.cache?.mtime !== mtime)
-      this.cache = { mtime, ids: JSON.parse(readFileSync(this.serverFile, 'utf8')) as ServerIds };
+      this.cache = { mtime, ids: JSON.parse(this.files.read(SERVER_FILE) ?? 'null') as ServerIds };
     return this.cache.ids;
   }
 
   private save() {
-    writeFileSync(this.stateFile, JSON.stringify(this.state));
+    this.files.write(STATE_FILE, JSON.stringify(this.state));
   }
 
   private safely(what: string, run: () => Promise<void>): Promise<void> {

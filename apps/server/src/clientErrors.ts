@@ -4,9 +4,8 @@
  * report them. No personal data: no address, no account, no name; just the error text, where it happened, the
  * app version and the browser family. Rate-limited per address so it can't be used to fill the disk.
  */
-import { appendFile } from 'node:fs';
 import type { HttpReq, HttpRes } from './http';
-import { join } from 'node:path';
+import type { Files } from './files';
 import { PerKeyLimit } from './rateLimit';
 
 const limit = new PerKeyLimit(20, 60 * 60_000);
@@ -72,7 +71,7 @@ export async function handleClientError(
   req: HttpReq,
   res: HttpRes,
   ip: string,
-  logDir: string,
+  files: Files,
   body: () => Promise<unknown>,
 ): Promise<boolean> {
   const csp = req.url === '/api/csp-report';
@@ -87,7 +86,7 @@ export async function handleClientError(
   const line = csp ? cspLine(data, ua) : clientErrorLine(data, ua);
   if (!line) return (done(400), true);
   const day = new Date().toISOString().slice(0, 10);
-  appendFile(join(logDir, `client-errors-${day}.log`), line + '\n', () => {});
+  files.append(`logs/client-errors-${day}.log`, line);
   done(200);
   return true;
 }

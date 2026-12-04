@@ -6,7 +6,7 @@
  * is kept only so a fix can earn them the Bug Hunter reward, and their name is shown only if they tick "contact me".
  */
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { nodeFiles, type Files } from './files';
 import type { HttpReq, HttpRes } from './http';
 import { join } from 'node:path';
 import type { Account } from './accounts/store';
@@ -78,10 +78,11 @@ export function webhookText(b: BugReport): string {
 
 export class BugReports {
   private limit = new PerKeyLimit(6, 60 * 60_000);
-  private dir: string;
+  private files: Files;
 
   constructor(
-    dataDir: string,
+    /** The data folder (home server, tests) or the server's files (D245). */
+    dataDir: string | Files,
     private webhook: string | null = null,
     private post: (url: string, body: unknown) => Promise<unknown> = (url, body) =>
       fetch(url, {
@@ -90,8 +91,7 @@ export class BugReports {
         body: JSON.stringify(body),
       }),
   ) {
-    this.dir = join(dataDir, 'bugs');
-    mkdirSync(this.dir, { recursive: true });
+    this.files = typeof dataDir === 'string' ? nodeFiles(dataDir, join(dataDir, 'logs')) : dataDir;
     if (webhook && !/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//.test(webhook))
       this.webhook = null;
   }
@@ -103,7 +103,7 @@ export class BugReports {
   onStatus?: (b: BugReport) => void;
 
   add(b: BugReport) {
-    writeFileSync(join(this.dir, `${b.id}.json`), JSON.stringify(b));
+    this.files.write(`bugs/${b.id}.json`, JSON.stringify(b));
     if (this.onAdded?.(b)) return;
     if (this.webhook)
       void this.post(this.webhook, { content: webhookText(b), allowed_mentions: { parse: [] } }).catch(
@@ -113,11 +113,14 @@ export class BugReports {
 
   /** Summaries, newest first (no logs), for the owner. */
   list(): Omit<BugReport, 'log'>[] {
-    return readdirSync(this.dir)
+    return this.files
+      .list('bugs')
       .filter((f) => f.endsWith('.json'))
-      .map((f) => {
-        const { log: _log, ...rest } = JSON.parse(readFileSync(join(this.dir, f), 'utf8')) as BugReport;
-        return rest;
+      .flatMap((f) => {
+        const text = this.files.read(`bugs/${f}`);
+        if (!text) return [];
+        const { log: _log, ...rest } = JSON.parse(text) as BugReport;
+        return [rest];
       })
       .sort((a, b) => b.created - a.created);
   }
@@ -126,7 +129,7 @@ export class BugReports {
   get(id: string): BugReport | null {
     if (!/^[0-9a-f]{10}$/.test(id)) return null;
     try {
-      return JSON.parse(readFileSync(join(this.dir, `${id}.json`), 'utf8')) as BugReport;
+      return JSON.parse(this.files.read(`bugs/${id}.json`) ?? 'null') as BugReport | null;
     } catch {
       return null;
     }
@@ -138,7 +141,7 @@ export class BugReports {
     if (!b) return 'No such report.';
     if (b.status === status) return null;
     b.status = status as BugStatus;
-    writeFileSync(join(this.dir, `${id}.json`), JSON.stringify(b));
+    this.files.write(`bugs/${id}.json`, JSON.stringify(b));
     // a report that led to a fix earns its signed-in reporter the Bug Hunter reward (BETA.md section 5, D185)
     if ((status === 'fixed' || status === 'verified') && b.account) this.onFixed?.(b);
     this.onStatus?.(b);
