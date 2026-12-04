@@ -23,8 +23,14 @@ Done:
 
 **Start next session with, in order:**
 1. The owner's retest (phone, Discord): especially that the Discord Activity still loads with compressed code.
-2. **Custom matches, approved by the owner 2026-12-05: build all ten in order** (docs/audit/04-custom-matches.md,
-   with the owner's answers and status). Items 1-3 done (D212 board codes, D213 fairness meter + spread map, D214 rule badges + same board again, D215 map shelf of ten named islands, D216 map workshop, D217 rule sets, D218 featured ranked map, D219 weekly cup, D220-D221 rule extras and duel seat bidding, D222 players' maps): all 10 done. D223 reworked New game and the table into a centred, tabbed setup with a picture island picker. D224 tidied the Cup tab. D225 added roll history and end-of-game stats. Next (owner said yes 2026-12-05): quicker turns, reliability mark, ranked after 3 games, a page for returning fans; then a visual pass on the board.
+2. **Done this run (2026-12-05):** custom matches, all ten (docs/audit/04-custom-matches.md: D212-D222); D223
+   centred, tabbed New game / table setup with a picture island picker (`ui/SetupShell.tsx`, `ui/MapPicker.tsx`);
+   D224 Cup tab tidied; D225 roll history (`stats.recent`) and the end-of-game Stats tab (`ui/gameStats.ts`).
+   **Audience-research queue, owner said "go ahead" 2026-12-05, work down it in order** (status in
+   docs/audit/05-audience-queue.md): (a) ranked opens after 3 finished games; (b) "Coming from the board game?"
+   page for returning fans; (c) reliability mark (share of online games finished, shown on player cards and in
+   lobbies); (d) quicker turns (fewer clicks for the commonest actions); then (e) the visual pass on the board
+   (memory: visuals are what holds Webtan back most).
 3. When the Discord server exists: the bug webhook (owner sets it on the server), then the Discord bot (BETA 4b).
 4. Small leftovers: ~160 per-model 3D colours (props.ts, seascape.ts, jimbob.ts) move into THEME as models are
    kept; online emote ownership isn't checked by the server (harmless); a CSP once testable inside Discord; zod 3
