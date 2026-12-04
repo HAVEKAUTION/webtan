@@ -58,8 +58,10 @@ function client(
       if (Date.now() > deadline) reject(new Error(`${name}: timed out`));
       const m = JSON.parse(String(data)) as ServerMessage;
       if (m.t === 'error') {
+        // Over the internet a move can arrive just after the game moved on (an offer already withdrawn): the server
+        // rightly refuses it. Only errors without progress in between mean a stuck player (D245, Cloudflare run).
         errors++;
-        if (errors > 20) reject(new Error(`${name}: too many errors, last: ${m.message}`));
+        if (errors > 20) reject(new Error(`${name}: 20 errors with no progress, last: ${m.message}`));
         return;
       }
       if (m.t === 'noRoom') return reject(new Error(`${name}: ${m.message}`));
@@ -98,6 +100,7 @@ function client(
         return;
       }
       if (m.t === 'game') {
+        if (m.view.actionCount > lastActed) errors = 0;
         if (++seen > dropAfter) {
           console.log(`${name} drops out at action ${m.view.actionCount}`);
           ws.terminate();

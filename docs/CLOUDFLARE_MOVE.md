@@ -69,9 +69,11 @@ Everything the server does lives in `apps/server/src` and talks only to small in
 7. [x] Owner-only admin API (admin.ts, `/api/admin/*` with the ADMIN_TOKEN secret; absent without it): list and
    read bug reports and browser-error logs, mark a report, play counts, and the one-time data import. `pnpm reports`
    uses it when data/cloud.env exists (CLOUD_URL, ADMIN_TOKEN), and the home server over ssh otherwise.
-8. [ ] **Owner:** a free Cloudflare account (https://dash.cloudflare.com/sign-up), then `pnpm cloud-login` once on
+8. [x] (done 2026-12-05) **Owner:** a free Cloudflare account (https://dash.cloudflare.com/sign-up), then `pnpm cloud-login` once on
    this PC (opens the browser: sign in, Allow). Tooling ready.
-9. [ ] **Owner:** `pnpm cloud-move` (tools/cloud-move.ts). It builds and deploys, prints the workers.dev address,
+9. [x] (done 2026-12-05: **https://webtan.webtan-game.workers.dev**; 3 accounts, 6 rewards, 2 Discord links, bot files
+   and bug reports imported; three full games played on it with `SMOKE_ROOM=new SMOKE_URL=wss://webtan.webtan-game.workers.dev/ws pnpm lan-smoke`)
+   **Owner:** `pnpm cloud-move` (tools/cloud-move.ts). It builds and deploys, prints the workers.dev address,
    copies the secrets from the home server's env files straight to Cloudflare (never printed, never on this PC's
    disk; PUBLIC_ORIGIN becomes the new address; a fresh ADMIN_TOKEN is kept in data/cloud.env for `pnpm reports`),
    reads the accounts database and the bot's and bug reports' files inside the home container (tools/cloud-dump.ts,
@@ -94,4 +96,10 @@ Everything the server does lives in `apps/server/src` and talks only to small in
 - The security policy's reports so far (D244) are "inline script" from Discord's own client and a Firefox add-on,
   not from the game: nothing to change.
 - Timers (the 2-second queue tick) may keep the hub awake; one always-awake hub still fits the free duration limit.
+- A brand-new workers.dev name needs a few minutes for its HTTPS certificate: the first `pnpm cloud-move` deployed and
+  stored the secrets, then the import could not connect. The tool now waits for the address (up to 20 minutes).
+- `wrangler deploy` only asks for the workers.dev name in a real terminal: the first deploy of a new account is run by
+  hand (`pnpm --filter @webtan/cloud exec wrangler deploy`).
+- lan-smoke over the internet: a move can land just after the other player withdrew an offer; the server rightly
+  refuses it. The smoke test now fails only on 20 errors with no progress in between.
 
