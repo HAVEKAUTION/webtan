@@ -292,6 +292,22 @@ export class AccountStore {
     return row ? this.get(row.account_id) : null;
   }
 
+  /**
+   * Joins a Discord user to an existing account (/link, D243). Refused when that Discord user already has a Webtan
+   * account of their own, or this account is already joined to another Discord user.
+   */
+  linkDiscord(discordId: string, accountId: string): 'linked' | 'same' | 'taken' | 'already' {
+    const other = this.db
+      .prepare('SELECT account_id FROM discord_links WHERE discord_id = ?')
+      .get(discordId) as { account_id: string } | undefined;
+    if (other) return other.account_id === accountId ? 'same' : 'taken';
+    if (this.discordIdOf(accountId)) return 'already';
+    this.db
+      .prepare('INSERT INTO discord_links (discord_id, account_id) VALUES (?, ?)')
+      .run(discordId, accountId);
+    return 'linked';
+  }
+
   /** The Discord user linked to an account, if any. */
   discordIdOf(accountId: string): string | null {
     const row = this.db

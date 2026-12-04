@@ -46,7 +46,7 @@ Desktop, iOS, Android, Web
 - Website: https://webtan.tail1d0aed.ts.net
 - Terms of service: https://webtan.tail1d0aed.ts.net/terms
 - Privacy policy: https://webtan.tail1d0aed.ts.net/privacy
-- Support: the Webtan Discord server's #help forum (add the invite link once the server exists)
+- Support: the Webtan Discord server's #help forum, https://discord.gg/PT4KTwfZhQ
 
 ## Age
 

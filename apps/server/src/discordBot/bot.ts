@@ -13,6 +13,7 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BugReport } from '../bugReports';
+import { COMMANDS } from './commands';
 import type { PatchNote } from './patchNotes';
 import type { RoleKey } from './plan';
 import type { Rest } from './rest';
@@ -55,6 +56,7 @@ export class WebtanBot {
     private accounts: BotAccounts,
     private owners: Set<string>,
     private log: (line: string) => void = (l) => console.log(`[bot] ${l}`),
+    private appId?: string,
   ) {
     this.serverFile = join(dataDir, 'discord-server.json');
     this.stateFile = join(dataDir, 'discord-bot.json');
@@ -205,6 +207,12 @@ export class WebtanBot {
       });
     run();
     setInterval(run, 10 * 60_000).unref();
+    // the slash commands as this version has them, so a new command needs no setup run (D243)
+    void this.safely('registering commands', async () => {
+      const ids = this.ids();
+      if (ids && this.appId)
+        await this.rest.send('PUT', `/applications/${this.appId}/guilds/${ids.guildId}/commands`, COMMANDS);
+    });
   }
 
   /** Patch notes not posted yet go to #patch-notes, oldest first. The first time, only the newest. */

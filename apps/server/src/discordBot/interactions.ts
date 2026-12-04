@@ -43,6 +43,8 @@ export interface InteractionDeps {
   teamRole: () => string | undefined;
   threadOf: (bugId: string) => { guild: string; thread: string } | null;
   profileOf: (account: Account) => string;
+  /** /link: joins this Discord user to the account the code came from; the answer to show. */
+  link: (discordId: string, code: string) => string;
 }
 
 interface Interaction {
@@ -117,6 +119,8 @@ export class Interactions {
               ? this.d.profileOf(account)
               : 'Your Discord is not linked to a Webtan account yet. In the game: Profile > Account > Sign in with Discord (or just play it here as an Activity once), then try again.',
           );
+        case 'link':
+          return say(this.d.link(user.id, opt('code')));
         case 'mark': {
           const staff =
             (account && this.d.owners.has(account.friendCode)) ||

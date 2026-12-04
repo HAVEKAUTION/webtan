@@ -33,4 +33,4 @@ In `../screenshots/` (computer 1920x1080, phone 1170x2532), `../directory/cover-
 
 ## Contact
 
-Through the Webtan Discord server (link to come) or the Report a bug button in the game.
+Through the Webtan Discord server (https://discord.gg/PT4KTwfZhQ) or the Report a bug button in the game.

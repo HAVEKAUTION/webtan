@@ -18,6 +18,9 @@ export interface OwnAccount {
   owner?: boolean;
   /** Rewards the server gave (D185, D219): 'founder', 'bugHunter', 'cupFinalist', 'cupChampion'. */
   grants?: string[];
+  /** Joined to a Discord account (D243), and whether the server can do /link. */
+  discordLinked?: boolean;
+  discordLinkable?: boolean;
 }
 
 export type AccountState =
@@ -231,6 +234,15 @@ class AccountClient {
       }>('/api/auth/passkey/options', {});
       const response = await startRegistration({ optionsJSON: o.options });
       await call('/api/auth/passkey/verify', { flowId: o.flowId, response });
+    } catch (e) {
+      throw new Error(friendly(e), { cause: e });
+    }
+  }
+
+  /** A short code to type as /link in the Webtan Discord server (D243). */
+  async discordCode(): Promise<string> {
+    try {
+      return (await call<{ code: string }>('/api/account/discord-code', {})).code;
     } catch (e) {
       throw new Error(friendly(e), { cause: e });
     }

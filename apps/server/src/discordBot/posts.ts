@@ -54,7 +54,7 @@ const howToPlay = `# How to play
 4. Ranked, once you have signed in and finished three games: Multiplayer > Ranked.
 5. The weekly Cup, the map shelf and the map workshop.
 
-**Your slash commands here:** \`/bug\` to report a bug, \`/status\` to check one, \`/profile\` for your Webtan card.`;
+**Your slash commands here:** \`/bug\` to report a bug, \`/status\` to check one, \`/profile\` for your Webtan card, \`/link\` to join your Discord to a Webtan account made with a passkey (get the code in Profile > Account).`;
 
 const faq = `# FAQ
 

@@ -50,8 +50,8 @@ Done:
 3. **The Discord bot is built (D237)** and builds the server: owner makes an empty server and runs
    `pnpm discord-setup` (DISCORD_SERVER.md section 9). Built on the real server 2026-12-05 (D239-D241), invite https://discord.gg/PT4KTwfZhQ;
    onboarding on, slash commands confirmed working by the owner. D242: verification answers drafted
-   (launch-kit/directory/verification.md); owner: team, 2FA, identity check, then the form. Then `/link` for passkey
-   accounts.
+   (launch-kit/directory/verification.md); owner: team, 2FA, identity check, then the form. D243: `/link` and the
+   server invite in Settings > Help.
 4. Small leftovers: ~160 per-model 3D colours (props.ts, seascape.ts, jimbob.ts) move into THEME as models are
    kept; online emote ownership isn't checked by the server (harmless); a CSP once testable inside Discord; zod 3
    in Discord's SDK (accepted, D209).

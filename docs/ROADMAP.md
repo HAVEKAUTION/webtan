@@ -341,7 +341,7 @@ Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [ ] Audio polish: loops seamless (done D182, D189: sea, wind, music cross-fade), softer wind (D189); loudness pass by ear still to do
 - [x] Build-spot markers always visible over trees, mountains and buildings
 - [x] Founding Tester / Bug Hunter calling cards, granted by the server (D185)
-- [x] Webtan Discord bot (same app, HTTP interactions): bug status posts, roles, DMs on fixes, slash commands, and it builds the server (BETA.md 4b, D237; `/link` still to do)
+- [x] Webtan Discord bot (same app, HTTP interactions): bug status posts, roles, DMs on fixes, slash commands, and it builds the server (BETA.md 4b, D237, `/link` D243)
 - [ ] Terms page (draft done D184, owner to read and edit) and privacy page additions (done D179)
 - [ ] Hosting hardening (docs/HOSTING_SECURITY.md; container done D183, network separation is the owner's) and a cold standby server
 

@@ -1,6 +1,6 @@
 # Launch-day posts
 
-Ready to copy. Swap in the server invite where it says INVITE. Attach `../screenshots/computer-2-board.jpg` (or
+Ready to copy. Attach `../screenshots/computer-2-board.jpg` (or
 the phone one for phone-first places) and, where allowed, the 30-second clip from trailer-plan.md.
 
 ## #announcements (our own server)
@@ -15,7 +15,7 @@ the phone one for phone-first places) and, where allowed, the 30-second clip fro
 
 > Webtan is out: a free island game you can play right inside a Discord voice channel, or in your browser.
 > Gather, trade and build with your friends, first to 10 points wins. Bots for empty seats, ranked when you're
-> ready, nothing to buy. INVITE
+> ready, nothing to buy. https://discord.gg/PT4KTwfZhQ
 
 ## A longer post (forums, game communities, a subreddit's self-promotion thread)
 
@@ -29,6 +29,6 @@ the phone one for phone-first places) and, where allowed, the 30-second clip fro
 > - Ranked, a weekly Cup, a map workshop and player-made maps.
 > - Completely free: no ads, no shop.
 >
-> We'd love your feedback, especially on phones. Server: INVITE
+> We'd love your feedback, especially on phones. Server: https://discord.gg/PT4KTwfZhQ
 
 Check each community's rules on self-promotion before posting, and post once, not everywhere at the same hour.

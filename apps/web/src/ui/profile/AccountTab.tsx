@@ -4,7 +4,8 @@ import { GrantsPanel } from './GrantsPanel';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { cleanDisplayName } from '@webtan/protocol';
 import { account, passkeyProblem } from '../../account/account';
-import { isDiscord } from '../../discord/discord';
+import { isDiscord, openLink } from '../../discord/discord';
+import { DISCORD_SERVER_INVITE } from '../../links';
 
 /**
  * How you're connected (owner 2026-12-02: passkeys inside Discord and separate PC / phone accounts were confusing).
@@ -109,6 +110,46 @@ function DiscordWebSignIn({ disabled }: { disabled: boolean }) {
   );
 }
 
+/** /link (D243): a code to type in the Webtan Discord server, which joins your Discord to this account. */
+function LinkDiscord() {
+  const [code, setCode] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const get = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      setCode(await account.discordCode());
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="pf-panel">
+      <h2>Link your Discord</h2>
+      <p className="hint">
+        Join your Discord to this account: playing inside Discord then uses it too, and your rewards give you
+        their roles in the Webtan Discord server.
+      </p>
+      {code ? (
+        <p>
+          In the Webtan Discord server, type <code className="pf-code small">/link {code}</code> in any
+          channel. The code works once, for 10 minutes.
+        </p>
+      ) : null}
+      {err && <p className="error">{err}</p>}
+      <div className="pf-row">
+        <button className="primary" disabled={busy} onClick={() => void get()}>
+          {code ? 'New code' : 'Get a code'}
+        </button>
+        <button onClick={() => openLink(DISCORD_SERVER_INVITE)}>Open the Discord server</button>
+      </div>
+    </section>
+  );
+}
+
 export function AccountTab() {
   const state = useSyncExternalStore(account.subscribe, () => account.state);
   const [busy, setBusy] = useState(false);
@@ -148,6 +189,7 @@ export function AccountTab() {
           friendCode={state.account.friendCode}
           created={state.account.created}
         />
+        {!isDiscord() && state.account.discordLinkable && !state.account.discordLinked && <LinkDiscord />}
         {state.account.owner && <ReportsPanel />}
         {state.account.owner && <GrantsPanel />}
       </>

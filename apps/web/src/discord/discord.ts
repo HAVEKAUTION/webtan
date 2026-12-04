@@ -116,7 +116,12 @@ export function askForAcceleration() {
   void sdkRef?.commands.encourageHardwareAcceleration().catch(() => {});
 }
 
-/** "Playing Webtan: turn 12, 7 points" on the player's Discord profile. Best effort: ignored if refused. */
+/** Opens a link outside the game: inside Discord through Discord's own dialog (pages can't open windows there). */
+export function openLink(url: string) {
+  if (sdkRef) void sdkRef.commands.openExternalLink({ url }).catch(() => {});
+  else window.open(url, '_blank', 'noopener');
+}
+
 /** Discord's own "invite to this activity" window (D156). False outside Discord. */
 export async function openDiscordInvite(): Promise<boolean> {
   if (!sdkRef) return false;
@@ -128,6 +133,7 @@ export async function openDiscordInvite(): Promise<boolean> {
   }
 }
 
+/** "Playing Webtan: turn 12, 7 points" on the player's Discord profile. Best effort: ignored if refused. */
 export function setPresence(details: string, state?: string) {
   void sdkRef?.commands
     .setActivity({ activity: { type: 0, details, ...(state ? { state } : {}) } })

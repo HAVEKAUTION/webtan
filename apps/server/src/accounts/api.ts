@@ -80,6 +80,8 @@ export interface ApiContext {
     status: (accountId: string) => unknown;
     leave: (accountId: string) => void;
   };
+  /** /link codes for the Discord bot (D243); absent when the bot is off. */
+  discordLink?: { issue: (accountId: string) => string };
   /** The ranked leaderboard (D149). */
   leaderboard?: () => { name: string; friendCode: string; rating: number; games: number; wins: number }[];
 }
@@ -241,6 +243,8 @@ export class AccountApi {
             account: me && {
               ...ownView(me, ctx.store.grantsOf(me.id)),
               ...(ctx.owners?.has(me.friendCode) ? { owner: true } : {}),
+              discordLinked: !!ctx.store.discordIdOf(me.id),
+              discordLinkable: !!ctx.discordLink,
             },
           }),
           true
@@ -474,6 +478,12 @@ export class AccountApi {
           if (body.confirm !== 'DELETE') return (void fail(400, 'Type DELETE to confirm.'), true);
           ctx.store.delete(me.id);
           return (void send(200, { ok: true }, cookie(null)), true);
+        }
+        case '/api/account/discord-code': {
+          if (!me) return (void fail(401, 'Sign in first.'), true);
+          if (!ctx.discordLink) return (void fail(404, 'Linking Discord is not switched on here.'), true);
+          if (!this.writeLimit.take(ctx.ip)) return (void fail(429, 'Slow down a little.'), true);
+          return (void send(200, { code: ctx.discordLink.issue(me.id) }), true);
         }
         case '/api/account/name': {
           if (!me) return (void fail(401, 'Sign in first.'), true);

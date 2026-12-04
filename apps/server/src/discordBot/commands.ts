@@ -15,6 +15,12 @@ export const COMMANDS = [
   },
   { name: 'profile', description: 'Your Webtan card: level, games and rating', type: 1 },
   {
+    name: 'link',
+    description: 'Join your Discord to your Webtan account (get the code in Profile > Account)',
+    type: 1,
+    options: [{ type: 3, name: 'code', description: 'The six-letter code from the game', required: true }],
+  },
+  {
     name: 'mark',
     description: 'Team: move a bug report along',
     type: 1,

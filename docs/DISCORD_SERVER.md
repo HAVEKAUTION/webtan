@@ -265,7 +265,7 @@ in Discord), tag ideas, thank Bug Hunters, prune dead channels.
 
 ## 10. Later (not needed for the beta)
 
-- **The Webtan bot**: built (D237, BETA.md 4b). Still to add: `/link` for passkey accounts.
+- **The Webtan bot**: built (D237, BETA.md 4b), with `/link` for passkey accounts (D243).
 - **Tournaments** with a bracket channel; **seasonal events** with the in-game seasons.
 - **Server Subscriptions / Shop:** not planned (the game is free, nothing sold).
 - **Other languages:** channels per language only when there are enough players.

@@ -180,6 +180,7 @@ const server = createServer((req, res) => {
               leave: (id) => matchmaker.leave(id),
             },
             publicOrigin: config.publicOrigin,
+            discordLink: discordBot?.codes,
           }),
     )
     .then((handled) => {

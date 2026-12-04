@@ -27,6 +27,7 @@ function setup() {
     teamRole: () => 'r-team',
     threadOf: (id) => (id === 'aaaaaaaaaa' ? { guild: 'g1', thread: 't1' } : null),
     profileOf: (a) => `card of ${a.name}`,
+    link: (d, code) => `link ${d} ${code}`,
   });
   return { it, reports };
 }
@@ -97,6 +98,16 @@ describe("the bot's slash commands (BETA.md 4b, D237)", () => {
     expect(reply(it.answer({ type: 2, data: { name: 'profile' }, ...user('u2') })).content).toMatch(
       /not linked/,
     );
+  });
+
+  it('/link passes who asked and the code', () => {
+    const { it } = setup();
+    const r = it.answer({
+      type: 2,
+      data: { name: 'link', options: [{ name: 'code', value: ' ab3k9m ' }] },
+      ...user('u7'),
+    });
+    expect(reply(r).content).toBe('link u7 ab3k9m');
   });
 
   it('/mark is for the team only', () => {

@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { ENGINE_VERSION } from '@webtan/engine';
+import { DISCORD_SERVER_INVITE } from '../links';
 import { CloseButton } from './CloseButton';
 
 export type AboutTab = 'credits' | 'privacy' | 'conduct' | 'terms';
@@ -247,7 +248,10 @@ function Terms() {
         other game.
       </p>
       <h4>Contact</h4>
-      <p>Questions, problems or a request about your data: find us on the Webtan Discord server.</p>
+      <p>
+        Questions, problems or a request about your data: find us on the Webtan Discord server,{' '}
+        {DISCORD_SERVER_INVITE}.
+      </p>
     </>
   );
 }

@@ -27,7 +27,8 @@ import { Suspense, useEffect, useState, useSyncExternalStore, type ReactElement 
 import { BookIcon, GearIcon, SettlementIcon, TradeIcon } from './icons';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
-import { discordStart } from '../discord/discord';
+import { discordStart, openLink } from '../discord/discord';
+import { DISCORD_SERVER_INVITE } from '../links';
 import { account, myGrants } from '../account/account';
 import { friends } from '../account/friends';
 import { Leaderboard } from './Leaderboard';
@@ -463,11 +464,15 @@ function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onB
             {/* moved here from the bottom of the screen (owner 2026-12-04: the links there couldn't be tapped) */}
             <div className="settings-links">
               <button onClick={onBug}>Report a bug</button>
+              <button onClick={() => openLink(DISCORD_SERVER_INVITE)}>Join our Discord</button>
               <button onClick={() => onAbout('credits')}>Credits</button>
               <button onClick={() => onAbout('privacy')}>Privacy</button>
               <button onClick={() => onAbout('conduct')}>Fair play</button>
               <button onClick={() => onAbout('terms')}>Terms</button>
             </div>
+            <p className="hint">
+              Our Discord server is where to find players, suggest ideas and see what is being fixed.
+            </p>
             <p className="hint">
               Webtan engine {ENGINE_VERSION}, build {import.meta.env.VITE_APP_VERSION ?? 'dev'}
             </p>
@@ -476,7 +481,7 @@ function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onB
         {tab === 'News' && (
           <div className="patch-notes">
             {PATCH_NOTES.map((n) => (
-              <section key={n.date}>
+              <section key={`${n.date} ${n.title}`}>
                 <h4>
                   {n.title} <small>{n.date}</small>
                 </h4>
