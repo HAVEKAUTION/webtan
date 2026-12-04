@@ -92,6 +92,7 @@ import {
 } from './icons';
 import { RESOURCE_NAME, playerColor, setSeatColors } from './theme';
 import { CopyBoardCode } from './BoardCode';
+import { XpClimb } from './XpClimb';
 
 /** 'devCard': the Card button was pressed once and waits for the confirming second press (owner 2026-12-01). */
 type BuildMode = 'road' | 'settlement' | 'city' | 'devCard' | null;
@@ -1411,16 +1412,7 @@ function ProgressGain({
   const before = levelOf(progress.xp - result.xp).level;
   return (
     <div className="gain">
-      <div className="gain-row">
-        <b>+{result.xp} XP</b>
-        <span>
-          Level {lv.level}
-          {lv.level > before && ' (level up!)'}
-        </span>
-      </div>
-      <div className="xp-bar" title={`${lv.into} / ${lv.need} XP to the next level`}>
-        <i style={{ width: `${(100 * lv.into) / lv.need}%` }} />
-      </div>
+      <XpClimb from={progress.xp - result.xp} to={progress.xp} />
       {result.weight < 1 && (
         <small className="gain-weight">
           This game counted {Math.round(result.weight * 100)}%: games against bots (and a second player on the

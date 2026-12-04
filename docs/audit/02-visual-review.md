@@ -77,5 +77,8 @@ Every screen photographed on computer and phone before and after (`REVIEW=<folde
 | Phone end-of-game: five stacked buttons hid the results | Two-column grid, Back to menu full width; the tabs on one row |
 | Section headings inside panels were plain bold text | Display font with a fading gold rule (Settings, Open tables, News, Privacy and Terms) |
 
-**Next passes (open):** section cards inside panels in one style; the profile's empty tabs;
+| Boxes inside panels: a mix of see-through grey and brown tints | One card-on-parchment look; the ranked map with a gold edge (D233) |
+| The finish screen's XP bar sat still | It climbs from where you were to where you are now, with a level-up pop (D233) |
+
+**Next passes (open):** the profile's empty tabs;
 the main menu's title and buttons as part of the launch look; icons for the launch kit (RELEASE_PLAN 0c).

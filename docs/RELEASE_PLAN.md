@@ -77,7 +77,8 @@ the same one-style panels. Design:
 **Dice cosmetics** (owner 2026-12-05: "dice cosmetics maybe?"). Placed: *with the style overhaul before verification*
 (0c). Dice skins for the HUD dice and the 3D thrown dice (wood, bone, glass, gold, the island types), earned like
 other cosmetics and kept in the profile collection with rarity; both dice drawings already read their colours from
-THEME.dice (D231), so a skin is a set of colours and a pip style.
+THEME.dice (D231), so a skin is a set of colours and a pip style. Owner 2026-12-05: the dice keep today's
+colours until then (the D231 redraw changed their shape, not their colour).
 
 **Unique titles and tags** (owner: like Call of Duty and Stardew): a collection of earned titles shown by your name.
 A start exists (titles from achievements, "Learned the ropes", D191); the big collection waits for the campaign, per

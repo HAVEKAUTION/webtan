@@ -412,3 +412,38 @@ label:has(> input[type='checkbox']:first-child) {
   border-radius: 1px;
   background: linear-gradient(90deg, #c99a2e99, transparent);
 }
+
+/* ------------------------------------------------------------------ boxes inside panels: one "card on the parchment"
+   look (was a mix of see-through grey and brown tints, D233) */
+.featured-map,
+.open-tables li,
+.mp-friends li,
+.setup-note,
+.pv-tiles > div,
+.pf-stat,
+.pf-matches li,
+.gain,
+.lobby-screen .table-code,
+.home-panel .table-code {
+  background: linear-gradient(#fffaf0d9, #f6ecd2d9);
+  border: 1.5px solid #d4bf90;
+  border-radius: var(--radius);
+  box-shadow:
+    0 2px 0 #c4a56a66,
+    inset 0 1px 0 #ffffff;
+}
+.pf-matches li.won {
+  background: linear-gradient(#f3f8e8, #e3eed0);
+  border-color: #9cbf7e;
+}
+/* this game's XP: a card with a gold edge */
+.gain {
+  border-color: #d9b45a;
+  box-shadow:
+    0 2px 0 #b8892a55,
+    inset 0 1px 0 #ffffff;
+}
+/* the ranked map of the fortnight: a gold edge on the left, like a pinned notice */
+.featured-map {
+  border-left: 4px solid var(--gold);
+}

@@ -11,6 +11,14 @@ export interface PatchNote {
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2026-12-05',
+    title: 'Watch your XP climb',
+    items: [
+      'At the end of a game your XP bar fills up from where you were to where you are now, with a pop when you reach a new level.',
+      'The boxes inside menus (the ranked map, open tables, your stats) share one tidy parchment look.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'A new coat of paint',
     items: [
       'Every tab bar in the game now looks the same: the open tab is a raised gold chip.',
