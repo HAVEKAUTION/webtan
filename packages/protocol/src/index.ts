@@ -85,6 +85,8 @@ export interface OpenTable {
   playerCount: number;
   victoryPoints: number;
   biome: string;
+  /** The table's rules in short words (D214); missing from older servers. */
+  badges?: string[];
 }
 
 export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
@@ -144,6 +146,8 @@ export interface LobbyState {
   seats: LobbySeat[];
   clients: LobbyClient[];
   options: RoomOptions;
+  /** The board code of the table's last game (D214), for "Same board again"; null before the first game. */
+  lastBoard?: string | null;
   /**
    * Provable fairness (D96): `commit` = sha256 of the server's secret for the next game, published before anyone
    * sends their random string; `last` reveals the previous game's secret once that game is over.
@@ -315,3 +319,5 @@ export * from './botPace';
 export * from './sha256';
 export * from './moderation';
 import type { FairnessProof } from './sha256';
+
+export { ruleBadges } from './badges';

@@ -3,7 +3,8 @@ import { isDiscord, openDiscordInvite } from '../discord/discord';
 import { curtainOn, setCurtainOn } from './Game';
 import { Suspense, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { MenuBackdrop } from './Backdrop';
-import { BoardChoice, readCode } from './BoardCode';
+import { BoardChoice, FairnessBadge, readCode } from './BoardCode';
+import { RuleBadges } from './OpenTables';
 import { webglAvailable } from '../render/webgl';
 import {
   BIOMES,
@@ -26,7 +27,7 @@ import { LocalSession, clearSave } from '../session/local';
 import { ReplaySession } from '../session/replay';
 import type { NetSession } from '../session/net';
 import { secureSeed, type SeatInfo } from '../session/types';
-import { PLAYER_COLOR_NAMES, TURN_SECONDS_CHOICES, type RoomOptions } from '@webtan/protocol';
+import { PLAYER_COLOR_NAMES, TURN_SECONDS_CHOICES, ruleBadges, type RoomOptions } from '@webtan/protocol';
 import { BotIcon } from './icons';
 import { colorById } from './theme';
 import { loadProfile } from '../profile';
@@ -614,6 +615,19 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                 }}
                 players={o.playerCount}
               />
+              {lobby.lastBoard && o.mapCode !== lobby.lastBoard && (
+                <button
+                  className="same-board"
+                  title="Play the island from your last game again, with these rules"
+                  onClick={() => {
+                    setCodeOn(true);
+                    setCodeDraft(lobby.lastBoard!);
+                    session.setOptions({ mapCode: lobby.lastBoard! });
+                  }}
+                >
+                  Same board again
+                </button>
+              )}
               {!codeOn && (
                 <>
                   <BiomePicker value={o.biome} onChange={(b) => session.setOptions({ biome: b })} />
@@ -769,11 +783,17 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
               </button>
             </>
           ) : (
-            <p>
-              {lobby.started
-                ? 'The game is running. Take a free seat to join it.'
-                : `Waiting for the host to start… (${o.playerCount} players, ${o.mapCode ? 'a shared board' : BIOMES[o.biome].name}, first to ${o.victoryPoints})`}
-            </p>
+            <>
+              <p>
+                {lobby.started
+                  ? 'The game is running. Take a free seat to join it.'
+                  : `Waiting for the host to start… (${o.playerCount} players)`}
+              </p>
+              <RuleBadges badges={ruleBadges(o)} />
+              {o.mapCode && readCode(o.mapCode).map && (
+                <FairnessBadge map={readCode(o.mapCode).map!} players={o.playerCount} />
+              )}
+            </>
           )}
           {isHost && lobby.started && (
             <button onClick={() => session.backToLobby()}>End this game and set up a new one</button>

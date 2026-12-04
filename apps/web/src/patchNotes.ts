@@ -39,6 +39,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Board codes: copy the code of any board from the game menu or the win screen, then pick Map, From a board code to play that exact island again, alone or with friends.',
       'Every board now gets a fairness rating (Fair, A little uneven or Wild) with the reasons, in the game menu and for board codes.',
       'New map: Random (resources spread out), where tiles of the same kind never sit together.',
+      'Open tables and lobbies show each table rules at a glance, and after an online game the host can pick Same board again.',
     ],
   },
   {

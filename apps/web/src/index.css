@@ -506,6 +506,24 @@ code {
   grid-column: 1 / -1;
   opacity: 0.75;
 }
+/* rule badges (D214) */
+.rule-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+.rule-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.1);
+  white-space: nowrap;
+}
+.same-board {
+  justify-self: start;
+}
 /* fairness meter (D213) */
 .fairness {
   display: grid;

@@ -540,3 +540,20 @@ describe('board codes online (D212)', () => {
     room.dispose();
   });
 });
+
+describe('same board again (D214)', () => {
+  it('after a game, the lobby offers its board as a code that plays the same island', async () => {
+    const { encodeMap } = await import('@webtan/engine');
+    const room = new Room(() => {});
+    join(room, 'ann');
+    expect(room.lobbyState().lastBoard).toBeNull();
+    expect(room.start('ann')).toBeNull();
+    const first = encodeMap(room.game!.log.map);
+    expect(room.backToLobby('ann')).toBeNull();
+    expect(room.lobbyState().lastBoard).toBe(first);
+    expect(room.setOptions('ann', { mapCode: first })).toBeNull();
+    expect(room.start('ann')).toBeNull();
+    expect(encodeMap(room.game!.log.map)).toBe(first);
+    room.dispose();
+  });
+});

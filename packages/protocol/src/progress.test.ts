@@ -48,22 +48,25 @@ describe('XP by opponents (owner 2026-12-01: levelling too easy with bots)', () 
   it('people online count fully, bots by skill, a second person on this device a bit less', () => {
     expect(gameWeight([])).toBe(1);
     expect(gameWeight(['online', 'online', 'online'])).toBe(1);
-    expect(gameWeight(['normal', 'normal', 'normal'])).toBe(0.5);
+    expect(gameWeight(['normal', 'normal', 'normal'])).toBe(0.3); // D195 weights
     expect(gameWeight(['easy'])).toBeLessThan(gameWeight(['hard']));
     expect(gameWeight(['sameDevice'])).toBeLessThan(1);
-    expect(gameWeight(['online', 'normal'])).toBe(0.75);
+    expect(gameWeight(['online', 'normal'])).toBe(0.65);
   });
 });
 
 describe('XP by opponents applied to a real game', () => {
-  it('the same win is worth half the placement XP against Normal bots; achievements stay whole', () => {
+  it('the same win is worth 0.3 of the placement XP against Normal bots (D195); achievements stay whole', () => {
     const game = playBotGame({ seed: 'xp-weight', bots: [heuristicBot] });
     const winner = replay(game.log).state.winner!;
     const people = assessGame(game.log, winner, emptyProgress(), ['online', 'online', 'online'])!;
     const bots = assessGame(game.log, winner, emptyProgress(), ['normal', 'normal', 'normal'])!;
     const fromAchievements = people.unlocked.length * 50;
-    expect(bots.xp - fromAchievements).toBe(Math.round((people.xp - fromAchievements) * 0.5));
-    expect(bots.weight).toBe(0.5);
+    expect(bots.weight).toBe(0.3);
+    // each part is rounded on its own, so allow one XP either way
+    expect(Math.abs(bots.xp - fromAchievements - (people.xp - fromAchievements) * 0.3)).toBeLessThanOrEqual(
+      1,
+    );
   });
 });
 

@@ -12,7 +12,7 @@ never runs them. First maps: what's best and most popular, building on what we h
 | --- | --- | --- |
 | 1 | Board codes: copy any board, play it again from a code | Done (D212) |
 | 2 | Fairness meter; "no same terrain touching" switch | Done (D213: meter, and the Spread out map kind) |
-| 3 | Rule badges on open tables; rematch keeps board and rules | To do |
+| 3 | Rule badges on open tables; rematch keeps board and rules | Done (D214) |
 | 4 | Map shelf: about 10 hand-made named maps | To do |
 | 5 | Map workshop: paint, shape, random tiles, test vs bots, save, publish | To do |
 | 6 | Saved rule sets | To do |

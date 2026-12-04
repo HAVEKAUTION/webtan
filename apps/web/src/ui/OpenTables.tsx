@@ -35,14 +35,27 @@ export function OpenTables({ onJoin }: { onJoin: (code: string) => void }) {
             <span>
               <b>{t.host}</b>&rsquo;s table
               <small>
-                {t.playerCount} players, to {t.victoryPoints} points · {t.open} seat{t.open === 1 ? '' : 's'}{' '}
-                free
+                {t.playerCount} players · {t.open} seat{t.open === 1 ? '' : 's'} free
               </small>
+              <RuleBadges badges={t.badges ?? [`First to ${t.victoryPoints}`]} />
             </span>
             <button onClick={() => onJoin(t.code)}>Join</button>
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+/** A table's rules as small chips (D214). */
+export function RuleBadges({ badges }: { badges: string[] }) {
+  return (
+    <span className="rule-badges">
+      {badges.map((b) => (
+        <span key={b} className="rule-badge">
+          {b}
+        </span>
+      ))}
+    </span>
   );
 }

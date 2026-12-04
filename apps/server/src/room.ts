@@ -12,6 +12,7 @@ import {
   createGame,
   eventFor,
   decodeMap,
+  encodeMap,
   placementFor,
   generateMap,
   mapSizeFor,
@@ -51,6 +52,7 @@ import {
   botPauseMs,
   runTimeouts,
   fairSeed,
+  ruleBadges,
   sha256,
   type FairnessProof,
 } from '@webtan/protocol';
@@ -160,6 +162,8 @@ export class Room {
   private commit = sha256(this.secret);
   private entropy = new Map<string, string>();
   private lastProof: FairnessProof | null = null;
+  /** The last game's board as a code (D214): "Same board again" in the lobby. */
+  private lastBoard: string | null = null;
   /** Turn timer: when it runs out, the waited-on people get the timeout step (protocol/clock.ts). */
   private clock = new TurnClock(() => {
     if (!this.game) return;
@@ -720,6 +724,7 @@ export class Room {
     if (this.ranked && !this.ranked.done) return 'A ranked game plays to the end.';
     if (this.botTimer) clearTimeout(this.botTimer);
     this.botTimer = null;
+    if (this.game) this.lastBoard = encodeMap(this.game.log.map);
     this.game = null;
     this.pauser.reset();
     if (this.pauseTimer) clearTimeout(this.pauseTimer);
@@ -829,6 +834,7 @@ export class Room {
       playerCount: this.options.playerCount,
       victoryPoints: this.options.victoryPoints,
       biome: this.options.biome,
+      badges: ruleBadges(this.options),
     };
   }
 
@@ -1019,6 +1025,7 @@ export class Room {
         ...(c.profile ? { profile: c.profile } : {}),
       })),
       options: { ...this.options },
+      lastBoard: this.lastBoard,
       rankedResult: this.rankedResult,
       fairness: {
         commit: this.commit,
