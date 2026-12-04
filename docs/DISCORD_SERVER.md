@@ -222,41 +222,45 @@ Kept to plain actions, no legal text in the server or the game (owner: "just be 
   (https://webtan.tail1d0aed.ts.net/terms), support contact (this server), honest
   description of the data the app uses.
 
-## 9. Build checklist (owner, step by step; about an hour)
+## 9. Build it (owner: about ten minutes; the bot does the rest, D237)
 
-1. Discord > **+** (add a server) > **Create My Own** > **For a club or community**. Name: **Webtan**. Icon: the
-   wordmark hex (ask Claude for a 512x512 PNG).
-2. Server Settings > **Enable Community**: follow the steps (it creates rules and updates channels; point them at
-   #rules and #announcements once made).
-3. Create the categories and channels from section 2, in that order. Forums: set the post guidelines and tags
-   from section 4.
-4. Create the roles from section 3. Give **Team** to Ri and tdQau.
-5. Server Settings > **Safety Setup**: verification Medium, explicit filter all members, 2FA for moderation.
-   **AutoMod**: the rules from section 7, alerts to #mod-log.
-6. **Onboarding**: default channels (#welcome, #rules, #how-to-play, #looking-for-game, #general), the question
-   from section 2, agree to rules.
-7. Paste the rules (section 6), the welcome text, the tester guide, the FAQ starter, and the known-issues post.
-8. **Bug webhook**: #bug-reports > Edit Channel > Integrations > **Webhooks** > New Webhook > Copy Webhook URL.
-   Then on the server (not in chat):
-   ```
-   ssh q@192.168.1.113
-   nano ~/webtan/data/webtan.env
-   ```
-   add the line `BUG_WEBHOOK_URL=` followed by the URL, save (Ctrl+O, Enter, Ctrl+X), and tell Claude "webhook set";
-   Claude restarts the game so it takes effect. Never paste the URL into the chat.
-9. Developer Portal > your app > **App Testers**: add each beta tester (they accept an invite).
-10. Make an **invite link** that never expires (Invite people > Edit invite link > Never) for #welcome and the
-    game's About page; tell Claude the link so the game can show it.
-11. Post the first #announcements: "Webtan closed beta: here's how to play and how to report a bug."
+The whole server above (roles, categories, channels, permissions, forum tags, emoji, stickers, AutoMod, onboarding,
+the posts in the read-only channels, server settings and icon, an invite link) is written down as data in
+`apps/server/src/discordBot/plan.ts` and `posts.ts`, and built by one command. Change the server there, not by hand,
+and run the command again: it updates what exists and makes what's missing, never deletes.
 
-**After launch, monthly:** update #roadmap and #known-issues, tag ideas, thank Bug Hunters, prune dead channels.
+1. Discord > **+** (add a server) > **Create My Own** > **For a club or community**. Name: **Webtan**. (No icon: the
+   bot sets it.)
+2. On this PC:
+   ```
+   pnpm discord-setup
+   ```
+   The first time it asks, on the server, for the bot's token and public key (Developer Portal > your app > Bot >
+   Reset Token; General Information > Public Key), so they never pass through the chat. Then it walks you through:
+   - **inviting the bot**: it prints a link; open it, pick Webtan, Authorize. The bot asks for what it needs to build
+     and run the server, never Administrator;
+   - **Community**: Server Settings > Enable Community (Discord allows only people to do this). Let it create the
+     rules and updates channels; the bot moves them into place as #rules and #mod-log.
+   Then it builds everything and prints the server's invite link.
+3. By hand, as it says at the end (Discord doesn't let bots do these):
+   - Developer Portal > General Information > **Interactions Endpoint URL**:
+     `https://webtan.tail1d0aed.ts.net/api/discord/interactions` (turns on /bug, /status, /profile, /mark);
+   - Server Settings > Safety Setup > **Require 2FA for moderator actions**;
+   - Server Settings > Onboarding: check it, press Enable if it isn't on;
+   - Developer Portal > **App Testers**: add each beta tester.
+4. Tell Claude the invite link so the game can show it, and post the first #announcements (launch-kit/promo).
+
+Not automated on purpose: the bug webhook is no longer needed once the bot runs (it posts each report itself);
+`BUG_WEBHOOK_URL` still works as a fallback while the server isn't set up.
+
+**After launch, monthly:** update #roadmap and #known-issues (edit posts.ts and run `pnpm discord-setup`, or edit
+in Discord), tag ideas, thank Bug Hunters, prune dead channels.
 
 ---
 
 ## 10. Later (not needed for the beta)
 
-- **The Webtan bot** (BETA.md 4b): tags bug posts when fixed, gives Bug Hunter, posts patch notes, links Discord
-  and game accounts. Free to host on the same home server.
+- **The Webtan bot**: built (D237, BETA.md 4b). Still to add: `/link` for passkey accounts.
 - **Tournaments** with a bracket channel; **seasonal events** with the in-game seasons.
 - **Server Subscriptions / Shop:** not planned (the game is free, nothing sold).
 - **Other languages:** channels per language only when there are enough players.

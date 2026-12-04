@@ -1,7 +1,7 @@
 # Discord server: what to upload and paste
 
-The full plan (channels, roles, rules, moderation, build checklist) is docs/DISCORD_SERVER.md. This page is the
-material to go with it.
+**You don't need to do this by hand any more:** `pnpm discord-setup` builds the server and uploads everything here
+(docs/DISCORD_SERVER.md section 9, D237). This page says what goes where, in case something needs doing by hand.
 
 ## Server name and description
 
@@ -27,7 +27,8 @@ ideas and show off your best games.
 
 ## Emoji (Server Settings > Emoji)
 
-Upload from `../emotes/`. Name each one after its file, with `webtan_` in front so they're easy to find:
+Upload from `../emotes/`. The still one is named after its file with `webtan_` in front, the animated one ends in
+`_anim` (only Nitro members can use animated emoji, so the still ones come first):
 `webtan_ahoy`, `webtan_sheep`, `webtan_heart`, `webtan_wow`, `webtan_hmm`, `webtan_sneaky`, `webtan_ohno`,
 `webtan_gg`, `webtan_zzz`, `webtan_dice`, `webtan_trophy`, `webtan_crown`, `webtan_farmer`, `webtan_shepherd`,
 `webtan_lumberjack`, `webtan_miner`, `webtan_brickmaker`, `webtan_nomad`.

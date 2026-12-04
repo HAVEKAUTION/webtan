@@ -97,7 +97,12 @@ our existing Discord application (the one that runs the activity), $0.
     `/fixed <report>`, `/verify <report>`.
 - **Order:** first the in-game report and webhook (section 4) and server-side grants (section 5), which already
   give rewards without a bot; then the bot for roles, DMs and slash commands.
-- Owner steps when we get there: Developer Portal > our app > Bot (create, keep the token secret: it goes in
+- **Built (D237)**, in `apps/server/src/discordBot/`: forum post per report with status tags and replies, a DM to
+  the reporter when fixed, roles (Founding Tester, Bug Hunter, Team, Owner) mirrored from the game every ten
+  minutes, new patch notes posted to #patch-notes, and `/bug`, `/status`, `/profile`, `/mark` (team). It also
+  builds the whole server (`pnpm discord-setup`, DISCORD_SERVER.md section 9). `/link` for passkey accounts is
+  still to do.
+- Owner steps (now done by `pnpm discord-setup`, which asks for them on the server): Developer Portal > our app > Bot (create, keep the token secret: it goes in
   `data/webtan.env` on the server only), set the Interactions Endpoint URL to our server, invite the bot to the
   Webtan server with only the permissions it needs (Manage Roles, Send Messages).
 

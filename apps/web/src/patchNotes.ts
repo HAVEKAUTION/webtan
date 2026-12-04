@@ -142,22 +142,3 @@ export const PATCH_NOTES: PatchNote[] = [
     ],
   },
 ];
-
-const SEEN_KEY = 'webtan.notesSeen';
-
-/** Is there a note newer than the last one this device opened? */
-export function unseenNotes(): boolean {
-  try {
-    return (localStorage.getItem(SEEN_KEY) ?? '') < (PATCH_NOTES[0]?.date ?? '');
-  } catch {
-    return false;
-  }
-}
-
-export function markNotesSeen() {
-  try {
-    localStorage.setItem(SEEN_KEY, PATCH_NOTES[0]?.date ?? '');
-  } catch {
-    /* private mode */
-  }
-}

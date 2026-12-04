@@ -35,6 +35,7 @@ pnpm e2e            # browser smoke tests (builds the app; uses the installed Ch
 pnpm lan-smoke      # two clients play a full game against a running server (pnpm host)
 pnpm cheat-smoke    # a hostile client tries 19 cheats against a running server
 pnpm reports        # pull new player bug reports + crash logs from the live server into bug-reports/
+pnpm discord-setup  # build/update the Webtan Discord server and switch the bot on (owner runs it; DISCORD_SERVER.md 9)
 pnpm load-test      # many tables at once against a server (local only, see the file's header)
 pnpm typecheck
 pnpm lint

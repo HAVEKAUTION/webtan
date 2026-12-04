@@ -34,6 +34,8 @@ export interface BugReport {
   contact: boolean;
   /** The game log, if the report came from a game. */
   log: unknown;
+  /** Sent with the bot's /bug command: who to tell when it's fixed (D237). */
+  discordUser?: string;
 }
 
 const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '');
@@ -96,9 +98,13 @@ export class BugReports {
 
   /** Called when a report is marked fixed or verified (main.ts grants Bug Hunter). */
   onFixed?: (b: BugReport) => void;
+  /** The Discord bot, when it runs (D237): it posts and follows each report itself, in place of the webhook. */
+  onAdded?: (b: BugReport) => boolean;
+  onStatus?: (b: BugReport) => void;
 
   add(b: BugReport) {
     writeFileSync(join(this.dir, `${b.id}.json`), JSON.stringify(b));
+    if (this.onAdded?.(b)) return;
     if (this.webhook)
       void this.post(this.webhook, { content: webhookText(b), allowed_mentions: { parse: [] } }).catch(
         () => {},
@@ -116,20 +122,26 @@ export class BugReports {
       .sort((a, b) => b.created - a.created);
   }
 
-  setStatus(id: string, status: string): string | null {
-    if (!/^[0-9a-f]{10}$/.test(id)) return 'No such report.';
-    if (!(BUG_STATUSES as readonly string[]).includes(status)) return 'Unknown status.';
-    const file = join(this.dir, `${id}.json`);
-    let b: BugReport;
+  /** One report (with its log), or null. */
+  get(id: string): BugReport | null {
+    if (!/^[0-9a-f]{10}$/.test(id)) return null;
     try {
-      b = JSON.parse(readFileSync(file, 'utf8')) as BugReport;
+      return JSON.parse(readFileSync(join(this.dir, `${id}.json`), 'utf8')) as BugReport;
     } catch {
-      return 'No such report.';
+      return null;
     }
+  }
+
+  setStatus(id: string, status: string): string | null {
+    if (!(BUG_STATUSES as readonly string[]).includes(status)) return 'Unknown status.';
+    const b = this.get(id);
+    if (!b) return 'No such report.';
+    if (b.status === status) return null;
     b.status = status as BugStatus;
-    writeFileSync(file, JSON.stringify(b));
+    writeFileSync(join(this.dir, `${id}.json`), JSON.stringify(b));
     // a report that led to a fix earns its signed-in reporter the Bug Hunter reward (BETA.md section 5, D185)
     if ((status === 'fixed' || status === 'verified') && b.account) this.onFixed?.(b);
+    this.onStatus?.(b);
     return null;
   }
 

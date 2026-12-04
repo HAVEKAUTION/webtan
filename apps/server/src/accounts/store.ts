@@ -284,6 +284,39 @@ export class AccountStore {
     return { id, name, friendCode, created, profile: {} };
   }
 
+  /** The account linked to a Discord user, without making one (the bot, D237). */
+  linkedAccount(discordId: string): Account | null {
+    const row = this.db
+      .prepare('SELECT account_id FROM discord_links WHERE discord_id = ?')
+      .get(discordId) as { account_id: string } | undefined;
+    return row ? this.get(row.account_id) : null;
+  }
+
+  /** The Discord user linked to an account, if any. */
+  discordIdOf(accountId: string): string | null {
+    const row = this.db
+      .prepare('SELECT discord_id FROM discord_links WHERE account_id = ?')
+      .get(accountId) as { discord_id: string } | undefined;
+    return row?.discord_id ?? null;
+  }
+
+  /** Linked Discord users who hold a reward or are among `friendCodes` (the bot gives the matching roles). */
+  discordRoleHolders(friendCodes: Set<string>): { discordId: string; grants: string[]; owner: boolean }[] {
+    const rows = this.db
+      .prepare(
+        `SELECT l.discord_id AS d, a.friend_code AS f, g.grant_id AS g FROM discord_links l
+         JOIN accounts a ON a.id = l.account_id LEFT JOIN grants g ON g.account_id = l.account_id`,
+      )
+      .all() as { d: string; f: string; g: string | null }[];
+    const by = new Map<string, { discordId: string; grants: string[]; owner: boolean }>();
+    for (const r of rows) {
+      const o = by.get(r.d) ?? { discordId: r.d, grants: [], owner: friendCodes.has(r.f) };
+      if (r.g) o.grants.push(r.g);
+      by.set(r.d, o);
+    }
+    return [...by.values()].filter((o) => o.owner || o.grants.length);
+  }
+
   // ---------- backups
 
   /**

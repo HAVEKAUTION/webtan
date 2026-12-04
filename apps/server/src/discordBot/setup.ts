@@ -1,0 +1,271 @@
+/**
+ * Builds the Webtan Discord server from plan.ts (D237), and can be run again at any time: whatever exists is found
+ * (by the id it was given last time, else by name) and brought in line; nothing else is touched. Roles and channels
+ * here; emoji, stickers, AutoMod, onboarding and the posts in setupExtras.ts.
+ */
+import { CATEGORIES, GUILD_SETTINGS, ROLES, type CategoryPlan, type ChannelPlan, type RoleKey } from './plan';
+import { P, type Rest } from './rest';
+import { setupExtras } from './setupExtras';
+
+/** What the setup made, saved as data/discord-server.json so the bot knows where things are. */
+export interface ServerIds {
+  guildId: string;
+  roles: Partial<Record<RoleKey, string>>;
+  categories: Record<string, string>;
+  channels: Record<string, string>;
+  posts: Record<string, string>;
+  invite?: string;
+}
+
+export interface SetupDeps {
+  rest: Rest;
+  appId: string;
+  /** A file from launch-kit/ (null if missing). */
+  kit: (path: string) => Uint8Array | null;
+  log: (line: string) => void;
+  previous: ServerIds | null;
+}
+
+export class SetupStop extends Error {}
+
+interface Guild {
+  id: string;
+  name: string;
+  owner_id: string;
+  features: string[];
+  icon: string | null;
+  banner: string | null;
+  splash: string | null;
+  rules_channel_id: string | null;
+  public_updates_channel_id: string | null;
+}
+interface Role {
+  id: string;
+  name: string;
+  color: number;
+  hoist: boolean;
+  permissions: string;
+  position: number;
+  icon: string | null;
+  tags?: { bot_id?: string };
+}
+export interface Channel {
+  id: string;
+  name: string;
+  type: number;
+  parent_id?: string | null;
+  available_tags?: { id: string; name: string }[];
+}
+
+const TYPE = { text: 0, voice: 2, category: 4, announce: 5, forum: 15, media: 16 } as const;
+export const dataUri = (data: Uint8Array, file: string) =>
+  `data:image/${file.endsWith('.gif') ? 'gif' : file.endsWith('.jpg') ? 'jpeg' : 'png'};base64,${Buffer.from(data).toString('base64')}`;
+
+export async function setupServer(d: SetupDeps): Promise<ServerIds> {
+  const { rest, log } = d;
+  const guilds = await rest.get<{ id: string; name: string }[]>('/users/@me/guilds');
+  if (!guilds.length) throw new SetupStop('The bot is not in a server yet.');
+  const pick = guilds.find((g) => g.id === d.previous?.guildId) ?? guilds[0]!;
+  if (guilds.length > 1 && !d.previous) log(`The bot is in ${guilds.length} servers; using "${pick.name}".`);
+  const guild = await rest.get<Guild>(`/guilds/${pick.id}`);
+  if (!guild.features.includes('COMMUNITY'))
+    throw new SetupStop(
+      `"${guild.name}" is not a Community server yet. In Discord: Server Settings > Enable Community, go through the steps (let it create the rules and updates channels for you), then run this again.`,
+    );
+  log(`Setting up "${guild.name}".`);
+  const ids: ServerIds = {
+    guildId: guild.id,
+    roles: {},
+    categories: {},
+    channels: {},
+    posts: { ...(d.previous?.guildId === guild.id ? d.previous.posts : {}) },
+    invite: d.previous?.invite,
+  };
+  const prev = d.previous?.guildId === guild.id ? d.previous : null;
+
+  // ---------- roles
+  const roles = await rest.get<Role[]>(`/guilds/${guild.id}/roles`);
+  const botRole = roles.find((r) => r.tags?.bot_id === d.appId);
+  const icons = guild.features.includes('ROLE_ICONS');
+  for (const plan of ROLES) {
+    const have = roles.find((r) => r.id === prev?.roles[plan.key]) ?? roles.find((r) => r.name === plan.name);
+    const want = { name: plan.name, color: plan.color, hoist: plan.hoist, permissions: String(plan.perms) };
+    const iconFile = icons && plan.icon ? d.kit(`discord/${plan.icon}`) : null;
+    const icon = iconFile && !have?.icon ? { icon: dataUri(iconFile, plan.icon!) } : {};
+    if (!have) {
+      const made = await rest.send<Role>('POST', `/guilds/${guild.id}/roles`, {
+        ...want,
+        ...icon,
+        mentionable: false,
+      });
+      ids.roles[plan.key] = made.id;
+      log(`  role ${plan.name}: made`);
+    } else {
+      ids.roles[plan.key] = have.id;
+      const same =
+        have.color === want.color &&
+        have.hoist === want.hoist &&
+        BigInt(have.permissions) === plan.perms &&
+        !icon.icon;
+      if (!same) {
+        await rest.send('PATCH', `/guilds/${guild.id}/roles/${have.id}`, { ...want, ...icon });
+        log(`  role ${plan.name}: updated`);
+      }
+    }
+  }
+  if (botRole) {
+    // our roles in plan order, just under the bot's own (it can't move anything above itself)
+    const order = ROLES.map((r, i) => ({
+      id: ids.roles[r.key]!,
+      position: Math.max(1, botRole.position - 1 - i),
+    }));
+    await rest.send('PATCH', `/guilds/${guild.id}/roles`, order).catch((e: Error) => {
+      log(`  could not sort the roles (${e.message.slice(0, 80)}); drag them by hand if the order matters.`);
+    });
+  }
+
+  // ---------- categories and channels
+  const channels = await rest.get<Channel[]>(`/guilds/${guild.id}/channels`);
+  const used = new Set<string>();
+  const find = (key: string, name: string, type: number, adopt?: string | null) => {
+    const prevId = key.startsWith('cat:') ? prev?.categories[key.slice(4)] : prev?.channels[key];
+    const c =
+      channels.find((x) => x.id === prevId && !used.has(x.id)) ??
+      (adopt ? channels.find((x) => x.id === adopt && !used.has(x.id)) : undefined) ??
+      channels.find((x) => x.name === name && x.type === type && !used.has(x.id));
+    if (c) used.add(c.id);
+    return c;
+  };
+  const positions: { id: string; position: number; parent_id?: string }[] = [];
+  for (const [ci, cat] of CATEGORIES.entries()) {
+    const overwrites = permissionOverwrites(guild.id, ids.roles, botRole?.id, cat);
+    const have = find(`cat:${cat.name}`, cat.name, TYPE.category);
+    const catId = have
+      ? (
+          await rest.send<Channel>('PATCH', `/channels/${have.id}`, {
+            name: cat.name,
+            permission_overwrites: overwrites,
+          })
+        ).id
+      : (
+          await rest.send<Channel>('POST', `/guilds/${guild.id}/channels`, {
+            name: cat.name,
+            type: TYPE.category,
+            permission_overwrites: overwrites,
+          })
+        ).id;
+    if (!have) log(`  category ${cat.name}: made`);
+    ids.categories[cat.name] = catId;
+    positions.push({ id: catId, position: ci });
+    for (const [i, ch] of cat.channels.entries()) {
+      const type = TYPE[ch.kind];
+      const adopt =
+        ch.adopt === 'rules'
+          ? guild.rules_channel_id
+          : ch.adopt === 'updates'
+            ? guild.public_updates_channel_id
+            : null;
+      const existing = find(ch.key, ch.name, type, adopt);
+      const body = channelBody(
+        ch,
+        catId,
+        permissionOverwrites(guild.id, ids.roles, botRole?.id, cat, ch),
+        existing,
+      );
+      const c = existing
+        ? await rest.send<Channel>('PATCH', `/channels/${existing.id}`, body)
+        : await rest.send<Channel>('POST', `/guilds/${guild.id}/channels`, { ...body, type });
+      if (!existing) log(`  #${ch.name}: made`);
+      ids.channels[ch.key] = c.id;
+      positions.push({ id: c.id, position: i, parent_id: catId });
+    }
+  }
+  await rest.send('PATCH', `/guilds/${guild.id}/channels`, positions).catch((e: Error) => {
+    log(`  could not sort the channels (${e.message.slice(0, 80)}).`);
+  });
+
+  // ---------- server settings and pictures (pictures only where none is set, so the owner's own choice stays)
+  const pic = (file: string, feature: string | null, now: string | null) => {
+    if (now || (feature && !guild.features.includes(feature))) return undefined;
+    const data = d.kit(file);
+    return data ? dataUri(data, file) : undefined;
+  };
+  await rest.send('PATCH', `/guilds/${guild.id}`, {
+    ...GUILD_SETTINGS,
+    system_channel_id: ids.channels.general,
+    rules_channel_id: ids.channels.rules,
+    public_updates_channel_id: ids.channels.modLog,
+    safety_alerts_channel_id: ids.channels.modLog,
+    icon: pic('discord/server-icon-512.png', null, guild.icon),
+    banner: pic('discord/server-banner-960x540.jpg', 'BANNER', guild.banner),
+    splash: pic('discord/invite-background-1920x1080.jpg', 'INVITE_SPLASH', guild.splash),
+  });
+  log('  server settings: verification Medium, image filter on, mentions-only notifications');
+
+  await setupExtras(d, guild.id, ids);
+  return ids;
+}
+
+type Overwrite = { id: string; type: 0 | 1; allow: string; deny: string };
+
+/** Who sees and posts where (section 2): locked categories, read-only channels, forums only some roles start posts in. */
+export function permissionOverwrites(
+  guildId: string,
+  roles: Partial<Record<RoleKey, string>>,
+  botRoleId: string | undefined,
+  cat: CategoryPlan,
+  ch?: ChannelPlan,
+): Overwrite[] {
+  const map = new Map<string, { allow: bigint; deny: bigint }>();
+  const add = (id: string | undefined, allow: bigint, deny = 0n) => {
+    if (!id) return;
+    const o = map.get(id) ?? { allow: 0n, deny: 0n };
+    o.allow |= allow;
+    o.deny |= deny;
+    map.set(id, o);
+  };
+  const staff = [roles.team, roles.moderator];
+  const talk = P.SEND | P.THREAD_SEND;
+  if (cat.only) {
+    add(guildId, 0n, P.VIEW);
+    for (const k of cat.only) add(roles[k], P.VIEW);
+    for (const id of staff) add(id, P.VIEW);
+  }
+  if (cat.readOnly || ch?.readOnly) {
+    add(guildId, 0n, talk | P.PUBLIC_THREADS | P.PRIVATE_THREADS);
+    for (const id of staff) add(id, talk);
+  }
+  if (ch?.postBy) {
+    add(guildId, 0n, P.SEND);
+    for (const k of ch.postBy) add(roles[k], P.SEND);
+  }
+  if (map.size) add(botRoleId, P.VIEW | talk | P.EMBED | P.ATTACH | P.HISTORY | P.MANAGE_THREADS);
+  return [...map].map(([id, o]) => ({
+    id,
+    type: 0,
+    allow: String(o.allow),
+    deny: String(o.deny & ~o.allow),
+  }));
+}
+
+function channelBody(ch: ChannelPlan, parent: string, overwrites: Overwrite[], existing?: Channel) {
+  const body: Record<string, unknown> = {
+    name: ch.name,
+    parent_id: parent,
+    permission_overwrites: overwrites,
+  };
+  if (ch.kind !== 'voice') body.topic = ch.topic ?? '';
+  if (ch.kind === 'text' || ch.kind === 'forum' || ch.kind === 'media')
+    body.rate_limit_per_user = ch.slow ?? 0;
+  if (ch.tags) {
+    // keep tags that exist (posts use them), add the missing ones
+    const have = existing?.available_tags ?? [];
+    const names = new Set(have.map((t) => t.name));
+    body.available_tags = [...have, ...ch.tags.filter((t) => !names.has(t)).map((name) => ({ name }))].slice(
+      0,
+      20,
+    );
+  }
+  if (ch.reaction) body.default_reaction_emoji = { emoji_name: ch.reaction };
+  return body;
+}

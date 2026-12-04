@@ -5,7 +5,8 @@
 import { RANKED_MIN_GAMES } from '@webtan/protocol';
 import { FriendsPlay, useNewestInvite } from './FriendsPlay';
 import { InviteList, InvitePopup } from './InvitePopup';
-import { PATCH_NOTES, markNotesSeen, unseenNotes } from '../patchNotes';
+import { PATCH_NOTES } from '../patchNotes';
+import { markNotesSeen, unseenNotes } from '../patchNotesSeen';
 import { RankedQueue } from './RankedQueue';
 import { FeaturedMap } from './FeaturedMap';
 import { CupPanel } from './CupPanel';

@@ -13,7 +13,8 @@ import { handleClientError } from './clientErrors';
 import { compressed, pickEncoding } from './compress';
 import { PlayCounts, handlePlayCount } from './playCounts';
 import { Reports, lopsidedTrades, readOwners } from './accounts/reports';
-import { applyResult, assessGame, emptyProgress, type Progress } from '@webtan/protocol/progress';
+import { applyResult, assessGame, emptyProgress, levelOf, type Progress } from '@webtan/protocol/progress';
+import { startDiscordBot } from './discordBot/wire';
 import { Matchmaker } from './ranked/queue';
 import {
   createReadStream,
@@ -123,6 +124,7 @@ const server = createServer((req, res) => {
   }
   handleClientError(req, res, ip, logDir, () => readJson(req))
     .then((handled) => handled || handlePlayCount(req, res, ip, playCounts, () => readJson(req)))
+    .then((handled) => handled || (discordBot?.interactions?.handle(req, res) ?? false))
     .then((handled) => handled || discord.handle(req, res, ip, () => readJson(req)))
     .then((handled) =>
       handled
@@ -316,6 +318,18 @@ const bugs = new BugReports(dataDir, process.env.BUG_WEBHOOK_URL?.trim() || null
 bugs.onFixed = (b) => {
   if (b.account && accounts.get(b.account.id)) accounts.grant(b.account.id, 'bugHunter', `bug ${b.id}`);
 };
+// the Webtan bot (D237): bug posts, roles, patch notes and slash commands, when the owner gave it a token
+const discordBot = startDiscordBot(process.env, {
+  dataDir,
+  accounts,
+  owners,
+  bugs,
+  profileOf: (a) => {
+    const p = (accounts.serverProgress(a.id) as Progress | null) ?? emptyProgress();
+    const r = ranked.get(a.id);
+    return `**${a.name}**: level ${levelOf(p.xp).level}, ${p.stats.played} games, ${p.stats.wins} wins${r.games ? `; ranked rating ${Math.round(r.rating)} over ${r.games} games` : ''}.`;
+  },
+});
 const roomsFile = join(dataDir, 'rooms.json');
 if (process.env.E2E_FRESH === '1') rmSync(roomsFile, { force: true });
 function saveRooms() {

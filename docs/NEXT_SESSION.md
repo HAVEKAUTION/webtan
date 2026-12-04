@@ -39,7 +39,7 @@ Done:
    else is needed.** D233: the finish screen's XP bar climbs from before to after; boxes inside panels in one
    style. Dice colours wait for dice cosmetics (owner). D234: empty profile tabs with
    a picture and Play a game; main menu buttons with pictures. D235: the game menu folds
-   Settings and the bug tools away, Leave always in view. D236: launch-kit/ (emotes folder,
+   Settings and the bug tools away, Leave always in view. D237: the Discord bot (apps/server/src/discordBot/) and `pnpm discord-setup`. D236: launch-kit/ (emotes folder,
    Discord art, directory covers, screenshots, listing and promo texts), `KIT=1 pnpm e2e launchKit` remakes it. Known flaky e2e: firstGame sometimes fails under
    the full suite's load and passes alone.
    **Audience-research queue, owner said "go ahead" 2026-12-05, work down it in order** (status in
@@ -47,7 +47,10 @@ Done:
    page for returning fans; (c) reliability mark (share of online games finished, shown on player cards and in
    lobbies); (d) quicker turns (fewer clicks for the commonest actions); then (e) the visual pass on the board
    (memory: visuals are what holds Webtan back most).
-3. When the Discord server exists: the bug webhook (owner sets it on the server), then the Discord bot (BETA 4b).
+3. **The Discord bot is built (D237)** and builds the server: owner makes an empty server and runs
+   `pnpm discord-setup` (DISCORD_SERVER.md section 9). Not yet tried against real Discord: the first run is the real
+   test, expect a fix or two (onboarding and role order are the likeliest to need one). Then `/link` for passkey
+   accounts.
 4. Small leftovers: ~160 per-model 3D colours (props.ts, seascape.ts, jimbob.ts) move into THEME as models are
    kept; online emote ownership isn't checked by the server (harmless); a CSP once testable inside Discord; zod 3
    in Discord's SDK (accepted, D209).

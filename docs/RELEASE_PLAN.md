@@ -32,8 +32,8 @@ between it and a product people judge as good. Work in this order; anything not 
 3. **Music and sound:** owner makes new tracks from docs/MUSIC.md (one theme, island variations, tension, victory), then the **music player with unlockable tracks** (0b);
    Claude wires them per island and does the loudness pass; recorded CC0 ambience (gulls, harbour) where synthesis
    falls short. Confirm the Suno plan allows the use (MUSIC.md licence note).
-4. **Beta plumbing (owner):** Webtan Discord server and channels (full plan: docs/DISCORD_SERVER.md), #bug-reports
-   webhook; owner friend codes **done** (both makers' accounts, D201); then the fresh-start account wipe right before
+4. **Beta plumbing (owner):** Webtan Discord server, now built by the bot: create an empty server and run
+   `pnpm discord-setup` (DISCORD_SERVER.md section 9; the bot was brought forward from after release, D237); owner friend codes **done** (both makers' accounts, D201); then the fresh-start account wipe right before
    testers arrive (keep Ri and tdQau).
 5. **Closed beta:** 10-30 testers (BETA.md); daily bug triage with `pnpm reports` (also prints anonymous play counts
    and the crash-free rate, D200); Founding Tester grants.
@@ -42,7 +42,7 @@ between it and a product people judge as good. Work in this order; anything not 
    D208); hosting decision (keep home server with network separation, or Cloudflare); uptime alert; security
    audit and performance pass **done** (D209, docs/audit/03-security-and-speed.md); read-only container; a
    Content-Security-Policy once it can be tested inside Discord.
-7. **After release:** Discord bot (BETA 4b), seasons, campaign and lore (with the owner), expansions, map editor,
+7. **After release:** seasons, campaign and lore (with the owner), expansions, map editor,
    custom-game screen and island size slider (owner asked 2026-12-05 where these went: they are here, by choice,
    and can be brought forward).
 
