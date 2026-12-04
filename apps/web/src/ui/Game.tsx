@@ -43,6 +43,7 @@ import { ReplaySession } from '../session/replay';
 import { LocalSession } from '../session/local';
 import { replay, type BotLevel } from '@webtan/engine';
 import { gameStory } from './story';
+import { gameStats, highlights, type PlayerStats } from './gameStats';
 import type { Session, Snapshot } from '../session/types';
 import { TheatreBar } from './Theatre';
 import { Board, type BoardTargets, type Ghost } from './Board';
@@ -605,6 +606,7 @@ export function Game({
                   <DiceStats
                     rolls={view.stats.rolls}
                     rollsBy={view.stats.rollsBy}
+                    recent={view.stats.recent}
                     names={names}
                     last={view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null}
                   />
@@ -766,6 +768,7 @@ export function Game({
             names={names}
             me={youAre(session, snap.mySeat, seats)}
             story={<GameStory session={session} names={names} />}
+            stats={<GameStatsPanel session={session} names={names} players={view.players.length} />}
             progress={
               <>
                 <RankedResult session={session} me={youAre(session, snap.mySeat, seats)} />
@@ -781,6 +784,7 @@ export function Game({
               <DiceStats
                 rolls={view.stats.rolls}
                 rollsBy={view.stats.rollsBy}
+                recent={view.stats.recent}
                 names={names}
                 last={view.turn.dice ? view.turn.dice[0] + view.turn.dice[1] : null}
               />
@@ -1155,6 +1159,85 @@ function GameStory({ session, names }: { session: Session; names: (p: number) =>
           <li key={l}>{l}</li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** End-of-game stats (D225): highlights in the players' colours, then every player's numbers. */
+function GameStatsPanel({
+  session,
+  names,
+  players,
+}: {
+  session: Session;
+  names: (p: number) => string;
+  players: number;
+}) {
+  const [stats, setStats] = useState<PlayerStats[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    session
+      .getLog()
+      .then((log) => live && setStats(gameStats(replay(log).events, players)))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [session, players]);
+  if (!stats) return null;
+  const rows: [keyof PlayerStats, string][] = [
+    ['fromDice', 'Cards from the dice'],
+    ['built', 'Pieces built'],
+    ['trades', 'Trades with players'],
+    ['bankTrades', 'Trades with the bank'],
+    ['cardsPlayed', 'Development cards played'],
+    ['stole', 'Cards stolen'],
+    ['robbedOf', 'Cards lost to the robber'],
+    ['discarded', 'Cards discarded on a 7'],
+    ['sevens', '7s rolled'],
+  ];
+  return (
+    <div className="game-stats">
+      <div className="gs-highlights">
+        {highlights(stats).map((h) => (
+          <div
+            key={h.title}
+            className="gs-highlight"
+            style={{ ['--pc' as string]: playerColor(h.players[0]!) }}
+          >
+            <small>{h.title}</small>
+            <b>{h.players.map(names).join(' and ')}</b>
+            <span>{h.text}</span>
+          </div>
+        ))}
+      </div>
+      <table className="gs-table">
+        <thead>
+          <tr>
+            <th />
+            {stats.map((_, p) => (
+              <th key={p} style={{ ['--pc' as string]: playerColor(p) }}>
+                {names(p)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([k, label]) => {
+            const top = Math.max(...stats.map((s) => s[k]));
+            return (
+              <tr key={k}>
+                <th scope="row">{label}</th>
+                {stats.map((s, p) => (
+                  <td key={p} className={top > 0 && s[k] === top ? 'top' : ''}>
+                    {s[k]}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

@@ -2426,3 +2426,104 @@ html.calm .home-panel {
     max-height: none;
   }
 }
+
+/* roll history (D225): the last rolls in order, in the roller's colour */
+.roll-history {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+.roll-history small {
+  flex: none;
+  opacity: 0.75;
+  font-size: 0.72rem;
+}
+.rh-row {
+  display: flex;
+  gap: 3px;
+  overflow: hidden;
+  flex-wrap: nowrap;
+}
+.rh-roll {
+  flex: none;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #2a1d12;
+  background: #fffaf0;
+  border: 2px solid var(--pc);
+  border-bottom-width: 4px;
+  box-shadow: 0 0 0 1px #0003;
+}
+.rh-roll.seven {
+  background: #c0392b;
+  color: #fff;
+}
+.rh-roll.newest {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px #2a1d1255;
+}
+
+/* end-of-game stats (D225) */
+.game-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gs-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 6px;
+}
+.gs-highlight {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #fffaf0;
+  border: 2px solid #3a2a1c22;
+  border-left: 6px solid var(--pc);
+  color: var(--ink);
+}
+.gs-highlight small {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.65rem;
+  font-weight: 800;
+  opacity: 0.7;
+}
+.gs-highlight span {
+  font-size: 0.78rem;
+}
+.gs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.gs-table th,
+.gs-table td {
+  padding: 3px 6px;
+  text-align: center;
+}
+.gs-table thead th {
+  border-bottom: 3px solid var(--pc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 6rem;
+}
+.gs-table tbody th {
+  text-align: left;
+  font-weight: 600;
+}
+.gs-table tbody tr:nth-child(odd) {
+  background: #0000000a;
+}
+.gs-table td.top {
+  font-weight: 800;
+}

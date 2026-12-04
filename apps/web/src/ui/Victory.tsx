@@ -16,13 +16,14 @@ import { colorById, playerColor } from './theme';
 import './profile/profile.css';
 import { myGrants } from '../account/account';
 
-type Tab = 'progress' | 'story' | 'dice' | 'fair';
+type Tab = 'progress' | 'story' | 'stats' | 'dice' | 'fair';
 
 export function Victory({
   view,
   names,
   me,
   story,
+  stats,
   progress,
   dice,
   fair,
@@ -33,6 +34,8 @@ export function Victory({
   /** Your seat, when known (decides whose showcase is shown and whether there is a progress tab). */
   me: number | null;
   story: ReactNode;
+  /** End-of-game stats (D225). */
+  stats: ReactNode;
   progress: ReactNode;
   dice: ReactNode;
   fair: ReactNode | null;
@@ -70,6 +73,7 @@ export function Victory({
   const tabs: [Tab, string][] = [
     ...(me !== null ? ([['progress', 'Your progress']] as [Tab, string][]) : []),
     ['story', 'Story'],
+    ['stats', 'Stats'],
     ['dice', 'Dice'],
     ...(fair ? ([['fair', 'Fair dice']] as [Tab, string][]) : []),
   ];
@@ -148,6 +152,7 @@ export function Victory({
             {/* all stay mounted (hidden when not chosen): the progress panel records this game's XP */}
             <div hidden={tab !== 'progress'}>{progress}</div>
             <div hidden={tab !== 'story'}>{story}</div>
+            <div hidden={tab !== 'stats'}>{stats}</div>
             <div hidden={tab !== 'dice'}>{dice}</div>
             {fair && <div hidden={tab !== 'fair'}>{fair}</div>}
           </div>

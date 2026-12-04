@@ -42,7 +42,13 @@ export interface PlayerView {
   winner: PlayerId | null;
   /** RULES §11.3: the game ended because nobody could score any more. */
   endReason?: 'stalemate';
-  stats: { rolls: number[]; /** rollsBy[player][n]: the same, per player who rolled. */ rollsBy: number[][] };
+  stats: {
+    rolls: number[];
+    /** rollsBy[player][n]: the same, per player who rolled. */
+    rollsBy: number[][];
+    /** The last ROLL_HISTORY rolls, oldest first, as [player, total] (D225; missing in older games). */
+    recent?: [number, number][];
+  };
   actionCount: number;
   /** RULES §3.5: extra points each player needs to win (a seat bid's price); missing = none. */
   handicap?: number[];
@@ -89,7 +95,11 @@ export function viewFor(s: GameState, viewer: Viewer, opts: { revealHands?: bool
     tradeOffer: s.tradeOffer ? (JSON.parse(JSON.stringify(s.tradeOffer)) as TradeOffer) : null,
     winner: s.winner,
     ...(s.endReason ? { endReason: s.endReason } : {}),
-    stats: { rolls: s.stats.rolls.slice(), rollsBy: s.stats.rollsBy.map((r) => r.slice()) },
+    stats: {
+      rolls: s.stats.rolls.slice(),
+      rollsBy: s.stats.rollsBy.map((r) => r.slice()),
+      recent: (s.stats.recent ?? []).map(([p, t]) => [p, t] as [number, number]),
+    },
     actionCount: s.actionCount,
     ...(s.handicap ? { handicap: s.handicap.slice() } : {}),
   };

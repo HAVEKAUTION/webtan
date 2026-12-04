@@ -159,7 +159,13 @@ export interface GameState {
   rng: RngState;
   winner: PlayerId | null;
   /** Dice statistics: rolls[n] = how many times n was rolled (index 2..12). */
-  stats: { rolls: number[]; /** rollsBy[player][n]: the same, per player who rolled. */ rollsBy: number[][] };
+  stats: {
+    rolls: number[];
+    /** rollsBy[player][n]: the same, per player who rolled. */
+    rollsBy: number[][];
+    /** The last ROLL_HISTORY rolls, oldest first, as [player, total] (D225; missing in older games). */
+    recent?: [number, number][];
+  };
   /** Number of actions applied so far (== log length). */
   actionCount: number;
   /**

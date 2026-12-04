@@ -379,11 +379,14 @@ function diceWays(n: number): number {
 export function DiceStats({
   rolls: all,
   rollsBy,
+  recent = [],
   names,
   last = null,
 }: {
   rolls: number[];
   rollsBy: number[][];
+  /** The last rolls in order, [player, total] (D225). */
+  recent?: [number, number][];
   names: (p: number) => string;
   /** The most recent roll's total, outlined in the chart. */
   last?: number | null;
@@ -430,6 +433,7 @@ export function DiceStats({
           </>
         )}
       </div>
+      {recent.length > 0 && who === null && <RollHistory recent={recent} names={names} />}
       <div className="bars" role="img" aria-label={luckSentence(rolls, total)}>
         {Array.from({ length: 11 }, (_, i) => {
           const n = i + 2;
@@ -455,6 +459,31 @@ export function DiceStats({
         <span className="key-fill" /> rolled <span className="key-exp" /> average luck
       </div>
       {total >= 6 && <p className="ds-luck">{luckSentence(rolls, total)}</p>}
+    </div>
+  );
+}
+
+/**
+ * The roll history (D225): the last rolls in order, newest on the right, each in the colour of whoever rolled it;
+ * 7s are red. The counts above show how often; this shows the streaks ("three 8s in a row").
+ */
+export function RollHistory({ recent, names }: { recent: [number, number][]; names: (p: number) => string }) {
+  const shown = recent.slice(-12);
+  return (
+    <div className="roll-history" aria-label={`Last rolls: ${shown.map(([, t]) => t).join(', ')}`}>
+      <small>Last rolls</small>
+      <span className="rh-row">
+        {shown.map(([p, t], i) => (
+          <span
+            key={recent.length - shown.length + i}
+            className={`rh-roll ${t === 7 ? 'seven' : ''} ${i === shown.length - 1 ? 'newest' : ''}`}
+            style={{ ['--pc' as string]: playerColor(p) }}
+            title={`${names(p)} rolled ${t}`}
+          >
+            {t}
+          </span>
+        ))}
+      </span>
     </div>
   );
 }

@@ -50,6 +50,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'Players maps: publish your workshop islands for everyone from level 3, like the ones you enjoy, and play the most liked from the map picker.',
       'New game and the table screen are centred and split into Players, Island and Rules, with island cards that show each shape.',
       'The Weekly cup tab is easier to read: your run as marks, the rewards as tiles, and less text.',
+      'The dice panel shows the last rolls in order, in the colour of whoever rolled them.',
+      'A new Stats tab when a game ends: best harvest, master builder, biggest thief and every players numbers.',
     ],
   },
   {

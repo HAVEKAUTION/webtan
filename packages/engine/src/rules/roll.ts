@@ -2,6 +2,9 @@
 import { ruleError } from '../errors';
 import type { GameState } from '../state';
 import { RESOURCES, emptyCounts, totalCards, type PlayerId, type ResourceCounts } from '../types';
+
+/** How many recent rolls the state keeps in order (the roll history strip, D225). */
+export const ROLL_HISTORY = 20;
 import { cancelOffer, player, requireActive, wrongPhase, type Ctx, type Handler } from './common';
 
 /** RULES §5.1–5.3. */
@@ -95,6 +98,7 @@ export const rollDice: Handler<'rollDice'> = (s, a, ctx) => {
   s.stats.rolls[total] = (s.stats.rolls[total] ?? 0) + 1;
   const mine = s.stats.rollsBy[a.player]!;
   mine[total] = (mine[total] ?? 0) + 1;
+  s.stats.recent = [...(s.stats.recent ?? []), [a.player, total] as [number, number]].slice(-ROLL_HISTORY);
   ctx.events.push({ type: 'DiceRolled', player: a.player, dice, total });
 
   if (total !== 7) {
