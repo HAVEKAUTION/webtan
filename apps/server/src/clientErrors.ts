@@ -36,6 +36,38 @@ export function clientErrorLine(body: unknown, ua: string, now = new Date()): st
   });
 }
 
+/**
+ * A content-security-policy report (D244) as a browser-error line: which rule, and only the origin of what it
+ * would have blocked (never a full address, which could carry a table code or a token).
+ */
+export function cspLine(body: unknown, ua: string, now = new Date()): string | null {
+  const raw = Array.isArray(body) ? (body[0] as Record<string, unknown> | undefined)?.body : body;
+  const r = ((raw as Record<string, unknown> | null)?.['csp-report'] ?? raw) as Record<
+    string,
+    unknown
+  > | null;
+  const directive = clip(
+    r?.['effective-directive'] ?? r?.['violated-directive'] ?? r?.effectiveDirective,
+    60,
+  );
+  if (!directive) return null;
+  const blocked = String(r?.['blocked-uri'] ?? r?.blockedURL ?? '');
+  let what = blocked.slice(0, 20);
+  try {
+    what = new URL(blocked).origin;
+  } catch {
+    /* 'inline', 'eval', 'data' and the like */
+  }
+  return JSON.stringify({
+    at: now.toISOString(),
+    message: `CSP would block ${directive}: ${what || 'unknown'}`,
+    stack: '',
+    where: 'csp',
+    version: '',
+    browser: browserFamily(ua),
+  });
+}
+
 export async function handleClientError(
   req: IncomingMessage,
   res: ServerResponse,
@@ -43,13 +75,16 @@ export async function handleClientError(
   logDir: string,
   body: () => Promise<unknown>,
 ): Promise<boolean> {
-  if (req.method !== 'POST' || req.url !== '/api/client-error') return false;
+  const csp = req.url === '/api/csp-report';
+  if (req.method !== 'POST' || (req.url !== '/api/client-error' && !csp)) return false;
   const done = (status: number) => {
     res.writeHead(status, { 'content-type': 'application/json' });
     res.end('{}');
   };
   if (!limit.take(ip)) return (done(429), true);
-  const line = clientErrorLine(await body().catch(() => null), String(req.headers['user-agent'] ?? ''));
+  const ua = String(req.headers['user-agent'] ?? '');
+  const data = await body().catch(() => null);
+  const line = csp ? cspLine(data, ua) : clientErrorLine(data, ua);
   if (!line) return (done(400), true);
   const day = new Date().toISOString().slice(0, 10);
   appendFile(join(logDir, `client-errors-${day}.log`), line + '\n', () => {});

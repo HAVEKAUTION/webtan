@@ -53,7 +53,7 @@ Done:
    (launch-kit/directory/verification.md); owner: team, 2FA, identity check, then the form. D243: `/link` and the
    server invite in Settings > Help.
 4. Small leftovers: ~160 per-model 3D colours (props.ts, seascape.ts, jimbob.ts) move into THEME as models are
-   kept; online emote ownership isn't checked by the server (harmless); a CSP once testable inside Discord; zod 3
+   kept; online emote ownership isn't checked by the server (harmless); a CSP (report-only since D244: read `pnpm reports` for "CSP would block" lines after some Discord play, then enforce); zod 3
    in Discord's SDK (accepted, D209).
 
 Waiting on the owner: retest; Webtan Discord server and bug webhook; Discord portal (app icon, privacy and terms

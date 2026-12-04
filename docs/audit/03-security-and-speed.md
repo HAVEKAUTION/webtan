@@ -14,7 +14,7 @@ RELEASE_PLAN 0.6: "security audit and performance pass". What was checked, what 
 | Message sizes | WebSocket 64 KB cap; HTTP bodies capped (`readJson`). Fine. |
 | Rate limits | Connections and new tables per address; bug reports, crash reports and play counts per address. Fine. |
 | Browser hardening headers | Added: `Permissions-Policy` (no camera, microphone, location, payments, USB) and `Strict-Transport-Security`. Kept `nosniff` and the referrer policy. |
-| Not done, on purpose | A Content-Security-Policy and frame blocking: the game runs inside Discord's frame and proxy, and a wrong policy would break the Activity in a way we can't test from here. Revisit with a Discord test session. |
+| Not done, on purpose | A Content-Security-Policy and frame blocking: the game runs inside Discord's frame and proxy, and a wrong policy would break the Activity in a way we can't test from here. Revisit with a Discord test session. **Update D244:** the policy now ships in report-only mode (blocks nothing, browsers report what it would block into the browser-error logs, `pnpm reports`); a browser run of a full game reported nothing. Enforce once real Discord play reports nothing either. |
 
 ## Speed
 

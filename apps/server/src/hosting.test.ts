@@ -33,6 +33,13 @@ describe('hosting on the internet (docs/RELEASE_PLAN.md)', () => {
   it('hashed assets cache forever; the page is rechecked so updates arrive', () => {
     expect(fileHeaders('/assets/index-abc.js', 'x')['cache-control']).toContain('immutable');
     expect(fileHeaders('/', 'x')['cache-control']).toBe('no-cache');
+    // the security policy only on pages, in report-only mode for now (D244)
+    expect(fileHeaders('/', 'text/html; charset=utf-8')['content-security-policy-report-only']).toContain(
+      "script-src 'self'",
+    );
+    expect(
+      fileHeaders('/assets/a.js', 'text/javascript')['content-security-policy-report-only'],
+    ).toBeUndefined();
     expect(fileHeaders('/', 'x')['x-content-type-options']).toBe('nosniff');
   });
 

@@ -117,6 +117,15 @@ function stripProxy(url: string | undefined): string {
 const server = createServer((req, res) => {
   req.url = stripProxy(req.url);
   const ip = clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for'], config.trustProxy);
+  // where the Discord server's channels are, for links in Settings > Help (D244)
+  if (req.method === 'GET' && req.url === '/api/community') {
+    const ids = discordBot?.bot.ids();
+    const channel = (key: string) =>
+      ids?.channels[key] ? `https://discord.com/channels/${ids.guildId}/${ids.channels[key]}` : null;
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ knownIssues: channel('knownIssues'), bugReports: channel('bugReports') }));
+    return;
+  }
   if (req.method === 'GET' && req.url === '/api/tables') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify({ tables: rooms.openTables() }));

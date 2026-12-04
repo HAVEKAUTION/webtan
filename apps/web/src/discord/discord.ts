@@ -122,6 +122,15 @@ export function openLink(url: string) {
   else window.open(url, '_blank', 'noopener');
 }
 
+/** Opens one of the Discord server's channels (from the game server, D244), or the invite if it can't be found. */
+export function openCommunity(key: 'knownIssues' | 'bugReports', invite: string) {
+  type Links = Partial<Record<string, string | null>>;
+  void fetch(`${apiBase()}/api/community`)
+    .then((r): Promise<Links> | Links => (r.ok ? (r.json() as Promise<Links>) : {}))
+    .catch((): Links => ({}))
+    .then((c) => openLink(c[key] ?? invite));
+}
+
 /** Discord's own "invite to this activity" window (D156). False outside Discord. */
 export async function openDiscordInvite(): Promise<boolean> {
   if (!sdkRef) return false;

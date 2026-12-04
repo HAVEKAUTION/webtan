@@ -27,7 +27,7 @@ import { Suspense, useEffect, useState, useSyncExternalStore, type ReactElement 
 import { BookIcon, GearIcon, SettlementIcon, TradeIcon } from './icons';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
-import { discordStart, openLink } from '../discord/discord';
+import { discordStart, openCommunity, openLink } from '../discord/discord';
 import { DISCORD_SERVER_INVITE } from '../links';
 import { account, myGrants } from '../account/account';
 import { friends } from '../account/friends';
@@ -465,6 +465,9 @@ function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onB
             <div className="settings-links">
               <button onClick={onBug}>Report a bug</button>
               <button onClick={() => openLink(DISCORD_SERVER_INVITE)}>Join our Discord</button>
+              <button onClick={() => openCommunity('knownIssues', DISCORD_SERVER_INVITE)}>
+                Known issues
+              </button>
               <button onClick={() => onAbout('credits')}>Credits</button>
               <button onClick={() => onAbout('privacy')}>Privacy</button>
               <button onClick={() => onAbout('conduct')}>Fair play</button>

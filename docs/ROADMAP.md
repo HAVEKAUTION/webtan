@@ -304,8 +304,8 @@ Must have:
 - [x] **Server-counted XP and achievements** (D162), so levels on player cards can't be faked (ratings already are, D148)
 - [x] **Report a player** (D163) (name, behaviour) and a way for the owner to act on reports
 - [x] **Phone layout pass** from the owner's screenshots (safe areas done, D152; menu sheets D205; island clear of the rail D206)
-- [ ] **Discord listing:** activity set public in the portal, App Directory details, privacy page mentions Discord
-      sign-in data (only id and name)
+- [ ] **Discord listing:** activity set public in the portal, App Directory details (drafted in launch-kit/directory/,
+      D236, D242); privacy page mentions Discord sign-in data and the bot (done D242)
 - [ ] **Hosting at launch:** move to Cloudflare's free tier (or keep the home server if it copes); load-test many
       tables at once first
 
@@ -323,7 +323,7 @@ Also before launch (2026-12-02 review):
       10 (release readiness), 11 (fresh-eyes review); phases 1-3 and 7 are mostly covered by our docs already
 
 Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
-- [ ] Webtan Discord server and tester recruiting (owner)
+- [ ] Webtan Discord server (built D237-D241, https://discord.gg/PT4KTwfZhQ) and tester recruiting (owner)
 - [x] In-game "Report a bug" with the game log attached; server stores it, webhook posts to #bug-reports
 - [x] `pnpm reports`: pull bug reports and crash logs from the server into bug-reports/
 - [x] One style: bundled OFL fonts (done D187: Fraunces + Nunito), every panel in the trade desk's style (plank frames D197; New game D197; lobby D206; phone sheets and big screens D205); owner sign-off per screen as they play
@@ -337,7 +337,7 @@ Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [x] Settings in tabs (Sound, Display, Game, Help, What's new) with patch notes and a "new" marker (D193)
 - [x] Lighter in-game toolbar: 9 buttons to 5 (D193)
 - [x] Music about 70% smaller: Opus 48 kbps, AAC 64 kbps for Apple (D193)
-- [ ] Known issues list: kept on the Webtan Discord (owner 2026-12-04), linked from Settings > Help once the server exists
+- [x] Known issues list: kept on the Webtan Discord (owner 2026-12-04), linked from Settings > Help (D244)
 - [ ] Audio polish: loops seamless (done D182, D189: sea, wind, music cross-fade), softer wind (D189); loudness pass by ear still to do
 - [x] Build-spot markers always visible over trees, mountains and buildings
 - [x] Founding Tester / Bug Hunter calling cards, granted by the server (D185)
