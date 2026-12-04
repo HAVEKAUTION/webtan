@@ -248,6 +248,11 @@ and run the command again: it updates what exists and makes what's missing, neve
    - Server Settings > Safety Setup > **Require 2FA for moderator actions**;
    - Server Settings > Onboarding: check it, press Enable if it isn't on;
    - Developer Portal > **App Testers**: add each beta tester.
+   - Onboarding's **Server Guide** (the bot can't fill it; suggested text): welcome sign "Welcome to Webtan! Find
+     a table, report bugs, and show off your best games."; to-dos: *Read the rules* (#rules), *Say hi* (#general),
+     *Find players* (#looking-for-game), *Play now* (Table 1, then Activities); resource pages: #how-to-play,
+     #faq, #known-issues. Safety Setup > **Rules screening** (members accept the rules before they can talk):
+     paste the eight rule headings from section 6.
 4. Tell Claude the invite link so the game can show it, and post the first #announcements (launch-kit/promo).
 
 Not automated on purpose: the bug webhook is no longer needed once the bot runs (it posts each report itself);
