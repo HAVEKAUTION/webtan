@@ -48,6 +48,8 @@ for (let round = 0; round < 6; round++) {
         'let it "Create one for me" for both the rules and the updates channel, and Finish.',
     );
     await rl.question('Press Enter when that is done... ');
+  } else if (r.status === 5) {
+    await rl.question('Do what it says above, then press Enter... ');
   } else {
     say('Something went wrong (above). Copy it and send it to Claude.');
     process.exit(1);

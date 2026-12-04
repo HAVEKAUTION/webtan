@@ -65,8 +65,17 @@ export async function setupServer(d: SetupDeps): Promise<ServerIds> {
   const { rest, log } = d;
   const guilds = await rest.get<{ id: string; name: string }[]>('/users/@me/guilds');
   if (!guilds.length) throw new SetupStop('The bot is not in a server yet.');
-  const pick = guilds.find((g) => g.id === d.previous?.guildId) ?? guilds[0]!;
-  if (guilds.length > 1 && !d.previous) log(`The bot is in ${guilds.length} servers; using "${pick.name}".`);
+  // the bot is public (Discord requires it for verification), so someone else could add it to their server: the
+  // first time, only a server called Webtan is built, and never one of several of that name
+  const named = guilds.filter((g) => g.name === 'Webtan');
+  const pick =
+    guilds.find((g) => g.id === d.previous?.guildId) ?? (named.length === 1 ? named[0] : undefined);
+  if (!pick)
+    throw new SetupStop(
+      named.length
+        ? 'The bot is in more than one server called Webtan. Remove it from the wrong one (Server Settings > Integrations), then run this again.'
+        : `The bot is not in a server called Webtan (it is in: ${guilds.map((g) => g.name).join(', ')}). Name your server Webtan, or add the bot to it, then run this again.`,
+    );
   const guild = await rest.get<Guild>(`/guilds/${pick.id}`);
   if (!guild.features.includes('COMMUNITY'))
     throw new SetupStop(

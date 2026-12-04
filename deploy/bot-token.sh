@@ -12,7 +12,7 @@ chmod 600 data/discord.env
 
 say "The Webtan bot (once)"
 echo "1. On your PC open:  https://discord.com/developers/applications  and click your Webtan app."
-echo "2. Click 'Bot' on the left. Turn OFF 'Public Bot' (so only you can add it to a server), then Save."
+echo "2. Click 'Bot' on the left. Leave 'Public Bot' ON (Discord needs that for verification)."
 echo "3. Click 'Reset Token' (Yes, do it), then Copy."
 printf '   Paste it here (it stays hidden as you paste) and press Enter: '
 stty -echo 2>/dev/null || true

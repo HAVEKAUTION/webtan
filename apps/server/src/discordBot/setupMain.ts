@@ -1,7 +1,8 @@
 /**
  * Builds the Webtan Discord server (D237). Run inside the game's container by `pnpm discord-setup` on the owner's
  * PC, where the bot token lives. Prints what it did and what is left to do by hand. Exit codes for the PC side:
- * 0 done, 2 no token, 3 the bot is not in a server yet, 4 the server is not a Community server yet, 1 anything else.
+ * 0 done, 2 no token, 3 the bot is not in a server yet, 4 the server is not a Community server yet, 5 something
+ * else the owner has to sort out first (printed), 1 anything else.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -61,7 +62,7 @@ try {
 } catch (e) {
   if (e instanceof SetupStop) {
     say(e.message);
-    process.exit(/Community/.test(e.message) ? 4 : 3);
+    process.exit(/Community/.test(e.message) ? 4 : 5);
   }
   say(`Setup stopped: ${(e as Error).message}`);
   process.exit(1);

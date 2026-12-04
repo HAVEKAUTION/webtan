@@ -60,6 +60,13 @@ describe('Discord server setup (DISCORD_SERVER.md, D237)', () => {
     expect(second.posts).toEqual(first.posts);
   });
 
+  it('only ever builds the server called Webtan (the bot is public, others could add it)', async () => {
+    const fake = new FakeDiscord();
+    fake.guild.name = 'Someone else';
+    await expect(run(fake)).rejects.toThrow(/not in a server called Webtan/);
+    expect(fake.creates()).toBe(0);
+  });
+
   it('a step Discord refuses is skipped, the rest still happens', async () => {
     const fake = new FakeDiscord();
     fake.failing = [/onboarding/];
