@@ -87,10 +87,24 @@ if (who.status !== 0 || /not authenticated|You are not/i.test(who.stdout + who.s
 
 const url = await deploy().catch((e: Error) => stop(e.message));
 say(`Webtan is on Cloudflare at ${url}`);
-const health = await fetch(`${url}/healthz`)
-  .then((r) => r.json() as Promise<{ ok?: boolean }>)
-  .catch(() => null);
-if (!health?.ok) say('(The health check did not answer yet; give it a minute.)');
+// A brand-new workers.dev address needs a few minutes for its certificate (HTTPS fails until then): wait for it.
+async function alive(): Promise<boolean> {
+  for (let i = 0; i < 40; i++) {
+    const ok = await fetch(`${url}/healthz`)
+      .then((r) => r.json() as Promise<{ ok?: boolean }>)
+      .then((h) => h.ok === true)
+      .catch(() => false);
+    if (ok) return true;
+    if (i === 0) say('Waiting for the new address to come alive (a new one can take up to 20 minutes)...');
+    await new Promise((r) => setTimeout(r, 30_000));
+  }
+  return false;
+}
+if (!(await alive()))
+  stop(
+    'The address still does not answer after 20 minutes. Run pnpm cloud-move again a bit later; nothing is lost.',
+  );
+say('The address answers.');
 if (process.argv[2] === 'deploy') process.exit(0);
 
 // 2. secrets: from the home server's env files to Cloudflare, plus our own address and an admin token
