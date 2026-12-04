@@ -23,8 +23,9 @@ Done:
 
 **Start next session with, in order:**
 1. The owner's retest (phone, Discord): especially that the Discord Activity still loads with compressed code.
-2. Phones stay cooler: done as frame pacing (D210, 30 frames a second while idle). Sheep emotes redrawn (D211). Next:
-   ask the owner; candidates are the music player once tracks exist, and the Discord bot once the server exists.
+2. Phones stay cooler: done as frame pacing (D210, 30 frames a second while idle). Sheep emotes redrawn (D211). Next: the owner is reading the custom-match research
+   (https://claude.ai/artifact/RMq27VtoQWSn77mPgrV8qR: map codes, fairness meter, rule badges, map shelf, map
+   workshop, rule sets, featured ranked map, tournaments) and ticking what to build; start with what they tick.
 3. When the Discord server exists: the bug webhook (owner sets it on the server), then the Discord bot (BETA 4b).
 4. Small leftovers: ~160 per-model 3D colours (props.ts, seascape.ts, jimbob.ts) move into THEME as models are
    kept; online emote ownership isn't checked by the server (harmless); a CSP once testable inside Discord; zod 3
