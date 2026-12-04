@@ -772,6 +772,22 @@ export function HelpIcon(p: IconProps) {
   );
 }
 
+/** Settings (main menu, D234): a brass cog. */
+export function GearIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path
+        d="M 52.8 24.9 L 54.0 30.5 L 48.5 33.1 L 47.6 37.3 L 51.7 41.7 L 48.6 46.5 L 42.9 44.4 L 39.3 46.8 L 39.1 52.8 L 33.5 54.0 L 30.9 48.5 L 26.7 47.6 L 22.3 51.7 L 17.5 48.6 L 19.6 42.9 L 17.2 39.3 L 11.2 39.1 L 10.0 33.5 L 15.5 30.9 L 16.4 26.7 L 12.3 22.3 L 15.4 17.5 L 21.1 19.6 L 24.7 17.2 L 24.9 11.2 L 30.5 10.0 L 33.1 15.5 L 37.3 16.4 L 41.7 12.3 L 46.5 15.4 L 44.4 21.1 L 46.8 24.7 Z"
+        fill="#d9a441"
+        stroke={INK}
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+      <circle cx={32} cy={32} r={8} fill="#f4ebd0" stroke={INK} strokeWidth={2.4} />
+    </Svg>
+  );
+}
+
 export function MenuIcon(p: IconProps) {
   return (
     <Svg {...p}>

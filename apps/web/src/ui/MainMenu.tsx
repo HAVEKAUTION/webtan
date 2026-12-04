@@ -22,7 +22,8 @@ import {
 import { Emblem } from './profile/Emblem';
 import { cleanShowcase, unlocks } from '../progress/cosmetics';
 import { loadProgress } from '../progress/store';
-import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { BookIcon, GearIcon, SettlementIcon, TradeIcon } from './icons';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
 import { discordStart } from '../discord/discord';
@@ -167,12 +168,14 @@ export function MainMenu({
           on={panel === 'solo'}
           onClick={() => toggle('solo')}
           label="Solo"
+          icon={<SettlementIcon size={34} />}
           sub="You against bots, or pass-and-play"
         />
         <HomeButton
           on={panel === 'online'}
           onClick={() => toggle('online')}
           label="Multiplayer"
+          icon={<TradeIcon size={34} />}
           sub="Friends, open tables and ranked"
           pip={!!invite}
         />
@@ -180,12 +183,14 @@ export function MainMenu({
           on={panel === 'settings'}
           onClick={() => toggle('settings')}
           label="Settings"
+          icon={<GearIcon size={34} />}
           sub="Sound, display, help and news"
         />
         <HomeButton
           on={book}
           onClick={() => setBook(true)}
           label="How to play"
+          icon={<BookIcon size={34} />}
           sub="The rules, with pictures"
         />
       </nav>
@@ -254,15 +259,23 @@ function HomeButton({
   on,
   onClick,
   pip,
+  icon,
 }: {
   label: string;
   sub: string;
   on: boolean;
   onClick: () => void;
   pip?: boolean;
+  /** A picture in a round brass frame on the left (style overhaul, D234). */
+  icon?: ReactElement;
 }) {
   return (
-    <button className={`home-btn ${on ? 'on' : ''}`} onClick={onClick}>
+    <button className={`home-btn ${on ? 'on' : ''} ${icon ? 'with-icon' : ''}`} onClick={onClick}>
+      {icon && (
+        <span className="home-btn-icon" aria-hidden>
+          {icon}
+        </span>
+      )}
       <span className="home-btn-label">{label}</span>
       <span className="home-btn-sub">{sub}</span>
       {pip && <span className="collect-pip home-btn-pip" aria-label="something waiting" />}

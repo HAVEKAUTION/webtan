@@ -3,6 +3,8 @@ import { useState, useSyncExternalStore } from 'react';
 import { account } from '../../account/account';
 import { friends, type Friend } from '../../account/friends';
 import { PlayerCard } from './PlayerCard';
+import { EmptyPanel } from './EmptyPanel';
+import { ChatIcon } from '../icons';
 
 export function FriendsTab({
   onJoin,
@@ -19,16 +21,17 @@ export function FriendsTab({
 
   if (state.status !== 'in')
     return (
-      <section className="pf-panel">
-        <h2>Friends</h2>
-        <p className="hint">
-          Friends need an account, so they can find you on any device. It takes a few seconds and needs no
-          email.
-        </p>
-        <button className="primary" onClick={onAccount}>
-          Make an account or sign in
-        </button>
-      </section>
+      <EmptyPanel
+        title="Friends"
+        art={<ChatIcon size={64} />}
+        lead="Play with people you know"
+        text="Friends need an account, so they can find you on any device. It takes a few seconds and needs no email."
+        action={
+          <button className="primary" onClick={onAccount}>
+            Make an account or sign in
+          </button>
+        }
+      />
     );
 
   const run = (p: Promise<string | null>) =>

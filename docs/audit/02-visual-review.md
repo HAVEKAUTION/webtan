@@ -79,6 +79,8 @@ Every screen photographed on computer and phone before and after (`REVIEW=<folde
 
 | Boxes inside panels: a mix of see-through grey and brown tints | One card-on-parchment look; the ranked map with a gold edge (D233) |
 | The finish screen's XP bar sat still | It climbs from where you were to where you are now, with a level-up pop (D233) |
+| Profile tabs with nothing in them: one small card on the empty sea | A picture, a bold line and Play a game (D234) |
+| Main menu buttons: text only | A picture in a brass medallion on each (D234) |
 
-**Next passes (open):** the profile's empty tabs;
-the main menu's title and buttons as part of the launch look; icons for the launch kit (RELEASE_PLAN 0c).
+**Next passes (open):**
+the main menu's title as part of the launch look; icons for the launch kit (RELEASE_PLAN 0c).

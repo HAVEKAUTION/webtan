@@ -9,6 +9,7 @@ import { friends } from '../../account/friends';
 import { markGrantsSeen, seenGrants } from '../collect';
 import { AccountTab } from './AccountTab';
 import { FriendsTab } from './FriendsTab';
+import { EmptyPanel } from './EmptyPanel';
 import { EmotesTab, RarityGem } from './EmotesTab';
 import { PLAYER_COLOR_NAMES, checkText, textProblemMessage } from '@webtan/protocol';
 import { ACHIEVEMENTS, levelOf } from '../../progress/progress';
@@ -45,6 +46,7 @@ import { CallingCard } from './CallingCard';
 import { Emblem } from './Emblem';
 import { ColorPicker } from '../Menus';
 import {
+  ChartIcon,
   CheckIcon,
   CityIcon,
   KnightIcon,
@@ -82,6 +84,8 @@ export function ProfileScreen(props: {
   onWatch: (s: ReplaySession) => void;
   /** Join a friend's table (its code). */
   onJoin: (table: string) => void;
+  /** Start a new game (the empty Statistics and Matches tabs offer it, D234). */
+  onPlay?: () => void;
 }) {
   const state = useSyncExternalStore(account.subscribe, () => account.state);
   const key = state.status === 'in' ? `in-${state.account.friendCode}` : state.status;
@@ -92,11 +96,13 @@ function ProfileBody({
   onBack,
   onWatch,
   onJoin,
+  onPlay,
   signedIn,
 }: {
   onBack: () => void;
   onWatch: (s: ReplaySession) => void;
   onJoin: (table: string) => void;
+  onPlay?: () => void;
   signedIn: boolean;
 }) {
   const [profile, setProfile] = useState(loadProfile);
@@ -229,8 +235,8 @@ function ProfileBody({
           />
         )}
         {tab === 'achievements' && <AchievementsTab got={progress.achievements} />}
-        {tab === 'stats' && <StatsTab progress={progress} recent={recent} />}
-        {tab === 'matches' && <MatchesTab recent={recent} onWatch={onWatch} />}
+        {tab === 'stats' && <StatsTab progress={progress} recent={recent} onPlay={onPlay} />}
+        {tab === 'matches' && <MatchesTab recent={recent} onWatch={onWatch} onPlay={onPlay} />}
         {tab === 'friends' && <FriendsTab onJoin={onJoin} onAccount={() => setTab('account')} />}
         {tab === 'account' && <AccountTab />}
       </main>
@@ -659,18 +665,23 @@ function AchievementsTab({ got }: { got: Record<string, string> }) {
 function StatsTab({
   progress,
   recent,
+  onPlay,
 }: {
   progress: ReturnType<typeof loadProgress>;
   recent: ReturnType<typeof loadRecent>;
+  onPlay?: () => void;
 }) {
   const s = progress.stats;
   const sum = summarise(progress, recent);
   if (s.played === 0)
     return (
-      <section className="pf-panel">
-        <h2>Statistics</h2>
-        <p className="hint">Finish a game to start your record. Games against bots count too.</p>
-      </section>
+      <EmptyPanel
+        title="Statistics"
+        art={<ChartIcon size={64} />}
+        lead="No games yet"
+        text="Finish a game to start your record: wins, your best numbers, what you build most. Games against bots count too."
+        onPlay={onPlay}
+      />
     );
   const per = Object.fromEntries(sum.perGame.map((x) => [x.label, x.value]));
   const finishNames: Record<string, string> = {
@@ -797,11 +808,23 @@ function StatTile({ icon, value, label }: { icon: ReactNode; value: ReactNode; l
 function MatchesTab({
   recent,
   onWatch,
+  onPlay,
 }: {
   recent: ReturnType<typeof loadRecent>;
   onWatch: (s: ReplaySession) => void;
+  onPlay?: () => void;
 }) {
   const [err, setErr] = useState('');
+  if (recent.length === 0)
+    return (
+      <EmptyPanel
+        title="Recent matches"
+        art={<ScrollIcon size={64} />}
+        lead="Nothing to watch yet"
+        text="Your last 5 finished games appear here, ready to watch again in the Theatre, move by move."
+        onPlay={onPlay}
+      />
+    );
   return (
     <section className="pf-panel">
       <h2>Recent matches</h2>

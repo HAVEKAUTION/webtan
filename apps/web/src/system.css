@@ -447,3 +447,52 @@ label:has(> input[type='checkbox']:first-child) {
 .featured-map {
   border-left: 4px solid var(--gold);
 }
+
+/* ------------------------------------------------------------------ main menu buttons: a picture in a brass frame
+   on the left, the name and its line beside it (D234) */
+.home-btn.with-icon {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.9rem;
+  row-gap: 0.05rem;
+  align-items: center;
+  padding-left: 0.9rem;
+}
+.home-btn-icon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fffaf0, #eadcb7 70%, #d6bd85);
+  border: 2.5px solid #6b4a2a;
+  box-shadow:
+    0 3px 0 #3a2a1c,
+    0 0 0 3px #f2c14e55;
+}
+.home-btn.on .home-btn-icon {
+  border-color: #3a2a1c;
+  box-shadow:
+    0 3px 0 #3a2a1c,
+    0 0 0 3px #fff6d8;
+}
+.home-btn.with-icon .home-btn-label,
+.home-btn.with-icon .home-btn-sub {
+  grid-column: 2;
+  align-self: end;
+}
+.home-btn.with-icon .home-btn-sub {
+  align-self: start;
+}
+@media (max-width: 700px) {
+  .home-btn-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .home-btn-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+}

@@ -92,6 +92,7 @@ export default function App() {
         <ProfileScreen
           onBack={toMenu}
           onWatch={(session) => setScreen({ kind: 'theatre', session })}
+          onPlay={() => setScreen({ kind: 'newLocal' })}
           onJoin={(table) =>
             setScreen({ kind: 'net', session: new NetSession(myName(), table, discordNetOptions()) })
           }

@@ -11,6 +11,14 @@ export interface PatchNote {
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2026-12-05',
+    title: 'A friendlier main menu',
+    items: [
+      'The main menu buttons have pictures now.',
+      'Empty Statistics, Matches and Friends tabs in your profile explain what will appear there, with a button to get started.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'Watch your XP climb',
     items: [
       'At the end of a game your XP bar fills up from where you were to where you are now, with a pop when you reach a new level.',
