@@ -1,0 +1,8 @@
+/*
+  content-security-policy-report-only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' wss: https://discord.com; worker-src 'self' blob:; frame-ancestors 'self' https://discord.com https://*.discord.com https://*.discordsays.com; object-src 'none'; base-uri 'self'; report-uri /api/csp-report
+  x-content-type-options: nosniff
+  referrer-policy: strict-origin-when-cross-origin
+  permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  strict-transport-security: max-age=15552000
+/assets/*
+  cache-control: public, max-age=31536000, immutable

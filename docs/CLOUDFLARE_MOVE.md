@@ -108,4 +108,11 @@ Everything the server does lives in `apps/server/src` and talks only to small in
   plainly or through a wrapper (D248). It broke Discord sign-in on the first live try.
 - The hub's own console lines do not reach `wrangler tail`; its errors go to logs/server-errors-DAY.log instead,
   which `pnpm reports` fetches.
+- Top-to-bottom check (D249): Discord players all arrive from Discord's few addresses, so per-address limits count
+  them per account; files over 400,000 characters are split across rows (Cloudflare's 2 MB row limit); the web
+  app's headers come from apps/web/public/_headers (regenerate with `pnpm exec tsx apps/server/src/cloudHeaders.ts`
+  after changing hosting.ts); tables save every 10 s; idle game connections are not dropped.
+- When the address changes: apps/server/src/site.ts (PUBLIC_SITE), apps/web/index.html (og:image), the Discord
+  portal (four places), `pnpm cloud-move` again for PUBLIC_ORIGIN, and `pnpm discord-setup` to rewrite the
+  Discord server's posts.
 

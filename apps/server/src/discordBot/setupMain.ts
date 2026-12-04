@@ -4,6 +4,7 @@
  * 0 done, 2 no token, 3 the bot is not in a server yet, 4 the server is not a Community server yet, 5 something
  * else the owner has to sort out first (printed), 1 anything else.
  */
+import { PUBLIC_SITE } from '../site';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,7 +49,7 @@ try {
     },
   });
   writeFileSync(file, JSON.stringify(ids, null, 2));
-  const site = process.env.PUBLIC_ORIGIN ?? 'https://webtan.tail1d0aed.ts.net';
+  const site = process.env.PUBLIC_ORIGIN ?? PUBLIC_SITE;
   say('');
   say('The server is built. Left to do by hand (Discord does not let bots do these):');
   say(

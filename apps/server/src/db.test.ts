@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { durableDb, inTransaction, type DurableSql } from './db';
 import { AccountStore } from './accounts/store';
 import { RankedStore } from './ranked/store';
+import { sqlFiles } from './files';
 
 /** Cloudflare's SqlStorage, imitated on Node's SQLite with its rules: no BEGIN/COMMIT, no PRAGMA, positional only. */
 function fakeDurable() {
@@ -85,5 +86,55 @@ describe('the stores on a Durable Object database (D245)', () => {
     expect(Number(db.prepare('INSERT INTO t (n) VALUES (?)').run(6).lastInsertRowid)).toBe(2);
     expect(Number(db.prepare('UPDATE t SET n = 0').run().changes)).toBe(2);
     expect(Number(db.prepare('DELETE FROM t WHERE id = ?').run(9).changes)).toBe(0);
+  });
+});
+
+describe('files on a Durable Object database (D249)', () => {
+  /** Cloudflare refuses any string or row over 2 MB; the imitation does too. */
+  function capped() {
+    const { db, raw } = fakeDurable();
+    const prepare = db.prepare.bind(db);
+    db.prepare = (q: string) => {
+      const st = prepare(q);
+      const check = (args: unknown[]) => {
+        for (const a of args)
+          if (typeof a === 'string' && Buffer.byteLength(a) > 2_000_000)
+            throw new Error('string or blob too big');
+      };
+      return {
+        get: (...a: unknown[]) => (check(a), st.get(...(a as never[]))),
+        all: (...a: unknown[]) => (check(a), st.all(...(a as never[]))),
+        run: (...a: unknown[]) => (check(a), st.run(...(a as never[]))),
+      } as typeof st;
+    };
+    return { db, raw };
+  }
+
+  it('a file bigger than one row (saved tables at a busy hour) is stored and read back whole', () => {
+    const { db } = capped();
+    const f = sqlFiles(db);
+    // 5 MB with 4-byte characters at awkward places, so a cut could fall inside one
+    const big = Array.from({ length: 120_000 }, (_, i) => `{"t":${i},"m":"x😀é"}`).join(',');
+    expect(Buffer.byteLength(big)).toBeGreaterThan(2_000_000);
+    f.write('rooms.json', big);
+    expect(f.read('rooms.json')).toBe(big);
+    f.write('rooms.json', 'small now');
+    expect(f.read('rooms.json')).toBe('small now');
+    f.remove('rooms.json');
+    expect(f.read('rooms.json')).toBeNull();
+  });
+
+  it('a day log keeps growing past one row, a line at a time, and is pruned with the old game logs', () => {
+    const { db } = capped();
+    let t = 1_000;
+    const f = sqlFiles(db, () => t);
+    const line = 'y'.repeat(50_000) + '😀';
+    for (let i = 0; i < 60; i++) f.append('logs/server-errors-2026-12-05.log', line);
+    expect(f.read('logs/server-errors-2026-12-05.log')).toBe((line + '\n').repeat(60));
+    f.write('logs/game.json', '{}');
+    t += 15 * 86_400_000;
+    f.write('logs/new.json', '{}');
+    expect(f.prune('logs', 14)).toBe(2);
+    expect(f.list('logs')).toEqual(['new.json']);
   });
 });

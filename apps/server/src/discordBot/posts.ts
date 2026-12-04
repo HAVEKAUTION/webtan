@@ -2,7 +2,9 @@
  * The posts the bot keeps in the read-only channels (docs/DISCORD_SERVER.md sections 2 and 6, launch-kit). Running
  * `pnpm discord-setup` again edits them in place, so change the words here. Discord allows 2000 characters a post.
  */
-export const SITE = 'https://webtan.tail1d0aed.ts.net';
+import { PUBLIC_SITE } from '../site';
+
+export const SITE = PUBLIC_SITE;
 
 export interface PostPlan {
   key: string;

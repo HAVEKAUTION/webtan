@@ -33,7 +33,7 @@ import { CommunityMaps } from './maps/community';
 import { PlayCounts, handlePlayCount } from './playCounts';
 import { Matchmaker } from './ranked/queue';
 import { RankedStore } from './ranked/store';
-import { PerKeyLimit, RateLimit } from './rateLimit';
+import { DISCORD_SHARED, PerKeyLimit, RateLimit, SHARED_FACTOR, rateKey } from './rateLimit';
 import { ReliabilityStore } from './reliability/store';
 import type { Room } from './room';
 import { LAN_CODE, Rooms, accountSeatId, normaliseCode, publicId, type SavedRooms } from './rooms';
@@ -266,10 +266,17 @@ export function createApp(p: Platform) {
       )
       .finally(() => (saving = false));
   };
-  p.every(Math.max(5_000, p.saveEveryMs), saveRoomsSoon);
+  // at most every 10 s even where writes are budgeted: Cloudflare restarts the hub on every update (and now and then
+  // on its own), and the tables come back as last saved (D249). Unchanged tables cost no write.
+  p.every(Math.max(5_000, Math.min(p.saveEveryMs, 10_000)), saveRoomsSoon);
 
   /** Every web request the server answers itself; false means "not mine" (the caller serves the web app). */
-  async function http(req: HttpReq, res: HttpRes, ip: string): Promise<boolean> {
+  async function http(req: HttpReq, res: HttpRes, address: string): Promise<boolean> {
+    // what per-address limits count by: Discord players share Discord's addresses (D249)
+    const ip = rateKey(address, req.headers, () => {
+      const bearer = /^Bearer ([\w-]{10,100})$/.exec(req.headers.authorization ?? '')?.[1];
+      return accounts.session(bearer ?? readCookie(req, COOKIE))?.id;
+    });
     const path = new URL(req.url ?? '/', 'http://x').pathname;
     // for the host's health checks and uptime monitors
     if (path === '/healthz') {
@@ -368,7 +375,8 @@ export function createApp(p: Platform) {
    * A player's game connection (/ws). `headers` are the upgrade request's (for the sign-in cookie). Returns what
    * to call when a message arrives and when the connection closes.
    */
-  function connect(ws: GameSocket, ip: string, headers: HttpReq['headers']): SocketHandlers {
+  function connect(ws: GameSocket, address: string, headers: HttpReq['headers']): SocketHandlers {
+    const ip = rateKey(address, headers, () => accounts.session(readCookie({ headers }, COOKIE))?.id);
     const open = (connectionsByIp.get(ip) ?? 0) + 1;
     connectionsByIp.set(ip, open);
     let counted = true;
@@ -379,7 +387,7 @@ export function createApp(p: Platform) {
       if (left <= 0) connectionsByIp.delete(ip);
       else connectionsByIp.set(ip, left);
     };
-    if (open > MAX_CONNECTIONS_PER_IP) {
+    if (open > MAX_CONNECTIONS_PER_IP * (ip === DISCORD_SHARED ? SHARED_FACTOR : 1)) {
       ws.close(1008, 'too many connections');
       return { message: () => {}, closed: uncount };
     }
@@ -423,7 +431,9 @@ export function createApp(p: Platform) {
           }
           target = made.room;
         } else if (m.room === 'new') {
-          if (!creations.take(ip)) {
+          // signed in: counted per account (Discord players all share Discord's addresses, D249)
+          const who = accounts.session(readCookie({ headers }, COOKIE)) ?? accounts.session(m.session);
+          if (!creations.take(who ? `account:${who.id}` : ip)) {
             send({
               t: 'noRoom',
               message: 'Too many new tables from your connection. Wait a minute and try again.',

@@ -3,6 +3,7 @@
  * library and no always-open connection. Slash commands come to us over HTTP instead (interactions.ts), so the bot
  * is just part of the game server. Waits and retries when Discord says "slow down" (429).
  */
+import { PUBLIC_SITE } from '../site';
 export const DISCORD_API = 'https://discord.com/api/v10';
 
 export interface FilePart {
@@ -73,7 +74,7 @@ export class DiscordRest implements Rest {
     for (let attempt = 0; ; attempt++) {
       const headers: Record<string, string> = {
         authorization: `Bot ${this.token}`,
-        'user-agent': 'DiscordBot (https://webtan.tail1d0aed.ts.net, 1)',
+        'user-agent': `DiscordBot (${PUBLIC_SITE}, 1)`,
       };
       if (reason) headers['x-audit-log-reason'] = encodeURIComponent(reason);
       let payload: FormData | string | undefined;
