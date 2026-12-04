@@ -25,7 +25,7 @@ const stop = (s: string): never => {
 };
 
 function wrangler(args: string[], input?: string) {
-  return spawnSync('pnpm', ['exec', 'wrangler', ...args], {
+  return spawnSync(`pnpm exec wrangler ${args.join(' ')}`, {
     cwd: cloudDir,
     shell: true,
     encoding: 'utf8',
@@ -45,11 +45,11 @@ function readEnvText(text: string): Record<string, string> {
 /** Builds the web app and deploys; returns the site's address. Shows wrangler's output as it goes. */
 async function deploy(): Promise<string> {
   say('Building the web app...');
-  execFileSync('pnpm', ['--filter', '@webtan/web', 'build'], { stdio: 'inherit', shell: true });
+  execFileSync('pnpm --filter @webtan/web build', { stdio: 'inherit', shell: true });
   say('Sending it to Cloudflare...');
   return new Promise((resolve, reject) => {
     let seen = '';
-    const child = spawn('pnpm', ['exec', 'wrangler', 'deploy'], {
+    const child = spawn('pnpm exec wrangler deploy', {
       cwd: cloudDir,
       shell: true,
       stdio: ['inherit', 'pipe', 'inherit'],
@@ -62,6 +62,13 @@ async function deploy(): Promise<string> {
     child.on('close', (code) => {
       const url = /https:\/\/[\w.-]+\.workers\.dev/.exec(seen)?.[0];
       if (code === 0 && url) resolve(url);
+      else if (/register a workers\.dev subdomain/i.test(seen))
+        reject(
+          new Error(
+            'Cloudflare needs a name for your free workers.dev address first (once only). Open the onboarding ' +
+              'link printed just above, choose a name (for example webtan), confirm, then run pnpm cloud-move again.',
+          ),
+        );
       else
         reject(
           new Error(code === 0 ? 'Deployed, but no workers.dev address in the output.' : 'Deploy failed.'),
