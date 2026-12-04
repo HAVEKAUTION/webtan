@@ -102,14 +102,15 @@ docs/audit/02-visual-review.md round 4.**
 - [ ] The rest of the verification form (owner fills, Claude drafts the answers): what data is used and why,
       support link (the Discord server), age rating answers.
 
-**Launch kit (Claude makes, all in one folder, `launch-kit/`, made from the overhauled look):**
-- [ ] **Emotes folder:** every emote, once refined, exported as PNG (and animated GIF or APNG for the moving
+**Launch kit (Claude makes, all in one folder, `launch-kit/`, made from the overhauled look):** first cut done
+2026-12-05 (D236): remake with `KIT=1 pnpm e2e launchKit`; launch-kit/README.md says where each file goes.
+- [x] **Emotes folder** (D236; remake after the emotes are refined): every emote, once refined, exported as PNG (and animated GIF or APNG for the moving
       ones) at Discord's emoji size, named for upload as server emoji and stickers.
-- [ ] **Discord server:** server icon, banner, invite splash, channel headers, role icons (Founding Tester, Bug
+- [x] **Discord server** (D236; rules and channels stay in DISCORD_SERVER.md): server icon, banner, invite splash, channel headers, role icons (Founding Tester, Bug
       Hunter, rank tiers), welcome and rules message text (plan in docs/DISCORD_SERVER.md).
-- [ ] **Developer Portal / App Directory:** app icon (done, D208), cover image, short and long description, tags,
+- [x] **Developer Portal / App Directory** (D236; a gameplay clip still to record, promo/trailer-plan.md): app icon (done, D208), cover image, short and long description, tags,
       screenshots on computer and phone, a short gameplay clip or GIF.
-- [ ] **Promotion:** a trailer cut (screen recording plan), screenshots, a one-page press kit (what it is, who it
+- [x] **Promotion** (D236: press kit, posts, trailer shot list; the trailer itself is to record): a trailer cut (screen recording plan), screenshots, a one-page press kit (what it is, who it
       is for, links), a tagline, and posts for launch day.
 
 ## 1. Must have, in this order

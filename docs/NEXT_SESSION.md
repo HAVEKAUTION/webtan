@@ -39,7 +39,8 @@ Done:
    else is needed.** D233: the finish screen's XP bar climbs from before to after; boxes inside panels in one
    style. Dice colours wait for dice cosmetics (owner). D234: empty profile tabs with
    a picture and Play a game; main menu buttons with pictures. D235: the game menu folds
-   Settings and the bug tools away, Leave always in view. Known flaky e2e: firstGame sometimes fails under
+   Settings and the bug tools away, Leave always in view. D236: launch-kit/ (emotes folder,
+   Discord art, directory covers, screenshots, listing and promo texts), `KIT=1 pnpm e2e launchKit` remakes it. Known flaky e2e: firstGame sometimes fails under
    the full suite's load and passes alone.
    **Audience-research queue, owner said "go ahead" 2026-12-05, work down it in order** (status in
    docs/audit/05-audience-queue.md): (a) ranked opens after 3 finished games; (b) "Coming from the board game?"

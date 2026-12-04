@@ -358,5 +358,5 @@ Nice to have (can follow launch):
 - [ ] At release time (owner 2026-12-02), before inviting strangers or asking Discord to list the app publicly: move the server to Cloudflare Workers +
       Durable Objects (free tier; one Durable Object per table, global, no home internet or Funnel limits), keep
       the home server as a test copy. Needs apps/server ported (rooms → Durable Objects, accounts → D1/SQLite)
-- [ ] Discord app review (verification) so anyone can launch it, not only App Testers. Needs first (owner 2026-12-05): the app owned by a Discord developer **team**, terms of service and privacy policy URLs (pages exist at /terms and /privacy, D207: reread before submitting), and the launch kit (RELEASE_PLAN 0c)
+- [ ] Discord app review (verification) so anyone can launch it, not only App Testers. Needs first (owner 2026-12-05): the app owned by a Discord developer **team**, terms of service and privacy policy URLs (pages exist at /terms and /privacy, D207: reread before submitting), and the launch kit (RELEASE_PLAN 0c; first cut in launch-kit/, D236)
 - [ ] Load test: many tables at once against the new host
