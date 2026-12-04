@@ -1126,3 +1126,21 @@ html.calm .theme-aurora {
   opacity: 0.7;
   font-style: italic;
 }
+.rel-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 3px;
+  border-radius: 50%;
+  vertical-align: middle;
+  border: 1px solid #0004;
+}
+.rel-dot.steady {
+  background: #2e9b4a;
+}
+.rel-dot.fair {
+  background: #e3a521;
+}
+.rel-dot.shaky {
+  background: #c0392b;
+}

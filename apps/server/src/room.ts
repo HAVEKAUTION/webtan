@@ -50,6 +50,7 @@ import {
   QUICK_CHAT,
   EMOTES,
   type OpenTable,
+  type Reliability,
   botPauseMs,
   runTimeouts,
   fairSeed,
@@ -101,6 +102,8 @@ export interface RankedHooks {
   progress?(log: EngineLog, seats: { accountId: string; seat: number; opponents: Opponent[] }[]): void;
   /** The reliability mark (D227): signed-in players seated when a game starts, at its end, or when the host ends it. */
   reliability?(what: 'started' | 'finished' | 'cancelled', accounts: string[]): void;
+  /** A signed-in player's mark, for lobbies and open tables (D227). */
+  reliabilityOf?(accountId: string): Reliability;
 }
 
 /** The rules a ranked game must use (D148): the standard game, nothing that changes the odds. */
@@ -900,6 +903,7 @@ export class Room {
     const host =
       this.seats.find((s) => s.clientId === this.hostId)?.name ?? this.clients.get(this.hostId ?? '')?.name;
     if (!host || !this.clients.get(this.hostId ?? '')?.connected) return null;
+    const hostAccount = this.clients.get(this.hostId ?? '')?.accountId;
     return {
       code: this.code,
       host,
@@ -909,6 +913,9 @@ export class Room {
       victoryPoints: this.options.victoryPoints,
       biome: this.options.biome,
       badges: ruleBadges(this.options),
+      ...(hostAccount && this.rankedHooks?.reliabilityOf
+        ? { hostReliability: this.rankedHooks.reliabilityOf(hostAccount) }
+        : {}),
     };
   }
 
@@ -1108,6 +1115,9 @@ export class Room {
         connected: c.connected,
         seat: this.seatOf(c.id),
         ...(c.profile ? { profile: c.profile } : {}),
+        ...(!this.game && c.accountId && this.rankedHooks?.reliabilityOf
+          ? { reliability: this.rankedHooks.reliabilityOf(c.accountId) }
+          : {}),
       })),
       options: { ...this.options },
       lastBoard: this.lastBoard,

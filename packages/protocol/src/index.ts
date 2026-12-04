@@ -2,6 +2,7 @@
  * Webtan network protocol (JSON over one WebSocket at /ws). The server owns the game log; clients send
  * actions and receive their own redacted view + legal summary + redacted events. See ARCHITECTURE.md.
  */
+import type { Reliability } from './publishing';
 import type {
   Action,
   BiomeId,
@@ -96,6 +97,8 @@ export interface OpenTable {
   playerCount: number;
   victoryPoints: number;
   biome: string;
+  /** The host's reliability mark (D227), when signed in. */
+  hostReliability?: Reliability;
   /** The table's rules in short words (D214); missing from older servers. */
   badges?: string[];
 }
@@ -147,6 +150,8 @@ export interface LobbyClient {
   name: string;
   connected: boolean;
   seat: number | null;
+  /** Signed-in players, while the table waits: their reliability mark (D227). */
+  reliability?: Reliability;
   /** Signed-in players: friend code for their public player card (GET /api/players/<code>, D144). */
   profile?: string;
 }

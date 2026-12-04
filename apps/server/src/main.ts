@@ -277,6 +277,7 @@ const rooms = new Rooms(saveLog, Date.now, {
   },
   // XP and achievements counted by the server from the games it ran (D162), so player cards can't be faked
   reliability: (what, ids) => reliability[what](ids),
+  reliabilityOf: (id) => reliability.get(id),
   progress: (log, seats) => {
     const date = new Date().toISOString();
     for (const { accountId, seat, opponents } of seats) {

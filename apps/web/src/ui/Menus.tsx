@@ -56,7 +56,7 @@ import { colorById } from './theme';
 import { loadProfile } from '../profile';
 import { account } from '../account/account';
 import { friends } from '../account/friends';
-import { PlayerCard } from './profile/PlayerCard';
+import { PlayerCard, ReliabilityDot } from './profile/PlayerCard';
 import { PlatformIcon } from './PlatformIcon';
 
 const COLOR_NAMES: readonly string[] = PLAYER_COLOR_NAMES;
@@ -712,6 +712,11 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                                   {s.kind === 'human' && (
                                     <PlatformIcon platform={s.platform} phone={s.phone} />
                                   )}
+                                  {s.kind === 'human' && s.clientId && (
+                                    <ReliabilityDot
+                                      r={lobby.clients.find((c) => c.id === s.clientId)?.reliability}
+                                    />
+                                  )}
                                   {s.clientId === me && <span className="seat-tag">you</span>}
                                   {s.clientId && s.clientId === lobby.hostId && (
                                     <span className="seat-tag">host</span>
@@ -1009,6 +1014,11 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                                   </span>
                                   {s.kind === 'human' && (
                                     <PlatformIcon platform={s.platform} phone={s.phone} />
+                                  )}
+                                  {s.kind === 'human' && s.clientId && (
+                                    <ReliabilityDot
+                                      r={lobby.clients.find((c) => c.id === s.clientId)?.reliability}
+                                    />
                                   )}
                                   {s.clientId === me && <span className="seat-tag">you</span>}
                                   {s.clientId && s.clientId === lobby.hostId && (

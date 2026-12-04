@@ -2,6 +2,7 @@
  * Multiplayer > Open tables (D171): tables waiting for players whose host made them public. Refreshes every few
  * seconds while shown; Join takes you to that table's lobby, like typing its code.
  */
+import { ReliabilityDot } from './profile/PlayerCard';
 import { useEffect, useState } from 'react';
 import type { OpenTable } from '@webtan/protocol';
 import { apiBase } from '../discord/discord';
@@ -33,7 +34,9 @@ export function OpenTables({ onJoin }: { onJoin: (code: string) => void }) {
         {tables?.map((t) => (
           <li key={t.code}>
             <span>
-              <b>{t.host}</b>&rsquo;s table
+              <b>{t.host}</b>
+              <ReliabilityDot r={t.hostReliability} />
+              &rsquo;s table
               <small>
                 {t.playerCount} players · {t.open} seat{t.open === 1 ? '' : 's'} free
               </small>

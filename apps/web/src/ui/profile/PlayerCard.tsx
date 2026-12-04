@@ -219,3 +219,15 @@ export function ReliabilityMark({ r }: { r: Reliability }) {
     </div>
   );
 }
+
+/** The mark as a small dot beside a name (lobbies, open tables); nothing until it counts (D227). */
+export function ReliabilityDot({ r }: { r?: Reliability }) {
+  if (!r || r.percent === null) return null;
+  return (
+    <span
+      className={`rel-dot ${r.band}`}
+      title={`Finishes ${r.percent}% of online games`}
+      aria-label={`Finishes ${r.percent}% of online games`}
+    />
+  );
+}
