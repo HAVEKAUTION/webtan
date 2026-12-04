@@ -37,6 +37,8 @@ const BEACH_TOP = 0.04;
 const BEACH_R = 1.1;
 const DROP_MS = 420;
 const PIECE_SCALE = 2.15;
+/** Placed settlements and cities (board visual pass, D230): bigger so they read from the home view. */
+const BUILDING_SCALE = 1.85;
 
 export interface Handlers {
   onVertex?: (v: number) => void;
@@ -359,6 +361,7 @@ export class BoardScene {
         const m =
           b.kind === 'settlement' ? settlementMesh(playerColor(b.owner)) : cityMesh(playerColor(b.owner));
         m.position.copy(this.vertPos[v]!);
+        m.scale.setScalar(BUILDING_SCALE);
         m.rotation.y = ((v * 37) % 6) * (Math.PI / 3);
         return m;
       });

@@ -85,7 +85,8 @@ export function cityMesh(color: string): THREE.Group {
 }
 
 export function roadMesh(color: string, length: number): THREE.Group {
-  return withOutline(part(BOX, paint(color), 0, 0.04, 0, length, 0.075, 0.11), 1.1);
+  // thicker than before (board visual pass, D230): a road should read as a player's colour from the home view
+  return withOutline(part(BOX, paint(color), 0, 0.055, 0, length, 0.1, 0.19), 1.1);
 }
 
 /**

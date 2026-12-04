@@ -42,3 +42,23 @@ Lobby restyled like New game; win screen fine; guided game on phones: island mov
 
 The in-game side panels (log, cards) did not open in the script; to add next round, with online lobby screens,
 the win screen and the guided first game.
+
+## Round 3: the board itself (2026-12-05, D230)
+
+Photographed a game in progress on a computer (1440x900) and a phone (390x844).
+
+**Fixed straight away:** player pieces were too small to read from the normal view (a settlement was about a
+tenth of a tile across, roads were thin lines). Settlements and cities are now drawn 1.85 times bigger and roads
+almost twice as thick (`BUILDING_SCALE` in render/scene.ts, `roadMesh` in render/pieces.ts).
+
+**Needs the owner's taste (approve, change or drop each):**
+
+| # | Where | What looks weak | Proposal |
+|---|---|---|---|
+| A | Phone board | The island fills only a third of the screen: it is round, the screen is tall, and the tool rail takes a strip on the left | Fold the phone tool rail into one button (or move it into the bottom bar) so the island grows about 15%; let pinch-zoom start a little closer |
+| B | Your cards | Two small cards at the bottom; the resource name runs under the count badge ("LUMBEF") | Bigger cards on computers, the count moved to a corner chip, the name on its own strip |
+| C | Dice | Two plain white squares in the corner | Wooden or ivory dice in the game's colours, and the last roll's total beside them |
+| D | Action buttons | Disabled buttons turn washed-out grey | Keep the wood colour and dim only the icon, so the bar never looks broken |
+| E | Terrain | Desert is a flat beige slab; Hills read as brown dirt | Desert: dunes, a cactus or bones; Hills: clay pits and a brick kiln (our own models, or one CC0 pack) |
+| F | White player | White pieces fade on grey Mountains | A warm off-white with a stronger outline |
+| G | Building costs | Small text in the corner | Larger, or folded into a "?" next to the build buttons |

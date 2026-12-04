@@ -56,6 +56,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'How to play has a page for players who already know the classic board game.',
       'Player cards show how often someone finishes their online games, and lobbies show it as a dot.',
       'Quicker turns: Roll for me in Settings, End turn glows when nothing is left to do, and Again in the Trade menu repeats your last bank trade.',
+      'Settlements, cities and roads are bigger on the board, so you can tell whose is whose at a glance.',
     ],
   },
   {
