@@ -74,7 +74,8 @@ Every screen photographed on computer and phone before and after (`REVIEW=<folde
 | Plain browser dropdowns | Parchment dropdowns with our own arrow |
 | Flat buttons | Chunky buttons with a dark lower edge that presses in |
 | Locked achievements see-through grey on the sea | Darker parchment, faded icon |
-| Phone end-of-game: five stacked buttons hid the results | Two-column grid, Back to menu full width |
+| Phone end-of-game: five stacked buttons hid the results | Two-column grid, Back to menu full width; the tabs on one row |
+| Section headings inside panels were plain bold text | Display font with a fading gold rule (Settings, Open tables, News, Privacy and Terms) |
 
-**Next passes (open):** panel headings and section cards inside panels in one style; the profile's empty tabs;
+**Next passes (open):** section cards inside panels in one style; the profile's empty tabs;
 the main menu's title and buttons as part of the launch look; icons for the launch kit (RELEASE_PLAN 0c).
