@@ -30,7 +30,9 @@
     "reports": "tsx tools/reports.ts",
     "discord-setup": "tsx tools/discord-setup.ts",
     "cloud-dev": "pnpm --filter @webtan/web build && pnpm --filter @webtan/cloud dev",
-    "e2e-cloud": "tsx tools/e2e-cloud.ts"
+    "e2e-cloud": "tsx tools/e2e-cloud.ts",
+    "cloud-login": "pnpm --filter @webtan/cloud exec wrangler login",
+    "cloud-move": "tsx tools/cloud-move.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

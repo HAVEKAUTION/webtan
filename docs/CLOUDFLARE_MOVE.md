@@ -69,9 +69,29 @@ Everything the server does lives in `apps/server/src` and talks only to small in
 7. [x] Owner-only admin API (admin.ts, `/api/admin/*` with the ADMIN_TOKEN secret; absent without it): list and
    read bug reports and browser-error logs, mark a report, play counts, and the one-time data import. `pnpm reports`
    uses it when data/cloud.env exists (CLOUD_URL, ADMIN_TOKEN), and the home server over ssh otherwise.
-8. [ ] Owner: Cloudflare account (free), `pnpm exec wrangler login` (opens the browser), secrets with
-   `pnpm cloud-secrets` (typed into the owner's own terminal, never into chat).
-9. [ ] Data import: accounts database and bot files copied from the home server into the hub (one command).
+8. [ ] **Owner:** a free Cloudflare account (https://dash.cloudflare.com/sign-up), then `pnpm cloud-login` once on
+   this PC (opens the browser: sign in, Allow). Tooling ready.
+9. [ ] **Owner:** `pnpm cloud-move` (tools/cloud-move.ts). It builds and deploys, prints the workers.dev address,
+   copies the secrets from the home server's env files straight to Cloudflare (never printed, never on this PC's
+   disk; PUBLIC_ORIGIN becomes the new address; a fresh ADMIN_TOKEN is kept in data/cloud.env for `pnpm reports`),
+   reads the accounts database and the bot's and bug reports' files inside the home container (tools/cloud-dump.ts,
+   read-only) and imports them (refused if the cloud already has accounts). Later code updates: `pnpm cloud-move
+   deploy`. Rehearsed 2026-12-05 against Cloudflare's runtime on this PC with the real home data: import 200, a second
+   import refused, bug reports and play counts readable; the rehearsal copy was deleted.
+   - Do it when nobody is mid-game: running tables are not moved (they stay on the home server).
+   - **Passkeys belong to a web address.** A passkey made on webtan.tail1d0aed.ts.net does not work on the new
+     address: those players sign in once with their recovery code (or Discord), then add a passkey there. Today that
+     is the two makers (both linked to Discord) and one more account.
 10. [ ] Switch: Discord portal (interactions URL, OAuth redirect, Activity URL mapping, terms and privacy links),
     web app's server address, docs; home server kept as standby.
 11. [ ] Then Discord verification with the new addresses (launch-kit/directory/verification.md).
+
+## Notes found on the way
+
+- The bot repeated its start-up work on each start (patch-notes check, slash-command registration). On Cloudflare
+  the hub sleeps and wakes, so the bot now remembers when it last checked and which commands it registered
+  (discord-bot.json) and skips both until they are due or changed.
+- The security policy's reports so far (D244) are "inline script" from Discord's own client and a Firefox add-on,
+  not from the game: nothing to change.
+- Timers (the 2-second queue tick) may keep the hub awake; one always-awake hub still fits the free duration limit.
+

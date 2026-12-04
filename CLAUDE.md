@@ -37,6 +37,10 @@ pnpm cheat-smoke    # a hostile client tries 19 cheats against a running server
 pnpm reports        # pull new player bug reports + crash logs from the live server into bug-reports/
 pnpm discord-setup  # build/update the Webtan Discord server and switch the bot on (owner runs it; DISCORD_SERVER.md 9)
 pnpm load-test      # many tables at once against a server (local only, see the file's header)
+pnpm cloud-dev      # the Cloudflare build on this PC (workerd, http://localhost:8790, no account needed)
+pnpm e2e-cloud      # the browser tests against the Cloudflare build
+pnpm cloud-login    # owner, once: sign this PC in to Cloudflare
+pnpm cloud-move     # owner: deploy to Cloudflare, copy secrets and data (`pnpm cloud-move deploy` for updates)
 pnpm typecheck
 pnpm lint
 pnpm check          # typecheck + lint + test (run before declaring any task done)

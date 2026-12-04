@@ -31,6 +31,10 @@ interface BotState {
   notes: string[];
   /** "discordId:role" already given */
   given: string[];
+  /** The slash commands last registered (as JSON), and when the regular check last ran (ms). On Cloudflare the
+   * server sleeps and wakes often (D245): neither is repeated on each wake. */
+  commands?: string;
+  checked?: number;
 }
 
 const STATUS_TAGS = ['new', 'confirmed', 'fixed', 'verified', 'closed'];
@@ -69,7 +73,13 @@ export class WebtanBot {
     } catch {
       /* first run */
     }
-    this.state = { threads: st.threads ?? {}, notes: st.notes ?? [], given: st.given ?? [] };
+    this.state = {
+      threads: st.threads ?? {},
+      notes: st.notes ?? [],
+      given: st.given ?? [],
+      ...(st.commands ? { commands: st.commands } : {}),
+      ...(st.checked ? { checked: st.checked } : {}),
+    };
   }
 
   /** The server's layout, re-read when `pnpm discord-setup` rewrites it. */
@@ -200,21 +210,28 @@ export class WebtanBot {
 
   /** Every ten minutes (and at start): roles, the Owner role for the server's owner, and any new patch notes. */
   start(notes: PatchNote[]): void {
+    const EVERY = 10 * 60_000;
     const run = () =>
       void this.safely('regular check', async () => {
         const ids = this.ids();
-        if (!ids) return;
+        if (!ids || Date.now() - (this.state.checked ?? 0) < EVERY - 5_000) return;
+        this.state.checked = Date.now();
+        this.save();
         const g = await this.rest.get<{ owner_id: string }>(`/guilds/${ids.guildId}`);
         await this.syncRoles(g.owner_id);
         await this.postPatchNotes(notes);
       });
     run();
-    setInterval(run, 10 * 60_000).unref();
+    const t = setInterval(run, EVERY) as unknown as { unref?: () => void };
+    t.unref?.();
     // the slash commands as this version has them, so a new command needs no setup run (D243)
     void this.safely('registering commands', async () => {
       const ids = this.ids();
-      if (ids && this.appId)
-        await this.rest.send('PUT', `/applications/${this.appId}/guilds/${ids.guildId}/commands`, COMMANDS);
+      const want = JSON.stringify(COMMANDS);
+      if (!ids || !this.appId || this.state.commands === want) return;
+      await this.rest.send('PUT', `/applications/${this.appId}/guilds/${ids.guildId}/commands`, COMMANDS);
+      this.state.commands = want;
+      this.save();
     });
   }
 
