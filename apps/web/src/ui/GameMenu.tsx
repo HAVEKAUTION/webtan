@@ -10,7 +10,14 @@ import { BugReport } from './BugReport';
 import { CopyBoardCode, FairnessBadge } from './BoardCode';
 import type { ResolvedMapDef } from '@webtan/engine';
 import { FullScreenButton } from './FullScreen';
-import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch, UiSizeSlider } from './SettingsControls';
+import {
+  ColorBlindSwitch,
+  MotionChoice,
+  SoundSliders,
+  AutoRollSwitch,
+  TipsSwitch,
+  UiSizeSlider,
+} from './SettingsControls';
 
 export function GameMenu({
   session,
@@ -74,6 +81,7 @@ export function GameMenu({
           <SoundSliders />
           <MotionChoice />
           <TipsSwitch />
+          <AutoRollSwitch />
           <UiSizeSlider />
           <ColorBlindSwitch />
           {setBlockAll && (

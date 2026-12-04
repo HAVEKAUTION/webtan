@@ -29,7 +29,7 @@ import {
 import { HelpBook } from './HelpBook';
 import { ACHIEVEMENT_REWARDS, VOYAGE, rewardName } from '../progress/cosmetics';
 import { CloseButton } from './CloseButton';
-import { costs, tips } from './prefs';
+import { autoRoll, costs, tips } from './prefs';
 import { GameMenu } from './GameMenu';
 import { NetSession } from '../session/net';
 import { verifyFairness } from '@webtan/protocol';
@@ -41,7 +41,7 @@ import { loadProfile } from '../profile';
 import type { SeatInfo } from '../session/types';
 import { ReplaySession } from '../session/replay';
 import { LocalSession } from '../session/local';
-import { replay, type BotLevel } from '@webtan/engine';
+import { replay, type BotLevel, type Resource } from '@webtan/engine';
 import { gameStory } from './story';
 import { gameStats, highlights, type PlayerStats } from './gameStats';
 import type { Session, Snapshot } from '../session/types';
@@ -90,7 +90,7 @@ import {
   StarIcon,
   TradeIcon,
 } from './icons';
-import { playerColor, setSeatColors } from './theme';
+import { RESOURCE_NAME, playerColor, setSeatColors } from './theme';
 import { CopyBoardCode } from './BoardCode';
 
 /** 'devCard': the Card button was pressed once and waits for the confirming second press (owner 2026-12-01). */
@@ -306,7 +306,10 @@ export function Game({
   const legal: LegalSummary | null = seat === null ? null : (snap.legal[seat] ?? null);
   const me = seat === null ? null : view.players[seat]!;
   const hand = me?.resources ?? emptyCounts();
-  const act = (a: Action) => session.dispatch(a);
+  const act = (a: Action) => {
+    if (a.type === 'bankTrade') lastBank.set(a.player, { give: a.give, get: a.get });
+    session.dispatch(a);
+  };
   const phase = view.phase;
 
   // ---- board targets
@@ -672,6 +675,7 @@ export function Game({
                 clock={snap.clock}
               />
             )}
+            {legal?.canRoll && seat !== null && <AutoRoller legal={legal} seat={seat} act={act} />}
             {legal && seat !== null && (
               <Shortcuts legal={legal} seat={seat} view={view} build={build} setBuild={setBuild} act={act} />
             )}
@@ -911,7 +915,26 @@ function ActionBar({
 }) {
   const main = legal.phase === 'main' && view.turn.active === seat && !view.tradeOffer;
   const toggle = (b: Exclude<BuildMode, null>) => setBuild(build === b ? null : b);
-  const hasCards = totalCards(view.players[seat]!.resources ?? emptyCounts()) > 0;
+  const hand = view.players[seat]!.resources ?? emptyCounts();
+  const hasCards = totalCards(hand) > 0;
+  // quicker turns (D229): repeat your last bank trade in one tap, while you can still pay for it
+  const last = lastBank.get(seat);
+  const repeat =
+    main && last && legal.canTrade && hand[last.give] >= legal.tradeRates[last.give]
+      ? {
+          label: `${legal.tradeRates[last.give]} ${RESOURCE_NAME[last.give]} for 1 ${RESOURCE_NAME[last.get]}`,
+          run: () => act({ type: 'bankTrade', player: seat, give: last.give, get: last.get }),
+        }
+      : undefined;
+  // and End turn glows when there is nothing left you could build, buy, trade or play
+  const nothingLeft =
+    main &&
+    !legal.canBuyDevCard &&
+    !legal.roadEdges.length &&
+    !legal.settlementVertices.length &&
+    !legal.cityVertices.length &&
+    !legal.canTrade &&
+    !Object.values(legal.playable).some(Boolean);
   if (legal.canBid) {
     // RULES §3.5 (D221): a secret bid; the higher one starts and plays to that many more points
     return (
@@ -1015,6 +1038,7 @@ function ActionBar({
             />
           </div>
           <TradeButton
+            repeat={repeat}
             canBank={legal.canTrade}
             canPlayers={hasCards}
             onBank={() => openDialog('bank')}
@@ -1025,9 +1049,9 @@ function ActionBar({
       {legal.canEndTurn && (
         <ClockRing clock={clock}>
           <button
-            className="end-turn"
+            className={`end-turn ${nothingLeft ? 'nothing-left' : ''}`}
             data-help="end-turn"
-            title="End your turn"
+            title={nothingLeft ? 'Nothing left you can do this turn: end it' : 'End your turn'}
             onClick={() => act({ type: 'endTurn', player: seat })}
           >
             <EndTurnIcon size={30} />
@@ -1039,13 +1063,33 @@ function ActionBar({
   );
 }
 
+/** Each seat's last bank trade on this device, for "Again" in the Trade menu (D229). */
+const lastBank = new Map<number, { give: Resource; get: Resource }>();
+
+/** Roll for me (D229): rolls a moment after your turn starts, unless you hold a Knight you might play first. */
+function AutoRoller({ legal, seat, act }: { legal: LegalSummary; seat: number; act: (a: Action) => void }) {
+  const on = useSyncExternalStore(autoRoll.subscribe, () => autoRoll.on);
+  const knight = legal.playable.knight;
+  useEffect(() => {
+    if (!on || knight) return;
+    const t = setTimeout(() => act({ type: 'rollDice', player: seat }), 700);
+    return () => clearTimeout(t);
+    // act changes every render; the roll is keyed on the seat and the switch
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, knight, seat]);
+  return null;
+}
+
 /** One Trade button; its little menu holds "With players" and "With the bank" (owner: less crowded). */
 function TradeButton({
+  repeat,
   canBank,
   canPlayers,
   onBank,
   onPlayers,
 }: {
+  /** Your last bank trade again, in one tap (D229). */
+  repeat?: { label: string; run: () => void };
   canBank: boolean;
   canPlayers: boolean;
   onBank: () => void;
@@ -1080,6 +1124,15 @@ function TradeButton({
               <small>Offer cards to the table</small>
             </span>
           </button>
+          {repeat && (
+            <button role="menuitem" onClick={pick(repeat.run)} title="Make the same bank trade again">
+              <BankIcon size={30} />
+              <span>
+                <b>Again</b>
+                <small>{repeat.label}</small>
+              </span>
+            </button>
+          )}
           <button role="menuitem" disabled={!canBank} onClick={pick(onBank)}>
             <BankIcon size={30} />
             <span>

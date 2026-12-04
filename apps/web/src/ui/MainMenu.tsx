@@ -11,7 +11,14 @@ import { FeaturedMap } from './FeaturedMap';
 import { CupPanel } from './CupPanel';
 import { HelpBook } from './HelpBook';
 import { CloseButton } from './CloseButton';
-import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch, UiSizeSlider } from './SettingsControls';
+import {
+  ColorBlindSwitch,
+  MotionChoice,
+  SoundSliders,
+  AutoRollSwitch,
+  TipsSwitch,
+  UiSizeSlider,
+} from './SettingsControls';
 import { Emblem } from './profile/Emblem';
 import { cleanShowcase, unlocks } from '../progress/cosmetics';
 import { loadProgress } from '../progress/store';
@@ -431,6 +438,7 @@ function SettingsPanel({ onAbout, onBug }: { onAbout: (t: AboutTab) => void; onB
         {tab === 'Game' && (
           <>
             <TipsSwitch />
+            <AutoRollSwitch />
             <p className="hint">
               Keys in a game: R roll, E end turn, 1/2/3 build. All of them are in How to play.
             </p>

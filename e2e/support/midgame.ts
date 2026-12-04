@@ -30,6 +30,18 @@ export function midgameSave(seed = 'layout-1') {
   );
 }
 
+/** Your turn, before the roll, holding no Knight (Roll for me rolls straight away, D229). */
+export function preRollSave(seed = 'preroll-1') {
+  return botsUntil(
+    seed,
+    (state) =>
+      state.phase.kind === 'preRoll' &&
+      state.turn.active === 0 &&
+      state.turn.number > 2 &&
+      !state.players[0]!.devCards.includes('knight'),
+  );
+}
+
 /** Your first setup turn, after at least one other player has built (so some corners are crossed out). */
 export function setupSave(seed = 'setup-1') {
   return botsUntil(

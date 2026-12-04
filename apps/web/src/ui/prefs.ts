@@ -66,3 +66,28 @@ export const costs = {
     };
   },
 };
+
+/** A yes/no preference kept on this device, with listeners (quicker turns, D229). */
+function flag(key: string, initial: boolean) {
+  let value = (read(key) ?? (initial ? '1' : '0')) === '1';
+  const listeners = new Set<() => void>();
+  return {
+    get on() {
+      return value;
+    },
+    set(on: boolean) {
+      value = on;
+      write(key, on ? '1' : '0');
+      for (const l of listeners) l();
+    },
+    subscribe(fn: () => void) {
+      listeners.add(fn);
+      return () => {
+        listeners.delete(fn);
+      };
+    },
+  };
+}
+
+/** Roll the dice for me at the start of my turn (not when I hold a Knight I might play first). Off by default. */
+export const autoRoll = flag('webtan.autoRoll', false);

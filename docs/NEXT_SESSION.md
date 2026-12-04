@@ -27,7 +27,8 @@ Done:
    centred, tabbed New game / table setup with a picture island picker (`ui/SetupShell.tsx`, `ui/MapPicker.tsx`);
    D224 Cup tab tidied; D225 roll history (`stats.recent`) and the end-of-game Stats tab (`ui/gameStats.ts`).
    D226 ranked opens after 3 games + the returning-fans page. D227-D228 reliability mark on player cards, and as a dot
-   in lobbies and open tables. Known flaky e2e: firstGame sometimes fails under
+   in lobbies and open tables. D229 quicker turns (Roll for me, End turn glows, Again for bank trades).
+   **Items 1-6 of the audience queue are done; next is item 7, the visual pass on the board.** Known flaky e2e: firstGame sometimes fails under
    the full suite's load and passes alone.
    **Audience-research queue, owner said "go ahead" 2026-12-05, work down it in order** (status in
    docs/audit/05-audience-queue.md): (a) ranked opens after 3 finished games; (b) "Coming from the board game?"

@@ -2527,3 +2527,21 @@ html.calm .home-panel {
 .gs-table td.top {
   font-weight: 800;
 }
+
+/* quicker turns (D229): End turn glows when nothing is left to do */
+.end-turn.nothing-left {
+  animation: nothing-left 1.6s ease-in-out infinite;
+}
+@keyframes nothing-left {
+  50% {
+    box-shadow:
+      0 0 0 4px #f5cf1f,
+      0 0 18px 4px #f5cf1f99;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .end-turn.nothing-left {
+    animation: none;
+    box-shadow: 0 0 0 4px #f5cf1f;
+  }
+}

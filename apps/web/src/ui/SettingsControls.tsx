@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import { sound, type SoundSettings } from '../audio/sound';
 import { motion, type MotionChoice as MotionChoiceT } from './motion';
-import { tips } from './prefs';
+import { tips, autoRoll } from './prefs';
 import { USER_MAX, USER_MIN, uiSize } from '../uiScale';
 import { COLORBLIND_PLAYERS, colorBlind, colorById, setColorBlind } from './theme';
 import { useState } from 'react';
@@ -96,6 +96,19 @@ export function TipsSwitch() {
   return (
     <label className="check" title="Hints about what you can do, and marks on corners where you can't build">
       <input type="checkbox" checked={on} onChange={(e) => tips.set(e.target.checked)} /> Beginner tips
+    </label>
+  );
+}
+
+/** Quicker turns (D229): the game rolls for you, unless you hold a Knight you might want to play first. */
+export function AutoRollSwitch() {
+  const on = useSyncExternalStore(autoRoll.subscribe, () => autoRoll.on);
+  return (
+    <label
+      className="check"
+      title="Your dice roll by themselves at the start of your turn, unless you hold a Knight"
+    >
+      <input type="checkbox" checked={on} onChange={(e) => autoRoll.set(e.target.checked)} /> Roll for me
     </label>
   );
 }
