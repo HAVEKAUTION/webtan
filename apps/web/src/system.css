@@ -496,3 +496,59 @@ label:has(> input[type='checkbox']:first-child) {
     height: 28px;
   }
 }
+
+/* ------------------------------------------------------------------ folded sections (game menu, D235): a parchment
+   bar with an arrow that turns; the contents open under it */
+.menu-fold {
+  border: 1.5px solid #d4bf90;
+  border-radius: var(--radius);
+  background: linear-gradient(#fffaf0d9, #f6ecd2d9);
+  box-shadow: 0 2px 0 #c4a56a66;
+}
+.menu-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0 0.8rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: #5a3d28;
+  border-radius: var(--radius);
+}
+.menu-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.menu-fold > summary::after {
+  content: '';
+  margin-left: auto;
+  width: 9px;
+  height: 9px;
+  border-right: 2.5px solid #5a3d28;
+  border-bottom: 2.5px solid #5a3d28;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.15s;
+}
+.menu-fold[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.menu-fold > summary:hover {
+  background: #fff8e2;
+}
+.menu-fold > summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.menu-fold[open] > summary {
+  border-bottom: 1.5px solid #e3d3a8;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.menu-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.6rem 0.8rem 0.8rem;
+}

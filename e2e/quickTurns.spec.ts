@@ -15,6 +15,7 @@ test('Roll for me rolls at the start of your turn', async ({ page }) => {
   await page.getByRole('button', { name: /^Continue/ }).click();
   await expect(page.getByText(/build, trade, or end your turn/).first()).toBeVisible({ timeout: 30000 });
   await page.getByRole('button', { name: /^Game menu/ }).click();
+  await page.locator('.menu-fold > summary', { hasText: 'Settings' }).click(); // folded (D235)
   await expect(page.getByLabel('Roll for me')).toBeChecked();
   expect(errors).toEqual([]);
 });

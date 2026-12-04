@@ -76,52 +76,61 @@ export function GameMenu({
         <button className="primary" onClick={onResume} autoFocus>
           Back to the game
         </button>
-        <section>
-          <h4>Settings</h4>
-          <SoundSliders />
-          <MotionChoice />
-          <TipsSwitch />
-          <AutoRollSwitch />
-          <UiSizeSlider />
-          <ColorBlindSwitch />
-          {setBlockAll && (
-            <label
-              className="check"
-              title="Decline every trade offer from other players for the rest of this game"
-            >
-              <input type="checkbox" checked={!!blockAll} onChange={(e) => setBlockAll(e.target.checked)} />{' '}
-              Block trade offers this game
-            </label>
-          )}
-        </section>
         {session instanceof NetSession && (
-          <section className="game-menu-row">
-            <button
-              onClick={() => {
-                session.pause('ask');
-                onResume();
-              }}
-              title="Everyone at the table votes; a pause lasts up to 5 minutes. Two asks each per game."
-            >
-              Ask to pause
-            </button>
-          </section>
+          <button
+            onClick={() => {
+              session.pause('ask');
+              onResume();
+            }}
+            title="Everyone at the table votes; a pause lasts up to 5 minutes. Two asks each per game."
+          >
+            Ask to pause
+          </button>
         )}
         <section className="game-menu-row">
           <button onClick={onRules}>How to play</button>
           <FullScreenButton />
-          <button
-            onClick={() => setBug(true)}
-            title="Tell us what went wrong; this game's record goes with it"
-          >
-            Report a bug
-          </button>
-          <button onClick={copyLog} title="A record of this game, to send with a bug report">
-            Copy game log
-          </button>
-          <CopyBoardCode getMap={async () => (await session.getLog()).map} />
         </section>
-        <BoardRating session={session} />
+        {/* Folded away (owner 2026-12-05: "too much directly in the face ... the leave button is a scroll away"):
+            the menu opens short, with Leave in view; Settings and the help tools open on a tap (D235). */}
+        <details className="menu-fold">
+          <summary>Settings</summary>
+          <div className="menu-fold-body">
+            <SoundSliders />
+            <MotionChoice />
+            <TipsSwitch />
+            <AutoRollSwitch />
+            <UiSizeSlider />
+            <ColorBlindSwitch />
+            {setBlockAll && (
+              <label
+                className="check"
+                title="Decline every trade offer from other players for the rest of this game"
+              >
+                <input type="checkbox" checked={!!blockAll} onChange={(e) => setBlockAll(e.target.checked)} />{' '}
+                Block trade offers this game
+              </label>
+            )}
+          </div>
+        </details>
+        <details className="menu-fold">
+          <summary>Report a bug, game log and board</summary>
+          <div className="menu-fold-body">
+            <div className="game-menu-row">
+              <button
+                onClick={() => setBug(true)}
+                title="Tell us what went wrong; this game's record goes with it"
+              >
+                Report a bug
+              </button>
+              <button onClick={copyLog} title="A record of this game, to send with a bug report">
+                Copy game log
+              </button>
+              <CopyBoardCode getMap={async () => (await session.getLog()).map} />
+            </div>
+            <BoardRating session={session} />
+          </div>
+        </details>
         {msg && <p className="hint">{msg}</p>}
         {bug && (
           <BugReport

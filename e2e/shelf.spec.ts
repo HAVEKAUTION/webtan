@@ -16,6 +16,7 @@ test('a map from the shelf starts a game on its own shape', async ({ browser }) 
   await page.getByRole('button', { name: 'Start' }).click();
   await page.locator('.tip-bubble').waitFor({ timeout: 30000 });
   await page.getByRole('button', { name: /^Game menu/ }).click();
+  await page.getByText('Report a bug, game log and board').click(); // folded section (D235)
   await page.getByRole('button', { name: 'Copy board code' }).click();
   await expect(page.getByRole('button', { name: 'Board code copied' })).toBeVisible();
   const code = await page.evaluate(() => navigator.clipboard.readText());

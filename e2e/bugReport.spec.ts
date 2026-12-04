@@ -9,6 +9,7 @@ test('a player can send a bug report with the game record from the game menu', a
   await page.getByRole('button', { name: 'Start' }).click();
   await page.locator('.tip-bubble').waitFor({ timeout: 30000 });
   await page.getByRole('button', { name: /^Game menu/ }).click();
+  await page.getByText('Report a bug, game log and board').click(); // folded section (D235)
   await page.getByRole('button', { name: 'Report a bug' }).click();
   const dialog = page.getByRole('dialog', { name: 'Report a bug' });
   await dialog.getByRole('textbox').fill('e2e: the dice looked odd');

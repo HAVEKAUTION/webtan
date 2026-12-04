@@ -11,6 +11,13 @@ export interface PatchNote {
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2026-12-05',
+    title: 'A shorter game menu',
+    items: [
+      'The game menu opens short: Settings and the bug report tools fold away, and Leave game is always in view.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'A friendlier main menu',
     items: [
       'The main menu buttons have pictures now.',

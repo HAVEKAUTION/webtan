@@ -143,7 +143,7 @@ test('menu panels and the in-game menu can always be closed (button and Esc)', a
   // sound lives in the game menu now (D193: a lighter toolbar); Esc closes it
   await page.getByRole('button', { name: /^Game menu/ }).click();
   const menu = page.getByRole('dialog', { name: 'Game menu' });
-  await expect(menu.getByText('Music')).toBeVisible();
+  await expect(menu.locator('.menu-fold > summary', { hasText: 'Settings' })).toBeVisible(); // folded (D235)
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
 });

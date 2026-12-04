@@ -9,6 +9,7 @@ test('a board code copied from one game starts another on the same board', async
   /** The running game's board code, from the game menu (the menu is closed again afterwards). */
   const copyCode = async () => {
     await page.getByRole('button', { name: /^Game menu/ }).click();
+    await page.getByText('Report a bug, game log and board').click(); // folded section (D235)
     await page.getByRole('button', { name: 'Copy board code' }).click();
     await expect(page.getByRole('button', { name: 'Board code copied' })).toBeVisible();
     return page.evaluate(() => navigator.clipboard.readText());
