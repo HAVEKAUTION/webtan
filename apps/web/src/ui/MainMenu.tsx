@@ -2,6 +2,7 @@
  * The main menu (owner 2026-12-01): Solo / Online / Settings and a profile button, over a living island
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
+import { RANKED_MIN_GAMES } from '@webtan/protocol';
 import { FriendsPlay, useNewestInvite } from './FriendsPlay';
 import { InviteList, InvitePopup } from './InvitePopup';
 import { PATCH_NOTES, markNotesSeen, unseenNotes } from '../patchNotes';
@@ -363,7 +364,10 @@ function OnlinePanel({
         {tab === 'Friends' && <FriendsPlay onJoin={(t) => onNet(name, t)} onProfile={onProfile} />}
         {tab === 'Ranked' && (
           <>
-            <p className="hint">Matched with players near your rating; wins and losses move it.</p>
+            <p className="hint">
+              Matched with players near your rating; wins and losses move it. Opens after {RANKED_MIN_GAMES}{' '}
+              finished online games.
+            </p>
             <FeaturedMap />
             {signedIn ? (
               <button className="primary" onClick={() => setQueue(true)}>

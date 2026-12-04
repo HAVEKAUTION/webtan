@@ -164,6 +164,7 @@ const server = createServer((req, res) => {
             owners,
             bugs,
             maps: communityMaps,
+            rankedMinGames: process.env.RANKED_MIN_GAMES ? Number(process.env.RANKED_MIN_GAMES) : undefined,
             queue: {
               join: (id, name) => {
                 const why = rankedCheck([id], [name]);

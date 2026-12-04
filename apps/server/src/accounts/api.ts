@@ -6,6 +6,7 @@
  * - per-address limits on sign-in and recovery attempts;
  * - names pass the same filter as everywhere else.
  */
+import { RANKED_MIN_GAMES, rankedLock } from '@webtan/protocol';
 import type { CommunityMaps } from '../maps/community';
 import { DEVICE_ACHIEVEMENTS } from '@webtan/protocol/progress';
 import type { Reports } from './reports';
@@ -58,6 +59,8 @@ export interface ApiContext {
   /** Player reports (D163) and the accounts that may act on them. */
   reports?: Reports;
   owners?: Set<string>;
+  /** Finished online games needed before ranked and the cup (D226; e2e sets 0). */
+  rankedMinGames?: number;
   /** Players' maps (D222). */
   maps?: CommunityMaps;
   /** Bug reports from players (D179). */
@@ -178,6 +181,11 @@ export class AccountApi {
     const bearer = /^Bearer ([\w-]{10,100})$/.exec(req.headers.authorization ?? '')?.[1];
     const token = bearer ?? readCookie(req, COOKIE);
     const me = ctx.store.session(token);
+    const lockFor = (id: string) =>
+      rankedLock(
+        (ctx.store.serverProgress(id) as { stats?: { played?: number } } | null)?.stats?.played ?? 0,
+        ctx.rankedMinGames ?? RANKED_MIN_GAMES,
+      );
 
     try {
       if (
@@ -267,6 +275,8 @@ export class AccountApi {
       if (url.pathname === '/api/ranked/queue' && ctx.queue) {
         if (!me) return (void fail(401, 'Sign in to play ranked.'), true);
         if (req.method === 'POST') {
+          const lock = lockFor(me.id);
+          if (lock) return (void fail(403, lock), true);
           if (!this.writeLimit.take(`queue:${me.id}`)) return (void fail(429, 'Slow down a little.'), true);
           const why = ctx.queue.join(me.id, me.name);
           return (
@@ -284,6 +294,8 @@ export class AccountApi {
       if (url.pathname === '/api/cup/queue' && ctx.cup) {
         if (!me) return (void fail(401, 'Sign in to play in the cup.'), true);
         if (req.method === 'POST') {
+          const lock = lockFor(me.id);
+          if (lock) return (void fail(403, lock), true);
           if (!this.writeLimit.take(`queue:${me.id}`)) return (void fail(429, 'Slow down a little.'), true);
           const why = ctx.cup.join(me.id, me.name);
           return (void (why ? fail(403, why) : send(200, ctx.cup.status(me.id) ?? { state: 'none' })), true);

@@ -16,7 +16,14 @@ export default defineConfig({
       // the game server, for accounts and online tables, with a throwaway database for each run
       command: 'pnpm --filter @webtan/server start',
       url: 'http://localhost:8797/healthz',
-      env: { PORT: '8797', DATA_DIR: 'e2e-data', LOG_DIR: 'e2e-data/logs', E2E_FRESH: '1' },
+      env: {
+        PORT: '8797',
+        DATA_DIR: 'e2e-data',
+        LOG_DIR: 'e2e-data/logs',
+        E2E_FRESH: '1',
+        // fresh e2e accounts have no games; the ranked lock has its own unit test (D226)
+        RANKED_MIN_GAMES: '0',
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },

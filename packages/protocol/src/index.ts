@@ -369,8 +369,10 @@ export {
 export {
   PUBLISH_GAP_MS,
   PUBLISH_MIN_LEVEL,
+  RANKED_MIN_GAMES,
   REPORTS_TO_HIDE,
   publishBlock,
+  rankedLock,
   publishSlots,
   type PublishStatus,
   type PublishedMap,

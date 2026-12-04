@@ -60,6 +60,7 @@ const ART: Record<string, { icon: ReactNode; lead: string }> = {
   awards: { icon: <LongestRoadIcon size={44} />, lead: 'Two awards worth 2 points each.' },
   win: { icon: <StarIcon size={44} />, lead: 'How the game ends.' },
   house: { icon: <BookIcon size={44} />, lead: 'Optional rules the host can switch on.' },
+  fans: { icon: <BookIcon size={44} />, lead: 'Already know the classic settling game? Start here.' },
   keys: { icon: <EndTurnIcon size={44} />, lead: 'Play without the mouse.' },
   words: { icon: <BankIcon size={44} />, lead: 'What the game means by some words.' },
 };
@@ -218,6 +219,48 @@ export const CHAPTERS: Chapter[] = [
             text="each Victory Point card (kept secret)"
           />
         </div>
+      </>
+    ),
+  },
+  {
+    id: 'fans',
+    title: 'Coming from the board game?',
+    body: (
+      <>
+        <p>
+          If you have played the classic island-settling board game, you already know how to play. The rules,
+          building costs, development deck, robber and awards work the way you remember. A few things to know:
+        </p>
+        <ul>
+          <li>
+            <b>Names:</b> the resources are Lumber, Brick, Wool, Grain and Ore, from Forest, Hills, Pasture,
+            Fields and Mountains.
+          </li>
+          <li>
+            <b>Trading:</b> offer to everyone or to chosen players, answer with a counter-offer, or ask for
+            &ldquo;any 2 cards&rdquo; and let them choose. Bank and harbour trades are one tap.
+          </li>
+          <li>
+            <b>Two players:</b> the duel plays to 15, discards only above 9, and protects anyone on 2 points
+            or fewer from the robber. You can also bid points for the first seat.
+          </li>
+          <li>
+            <b>Fairer luck if you want it:</b> balanced dice, a fairness rating for every board, and boards
+            that keep the same resources apart.
+          </li>
+          <li>
+            <b>Islands:</b> random islands, ten named maps on the map shelf, a workshop to make your own, and
+            board codes to replay any island exactly.
+          </li>
+          <li>
+            <b>Online:</b> a turn timer so nobody waits forever, a card tracker if the table wants one, ranked
+            games, and a weekly cup.
+          </li>
+          <li>
+            <b>Your table, your rules:</b> house rules such as the robber&rsquo;s toll, both settlements
+            paying at the start, or your own development deck (see House rules and settings).
+          </li>
+        </ul>
       </>
     ),
   },
@@ -583,6 +626,19 @@ export const CHAPTERS: Chapter[] = [
           <b>Turn timer:</b> one clock for your whole turn (rolling, the robber, building and cards all share
           it; it never restarts mid-turn). When it runs out the game rolls if needed and ends your turn,
           without spending your cards, so nobody waits forever.
+        </li>
+        <li>
+          <b>2 and 12 pay together:</b> a roll of 2 or 12 makes both the 2 and the 12 tiles produce.
+        </li>
+        <li>
+          <b>Starting resources from both settlements</b> instead of only the second.
+        </li>
+        <li>
+          <b>Your own development deck:</b> choose how many of each card is in it.
+        </li>
+        <li>
+          <b>Seat bidding</b> (two players): each secretly bids extra points to go first; the higher bid
+          starts but needs that many more points to win.
         </li>
         <li>
           <b>Leave it to chance:</b> after a 7 you may let the game pick the victim at random. A Knight is

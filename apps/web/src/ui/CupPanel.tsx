@@ -7,6 +7,7 @@ import {
   CUP_FINALIST_WINS,
   CUP_MAX_LOSSES,
   CUP_MAX_WINS,
+  RANKED_MIN_GAMES,
   cupRules,
   mapName,
   type Cup,
@@ -105,7 +106,8 @@ export function CupPanel({ signedIn, onTable }: { signedIn: boolean; onTable: (t
             <span className="safe">2nd: safe</span>
             <span className="loss">Lower: loss</span>
             <small className="hint">
-              A run ends at {CUP_MAX_WINS} wins or {CUP_MAX_LOSSES} losses
+              A run ends at {CUP_MAX_WINS} wins or {CUP_MAX_LOSSES} losses. Opens after {RANKED_MIN_GAMES}{' '}
+              finished online games
             </small>
           </span>
         )}

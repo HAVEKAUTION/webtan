@@ -52,3 +52,16 @@ export function publishBlock(s: PublishStatus, now: number): string | null {
   }
   return null;
 }
+
+/**
+ * Ranked and the weekly cup open after this many finished online games (audience queue item 3, D226), so a
+ * ranked table never has someone who has never played. Counted by the server from the games it ran.
+ */
+export const RANKED_MIN_GAMES = 3;
+
+/** Why ranked is closed to you, or null when it's open. */
+export function rankedLock(played: number, min = RANKED_MIN_GAMES): string | null {
+  if (played >= min) return null;
+  const left = min - played;
+  return `Ranked and the cup open after ${min} finished online games. ${left} more to go: play a casual table (bots count).`;
+}

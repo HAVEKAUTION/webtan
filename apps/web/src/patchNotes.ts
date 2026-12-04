@@ -52,6 +52,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'The Weekly cup tab is easier to read: your run as marks, the rewards as tiles, and less text.',
       'The dice panel shows the last rolls in order, in the colour of whoever rolled them.',
       'A new Stats tab when a game ends: best harvest, master builder, biggest thief and every players numbers.',
+      'Ranked and the weekly cup open after 3 finished online games.',
+      'How to play has a page for players who already know the classic board game.',
     ],
   },
   {
