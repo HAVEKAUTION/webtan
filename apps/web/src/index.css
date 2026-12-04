@@ -1944,3 +1944,23 @@ html.calm .home-panel {
   justify-content: center;
   gap: 8px;
 }
+
+/* rule sets (D217) */
+.rule-sets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.rule-sets .hint {
+  flex-basis: 100%;
+}
+.rule-set-name {
+  display: flex;
+  gap: 4px;
+  flex-basis: 100%;
+}
+.rule-set-name input {
+  flex: 1;
+  min-width: 0;
+}

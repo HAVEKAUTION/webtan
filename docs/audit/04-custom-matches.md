@@ -15,7 +15,7 @@ never runs them. First maps: what's best and most popular, building on what we h
 | 3 | Rule badges on open tables; rematch keeps board and rules | Done (D214) |
 | 4 | Map shelf: about 10 hand-made named maps | Done (D215) |
 | 5 | Map workshop: paint, shape, random tiles, test vs bots, save, publish | Done (D216) |
-| 6 | Saved rule sets | To do |
+| 6 | Saved rule sets | Done (D217) |
 | 7 | Featured ranked map, weekly or fortnightly | To do |
 | 8 | Automatic tournaments, open to join | To do |
 | 9 | Small rule extras: 2 and 12 pay together, starting resources, custom development deck, duel seat bidding | To do |

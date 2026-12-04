@@ -5,6 +5,10 @@ import { Suspense, useState, useSyncExternalStore, type CSSProperties } from 're
 import { MenuBackdrop } from './Backdrop';
 import { BoardChoice, FairnessBadge, readCode } from './BoardCode';
 import { RuleBadges } from './OpenTables';
+import { RuleSetPicker } from './RuleSets';
+
+/** The rules solo offers a set for (no card tracker or random steals; the timer stays yours). */
+const SOLO_RULES = ['victoryPoints', 'discardLimit', 'dice', 'robberToll', 'friendlyRobber'] as const;
 import { webglAvailable } from '../render/webgl';
 import {
   BIOMES,
@@ -27,7 +31,13 @@ import { LocalSession, clearSave } from '../session/local';
 import { ReplaySession } from '../session/replay';
 import type { NetSession } from '../session/net';
 import { secureSeed, type SeatInfo } from '../session/types';
-import { PLAYER_COLOR_NAMES, TURN_SECONDS_CHOICES, ruleBadges, type RoomOptions } from '@webtan/protocol';
+import {
+  PLAYER_COLOR_NAMES,
+  TURN_SECONDS_CHOICES,
+  pickRules,
+  ruleBadges,
+  type RoomOptions,
+} from '@webtan/protocol';
 import { BotIcon } from './icons';
 import { colorById } from './theme';
 import { loadProfile } from '../profile';
@@ -320,6 +330,28 @@ export function NewLocalGame({
               <IslandSizePicker value={islandSize} onChange={setIslandSize} />
             </>
           )}
+          <RuleSetPicker
+            players={count}
+            fields={SOLO_RULES}
+            rules={{
+              victoryPoints: vp,
+              discardLimit: discardLimit as 7 | 9,
+              dice,
+              robberToll,
+              friendlyRobber,
+              robberSteal: 'choose',
+              turnSeconds,
+              cardTracker: false,
+            }}
+            onApply={(r) => {
+              // solo keeps its own timer (off unless you pick one below)
+              setVp(r.victoryPoints);
+              setDiscardLimit(r.discardLimit);
+              setDice(r.dice);
+              setRobberToll(r.robberToll);
+              setFriendlyRobber(r.friendlyRobber);
+            }}
+          />
           <details className="more-options">
             <summary>
               More options <small>{changed === 0 ? 'standard rules' : `${changed} changed`}</small>
@@ -667,6 +699,13 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                     <option value="yes">Yes (in Open tables)</option>
                   </select>
                 </label>
+              )}
+              {!o.ranked && (
+                <RuleSetPicker
+                  players={o.playerCount}
+                  rules={pickRules(o)}
+                  onApply={(r) => session.setOptions(r)}
+                />
               )}
               <details className="more-options">
                 <summary>More options</summary>
