@@ -13,6 +13,8 @@ export {
   generateMap,
   largeTemplate,
   mapSizeFor,
+  placementFor,
+  sameTerrainPairs,
   type IslandChoice,
   resolveMap,
   standardTemplate,
@@ -20,6 +22,7 @@ export {
 } from './maps/generate';
 export { LARGE_SHAPE } from './maps/large';
 export { decodeMap, encodeMap, sameBoard } from './maps/code';
+export { boardFairness, type Fairness, type FairnessRating } from './maps/fairness';
 export { BIOMES, BIOME_IDS, biomeTerrains, isBiomeId, type Biome, type BiomeId } from './maps/biomes';
 export { validateMap, numberViolations, type MapValidation } from './maps/validate';
 export { createGame, buildBoard } from './create';

@@ -3,10 +3,11 @@
  * The code holds the whole island (packages/engine/src/maps/code.ts), so it works offline and in every lobby.
  */
 import { useState } from 'react';
-import { decodeMap, encodeMap, type MapKind, type ResolvedMapDef } from '@webtan/engine';
+import { boardFairness, decodeMap, encodeMap, type MapKind, type ResolvedMapDef } from '@webtan/engine';
 
 export const MAP_KINDS: [MapKind, string][] = [
   ['randomConstrained', 'Random (balanced numbers)'],
+  ['spread', 'Random (resources spread out)'],
   ['fullyRandom', 'Random (anything goes)'],
   ['classic', 'Classic layout'],
 ];
@@ -21,6 +22,33 @@ export function readCode(code: string): { map: ResolvedMapDef | null; note: stri
   return { map, note: `Board found: ${land} tiles, ${map.ports.length} harbours.`, bad: false };
 }
 
+const RATING_NAME = { fair: 'Fair', uneven: 'A little uneven', wild: 'Wild' } as const;
+const RATING_HELP = {
+  fair: 'Every seat gets a good start and every resource has decent numbers.',
+  uneven: 'Some seats or resources are better off. Fine for a casual game.',
+  wild: 'Luck of the board will matter a lot. Pick it for fun, not for a fair contest.',
+} as const;
+
+/** The fairness meter (D213): a rating and, when it isn't fair, the reasons in plain words. */
+export function FairnessBadge({ map, players = 4 }: { map: ResolvedMapDef; players?: number }) {
+  const f = boardFairness(map, players);
+  return (
+    <div className={`fairness fair-${f.rating}`}>
+      <span className="fair-badge" title={RATING_HELP[f.rating]}>
+        <i aria-hidden />
+        Board: {RATING_NAME[f.rating]}
+      </span>
+      {f.notes.length > 0 && (
+        <ul>
+          {f.notes.slice(0, 3).map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** The Map choice: the generated kinds, or "From a board code" with a box for the code. */
 export function BoardChoice({
   kind,
@@ -29,6 +57,7 @@ export function BoardChoice({
   onKind,
   onCode,
   onUseCode,
+  players = 4,
 }: {
   kind: MapKind;
   code: string;
@@ -36,6 +65,8 @@ export function BoardChoice({
   onKind: (k: MapKind) => void;
   onCode: (c: string) => void;
   onUseCode: (on: boolean) => void;
+  /** Seats at the table, for the fairness meter's start-spot check. */
+  players?: number;
 }) {
   const read = readCode(code);
   return (
@@ -72,6 +103,7 @@ export function BoardChoice({
           <small className={read.bad ? 'bad' : read.map ? 'good' : ''}>{read.note}</small>
         </label>
       )}
+      {useCode && read.map && <FairnessBadge map={read.map} players={players} />}
     </>
   );
 }

@@ -37,6 +37,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'Phones stay cooler in long games: the board draws fewer frames while nothing is happening, and full speed returns as soon as you touch it.',
       'The sheep emotes are redrawn to look like real sheep: a long black face, ears out to the sides and a woolly fringe.',
       'Board codes: copy the code of any board from the game menu or the win screen, then pick Map, From a board code to play that exact island again, alone or with friends.',
+      'Every board now gets a fairness rating (Fair, A little uneven or Wild) with the reasons, in the game menu and for board codes.',
+      'New map: Random (resources spread out), where tiles of the same kind never sit together.',
     ],
   },
   {

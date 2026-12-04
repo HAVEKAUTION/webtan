@@ -506,6 +506,43 @@ code {
   grid-column: 1 / -1;
   opacity: 0.75;
 }
+/* fairness meter (D213) */
+.fairness {
+  display: grid;
+  gap: 0.2rem;
+}
+.fair-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-self: start;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  background: rgba(0, 0, 0, 0.07);
+}
+.fair-badge i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.45);
+}
+.fair-fair .fair-badge i {
+  background: #4f9a47;
+}
+.fair-uneven .fair-badge i {
+  background: #e2a13a;
+}
+.fair-wild .fair-badge i {
+  background: #c8473c;
+}
+.fairness ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
 /* board codes (D212) */
 .board-code-field {
   flex-wrap: wrap;

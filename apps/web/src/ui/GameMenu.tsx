@@ -3,11 +3,12 @@
  * Esc; leaving always says what happens to the game, so nobody quits by accident.
  */
 import { NetSession } from '../session/net';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Session } from '../session/types';
 import { CloseButton } from './CloseButton';
 import { BugReport } from './BugReport';
-import { CopyBoardCode } from './BoardCode';
+import { CopyBoardCode, FairnessBadge } from './BoardCode';
+import type { ResolvedMapDef } from '@webtan/engine';
 import { FullScreenButton } from './FullScreen';
 import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch, UiSizeSlider } from './SettingsControls';
 
@@ -112,6 +113,7 @@ export function GameMenu({
           </button>
           <CopyBoardCode getMap={async () => (await session.getLog()).map} />
         </section>
+        <BoardRating session={session} />
         {msg && <p className="hint">{msg}</p>}
         {bug && (
           <BugReport
@@ -129,4 +131,17 @@ export function GameMenu({
       </div>
     </div>
   );
+}
+
+/** This game's board on the fairness meter (D213). */
+function BoardRating({ session }: { session: Session }) {
+  const [board, setBoard] = useState<{ map: ResolvedMapDef; players: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    void session.getLog().then((l) => live && setBoard({ map: l.map, players: l.config.playerCount }));
+    return () => {
+      live = false;
+    };
+  }, [session]);
+  return board ? <FairnessBadge map={board.map} players={board.players} /> : null;
 }

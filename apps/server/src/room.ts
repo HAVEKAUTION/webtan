@@ -12,6 +12,7 @@ import {
   createGame,
   eventFor,
   decodeMap,
+  placementFor,
   generateMap,
   mapSizeFor,
   BOT_LEVELS,
@@ -608,7 +609,7 @@ export class Room {
     if (!Number.isInteger(next.victoryPoints) || next.victoryPoints < 3 || next.victoryPoints > 20) {
       return 'Points to win must be between 3 and 20.';
     }
-    if (!['classic', 'randomConstrained', 'classicSpiral', 'fullyRandom'].includes(next.mapKind))
+    if (!['classic', 'spread', 'randomConstrained', 'classicSpiral', 'fullyRandom'].includes(next.mapKind))
       return 'Unknown map.';
     if (!isBiomeId(next.biome)) return 'Unknown biome.';
     next.mapCode = next.mapCode ?? '';
@@ -691,8 +692,7 @@ export class Room {
       robberToll: this.options.robberToll,
       friendlyRobber: this.options.friendlyRobber,
       dice: this.options.dice,
-      numberPlacement:
-        this.options.mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : this.options.mapKind,
+      numberPlacement: placementFor(this.options.mapKind),
     };
     const coded = this.options.mapCode ? decodeMap(this.options.mapCode) : null;
     const map =

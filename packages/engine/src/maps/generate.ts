@@ -152,13 +152,99 @@ function spiralOrder(base: ResolvedMapDef, rng: Rng): ResolvedMapDef | null {
   return { ...base, hexes };
 }
 
+/** The number rule a map kind uses (recorded in the game's config). */
+export function placementFor(kind: MapKind): NumberPlacement {
+  return kind === 'classic' || kind === 'spread' ? 'randomConstrained' : kind;
+}
+
+/** Pairs of neighbouring tiles with the same terrain (deserts not counted). */
+export function sameTerrainPairs(map: ResolvedMapDef): number {
+  const at = new Map(map.hexes.map((h) => [`${h.q},${h.r}`, h.terrain]));
+  let n = 0;
+  for (const h of map.hexes) {
+    if (h.terrain === 'desert') continue;
+    // each pair once: only the three "forward" neighbours
+    for (const [dq, dr] of [
+      [1, 0],
+      [0, 1],
+      [-1, 1],
+    ] as const)
+      if (at.get(`${h.q + dq},${h.r + dr}`) === h.terrain) n++;
+  }
+  return n;
+}
+
 /**
- * Builds a complete, validated map of the given kind. A biome other than 'standard' changes the tile mix of a
- * random island (the fixed classic layout ignores it, and the spiral falls back to random numbers if the
- * number of deserts differs).
+ * Builds a complete, validated map of the given kind ('spread': the best of many balanced layouts for keeping
+ * the same terrain apart; a heavy biome can't always reach none, so it takes the fewest).
  */
 export function generateMap(
   kind: MapKind,
+  seed: string,
+  opts: { biome?: BiomeId; size?: MapSize } = {},
+): ResolvedMapDef {
+  if (kind === 'spread') return spreadMap(seed, opts);
+  return generateKind(kind, seed, opts);
+}
+
+/**
+ * 'spread' (D213): the terrain is laid out first, swapping tiles until no two of a kind touch (or as few as the
+ * tile mix allows), then numbers and harbours are placed by the usual balanced rules.
+ */
+function spreadMap(seed: string, opts: { biome?: BiomeId; size?: MapSize }): ResolvedMapDef {
+  const biome = opts.biome ?? 'standard';
+  if (!isBiomeId(biome)) throw new Error(`Unknown biome "${String(biome)}"`);
+  const large = opts.size === 'large';
+  const template = large ? largeTemplate() : standardTemplate();
+  const pool = large ? scaleTerrains(biomeTerrains(biome), LARGE_SHAPE.length) : biomeTerrains(biome);
+  const rng = new Rng(seedRng(`${seed}#spread`));
+  const terr = rng.shuffle(poolOf(pool, template.hexes.length)) as Terrain[];
+  const index = new Map(template.hexes.map((h, i) => [hexKey(h), i]));
+  const near = template.hexes.map((h) =>
+    [
+      [1, 0],
+      [0, 1],
+      [-1, 1],
+      [-1, 0],
+      [0, -1],
+      [1, -1],
+    ]
+      .map(([dq, dr]) => index.get(hexKey({ q: h.q + dq!, r: h.r + dr! })))
+      .filter((j): j is number => j !== undefined),
+  );
+  // how many same-terrain neighbours tile i has, if it held terrain t
+  const clash = (i: number, t: Terrain) =>
+    t === 'desert' ? 0 : near[i]!.filter((j) => terr[j] === t).length;
+  for (let step = 0; step < 4000; step++) {
+    const i = rng.int(terr.length);
+    const j = rng.int(terr.length);
+    if (terr[i] === terr[j]) continue;
+    const before = clash(i, terr[i]!) + clash(j, terr[j]!);
+    [terr[i], terr[j]] = [terr[j]!, terr[i]!];
+    const after = clash(i, terr[i]!) + clash(j, terr[j]!);
+    // keep swaps that don't make it worse (sideways moves help escape); undo the rest
+    if (after > before) [terr[i], terr[j]] = [terr[j]!, terr[i]!];
+  }
+  const def: MapDef = {
+    ...template,
+    hexes: template.hexes.map((h, i) => ({ q: h.q, r: h.r, terrain: terr[i]!, number: 'random' as const })),
+  };
+  const map = large
+    ? resolveMap(def, seed, 'randomConstrained', pool, { numbers: LARGE_NUMBERS, ports: LARGE_PORTS })
+    : resolveMap(def, seed, 'randomConstrained', pool);
+  const v = validateMap(map);
+  if (!v.ok) throw new Error(`Generated map is invalid: ${v.errors.join('; ')}`);
+  const name = biome === 'standard' ? 'Spread island' : `${BIOMES[biome].name} (spread)`;
+  return { ...map, id: `spread-${biome}-${large ? 'large' : 'standard'}-${seed}`, name };
+}
+
+/**
+ * A complete, validated map of one generated kind. A biome other than 'standard' changes the tile mix of a
+ * random island (the fixed classic layout ignores it, and the spiral falls back to random numbers if the
+ * number of deserts differs).
+ */
+function generateKind(
+  kind: Exclude<MapKind, 'spread'>,
   seed: string,
   opts: { biome?: BiomeId; size?: MapSize } = {},
 ): ResolvedMapDef {

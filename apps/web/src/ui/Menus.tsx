@@ -11,6 +11,7 @@ import {
   DEFAULT_CONFIG,
   generateMap,
   mapSizeFor,
+  placementFor,
   type IslandChoice,
   type BiomeId,
   type BotLevel,
@@ -157,7 +158,7 @@ export function NewLocalGame({
         robberToll,
         friendlyRobber,
         dice,
-        numberPlacement: mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : mapKind,
+        numberPlacement: placementFor(mapKind),
       };
       const seats: SeatInfo[] = Array.from({ length: count }, (_, i) => ({
         name: names[i]!.trim() || `${COLOR_NAMES[colors[i]!]}`,
@@ -302,6 +303,7 @@ export function NewLocalGame({
             onKind={setMapKind}
             onCode={setBoardCode}
             onUseCode={setUseCode}
+            players={count}
           />
           {!useCode && (
             <>
@@ -610,6 +612,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                   setCodeOn(on);
                   if (!on && o.mapCode) session.setOptions({ mapCode: '' });
                 }}
+                players={o.playerCount}
               />
               {!codeOn && (
                 <>
