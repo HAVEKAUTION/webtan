@@ -46,6 +46,16 @@ describe('Discord server setup (DISCORD_SERVER.md, D237)', () => {
     ).toBe(true);
   });
 
+  it('onboarding: the question and each answer carry an id in Discord format (owner run 3, D241)', async () => {
+    const fake = new FakeDiscord();
+    await run(fake);
+    const put = fake.calls.find((c) => c.method === 'PUT' && c.path.endsWith('/onboarding'))!;
+    const prompt = (put.body as { prompts: { id: string; options: { id: string }[] }[] }).prompts[0]!;
+    const all = [prompt.id, ...prompt.options.map((o) => o.id)];
+    for (const id of all) expect(id).toMatch(/^\d{17,20}$/);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
   it('can run again: updates in place and makes nothing twice', async () => {
     const fake = new FakeDiscord();
     const first = await run(fake);

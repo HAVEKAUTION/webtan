@@ -48,8 +48,8 @@ Done:
    lobbies); (d) quicker turns (fewer clicks for the commonest actions); then (e) the visual pass on the board
    (memory: visuals are what holds Webtan back most).
 3. **The Discord bot is built (D237)** and builds the server: owner makes an empty server and runs
-   `pnpm discord-setup` (DISCORD_SERVER.md section 9). Not yet tried against real Discord: the first run is the real
-   test, expect a fix or two (onboarding and role order are the likeliest to need one). Then `/link` for passkey
+   `pnpm discord-setup` (DISCORD_SERVER.md section 9). Built on the real server 2026-12-05 (D239-D241), invite https://discord.gg/PT4KTwfZhQ;
+   check onboarding went through on the next run. Then `/link` for passkey
    accounts.
 4. Small leftovers: ~160 per-model 3D colours (props.ts, seascape.ts, jimbob.ts) move into THEME as models are
    kept; online emote ownership isn't checked by the server (harmless); a CSP once testable inside Discord; zod 3

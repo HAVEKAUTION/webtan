@@ -54,9 +54,12 @@ try {
   say(
     `  1. Developer Portal > your app > General Information > INTERACTIONS ENDPOINT URL: ${site}/api/discord/interactions  (Save). This turns on /bug, /status, /profile and /mark.`,
   );
-  say('  2. Server Settings > Safety Setup: turn on "Require 2FA for moderator actions".');
-  say('  3. Server Settings > Onboarding: have a look, and press Enable if it is not on yet.');
-  say('  4. Developer Portal > App Testers: add each beta tester.');
+  say(
+    '  2. Server Settings > Community > Overview > Community Updates Channel: pick #mod-log (only people can set it).',
+  );
+  say('  3. Server Settings > Safety Setup: turn on "Require 2FA for moderator actions".');
+  say('  4. Server Settings > Onboarding: have a look, and press Enable if it is not on yet.');
+  say('  5. Developer Portal > App Testers: add each beta tester.');
   if (ids.invite) say(`\nThe server's invite link (never expires): ${ids.invite}`);
   process.exit(0);
 } catch (e) {

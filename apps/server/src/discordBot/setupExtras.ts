@@ -5,9 +5,16 @@
  */
 import { EMOTES } from '@webtan/protocol';
 import { COMMANDS } from './commands';
-import { AUTOMOD, STICKERS } from './plan';
+import { AUTOMOD, CATEGORIES, STICKERS } from './plan';
+
+const channelName = (key: string) =>
+  CATEGORIES.flatMap((c) => c.channels).find((c) => c.key === key)?.name ?? key;
 import { POSTS, fillChannels } from './posts';
 import { dataUri, type ServerIds, type SetupDeps } from './setup';
+
+/** A new id in Discord's own format (a "snowflake"): onboarding wants one on each new question and answer (D241). */
+export const snowflake = (n: number, now = Date.now()) =>
+  String(((BigInt(now) - 1420070400000n) << 22n) + BigInt(n));
 
 export async function setupExtras(d: SetupDeps, guildId: string, ids: ServerIds) {
   const step = async (what: string, run: () => Promise<void>) => {
@@ -101,7 +108,7 @@ export async function setupExtras(d: SetupDeps, guildId: string, ids: ServerIds)
       roles: (string | undefined)[],
       chans: (string | undefined)[],
     ) => ({
-      ...(old?.options[i] ? { id: old.options[i]!.id } : {}),
+      id: old?.options[i]?.id ?? snowflake(i + 1),
       title,
       description,
       role_ids: roles.filter(Boolean),
@@ -128,7 +135,7 @@ export async function setupExtras(d: SetupDeps, guildId: string, ids: ServerIds)
       ].filter(Boolean),
       prompts: [
         {
-          ...(old ? { id: old.id } : {}),
+          id: old?.id ?? snowflake(0),
           type: 0,
           title: 'What brings you here?',
           single_select: true,
@@ -178,7 +185,7 @@ export async function setupExtras(d: SetupDeps, guildId: string, ids: ServerIds)
         );
         id = m.id;
         if (post.pin) await rest.send('PUT', `/channels/${channel}/pins/${id}`).catch(() => {});
-        log(`  post in #${post.channel}: written`);
+        log(`  post in #${channelName(post.channel)}: written`);
       }
       ids.posts[post.key] = id;
     }
