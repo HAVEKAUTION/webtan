@@ -6,6 +6,7 @@
  * - per-address limits on sign-in and recovery attempts;
  * - names pass the same filter as everywhere else.
  */
+import type { CommunityMaps } from '../maps/community';
 import { DEVICE_ACHIEVEMENTS } from '@webtan/protocol/progress';
 import type { Reports } from './reports';
 import type { BugReports } from '../bugReports';
@@ -57,6 +58,8 @@ export interface ApiContext {
   /** Player reports (D163) and the accounts that may act on them. */
   reports?: Reports;
   owners?: Set<string>;
+  /** Players' maps (D222). */
+  maps?: CommunityMaps;
   /** Bug reports from players (D179). */
   bugs?: BugReports;
   /** Ranked matchmaking (D161). */
@@ -185,6 +188,17 @@ export class AccountApi {
           owners: ctx.owners ?? new Set(),
           take: (k) => this.writeLimit.take(k),
           body: () => readJson(req),
+        }))
+      )
+        return true;
+      if (
+        ctx.maps &&
+        (await ctx.maps.handle(req, res, {
+          me,
+          store: ctx.store,
+          owners: ctx.owners ?? new Set(),
+          take: (k) => this.writeLimit.take(k),
+          body: () => readJson(req, 64_000),
         }))
       )
         return true;

@@ -48,6 +48,7 @@ import { parseClientMessage } from './validate';
 import { siteFile, clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
 import { RankedStore } from './ranked/store';
 import { CupStore } from './cup/store';
+import { CommunityMaps } from './maps/community';
 import { AccountStore } from './accounts/store';
 import { AccountApi, COOKIE, readCookie, readJson, siteOf } from './accounts/api';
 import { DiscordAuth, readDiscordConfig } from './accounts/discord';
@@ -162,6 +163,7 @@ const server = createServer((req, res) => {
             reports,
             owners,
             bugs,
+            maps: communityMaps,
             queue: {
               join: (id, name) => {
                 const why = rankedCheck([id], [name]);
@@ -244,6 +246,7 @@ function flush() {
 
 const ranked = new RankedStore(accounts.db);
 const cups = new CupStore(accounts.db);
+const communityMaps = new CommunityMaps(accounts.db);
 const playCounts = new PlayCounts(accounts.db);
 const reports = new Reports(accounts.db);
 const owners = readOwners(process.env.OWNER_FRIEND_CODES);

@@ -47,6 +47,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'The weekly cup (Online, Cup): a new cup every week with its own map and rules. Play a run of matches, up to 5 wins or 3 losses, and earn the Cup finalist title or the Golden cup card.',
       'New house rules in More options: 2 and 12 pay together, starting resources from both settlements, and your own development card deck.',
       'Duels can let players bid for the first seat: the higher bid goes first but needs that many more points to win.',
+      'Players maps: publish your workshop islands for everyone from level 3, like the ones you enjoy, and play the most liked from the map picker.',
     ],
   },
   {

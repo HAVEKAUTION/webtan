@@ -365,3 +365,12 @@ export {
   type CupRun,
   type CupTheme,
 } from './cup';
+export {
+  PUBLISH_GAP_MS,
+  PUBLISH_MIN_LEVEL,
+  REPORTS_TO_HIDE,
+  publishBlock,
+  publishSlots,
+  type PublishStatus,
+  type PublishedMap,
+} from './publishing';

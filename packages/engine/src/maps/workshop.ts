@@ -134,3 +134,40 @@ export function draftFromMap(map: ResolvedMapDef, name: string): MapDraft {
     ),
   };
 }
+
+/** Reads a draft sent by a player (a published map, D222): null unless every field is well formed. */
+export function parseDraft(x: unknown): MapDraft | null {
+  if (!x || typeof x !== 'object') return null;
+  const d = x as { name?: unknown; tiles?: unknown };
+  if (typeof d.name !== 'string' || d.name.length > 60 || !Array.isArray(d.tiles)) return null;
+  if (d.tiles.length > WORKSHOP_MAX_TILES) return null;
+  const terrains: readonly string[] = [
+    'forest',
+    'hills',
+    'pasture',
+    'fields',
+    'mountains',
+    'desert',
+    'random',
+  ];
+  const tiles: DraftTile[] = [];
+  for (const t of d.tiles as unknown[]) {
+    if (!t || typeof t !== 'object') return null;
+    const { q, r, terrain, number } = t as Record<string, unknown>;
+    if (
+      !Number.isInteger(q) ||
+      !Number.isInteger(r) ||
+      typeof terrain !== 'string' ||
+      !terrains.includes(terrain)
+    )
+      return null;
+    const tile: DraftTile = { q: q as number, r: r as number, terrain: terrain as DraftTile['terrain'] };
+    if (terrain !== 'desert') {
+      if (number === 'random' || number === undefined) tile.number = 'random';
+      else if ((NUMBER_CHOICES as readonly unknown[]).includes(number)) tile.number = number as number;
+      else return null;
+    }
+    tiles.push(tile);
+  }
+  return { name: d.name, tiles };
+}

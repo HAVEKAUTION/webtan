@@ -1,0 +1,54 @@
+/**
+ * Players' maps (custom matches item 10, D222): who may publish a workshop island for everyone. Making maps is
+ * always open to all; publishing grows with your level so the shelf can't be flooded (owner 2026-12-05: "limit
+ * them based on level.. but always allowing someone to create custom maps, this way people cant spam them").
+ * Shared by the server (which decides) and the workshop (which explains).
+ */
+export const PUBLISH_MIN_LEVEL = 3;
+/** Published maps you may have up at once, by level. */
+export function publishSlots(level: number): number {
+  if (level < PUBLISH_MIN_LEVEL) return 0;
+  if (level < 8) return 1;
+  if (level < 15) return 3;
+  return 5;
+}
+/** At most one new map a day. */
+export const PUBLISH_GAP_MS = 24 * 60 * 60 * 1000;
+/** Reports from this many different players hide a map until the owner looks (they never have to). */
+export const REPORTS_TO_HIDE = 3;
+
+export interface PublishedMap {
+  id: number;
+  name: string;
+  author: string;
+  authorCode: string;
+  tiles: number;
+  likes: number;
+  liked: boolean;
+  mine: boolean;
+  created: number;
+  draft: { name: string; tiles: { q: number; r: number; terrain: string; number?: number | 'random' }[] };
+}
+
+export interface PublishStatus {
+  signedIn: boolean;
+  level: number;
+  slots: number;
+  used: number;
+  /** When you may publish next (ms), or 0. */
+  nextAt: number;
+}
+
+/** Why you can't publish now, in plain words; null when you can. */
+export function publishBlock(s: PublishStatus, now: number): string | null {
+  if (!s.signedIn) return 'Sign in to publish your islands.';
+  if (s.level < PUBLISH_MIN_LEVEL)
+    return `Publishing opens at level ${PUBLISH_MIN_LEVEL} (you are level ${s.level}). You can still make, save and share maps by code.`;
+  if (s.used >= s.slots)
+    return `You have ${s.used} published map${s.used === 1 ? '' : 's'}, the most for your level. Take one down to publish another.`;
+  if (s.nextAt > now) {
+    const h = Math.ceil((s.nextAt - now) / 3_600_000);
+    return `One new map a day: you can publish again in ${h} hour${h === 1 ? '' : 's'}.`;
+  }
+  return null;
+}

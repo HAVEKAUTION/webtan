@@ -161,7 +161,13 @@ export function checkText(text: string, kind: 'name' | 'comment' = 'comment'): T
     .join(' ');
   const squashed = f.replace(/[^a-z]/g, '');
   const squashedOnce = collapse(squashed);
-  for (const [w, c] of ANY_FORMS) if (squashed.includes(w) || squashedOnce.includes(c)) return 'rude';
+  // stretched letters ("fuuuck"): a word without double letters is matched with every run cut to one letter; a
+  // word that has a double letter itself, with runs cut to two (cutting it to one would turn it into a short,
+  // everyday piece of other words, like "con" in "second" or "bacon", D222)
+  const squashedTwice = squashed.replace(/(.)\1{2,}/g, '$1$1');
+  for (const [w, c] of ANY_FORMS)
+    if (squashed.includes(w) || (c === w ? squashedOnce.includes(c) : squashedTwice.includes(w)))
+      return 'rude';
   const words = f.split(/[^a-z]+/).filter(Boolean);
   for (const w of words) if (WHOLE.includes(w) || WHOLE.includes(collapse(w))) return 'rude';
   if (kind === 'name') {

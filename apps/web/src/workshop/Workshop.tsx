@@ -28,6 +28,7 @@ import { FairnessBadge } from '../ui/BoardCode';
 import { GROUND, TerrainArt } from '../ui/terrainArt';
 import { THEME } from '../ui/theme';
 import { deleteMap, saveMap, savedMaps, type SavedMap } from './store';
+import { PlayersMaps } from './PlayersMaps';
 
 const R = 30;
 const INK = '#2a1d12';
@@ -121,7 +122,7 @@ export function Workshop({ onBack, onPlay }: { onBack: () => void; onPlay: (code
   const [seed, setSeed] = useState(1);
   const [preview, setPreview] = useState(false);
   const [list, setList] = useState<SavedMap[]>(savedMaps);
-  const [panel, setPanel] = useState<null | 'open' | 'new'>(null);
+  const [panel, setPanel] = useState<null | 'open' | 'new' | 'players'>(null);
   const [note, setNote] = useState('');
   const painting = useRef(false);
 
@@ -205,6 +206,9 @@ export function Workshop({ onBack, onPlay }: { onBack: () => void; onPlay: (code
           <button onClick={() => setPanel(panel === 'open' ? null : 'open')}>
             My islands ({list.length})
           </button>
+          <button onClick={() => setPanel(panel === 'players' ? null : 'players')}>
+            Players&rsquo; maps
+          </button>
           <button className={dirty ? 'primary' : ''} onClick={save} disabled={!dirty && !!savedId}>
             {dirty || !savedId ? 'Save' : 'Saved'}
           </button>
@@ -245,6 +249,22 @@ export function Workshop({ onBack, onPlay }: { onBack: () => void; onPlay: (code
               setSavedId(undefined);
               setDirty(true);
               setPanel(null);
+            }}
+          />
+        </div>
+      )}
+      {panel === 'players' && (
+        <div className="workshop-panel">
+          <PlayersMaps
+            draft={draft}
+            onPlay={onPlay}
+            onOpen={(d) => {
+              setUndo((u) => [...u, draft]);
+              setDraft(d);
+              setSavedId(undefined);
+              setDirty(true);
+              setPanel(null);
+              setPreview(false);
             }}
           />
         </div>

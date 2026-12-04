@@ -61,3 +61,14 @@ describe('text checks for names and comments (docs/RELEASE_PLAN.md)', () => {
     expect(cleanDisplayName('Sam\u200b')).toEqual({ name: 'Sam' });
   });
 });
+
+describe('stretched-letter matching keeps everyday words (D222)', () => {
+  it('words that merely contain a short piece of a blocked word pass', () => {
+    for (const ok of ['Second Isle', 'Connor', 'Bacon Bay', 'Icon', 'Economy', 'Second'])
+      expect(checkText(ok, 'name'), ok).toBeNull();
+  });
+  it('stretched and disguised spellings are still caught', () => {
+    for (const bad of ['fuuuck', 'f.u.c.k', 'sh1t', 'shiiit', 'coooon'])
+      expect(checkText(bad, 'name'), bad).toBe('rude');
+  });
+});

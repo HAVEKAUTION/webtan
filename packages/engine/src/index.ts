@@ -46,6 +46,7 @@ export {
   draftFromMap,
   draftProblems,
   finishDraft,
+  parseDraft,
   onCanvas,
   type DraftTile,
   type MapDraft,

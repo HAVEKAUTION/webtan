@@ -2,7 +2,7 @@
  * Board codes (custom matches item 1, D212): play an exact board from a code, and copy any game's board as one.
  * The code holds the whole island (packages/engine/src/maps/code.ts), so it works offline and in every lobby.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   SHELF,
   boardFairness,
@@ -14,6 +14,8 @@ import {
   type ResolvedMapDef,
 } from '@webtan/engine';
 import { playableMaps } from '../workshop/store';
+import { dealCode, loadShelf } from '../workshop/PlayersMaps';
+import type { PublishedMap } from '@webtan/protocol';
 
 export const MAP_KINDS: [MapKind, string][] = [
   ['randomConstrained', 'Random (balanced numbers)'],
@@ -80,6 +82,18 @@ export function BoardChoice({
 }) {
   const read = readCode(code);
   const [mine] = useState(playableMaps);
+  // the most liked players' maps (D222), when the game server is there
+  const [shelf, setShelf] = useState<PublishedMap[]>([]);
+  useEffect(() => {
+    let live = true;
+    loadShelf('top').then(
+      (s) => live && setShelf(s.maps.slice(0, 10)),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
   return (
     <>
       <label>
@@ -88,6 +102,13 @@ export function BoardChoice({
           value={useCode ? 'code' : kind}
           onChange={(e) => {
             if (e.target.value === 'code') return onUseCode(true);
+            if (e.target.value.startsWith('pub:')) {
+              const m = shelf.find((x) => String(x.id) === e.target.value.slice(4));
+              const code = m && dealCode(m.draft, `pick-${m.id}`);
+              if (!code) return;
+              onUseCode(true);
+              return onCode(code);
+            }
             if (e.target.value.startsWith('mine:')) {
               // one of your workshop islands (D216): dealt now, then played like any board code
               const m = mine.find((x) => x.id === e.target.value.slice(5));
@@ -119,6 +140,15 @@ export function BoardChoice({
               {mine.map((m) => (
                 <option key={m.id} value={`mine:${m.id}`}>
                   {m.draft.name || 'My island'}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {shelf.length > 0 && (
+            <optgroup label="Players' maps">
+              {shelf.map((m) => (
+                <option key={m.id} value={`pub:${m.id}`}>
+                  {m.name} by {m.author}
                 </option>
               ))}
             </optgroup>
