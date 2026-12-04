@@ -14,6 +14,8 @@ import './table.css';
 import { installErrorReports } from './errorReports';
 import { count } from './playCounts';
 import { installUiScale } from './uiScale';
+// one style for every screen, loaded last so it wins over older per-screen rules (D232)
+import './system.css';
 
 installErrorReports();
 installUiScale();
