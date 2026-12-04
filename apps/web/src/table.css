@@ -3007,11 +3007,27 @@ html.calm .your-turn {
     display: none !important;
   }
 }
-.discord-join {
+/* Discord sign-in going on behind the menu (D247) */
+.discord-strip {
+  margin: 0 0 0.4rem;
+  padding: 0.45rem 1rem;
   text-align: center;
+  border-radius: 999px;
+  border: 2px solid #3a2a1c;
+  background: #f4ebd0;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 6px 16px #0006;
 }
-.discord-join .error {
-  color: #ffc2b0;
+.discord-strip.failed {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  border-radius: 14px;
+  background: #ffd9c9;
 }
 
 /* Cards panel (CardsPanel.tsx, D140) */

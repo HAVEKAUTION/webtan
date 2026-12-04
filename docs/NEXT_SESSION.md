@@ -2,8 +2,10 @@
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
-**In progress: the move to Cloudflare (D245, owner 2026-12-05). Carry on from the first unticked step in
-docs/CLOUDFLARE_MOVE.md. Discord verification waits for it (the addresses change).**
+**In progress: the move to Cloudflare (D245-D246, owner 2026-12-05).** All code is done and tested (steps 1-7 of
+docs/CLOUDFLARE_MOVE.md; `pnpm e2e-cloud` passes). Waiting on the owner: a free Cloudflare account, `pnpm cloud-login`,
+then `pnpm cloud-move`, then the four Discord portal changes it prints. Discord verification waits for the new
+address. D247 fixed the Discord start (menu at once, Solo straight away).
 
 ### Handover at the end of the 2026-12-05 session (D195-D209, all deployed)
 Done:

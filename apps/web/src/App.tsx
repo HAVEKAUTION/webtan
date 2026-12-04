@@ -1,8 +1,8 @@
-import { Component, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { BugReport } from './ui/BugReport';
 import { reportError } from './errorReports';
 import { webSignInResult } from './ui/profile/AccountTab';
-import { loadProfile, saveProfile } from './profile';
+import { loadProfile } from './profile';
 import { BrokenSaveError, LocalSession } from './session/local';
 import { NetSession, savedName, wasAtTable } from './session/net';
 import type { ReplaySession } from './session/replay';
@@ -15,8 +15,8 @@ import { ProfileScreen, openProfileTab } from './ui/profile/ProfileScreen';
 
 /** The name sent when joining (a signed-in player's account name wins on the server). */
 const myName = () => loadProfile().name.trim() || 'Player';
-import { discordNetOptions, discordStart, isDiscord } from './discord/discord';
-import { DiscordJoin } from './discord/DiscordJoin';
+import { discordNetOptions, isDiscord } from './discord/discord';
+import { beginDiscord } from './discord/DiscordJoin';
 
 type Screen =
   | { kind: 'menu' }
@@ -25,13 +25,13 @@ type Screen =
   | { kind: 'local'; session: LocalSession }
   | { kind: 'net'; session: NetSession }
   | { kind: 'theatre'; session: ReplaySession }
-  | { kind: 'profile' }
-  | { kind: 'discord' };
+  | { kind: 'profile' };
 
 export default function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>(() => {
-    if (isDiscord()) return { kind: 'discord' };
+    // inside Discord the menu shows at once and sign-in runs behind it (D247)
+    if (isDiscord()) return { kind: 'menu' };
     if (webSignInResult) {
       openProfileTab('account'); // back from Discord sign-in on the website: show how it went
       return { kind: 'profile' };
@@ -39,9 +39,10 @@ export default function App() {
     const table = wasAtTable();
     return table ? { kind: 'net', session: new NetSession(savedName(), table) } : { kind: 'menu' };
   });
+  useEffect(() => beginDiscord(), []);
   const toMenu = () => {
     if (screen.kind === 'local' || screen.kind === 'net' || screen.kind === 'theatre') screen.session.close();
-    setScreen({ kind: isDiscord() && !discordStart() ? 'discord' : 'menu' });
+    setScreen({ kind: 'menu' });
   };
   return (
     <CrashOverlay
@@ -73,18 +74,6 @@ export default function App() {
                   : 'Your saved game could not be opened.',
               );
             }
-          }}
-        />
-      )}
-      {screen.kind === 'discord' && (
-        // signs in through Discord, then the normal main menu (owner 2026-12-02: "insta sitting at tables can be
-        // weird"); the channel's table is the first button under Online
-        <DiscordJoin
-          onJoined={(d) => {
-            // no name yet: use the Discord one, so you're never "Set your name" inside Discord
-            const p = loadProfile();
-            if (!p.name.trim()) saveProfile({ ...p, name: d.name.slice(0, 20) });
-            setScreen({ kind: 'menu' });
           }}
         />
       )}

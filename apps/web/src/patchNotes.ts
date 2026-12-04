@@ -11,6 +11,15 @@ export interface PatchNote {
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2026-12-05',
+    title: 'Quicker start in Discord',
+    items: [
+      'Opening Webtan in a Discord voice channel shows the menu straight away: no more waiting on a joining screen.',
+      'Solo works in Discord from the first second. Discord sign-in finishes in the background, and Multiplayer opens when it is done.',
+      'Multiplayer is no longer opened for you; Play with this channel is the first button inside it.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'The Webtan Discord server',
     items: [
       'Webtan has its own Discord server, with a bot that files bug reports (/bug), shows how they are going (/status) and shows your Webtan card (/profile).',

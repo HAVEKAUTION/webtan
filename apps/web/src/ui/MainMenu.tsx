@@ -27,7 +27,8 @@ import { Suspense, useEffect, useState, useSyncExternalStore, type ReactElement 
 import { BookIcon, GearIcon, SettlementIcon, TradeIcon } from './icons';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
-import { discordStart, openCommunity, openLink } from '../discord/discord';
+import { discordStart, isDiscord, openCommunity, openLink } from '../discord/discord';
+import { DiscordStatusStrip, useDiscordStatus } from '../discord/DiscordJoin';
 import { DISCORD_SERVER_INVITE } from '../links';
 import { account, myGrants } from '../account/account';
 import { friends } from '../account/friends';
@@ -99,7 +100,8 @@ export function MainMenu({
   /** Opens the profile screen. */
   onProfile: () => void;
 }) {
-  const [panel, setPanel] = useState<Panel>(() => (discordStart() ? 'online' : null));
+  // nothing opened for you, in Discord too (bug d7dc3d917d): Solo is one click, the channel's table is under Online
+  const [panel, setPanel] = useState<Panel>(null);
   const [book, setBook] = useState(false);
   const [about, setAbout] = useState<AboutTab | null>(null);
   const [bug, setBug] = useState(false);
@@ -114,7 +116,7 @@ export function MainMenu({
   const invite = useNewestInvite();
   const [mpTab, setMpTab] = useState<MpTab>('Casual');
   const note = collectNote(waiting);
-  const [offer, setOffer] = useState(() => !firstGameOffered() && !hasSave() && !discordStart());
+  const [offer, setOffer] = useState(() => !firstGameOffered() && !hasSave() && !isDiscord());
   useEffect(() => {
     sound.ambience(true);
     sound.setMusic('menu');
@@ -165,6 +167,7 @@ export function MainMenu({
             {note.text} ›
           </button>
         )}
+        <DiscordStatusStrip />
         {offer && !panel && <FirstGameOffer onStart={onGuided} onSkip={() => setOffer(false)} />}
         <HomeButton
           on={panel === 'solo'}
@@ -314,8 +317,17 @@ function OnlinePanel({
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, 5);
   const served = location.port !== '5173'; // the Vite dev server has no game server behind it
-  const discord = discordStart();
+  const ds = useDiscordStatus();
+  const discord = ds.kind === 'in' ? ds.start : null;
   const name = profile.name.trim() || discord?.name || '';
+  // inside Discord, online play waits for the sign-in (so you sit down as yourself, with your account)
+  if (ds.kind === 'connecting' || ds.kind === 'failed')
+    return (
+      <>
+        <h3>Multiplayer</h3>
+        <DiscordStatusStrip />
+      </>
+    );
   if (!served)
     return (
       <>
