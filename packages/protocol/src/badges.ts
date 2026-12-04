@@ -3,10 +3,10 @@
  * be told apart at a glance (players' top lobby request). Standard choices are left out, except the map and the
  * points to win, which every table shows.
  */
-import { BIOMES, type MapKind } from '@webtan/engine';
+import { BIOMES, shelfMap, type MapKind } from '@webtan/engine';
 import type { RoomOptions } from './index';
 
-const KIND: Record<MapKind, string> = {
+const KIND: Record<string, string> = {
   randomConstrained: 'Balanced board',
   spread: 'Spread-out board',
   fullyRandom: 'Anything-goes board',
@@ -19,10 +19,14 @@ export function ruleBadges(o: RoomOptions): string[] {
   if (o.ranked) out.push('Ranked');
   if (o.mapCode) out.push('Shared board');
   else {
-    out.push(KIND[o.mapKind] ?? 'Board');
-    if (o.biome !== 'standard') out.push(BIOMES[o.biome]?.name ?? o.biome);
-    const large = o.islandSize === 'large' || (o.islandSize === 'auto' && o.playerCount > 4);
-    if (large) out.push('Large island');
+    const shelf = o.mapKind.startsWith('shelf:') ? shelfMap(o.mapKind.slice(6)) : undefined;
+    if (shelf) out.push(shelf.name);
+    else {
+      out.push(KIND[o.mapKind as MapKind] ?? 'Board');
+      if (o.biome !== 'standard') out.push(BIOMES[o.biome]?.name ?? o.biome);
+      const large = o.islandSize === 'large' || (o.islandSize === 'auto' && o.playerCount > 4);
+      if (large) out.push('Large island');
+    }
   }
   out.push(`First to ${o.victoryPoints}`);
   if (o.discardLimit !== 7) out.push(`Discard above ${o.discardLimit}`);

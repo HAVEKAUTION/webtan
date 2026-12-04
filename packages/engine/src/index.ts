@@ -14,6 +14,7 @@ export {
   largeTemplate,
   mapSizeFor,
   placementFor,
+  isMapKind,
   sameTerrainPairs,
   type IslandChoice,
   resolveMap,
@@ -23,6 +24,7 @@ export {
 export { LARGE_SHAPE } from './maps/large';
 export { decodeMap, encodeMap, sameBoard } from './maps/code';
 export { boardFairness, type Fairness, type FairnessRating } from './maps/fairness';
+export { SHELF, generateShelfMap, shelfMap, shelfShape, type ShelfMap } from './maps/shelf';
 export { BIOMES, BIOME_IDS, biomeTerrains, isBiomeId, type Biome, type BiomeId } from './maps/biomes';
 export { validateMap, numberViolations, type MapValidation } from './maps/validate';
 export { createGame, buildBoard } from './create';

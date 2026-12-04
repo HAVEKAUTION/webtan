@@ -3,7 +3,15 @@
  * The code holds the whole island (packages/engine/src/maps/code.ts), so it works offline and in every lobby.
  */
 import { useState } from 'react';
-import { boardFairness, decodeMap, encodeMap, type MapKind, type ResolvedMapDef } from '@webtan/engine';
+import {
+  SHELF,
+  boardFairness,
+  decodeMap,
+  encodeMap,
+  shelfMap,
+  type MapKind,
+  type ResolvedMapDef,
+} from '@webtan/engine';
 
 export const MAP_KINDS: [MapKind, string][] = [
   ['randomConstrained', 'Random (balanced numbers)'],
@@ -81,14 +89,24 @@ export function BoardChoice({
             onKind(e.target.value as MapKind);
           }}
         >
-          {MAP_KINDS.map(([k, l]) => (
-            <option key={k} value={k}>
-              {l}
-            </option>
-          ))}
+          <optgroup label="Random islands">
+            {MAP_KINDS.map(([k, l]) => (
+              <option key={k} value={k}>
+                {l}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Map shelf">
+            {SHELF.map((m) => (
+              <option key={m.id} value={`shelf:${m.id}`}>
+                {m.name} ({m.players[0]}-{m.players[1]} players)
+              </option>
+            ))}
+          </optgroup>
           <option value="code">From a board code</option>
         </select>
       </label>
+      {!useCode && kind.startsWith('shelf:') && <ShelfNote id={kind.slice(6)} players={players} />}
       {useCode && (
         <label className="board-code-field">
           Board code{' '}
@@ -105,6 +123,19 @@ export function BoardChoice({
       )}
       {useCode && read.map && <FairnessBadge map={read.map} players={players} />}
     </>
+  );
+}
+
+/** A shelf map's one-line description, and a word if the table has more or fewer seats than it suits. */
+function ShelfNote({ id, players }: { id: string; players: number }) {
+  const m = shelfMap(id);
+  if (!m) return null;
+  const [lo, hi] = m.players;
+  return (
+    <p className="hint shelf-note">
+      {m.blurb} New tiles every game.
+      {(players < lo || players > hi) && ` Made for ${lo} to ${hi} players.`}
+    </p>
   );
 }
 

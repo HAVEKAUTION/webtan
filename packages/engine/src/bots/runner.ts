@@ -10,7 +10,7 @@ import { actorsFor, legalActions } from '../legal';
 import { newLog, type GameLog } from '../log';
 import { generateMap, mapSizeFor } from '../maps/generate';
 import type { BiomeId } from '../maps/biomes';
-import type { MapKind } from '../maps/types';
+import type { MapKind, ResolvedMapDef } from '../maps/types';
 import { Rng, seedRng } from '../rng';
 import { DEFAULT_CONFIG, type GameConfig, type GameState } from '../state';
 import type { PlayerId } from '../types';
@@ -29,6 +29,8 @@ export function nextActor(s: GameState): PlayerId | null {
 export interface BotGameOptions {
   seed: string;
   mapKind?: MapKind;
+  /** Play on exactly this board (overrides mapKind and biome). */
+  map?: ResolvedMapDef;
   /** Tile mix for a random island (default standard). */
   biome?: BiomeId;
   config?: Partial<GameConfig>;
@@ -55,10 +57,12 @@ export interface BotGameResult {
 
 export function playBotGame(opts: BotGameOptions): BotGameResult {
   const config: GameConfig = { ...DEFAULT_CONFIG, ...opts.config };
-  const map = generateMap(opts.mapKind ?? config.numberPlacement, opts.seed, {
-    biome: opts.biome ?? 'standard',
-    size: mapSizeFor(config.playerCount),
-  });
+  const map =
+    opts.map ??
+    generateMap(opts.mapKind ?? config.numberPlacement, opts.seed, {
+      biome: opts.biome ?? 'standard',
+      size: mapSizeFor(config.playerCount),
+    });
   const log = newLog(config, map, opts.seed);
   let state = createGame(config, map, opts.seed);
   const rng = new Rng(seedRng(`${opts.seed}#bots`));

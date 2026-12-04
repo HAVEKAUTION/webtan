@@ -130,18 +130,20 @@ export function decodeMap(code: string): ResolvedMapDef | null {
     });
     const presetPorts = r.take(1) === 1;
     if (presetPorts && shapeId < 0) return null;
-    const slots: Slot[] = presetPorts
-      ? PRESETS[shapeId]!.ports
+    // a preset lists one type per known spot; an own layout writes each harbour's spot, side and type together
+    const readType = () => {
+      const type = PORT_TYPES[r.take(3)];
+      if (!type) throw new Error('bad port type');
+      return type;
+    };
+    const ports: ResolvedMapPort[] = presetPorts
+      ? PRESETS[shapeId]!.ports.map((s) => ({ q: s.q, r: s.r, dir: s.dir, type: readType() }))
       : Array.from({ length: r.take(5) }, () => {
           const h = spots[r.take(6)];
-          if (!h) throw new Error('bad port');
-          return { q: h.q, r: h.r, dir: r.take(3) };
+          const dir = r.take(3);
+          if (!h || dir > 5) throw new Error('bad port');
+          return { q: h.q, r: h.r, dir, type: readType() };
         });
-    const ports: ResolvedMapPort[] = slots.map((s, i) => {
-      const type = PORT_TYPES[r.take(3)];
-      if (!type || (!presetPorts && s.dir > 5)) throw new Error(`bad port ${i}`);
-      return { q: s.q, r: s.r, dir: s.dir, type };
-    });
     let robber: Spot | undefined;
     if (r.take(1) === 1) {
       const h = spots[r.take(6)];

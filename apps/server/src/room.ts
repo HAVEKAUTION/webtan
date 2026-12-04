@@ -14,6 +14,7 @@ import {
   decodeMap,
   encodeMap,
   placementFor,
+  isMapKind,
   generateMap,
   mapSizeFor,
   BOT_LEVELS,
@@ -613,8 +614,7 @@ export class Room {
     if (!Number.isInteger(next.victoryPoints) || next.victoryPoints < 3 || next.victoryPoints > 20) {
       return 'Points to win must be between 3 and 20.';
     }
-    if (!['classic', 'spread', 'randomConstrained', 'classicSpiral', 'fullyRandom'].includes(next.mapKind))
-      return 'Unknown map.';
+    if (!isMapKind(next.mapKind)) return 'Unknown map.';
     if (!isBiomeId(next.biome)) return 'Unknown biome.';
     next.mapCode = next.mapCode ?? '';
     if (typeof next.mapCode !== 'string' || next.mapCode.length > 200) return 'Bad board code.';

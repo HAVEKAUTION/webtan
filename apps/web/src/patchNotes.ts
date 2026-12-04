@@ -40,6 +40,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Every board now gets a fairness rating (Fair, A little uneven or Wild) with the reasons, in the game menu and for board codes.',
       'New map: Random (resources spread out), where tiles of the same kind never sit together.',
       'Open tables and lobbies show each table rules at a glance, and after an online game the host can pick Same board again.',
+      'The Map shelf: ten named islands to pick from the Map list, from the small Fishers Isle to the Great Lagoon for six. Fresh tiles every game.',
     ],
   },
   {

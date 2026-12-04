@@ -17,6 +17,7 @@ import {
 import { BIOMES, biomeTerrains, isBiomeId, type BiomeId } from './biomes';
 import { LARGE_NUMBERS, LARGE_PORTS, LARGE_SHAPE, largePortSlots, scaleTerrains } from './large';
 import type { MapDef, MapKind, NumberPlacement, ResolvedMapDef } from './types';
+import { generateShelfMap, shelfMap } from './shelf';
 import { DEFAULT_CONSTRAINTS, numberViolations, validateMap, type NumberConstraints } from './validate';
 
 const MAX_ATTEMPTS_PER_LEVEL = 3000;
@@ -154,7 +155,16 @@ function spiralOrder(base: ResolvedMapDef, rng: Rng): ResolvedMapDef | null {
 
 /** The number rule a map kind uses (recorded in the game's config). */
 export function placementFor(kind: MapKind): NumberPlacement {
-  return kind === 'classic' || kind === 'spread' ? 'randomConstrained' : kind;
+  return kind === 'classic' || kind === 'spread' || kind.startsWith('shelf:')
+    ? 'randomConstrained'
+    : (kind as NumberPlacement);
+}
+
+/** Is this a map kind the game knows (the generated kinds, or a map on the shelf)? */
+export function isMapKind(kind: unknown): kind is MapKind {
+  if (typeof kind !== 'string') return false;
+  if (kind.startsWith('shelf:')) return shelfMap(kind.slice(6)) !== undefined;
+  return ['classic', 'spread', 'randomConstrained', 'classicSpiral', 'fullyRandom'].includes(kind);
 }
 
 /** Pairs of neighbouring tiles with the same terrain (deserts not counted). */
@@ -184,7 +194,46 @@ export function generateMap(
   opts: { biome?: BiomeId; size?: MapSize } = {},
 ): ResolvedMapDef {
   if (kind === 'spread') return spreadMap(seed, opts);
-  return generateKind(kind, seed, opts);
+  // a map from the shelf has its own shape and tile mix: biome and size don't apply (D215)
+  if (kind.startsWith('shelf:')) return generateShelfMap(kind.slice(6), seed);
+  return generateKind(kind as Exclude<MapKind, 'spread' | `shelf:${string}`>, seed, opts);
+}
+
+/**
+ * Deals `pool` onto the hexes, then swaps tiles until no two of a kind touch (or as few as the mix allows).
+ * Sideways swaps are kept, which helps escape dead ends. Used by 'spread' and the map shelf (D213, D215).
+ */
+export function spreadTerrains(
+  coords: readonly { q: number; r: number }[],
+  pool: readonly Terrain[],
+  rng: Rng,
+): Terrain[] {
+  const terr = rng.shuffle(pool) as Terrain[];
+  const index = new Map(coords.map((h, i) => [hexKey(h), i]));
+  const near = coords.map((h) =>
+    [
+      [1, 0],
+      [0, 1],
+      [-1, 1],
+      [-1, 0],
+      [0, -1],
+      [1, -1],
+    ]
+      .map(([dq, dr]) => index.get(hexKey({ q: h.q + dq!, r: h.r + dr! })))
+      .filter((j): j is number => j !== undefined),
+  );
+  const clash = (i: number, t: Terrain) =>
+    t === 'desert' ? 0 : near[i]!.filter((j) => terr[j] === t).length;
+  for (let step = 0; step < 4000; step++) {
+    const i = rng.int(terr.length);
+    const j = rng.int(terr.length);
+    if (terr[i] === terr[j]) continue;
+    const before = clash(i, terr[i]!) + clash(j, terr[j]!);
+    [terr[i], terr[j]] = [terr[j]!, terr[i]!];
+    const after = clash(i, terr[i]!) + clash(j, terr[j]!);
+    if (after > before) [terr[i], terr[j]] = [terr[j]!, terr[i]!];
+  }
+  return terr;
 }
 
 /**
@@ -198,33 +247,7 @@ function spreadMap(seed: string, opts: { biome?: BiomeId; size?: MapSize }): Res
   const template = large ? largeTemplate() : standardTemplate();
   const pool = large ? scaleTerrains(biomeTerrains(biome), LARGE_SHAPE.length) : biomeTerrains(biome);
   const rng = new Rng(seedRng(`${seed}#spread`));
-  const terr = rng.shuffle(poolOf(pool, template.hexes.length)) as Terrain[];
-  const index = new Map(template.hexes.map((h, i) => [hexKey(h), i]));
-  const near = template.hexes.map((h) =>
-    [
-      [1, 0],
-      [0, 1],
-      [-1, 1],
-      [-1, 0],
-      [0, -1],
-      [1, -1],
-    ]
-      .map(([dq, dr]) => index.get(hexKey({ q: h.q + dq!, r: h.r + dr! })))
-      .filter((j): j is number => j !== undefined),
-  );
-  // how many same-terrain neighbours tile i has, if it held terrain t
-  const clash = (i: number, t: Terrain) =>
-    t === 'desert' ? 0 : near[i]!.filter((j) => terr[j] === t).length;
-  for (let step = 0; step < 4000; step++) {
-    const i = rng.int(terr.length);
-    const j = rng.int(terr.length);
-    if (terr[i] === terr[j]) continue;
-    const before = clash(i, terr[i]!) + clash(j, terr[j]!);
-    [terr[i], terr[j]] = [terr[j]!, terr[i]!];
-    const after = clash(i, terr[i]!) + clash(j, terr[j]!);
-    // keep swaps that don't make it worse (sideways moves help escape); undo the rest
-    if (after > before) [terr[i], terr[j]] = [terr[j]!, terr[i]!];
-  }
+  const terr = spreadTerrains(template.hexes, poolOf(pool, template.hexes.length), rng);
   const def: MapDef = {
     ...template,
     hexes: template.hexes.map((h, i) => ({ q: h.q, r: h.r, terrain: terr[i]!, number: 'random' as const })),
@@ -244,7 +267,7 @@ function spreadMap(seed: string, opts: { biome?: BiomeId; size?: MapSize }): Res
  * number of deserts differs).
  */
 function generateKind(
-  kind: Exclude<MapKind, 'spread'>,
+  kind: Exclude<MapKind, 'spread' | `shelf:${string}`>,
   seed: string,
   opts: { biome?: BiomeId; size?: MapSize } = {},
 ): ResolvedMapDef {

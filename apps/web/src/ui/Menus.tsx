@@ -202,7 +202,12 @@ export function NewLocalGame({
       {webglAvailable() && (
         <Suspense fallback={null}>
           {/* a preview of the island you'll get: its type and size, a fresh layout each change */}
-          <MenuBackdrop biome={biome} size={mapSizeFor(count, islandSize)} map={coded ?? undefined} />
+          <MenuBackdrop
+            biome={biome}
+            size={mapSizeFor(count, islandSize)}
+            kind={mapKind}
+            map={coded ?? undefined}
+          />
         </Suspense>
       )}
       <div className="home-shade" />
@@ -306,7 +311,7 @@ export function NewLocalGame({
             onUseCode={setUseCode}
             players={count}
           />
-          {!useCode && (
+          {!useCode && !mapKind.startsWith('shelf:') && (
             <>
               <BiomePicker value={biome} onChange={setBiome} />
               <IslandSizePicker value={islandSize} onChange={setIslandSize} />
@@ -441,6 +446,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
           <MenuBackdrop
             biome={o.biome}
             size={mapSizeFor(o.playerCount, o.islandSize)}
+            kind={o.mapKind}
             map={o.mapCode ? (readCode(o.mapCode).map ?? undefined) : undefined}
           />
         </Suspense>
@@ -628,7 +634,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                   Same board again
                 </button>
               )}
-              {!codeOn && (
+              {!codeOn && !o.mapKind.startsWith('shelf:') && (
                 <>
                   <BiomePicker value={o.biome} onChange={(b) => session.setOptions({ biome: b })} />
                   <IslandSizePicker

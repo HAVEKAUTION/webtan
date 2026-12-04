@@ -50,4 +50,4 @@ export interface ResolvedMapDef {
 
 export type NumberPlacement = 'randomConstrained' | 'classicSpiral' | 'fullyRandom';
 /** 'spread' (D213): balanced numbers and the same terrain kept apart as far as the tile mix allows. */
-export type MapKind = 'classic' | 'spread' | NumberPlacement;
+export type MapKind = 'classic' | 'spread' | NumberPlacement | `shelf:${string}`;

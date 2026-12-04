@@ -42,9 +42,10 @@ describe('map codes (D212)', () => {
     };
     const code = encodeMap(own);
     const back = decodeMap(code);
-    if (back) expect(key(back)).toBe(key(own));
-    // either it decodes to the same board or it is refused as invalid: never a different board
-    expect(back === null || sameBoard(back, own)).toBe(true);
+    // D215: this once allowed a refusal, which hid that no own-shape code ever decoded
+    expect(back).not.toBeNull();
+    expect(key(back!)).toBe(key(own));
+    expect(sameBoard(back!, own)).toBe(true);
   });
 
   it('typing is forgiving: lower case, spaces, O for zero, I or L for one', () => {
