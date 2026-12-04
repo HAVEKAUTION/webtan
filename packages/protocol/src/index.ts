@@ -45,6 +45,8 @@ export interface RoomOptions {
   /** On a 7, hands above this many cards discard half (7 standard, 9 in the duel preset). */
   discardLimit: 7 | 9;
   mapKind: MapKind;
+  /** A board code (D212): when set, the table plays exactly this board and mapKind, biome and size are unused. */
+  mapCode: string;
   /** Tile mix for the island (owner request: biomes). */
   biome: BiomeId;
   robberSteal: 'choose' | 'random';
@@ -88,6 +90,7 @@ export interface OpenTable {
 export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   playerCount: 4,
   mapKind: 'randomConstrained',
+  mapCode: '',
   biome: 'standard',
   robberSteal: 'choose',
   robberToll: false,

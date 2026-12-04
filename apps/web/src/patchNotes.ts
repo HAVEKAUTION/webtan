@@ -36,6 +36,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'The game downloads about four times less on your first visit, so it opens faster on phones and in Discord.',
       'Phones stay cooler in long games: the board draws fewer frames while nothing is happening, and full speed returns as soon as you touch it.',
       'The sheep emotes are redrawn to look like real sheep: a long black face, ears out to the sides and a woolly fringe.',
+      'Board codes: copy the code of any board from the game menu or the win screen, then pick Map, From a board code to play that exact island again, alone or with friends.',
     ],
   },
   {

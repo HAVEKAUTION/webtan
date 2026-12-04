@@ -525,3 +525,18 @@ describe('each bot its own difficulty (owner 2026-12-05, D195)', () => {
     expect(room.seats[1]!.level).toBeUndefined();
   });
 });
+
+describe('board codes online (D212)', () => {
+  it('a table set to a board code plays exactly that board; nonsense codes are refused', async () => {
+    const { encodeMap, generateMap } = await import('@webtan/engine');
+    const board = generateMap('fullyRandom', 'shared', { biome: 'jungle' });
+    const code = encodeMap(board);
+    const room = new Room(() => {});
+    join(room, 'ann');
+    expect(room.setOptions('ann', { mapCode: 'NOT-A-BOARD' })).not.toBeNull();
+    expect(room.setOptions('ann', { mapCode: code })).toBeNull();
+    expect(room.start('ann')).toBeNull();
+    expect(encodeMap(room.game!.log.map)).toBe(code);
+    room.dispose();
+  });
+});

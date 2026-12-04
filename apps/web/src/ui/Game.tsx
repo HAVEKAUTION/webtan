@@ -89,6 +89,7 @@ import {
   TradeIcon,
 } from './icons';
 import { playerColor, setSeatColors } from './theme';
+import { CopyBoardCode } from './BoardCode';
 
 /** 'devCard': the Card button was pressed once and waits for the confirming second press (owner 2026-12-01). */
 type BuildMode = 'road' | 'settlement' | 'city' | 'devCard' | null;
@@ -802,6 +803,7 @@ export function Game({
                     Watch the replay
                   </button>
                 )}
+                <CopyBoardCode getMap={async () => (await session.getLog()).map} />
                 {session instanceof LocalSession && onRematch && (
                   <button onClick={() => onRematch(session.rematch())}>Rematch on this island</button>
                 )}

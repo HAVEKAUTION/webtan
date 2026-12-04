@@ -3,18 +3,29 @@
  * ships sailing round it and Jimbob fishing off his jetty. Purely decorative: no input reaches it.
  */
 import { useEffect, useRef } from 'react';
-import { createGame, generateMap, viewFor, type BiomeId, type MapKind, type MapSize } from '@webtan/engine';
+import {
+  createGame,
+  encodeMap,
+  generateMap,
+  viewFor,
+  type BiomeId,
+  type MapKind,
+  type MapSize,
+  type ResolvedMapDef,
+} from '@webtan/engine';
 import { BoardScene } from './scene';
 
 /**
  * With `biome` / `size` / `kind` it shows that kind of island (New game: a preview of the island you'll get) and
- * makes a new one whenever they change.
+ * makes a new one whenever they change. With `map` (a board code, D212) it shows exactly that board.
  */
 export default function MenuBackdrop({
   biome,
   size,
   kind = 'randomConstrained',
-}: { biome?: BiomeId; size?: MapSize; kind?: MapKind } = {}) {
+  map,
+}: { biome?: BiomeId; size?: MapSize; kind?: MapKind; map?: ResolvedMapDef } = {}) {
+  const mapKey = map ? encodeMap(map) : '';
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current!;
@@ -25,7 +36,7 @@ export default function MenuBackdrop({
       return; // no WebGL: the plain menu background stays
     }
     const seed = `menu-${Math.floor(Math.random() * 1e9)}`;
-    const game = createGame({}, generateMap(kind, seed, { biome, size }), seed);
+    const game = createGame({}, map ?? generateMap(kind, seed, { biome, size }), seed);
     s.update(viewFor(game, 'spectator'), {}, null, '#ffffff');
     s.setAttract(true);
     const ro = new ResizeObserver(() => s.resize());
@@ -34,6 +45,7 @@ export default function MenuBackdrop({
       ro.disconnect();
       s.dispose();
     };
-  }, [biome, size, kind]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the board's code stands for the board
+  }, [biome, size, kind, mapKey]);
   return <div ref={host} className="menu-backdrop" aria-hidden />;
 }

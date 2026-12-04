@@ -3,6 +3,7 @@ import { isDiscord, openDiscordInvite } from '../discord/discord';
 import { curtainOn, setCurtainOn } from './Game';
 import { Suspense, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { MenuBackdrop } from './Backdrop';
+import { BoardChoice, readCode } from './BoardCode';
 import { webglAvailable } from '../render/webgl';
 import {
   BIOMES,
@@ -62,11 +63,6 @@ export function ColorPicker({
     </span>
   );
 }
-const MAP_KINDS: [MapKind, string][] = [
-  ['randomConstrained', 'Random (balanced numbers)'],
-  ['fullyRandom', 'Random (anything goes)'],
-  ['classic', 'Classic layout'],
-];
 
 /** Human or a bot level, as chips (visual review proposal 2): one tap, every choice in sight. */
 function WhoPlays({
@@ -136,6 +132,9 @@ export function NewLocalGame({
   const [mapKind, setMapKind] = useState<MapKind>('randomConstrained');
   const [biome, setBiome] = useState<BiomeId>('standard');
   const [seed, setSeed] = useState('');
+  const [useCode, setUseCode] = useState(false);
+  const [boardCode, setBoardCode] = useState('');
+  const coded = useCode ? readCode(boardCode).map : null;
   const [turnSeconds, setTurnSeconds] = useState(0);
   const [vp, setVp] = useState(10);
   const [robberToll, setRobberToll] = useState(false);
@@ -148,6 +147,7 @@ export function NewLocalGame({
 
   const start = () => {
     try {
+      if (useCode && !coded) return setErr('Paste a board code first, or pick another map.');
       const s = seed.trim() || secureSeed();
       const config = {
         ...DEFAULT_CONFIG,
@@ -170,7 +170,7 @@ export function NewLocalGame({
       onStart(
         LocalSession.create(
           config,
-          generateMap(mapKind, s, { biome, size: mapSizeFor(count, islandSize) }),
+          coded ?? generateMap(mapKind, s, { biome, size: mapSizeFor(count, islandSize) }),
           s,
           seats,
           delay,
@@ -200,7 +200,7 @@ export function NewLocalGame({
       {webglAvailable() && (
         <Suspense fallback={null}>
           {/* a preview of the island you'll get: its type and size, a fresh layout each change */}
-          <MenuBackdrop biome={biome} size={mapSizeFor(count, islandSize)} />
+          <MenuBackdrop biome={biome} size={mapSizeFor(count, islandSize)} map={coded ?? undefined} />
         </Suspense>
       )}
       <div className="home-shade" />
@@ -295,18 +295,20 @@ export function NewLocalGame({
               Hide each player's cards when passing the device
             </label>
           )}
-          <label>
-            Map{' '}
-            <select value={mapKind} onChange={(e) => setMapKind(e.target.value as MapKind)}>
-              {MAP_KINDS.map(([k, l]) => (
-                <option key={k} value={k}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </label>
-          <BiomePicker value={biome} onChange={setBiome} />
-          <IslandSizePicker value={islandSize} onChange={setIslandSize} />
+          <BoardChoice
+            kind={mapKind}
+            code={boardCode}
+            useCode={useCode}
+            onKind={setMapKind}
+            onCode={setBoardCode}
+            onUseCode={setUseCode}
+          />
+          {!useCode && (
+            <>
+              <BiomePicker value={biome} onChange={setBiome} />
+              <IslandSizePicker value={islandSize} onChange={setIslandSize} />
+            </>
+          )}
           <details className="more-options">
             <summary>
               More options <small>{changed === 0 ? 'standard rules' : `${changed} changed`}</small>
@@ -399,6 +401,9 @@ export function NewLocalGame({
 export function Lobby({ session, onBack }: { session: NetSession; onBack: () => void }) {
   // someone's player card (D144), by friend code
   const [card, setCard] = useState<string | null>(null);
+  // the host's board code box (D212): only a real board is sent to the table
+  const [codeOn, setCodeOn] = useState(!!session.lobby?.options.mapCode);
+  const [codeDraft, setCodeDraft] = useState(session.lobby?.options.mapCode ?? '');
   useSyncExternalStore(session.subscribe, () => session.lobby);
   useSyncExternalStore(session.subscribe, () => session.status);
   useSyncExternalStore(session.subscribe, () => session.lastError);
@@ -430,7 +435,11 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
       {webglAvailable() && (
         <Suspense fallback={null}>
           {/* the island this table will play on: its type and size (audit 02: the lobby like New game) */}
-          <MenuBackdrop biome={o.biome} size={mapSizeFor(o.playerCount, o.islandSize)} />
+          <MenuBackdrop
+            biome={o.biome}
+            size={mapSizeFor(o.playerCount, o.islandSize)}
+            map={o.mapCode ? (readCode(o.mapCode).map ?? undefined) : undefined}
+          />
         </Suspense>
       )}
       <div className="home-shade" />
@@ -587,24 +596,30 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                   <option value={6}>6 (large island)</option>
                 </select>
               </label>
-              <label>
-                Map{' '}
-                <select
-                  value={o.mapKind}
-                  onChange={(e) => session.setOptions({ mapKind: e.target.value as MapKind })}
-                >
-                  {MAP_KINDS.map(([k, l]) => (
-                    <option key={k} value={k}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <BiomePicker value={o.biome} onChange={(b) => session.setOptions({ biome: b })} />
-              <IslandSizePicker
-                value={o.islandSize}
-                onChange={(v) => session.setOptions({ islandSize: v })}
+              <BoardChoice
+                kind={o.mapKind}
+                code={codeDraft}
+                useCode={codeOn}
+                onKind={(k) => session.setOptions({ mapKind: k })}
+                onCode={(c) => {
+                  setCodeDraft(c);
+                  // only a real board reaches the server; the box says what's wrong meanwhile
+                  if (readCode(c).map) session.setOptions({ mapCode: c.trim() });
+                }}
+                onUseCode={(on) => {
+                  setCodeOn(on);
+                  if (!on && o.mapCode) session.setOptions({ mapCode: '' });
+                }}
               />
+              {!codeOn && (
+                <>
+                  <BiomePicker value={o.biome} onChange={(b) => session.setOptions({ biome: b })} />
+                  <IslandSizePicker
+                    value={o.islandSize}
+                    onChange={(v) => session.setOptions({ islandSize: v })}
+                  />
+                </>
+              )}
               <label title="Ranked: every seat a signed-in person, standard rules, a turn timer. The server rates the result; leaving or going AFK places you last and gives a short ranked cooldown.">
                 Ranked{' '}
                 <select
@@ -754,7 +769,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
             <p>
               {lobby.started
                 ? 'The game is running. Take a free seat to join it.'
-                : `Waiting for the host to start… (${o.playerCount} players, ${BIOMES[o.biome].name}, first to ${o.victoryPoints})`}
+                : `Waiting for the host to start… (${o.playerCount} players, ${o.mapCode ? 'a shared board' : BIOMES[o.biome].name}, first to ${o.victoryPoints})`}
             </p>
           )}
           {isHost && lobby.started && (

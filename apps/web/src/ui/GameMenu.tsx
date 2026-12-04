@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { Session } from '../session/types';
 import { CloseButton } from './CloseButton';
 import { BugReport } from './BugReport';
+import { CopyBoardCode } from './BoardCode';
 import { FullScreenButton } from './FullScreen';
 import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch, UiSizeSlider } from './SettingsControls';
 
@@ -109,6 +110,7 @@ export function GameMenu({
           <button onClick={copyLog} title="A record of this game, to send with a bug report">
             Copy game log
           </button>
+          <CopyBoardCode getMap={async () => (await session.getLog()).map} />
         </section>
         {msg && <p className="hint">{msg}</p>}
         {bug && (

@@ -506,6 +506,37 @@ code {
   grid-column: 1 / -1;
   opacity: 0.75;
 }
+/* board codes (D212) */
+.board-code-field {
+  flex-wrap: wrap;
+}
+.board-code-field input {
+  flex: 1 1 14rem;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.board-code-field small {
+  flex-basis: 100%;
+  opacity: 0.8;
+}
+.board-code-field small.bad {
+  color: #b3362f;
+  opacity: 1;
+}
+.board-code-field small.good {
+  color: #3d7a35;
+  opacity: 1;
+}
+.board-code-shown {
+  display: block;
+  font-family: 'Courier New', monospace;
+  user-select: all;
+  word-break: break-all;
+  padding: 0.3rem 0.5rem;
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+}
 .progress-view h4 {
   margin: 1rem 0 0.4rem;
 }

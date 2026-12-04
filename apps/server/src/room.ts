@@ -11,6 +11,7 @@ import {
   applyAction,
   createGame,
   eventFor,
+  decodeMap,
   generateMap,
   mapSizeFor,
   BOT_LEVELS,
@@ -610,6 +611,9 @@ export class Room {
     if (!['classic', 'randomConstrained', 'classicSpiral', 'fullyRandom'].includes(next.mapKind))
       return 'Unknown map.';
     if (!isBiomeId(next.biome)) return 'Unknown biome.';
+    next.mapCode = next.mapCode ?? '';
+    if (typeof next.mapCode !== 'string' || next.mapCode.length > 200) return 'Bad board code.';
+    if (next.mapCode && !decodeMap(next.mapCode)) return 'That board code is not a board.';
     if (next.robberSteal !== 'choose' && next.robberSteal !== 'random') return 'Unknown robber option.';
     if (typeof next.robberToll !== 'boolean') return 'Unknown robber option.';
     if (typeof next.friendlyRobber !== 'boolean') return 'Unknown robber option.';
@@ -625,6 +629,8 @@ export class Room {
       return 'Ranked games are only on the online server.';
     // ranked tables keep the card tracker off: remembering cards is part of the skill (D145)
     if (next.ranked) next.cardTracker = false;
+    // ranked plays the standard random island (featured maps come later, D212)
+    if (next.ranked) next.mapCode = '';
     // ranked tables come from the queue, and the LAN table is local: neither goes on the open list (D171)
     if (next.ranked || this.code === 'LAN') next.listed = false;
     next.botDelayMs = Math.min(5000, Math.max(0, next.botDelayMs));
@@ -688,10 +694,13 @@ export class Room {
       numberPlacement:
         this.options.mapKind === 'classic' ? DEFAULT_CONFIG.numberPlacement : this.options.mapKind,
     };
-    const map = generateMap(this.options.mapKind, seed, {
-      biome: this.options.biome,
-      size: mapSizeFor(this.options.playerCount, this.options.islandSize),
-    });
+    const coded = this.options.mapCode ? decodeMap(this.options.mapCode) : null;
+    const map =
+      coded ??
+      generateMap(this.options.mapKind, seed, {
+        biome: this.options.biome,
+        size: mapSizeFor(this.options.playerCount, this.options.islandSize),
+      });
     this.gameId++;
     this.awaySince.clear();
     this.timeouts.clear();
