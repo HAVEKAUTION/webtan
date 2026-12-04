@@ -1964,3 +1964,16 @@ html.calm .home-panel {
   flex: 1;
   min-width: 0;
 }
+
+/* this fortnight's ranked map (D218) */
+.featured-map {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #0000001a;
+}
+.featured-map b {
+  font-size: 1.05rem;
+}

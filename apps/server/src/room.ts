@@ -53,6 +53,7 @@ import {
   botPauseMs,
   runTimeouts,
   fairSeed,
+  featuredRanked,
   ruleBadges,
   sha256,
   type FairnessProof,
@@ -91,6 +92,11 @@ export interface RankedHooks {
 }
 
 /** The rules a ranked game must use (D148): the standard game, nothing that changes the odds. */
+/** The board ranked plays right now (D218): the featured map, standard tiles, size by player count. */
+export function rankedMap(now: number): Pick<RoomOptions, 'mapKind' | 'mapCode' | 'biome' | 'islandSize'> {
+  return { mapKind: featuredRanked(now).mapKind, mapCode: '', biome: 'standard', islandSize: 'auto' };
+}
+
 export function rankedProblem(o: RoomOptions): string | null {
   if (o.playerCount !== 3 && o.playerCount !== 4) return 'Ranked games are for 3 or 4 players.';
   if (o.victoryPoints !== 10) return 'Ranked games are played to 10 points.';
@@ -474,6 +480,7 @@ export class Room {
       ranked: true,
       playerCount: accounts.length === 3 ? 3 : 4,
       cardTracker: false,
+      mapKind: featuredRanked(Date.now()).mapKind,
     };
     this.resetSeats();
     this.seats = this.seats.map((s, i) => ({
@@ -634,8 +641,8 @@ export class Room {
       return 'Ranked games are only on the online server.';
     // ranked tables keep the card tracker off: remembering cards is part of the skill (D145)
     if (next.ranked) next.cardTracker = false;
-    // ranked plays the standard random island (featured maps come later, D212)
-    if (next.ranked) next.mapCode = '';
+    // ranked plays this fortnight's featured map on the standard tiles (D218)
+    if (next.ranked) Object.assign(next, rankedMap(Date.now()));
     // ranked tables come from the queue, and the LAN table is local: neither goes on the open list (D171)
     if (next.ranked || this.code === 'LAN') next.listed = false;
     next.botDelayMs = Math.min(5000, Math.max(0, next.botDelayMs));
@@ -669,6 +676,8 @@ export class Room {
         this.seats.map((s) => s.name),
       );
       if (banned) return banned;
+      // a table made before the fortnight turned over still plays the map of the day it starts (D218)
+      this.options = { ...this.options, ...rankedMap(Date.now()) };
     }
     this.clock.newGame();
     this.pauser.reset();

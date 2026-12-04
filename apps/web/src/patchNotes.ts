@@ -43,6 +43,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'The Map shelf: ten named islands to pick from the Map list, from the small Fishers Isle to the Great Lagoon for six. Fresh tiles every game.',
       'Map workshop (Solo menu): paint your own island, see how fair it is, try it against bots and share its code. Saved islands show up in the Map list.',
       'Rule sets: pick Standard, Quick game, Friendly, Competitive or Long game in one go, or save your own house rules.',
+      'Ranked now plays a featured map that changes every fortnight. See this fortnight in Online, Ranked.',
     ],
   },
   {

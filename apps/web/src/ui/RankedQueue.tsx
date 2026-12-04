@@ -3,6 +3,7 @@
  * how wide the rating range has grown, and takes you to your table when one is made. Closing it leaves the queue
  * (free); closing the page does too, after a few seconds.
  */
+import { featuredRanked, mapName } from '@webtan/protocol';
 import { useEffect, useRef, useState } from 'react';
 import { call } from '../account/account';
 import { apiBase, discordAuthHeader } from '../discord/discord';
@@ -61,6 +62,7 @@ export function RankedQueue({ onFound, onClose }: { onFound: (table: string) => 
     };
   }, []);
   const waiting = status?.state === 'waiting' ? status : null;
+  const [featuredName] = useState(() => mapName(featuredRanked(Date.now()).mapKind));
   return (
     <div className="overlay" onClick={onClose}>
       <section
@@ -83,8 +85,8 @@ export function RankedQueue({ onFound, onClose }: { onFound: (table: string) => 
                 : 'Joining the queue...'}
             </p>
             <p className="hint">
-              Standard rules, to 10 points, with a turn timer. Leaving a ranked game once it starts costs
-              rating.
+              Standard rules on this fortnight&rsquo;s map ({featuredName}), to 10 points, with a turn timer.
+              Leaving a ranked game once it starts costs rating.
             </p>
           </>
         )}

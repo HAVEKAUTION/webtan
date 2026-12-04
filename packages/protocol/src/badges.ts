@@ -14,6 +14,13 @@ const KIND: Record<string, string> = {
   classicSpiral: 'Spiral board',
 };
 
+/** A map kind's name for players: a shelf map's own name, or the kind of random island. */
+export function mapName(kind: MapKind): string {
+  const shelf = kind.startsWith('shelf:') ? shelfMap(kind.slice(6)) : undefined;
+  if (shelf) return shelf.name;
+  return KIND[kind] ?? 'Board';
+}
+
 export function ruleBadges(o: RoomOptions): string[] {
   const out: string[] = [];
   if (o.ranked) out.push('Ranked');

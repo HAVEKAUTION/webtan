@@ -6,6 +6,7 @@ import { FriendsPlay, useNewestInvite } from './FriendsPlay';
 import { InviteList, InvitePopup } from './InvitePopup';
 import { PATCH_NOTES, markNotesSeen, unseenNotes } from '../patchNotes';
 import { RankedQueue } from './RankedQueue';
+import { FeaturedMap } from './FeaturedMap';
 import { HelpBook } from './HelpBook';
 import { CloseButton } from './CloseButton';
 import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch, UiSizeSlider } from './SettingsControls';
@@ -361,6 +362,7 @@ function OnlinePanel({
         {tab === 'Ranked' && (
           <>
             <p className="hint">Matched with players near your rating; wins and losses move it.</p>
+            <FeaturedMap />
             {signedIn ? (
               <button className="primary" onClick={() => setQueue(true)}>
                 Play ranked

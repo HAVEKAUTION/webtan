@@ -320,7 +320,7 @@ export * from './sha256';
 export * from './moderation';
 import type { FairnessProof } from './sha256';
 
-export { ruleBadges } from './badges';
+export { mapName, ruleBadges } from './badges';
 export {
   BUILT_IN_RULE_SETS,
   RULE_FIELDS,
@@ -332,3 +332,4 @@ export {
   type RuleSet,
   type SavedRuleSet,
 } from './rulesets';
+export { FEATURED_ROTATION, featuredRanked, type Featured } from './featured';

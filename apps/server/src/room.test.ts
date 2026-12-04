@@ -557,3 +557,17 @@ describe('same board again (D214)', () => {
     room.dispose();
   });
 });
+
+describe('featured ranked map (D218)', () => {
+  it("ranked tables play this fortnight's map on standard tiles, whatever the host picked", async () => {
+    const { featuredRanked } = await import('@webtan/protocol');
+    const { rankedMap } = await import('./room');
+    const now = Date.UTC(2026, 11, 20);
+    expect(rankedMap(now)).toEqual({
+      mapKind: featuredRanked(now).mapKind,
+      mapCode: '',
+      biome: 'standard',
+      islandSize: 'auto',
+    });
+  });
+});
