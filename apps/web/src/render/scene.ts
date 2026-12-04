@@ -28,6 +28,7 @@ import { groundLayout, paintGround } from '../ui/groundPaint';
 import { createWater } from './water';
 import { calmMotion } from '../ui/motion';
 import { frameGap, shouldDraw } from './pacing';
+import { glowLevels, type Glow } from './glow';
 import { Dice3D } from './dice3d';
 import { createSeascape, type Mooring, type Seascape } from './seascape';
 
@@ -107,7 +108,7 @@ export class BoardScene {
    */
   private hexRings = new Map<THREE.Object3D, THREE.Mesh>();
   private litRing: THREE.Mesh | null = null;
-  private glow: { hexes: number[]; start: number } | null = null;
+  private glow: Glow | null = null;
   private lastRollKey = '';
   /** Dice tossed onto the board on each roll (dice3d.ts). */
   private dice3d = new Dice3D();
@@ -1006,16 +1007,14 @@ export class BoardScene {
     });
 
     if (this.glow) {
-      const k = (performance.now() - this.glow.start) / 1800; // a brightness fade, not motion: kept
-      const v = k >= 1 ? 0 : Math.sin(k * Math.PI) * 0.55;
-      for (const h of this.glow.hexes) {
-        const m = this.tileTops[h];
-        if (m) {
-          m.emissive.set(THEME.world.pick);
-          m.emissiveIntensity = v;
-        }
-      }
-      if (k >= 1) this.glow = null;
+      // a brightness fade, not motion: kept. Every tile is set, so a glow cut short by the next roll can't leave
+      // a tile lit (D254).
+      const { levels, done } = glowLevels(this.glow, performance.now(), this.tileTops.length);
+      this.tileTops.forEach((m, i) => {
+        m.emissive.set(THEME.world.pick);
+        m.emissiveIntensity = levels[i] ?? 0;
+      });
+      if (done) this.glow = null;
     }
     this.renderer.render(this.scene, this.camera);
   };

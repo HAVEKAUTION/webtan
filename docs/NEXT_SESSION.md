@@ -25,7 +25,7 @@ Discord verification. Updates go out with `pnpm cloud-move deploy`; give Cloudfl
    the featured maps (owner: "3 weekly made maps") and the shelf. The builder is hard to find today.
 5. **Custom turn timer**: any time in seconds or minutes, not only the list.
 6. **Game-styled dropdowns**: replace the browser's own dropdown lists with the game's look everywhere.
-7. **Off-coloured hexes again** (in Discord: a Hills and a Forest hex looked different from the others). Find the
+7. (done D254: the roll glow, cut short by the next roll, stayed on) **Off-coloured hexes again** (in Discord: a Hills and a Forest hex looked different from the others). Find the
    root cause this time; owner wonders whether separate colour definitions are to blame. Check the theme's tile
    colours, the per-tile tint/variation and textures, and the Discord WebView's colour handling.
 8. Owner wants Discord app verification only once the game feels stable.
