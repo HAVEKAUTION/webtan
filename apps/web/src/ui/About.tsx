@@ -144,8 +144,11 @@ function Privacy() {
       <h4>Accounts</h4>
       <p>
         If you create an account, we store your display name, your profile (showcase, progress and stats),
-        your friends list and your sign-in keys. Sign-in uses passkeys, so we never see or store a password.
-        You can delete your account at any time from your profile; that removes everything above for good.
+        your friends list and your sign-in keys. Online play adds your ranked rating, weekly cup results and
+        how often you finish the online games you start (your reliability mark); maps you publish are kept
+        with your name; and reports players make about each other are kept for moderation. Sign-in uses
+        passkeys, so we never see or store a password. You can delete your account at any time from your
+        profile; that removes everything above for good (the daily backup copies are gone within 14 days).
         Signing in with Discord stores only your Discord id and display name, nothing else from Discord.
       </p>
       <h4>Bug and crash reports</h4>
@@ -153,7 +156,15 @@ function Privacy() {
         If the game crashes, it sends the error message, your browser type and the app version, nothing else.
         If you send a bug report, we get what you wrote, your device type, screen size and, if you ticked it,
         a record of that game (names and moves). If you're signed in, the report is linked to your account so
-        a fix can earn you a reward; your name is only shown with it if you said we may contact you.
+        a fix can earn you a reward; your name is only shown with it if you said we may contact you. Reports
+        are deleted from the server 14 days after their last change.
+      </p>
+      <h4>In our Discord server</h4>
+      <p>
+        The Webtan bot answers /bug, /status, /profile and /mark there. A report sent with /bug keeps your
+        Discord id, so the bot can message you when it is fixed. If your Discord is linked to a Webtan
+        account, the bot gives you the server roles your rewards earn, and remembers which roles it gave. It
+        reads no messages and sees nothing else about you.
       </p>
       <h4>Play counts</h4>
       <p>

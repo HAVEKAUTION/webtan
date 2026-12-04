@@ -11,6 +11,15 @@ export interface PatchNote {
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2026-12-05',
+    title: 'The Webtan Discord server',
+    items: [
+      'Webtan has its own Discord server, with a bot that files bug reports (/bug), shows how they are going (/status) and shows your Webtan card (/profile).',
+      'If you report a bug with /bug, the bot messages you when it is fixed.',
+      'The Privacy page now covers the bot, and bug reports are deleted from the server 14 days after their last change.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'A shorter game menu',
     items: [
       'The game menu opens short: Settings and the bug report tools fold away, and Leave game is always in view.',

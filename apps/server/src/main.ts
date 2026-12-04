@@ -230,6 +230,10 @@ function serveFile(req: IncomingMessage, res: ServerResponse) {
 mkdirSync(logDir, { recursive: true });
 pruneLogs(logDir, config.logKeepDays);
 setInterval(() => pruneLogs(logDir, config.logKeepDays), 86_400_000).unref();
+// bug reports go the same way, counted from their last change (the privacy page promises it; D242)
+const pruneBugs = () => pruneLogs(join(dataDir, 'bugs'), config.logKeepDays);
+pruneBugs();
+setInterval(pruneBugs, 86_400_000).unref();
 // One file per game: lan-<server start time>-game<N>.json (the theatre can open any of them).
 const runStamp = new Date().toISOString().replace(/[:.]/g, '-');
 let pending: { log: GameLog; file: string } | null = null;

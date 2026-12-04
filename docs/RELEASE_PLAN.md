@@ -96,10 +96,11 @@ docs/audit/02-visual-review.md round 4.**
 **Before Discord verification (owner's steps, Claude prepares what it can):**
 - [ ] Move the app into a Discord developer **team** (Developer Portal > Teams > New team, then the app's
       Transfer to team). The owner does this; it needs their account.
-- [ ] Terms of service and privacy policy: the pages exist (/terms, /privacy, D207). Claude rereads them against
+- [x] Terms of service and privacy policy: reread 2026-12-05 (D242; privacy now covers the bot, ratings, maps,
+      reports, backups, and bug reports really are deleted after 14 days). Claude rereads them against
       what the game now stores (accounts, reliability, players' maps, reports) before the owner pastes the links
       into the Developer Portal.
-- [ ] The rest of the verification form (owner fills, Claude drafts the answers): what data is used and why,
+- [x] Drafted (launch-kit/directory/verification.md, D242); owner fills the form. The rest of the verification form (owner fills, Claude drafts the answers): what data is used and why,
       support link (the Discord server), age rating answers.
 
 **Launch kit (Claude makes, all in one folder, `launch-kit/`, made from the overhauled look):** first cut done

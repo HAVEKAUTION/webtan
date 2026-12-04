@@ -25,6 +25,7 @@ Names, words and layout of the texts below are ours; nothing here uses another g
 | `directory/cover-1920x1080.jpg`, `cover-1024x576.jpg` | Developer Portal > App Directory and Activity cover art (use the size the portal names) | 16:9 |
 | `screenshots/*.jpg` | App Directory screenshots; posts; the press kit | computer 1920x1080, phone 1170x2532 |
 | `directory/listing.md` | App Directory: short and long description, tags | |
+| `directory/verification.md` | App verification: the steps before the form, and draft answers | |
 | `discord/server-setup.md` | Server description, welcome post, emoji names, role icons per role | |
 | `promo/press-kit.md` | A one-page "what is Webtan" for anyone writing about it | |
 | `promo/launch-posts.md` | Ready-to-post text for launch day | |
