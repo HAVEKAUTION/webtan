@@ -5,7 +5,7 @@
  * app version and the browser family. Rate-limited per address so it can't be used to fill the disk.
  */
 import { appendFile } from 'node:fs';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { HttpReq, HttpRes } from './http';
 import { join } from 'node:path';
 import { PerKeyLimit } from './rateLimit';
 
@@ -69,8 +69,8 @@ export function cspLine(body: unknown, ua: string, now = new Date()): string | n
 }
 
 export async function handleClientError(
-  req: IncomingMessage,
-  res: ServerResponse,
+  req: HttpReq,
+  res: HttpRes,
   ip: string,
   logDir: string,
   body: () => Promise<unknown>,

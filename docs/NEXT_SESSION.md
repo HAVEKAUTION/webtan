@@ -2,6 +2,9 @@
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
+**In progress: the move to Cloudflare (D245, owner 2026-12-05). Carry on from the first unticked step in
+docs/CLOUDFLARE_MOVE.md. Discord verification waits for it (the addresses change).**
+
 ### Handover at the end of the 2026-12-05 session (D195-D209, all deployed)
 Done:
 - **Looks:** ships rebuilt and sailing bow first, Jimbob's buzz cut (D196); plank frames on every panel and New

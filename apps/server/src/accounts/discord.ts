@@ -11,7 +11,7 @@
  * answer 404 and nothing else changes.
  */
 import { randomBytes } from 'node:crypto';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { HttpReq, HttpRes } from '../http';
 import { readCookie, sessionCookie } from './api';
 import { PerKeyLimit } from '../rateLimit';
 import type { AccountStore } from './store';
@@ -49,16 +49,11 @@ export class DiscordAuth {
     private cleanName: (raw: string) => string,
     private http: Fetch = fetch as unknown as Fetch,
     /** The website's own origin for a request (for Discord sign-in on the website, D160). */
-    private siteOrigin: (req: IncomingMessage) => string = (req) => `https://${req.headers.host ?? ''}`,
+    private siteOrigin: (req: HttpReq) => string = (req) => `https://${req.headers.host ?? ''}`,
   ) {}
 
   /** Handles /api/discord/...; false when the path isn't ours. */
-  async handle(
-    req: IncomingMessage,
-    res: ServerResponse,
-    ip: string,
-    body: () => Promise<unknown>,
-  ): Promise<boolean> {
+  async handle(req: HttpReq, res: HttpRes, ip: string, body: () => Promise<unknown>): Promise<boolean> {
     const path = new URL(req.url ?? '/', 'http://x').pathname;
     if (!path.startsWith('/api/discord/')) return false;
     const send = (status: number, value: unknown) => {
@@ -102,7 +97,7 @@ export class DiscordAuth {
    * Discord with a one-time state (kept in a short cookie, so another site can't finish a sign-in for you),
    * Discord sends it back to /callback, and we set the usual sign-in cookie.
    */
-  private async web(req: IncomingMessage, res: ServerResponse, ip: string, path: string) {
+  private async web(req: HttpReq, res: HttpRes, ip: string, path: string) {
     const c = this.config!;
     const origin = this.siteOrigin(req);
     const secure = origin.startsWith('https:');

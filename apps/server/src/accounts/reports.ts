@@ -5,8 +5,8 @@
  * people decide. Its own HTTP routes, so api.ts stays small.
  */
 import { randomBytes } from 'node:crypto';
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { DatabaseSync } from 'node:sqlite';
+import type { HttpReq, HttpRes } from '../http';
+import type { Db } from '../db';
 import type { Account, AccountStore } from './store';
 
 export const REPORT_REASONS = ['name', 'cheating', 'abuse', 'other'] as const;
@@ -37,7 +37,7 @@ export interface ReportRow {
 
 export class Reports {
   constructor(
-    private db: DatabaseSync,
+    private db: Db,
     private now: () => number = Date.now,
   ) {
     db.exec(`
@@ -194,8 +194,8 @@ export class Reports {
 
   /** /api/reports (file one) and /api/admin/reports (owner). False when the path isn't ours. */
   async handle(
-    req: IncomingMessage,
-    res: ServerResponse,
+    req: HttpReq,
+    res: HttpRes,
     ctx: {
       me: Account | null;
       store: AccountStore;

@@ -7,7 +7,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { HttpReq, HttpRes } from './http';
 import { join } from 'node:path';
 import type { Account } from './accounts/store';
 import { browserFamily } from './clientErrors';
@@ -147,8 +147,8 @@ export class BugReports {
 
   /** POST /api/bug-report (anyone), GET /api/admin/bugs and POST /api/admin/bugs/<id> (owner). */
   async handle(
-    req: IncomingMessage,
-    res: ServerResponse,
+    req: HttpReq,
+    res: HttpRes,
     ctx: {
       me: Account | null;
       ip: string;

@@ -11,7 +11,7 @@ import type { CommunityMaps } from '../maps/community';
 import { DEVICE_ACHIEVEMENTS } from '@webtan/protocol/progress';
 import type { Reports } from './reports';
 import type { BugReports } from '../bugReports';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { HttpReq, HttpRes } from '../http';
 import { randomBytes } from 'node:crypto';
 import {
   generateAuthenticationOptions,
@@ -87,14 +87,14 @@ export interface ApiContext {
 }
 
 /** The site's own origin and passkey "relying party" id, which must match what the browser shows. */
-export function siteOf(req: IncomingMessage, trustProxy: boolean, publicOrigin: string | null) {
+export function siteOf(req: HttpReq, trustProxy: boolean, publicOrigin: string | null) {
   if (publicOrigin) return { origin: publicOrigin, rpID: new URL(publicOrigin).hostname };
   const fwd = trustProxy
     ? String(req.headers['x-forwarded-proto'] ?? '')
         .split(',')[0]
         ?.trim()
     : '';
-  const proto = fwd || ('encrypted' in req.socket && req.socket.encrypted ? 'https' : 'http');
+  const proto = fwd || (req.https ? 'https' : 'http');
   const host = String(req.headers.host ?? 'localhost');
   return { origin: `${proto}://${host}`, rpID: host.replace(/:\d+$/, '').replace(/^\[|\]$/g, '') };
 }
@@ -140,7 +140,7 @@ export function publicCard(
   };
 }
 
-export function readCookie(req: IncomingMessage, name: string): string | undefined {
+export function readCookie(req: Pick<HttpReq, 'headers'>, name: string): string | undefined {
   for (const part of String(req.headers.cookie ?? '').split(';')) {
     const [k, ...v] = part.trim().split('=');
     if (k === name) return decodeURIComponent(v.join('='));
@@ -167,7 +167,7 @@ export class AccountApi {
   constructor(private now: () => number = Date.now) {}
 
   /** Handles /api/... requests; false when the path isn't ours. */
-  async handle(req: IncomingMessage, res: ServerResponse, ctx: ApiContext): Promise<boolean> {
+  async handle(req: HttpReq, res: HttpRes, ctx: ApiContext): Promise<boolean> {
     const url = new URL(req.url ?? '/', 'http://x');
     if (!url.pathname.startsWith('/api/')) return false;
     const site = siteOf(req, ctx.trustProxy, ctx.publicOrigin);
@@ -577,25 +577,13 @@ export class AccountApi {
   }
 }
 
-export function readJson(req: IncomingMessage, max = MAX_BODY): Promise<Record<string, unknown> | null> {
-  return new Promise((resolve) => {
-    let size = 0;
-    const chunks: Buffer[] = [];
-    req.on('data', (c: Buffer) => {
-      size += c.length;
-      if (size > max) {
-        resolve(null);
-        req.destroy();
-      } else chunks.push(c);
-    });
-    req.on('end', () => {
-      try {
-        const v = JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
-        resolve(v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
-      } catch {
-        resolve(null);
-      }
-    });
-    req.on('error', () => resolve(null));
-  });
+export async function readJson(req: HttpReq, max = MAX_BODY): Promise<Record<string, unknown> | null> {
+  const raw = await req.body(max);
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(new TextDecoder().decode(raw)) as unknown;
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
 }

@@ -1,4 +1,5 @@
 import { createServer, type Server } from 'node:http';
+import { fromNode } from '../http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AccountApi, COOKIE } from './api';
@@ -17,7 +18,7 @@ beforeAll(async () => {
   const api = new AccountApi();
   server = createServer((req, res) => {
     void api
-      .handle(req, res, {
+      .handle(fromNode(req, req.url ?? '/'), res, {
         store,
         ip: req.socket.remoteAddress ?? 'x',
         trustProxy: false,

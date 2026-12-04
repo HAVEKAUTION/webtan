@@ -3,7 +3,7 @@
  * (a request, then an accept). A block is one-way, silent and total: the blocked player can't find, add or invite
  * you, and isn't told. Online status is shown to friends only. Invites live in memory for 10 minutes.
  */
-import type { DatabaseSync } from 'node:sqlite';
+import type { Db } from '../db';
 
 export const MAX_FRIENDS = 200;
 const ONLINE_MS = 75_000;
@@ -29,7 +29,7 @@ export class Friends {
   private invites = new Map<string, Invite[]>();
 
   constructor(
-    private db: DatabaseSync,
+    private db: Db,
     private now: () => number = Date.now,
   ) {
     db.exec(`

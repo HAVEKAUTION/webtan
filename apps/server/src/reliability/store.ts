@@ -3,11 +3,11 @@
  * how many they were still seated for at the end. A game the host ends early is taken back off everyone still
  * seated, so only leaving counts against you.
  */
-import type { DatabaseSync } from 'node:sqlite';
+import type { Db } from '../db';
 import { reliabilityOf, type Reliability } from '@webtan/protocol';
 
 export class ReliabilityStore {
-  constructor(private db: DatabaseSync) {
+  constructor(private db: Db) {
     db.exec(`CREATE TABLE IF NOT EXISTS reliability (
       account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
       started INTEGER NOT NULL DEFAULT 0,

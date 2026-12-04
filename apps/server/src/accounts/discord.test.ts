@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { HttpReq, HttpRes } from '../http';
 import { DiscordAuth, discordOrigin, readDiscordConfig } from './discord';
 import { AccountStore } from './store';
 import { Rooms } from '../rooms';
@@ -22,12 +22,12 @@ function fakeDiscord(user = { id: '55555', global_name: 'Jim', username: 'jim' }
 }
 
 function call(auth: DiscordAuth, method: string, url: string, origin?: string, body?: unknown) {
-  const req = { method, url, headers: origin ? { origin } : {} } as unknown as IncomingMessage;
+  const req = { method, url, headers: origin ? { origin } : {} } as unknown as HttpReq;
   const out: { status: number; body: unknown } = { status: 0, body: null };
   const res = {
     writeHead: (s: number) => (out.status = s),
     end: (b: string) => (out.body = JSON.parse(b)),
-  } as unknown as ServerResponse;
+  } as unknown as HttpRes;
   return auth.handle(req, res, '1.2.3.4', async () => body ?? null).then((handled) => ({ handled, ...out }));
 }
 
@@ -102,12 +102,12 @@ describe('Sign in with Discord on the website (D160)', () => {
       method: 'GET',
       url,
       headers: { host: 'game.example', ...(cookie ? { cookie } : {}) },
-    } as unknown as IncomingMessage;
+    } as unknown as HttpReq;
     const out: { status: number; headers: Record<string, string | string[]> } = { status: 0, headers: {} };
     const res = {
       writeHead: (s: number, h: Record<string, string | string[]>) => ((out.status = s), (out.headers = h)),
       end: () => {},
-    } as unknown as ServerResponse;
+    } as unknown as HttpRes;
     return auth.handle(req, res, '1.2.3.4', async () => null).then(() => out);
   }
 

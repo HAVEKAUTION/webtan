@@ -3,7 +3,7 @@
  * abandon (for the cooldown), and every finished ranked game. Results are counted here on the server from the
  * game the server itself ran, so no client can report a fake result.
  */
-import type { DatabaseSync } from 'node:sqlite';
+import { inTransaction, type Db } from '../db';
 import { START_RATING, cooldownMs, rate } from './rating';
 
 const DAY = 86_400_000;
@@ -26,7 +26,7 @@ export interface SeatResult {
 
 export class RankedStore {
   constructor(
-    private db: DatabaseSync,
+    private db: Db,
     private now: () => number = Date.now,
   ) {
     db.exec(`
@@ -108,8 +108,7 @@ export class RankedStore {
       INSERT INTO ratings (account_id, rating, games, wins, abandons, banned_until) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(account_id) DO UPDATE SET rating = excluded.rating, games = excluded.games, wins = excluded.wins,
         abandons = excluded.abandons, banned_until = excluded.banned_until`);
-    this.db.exec('BEGIN');
-    try {
+    inTransaction(this.db, () => {
       seats.forEach((s, i) => {
         const b = before[i]!;
         let banned = b.bannedUntil;
@@ -138,11 +137,7 @@ export class RankedStore {
           code,
           JSON.stringify(seats.map((s, i) => ({ ...s, before: before[i]!.rating, after: after[i] }))),
         );
-      this.db.exec('COMMIT');
-    } catch (e) {
-      this.db.exec('ROLLBACK');
-      throw e;
-    }
+    });
     return seats.map((_, i) => ({ before: before[i]!.rating, after: after[i]! }));
   }
 }

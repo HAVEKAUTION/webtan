@@ -3,7 +3,7 @@
  * it, from the game the server itself ran, so no client can report a result. One active run per account per cup;
  * a finished run stays for the week's board, and a new one can start straight away.
  */
-import type { DatabaseSync } from 'node:sqlite';
+import type { Db } from '../db';
 import { addToRun, cupOutcome, type CupOutcome, type CupRun } from '@webtan/protocol';
 
 export interface CupRunRow extends CupRun {
@@ -20,7 +20,7 @@ export interface CupBoardRow {
 
 export class CupStore {
   constructor(
-    private db: DatabaseSync,
+    private db: Db,
     private now: () => number = Date.now,
   ) {
     db.exec(`

@@ -9,6 +9,7 @@
  */
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import type { Db } from '../db';
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -57,13 +58,14 @@ export function newRecoveryCode(): string {
 export const normaliseRecovery = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 export class AccountStore {
-  readonly db: DatabaseSync;
+  readonly db: Db;
 
+  /** A file name (the home server, tests: ':memory:') or an open database (Cloudflare, D245). */
   constructor(
-    file: string,
+    file: string | Db,
     private now: () => number = Date.now,
   ) {
-    this.db = new DatabaseSync(file);
+    this.db = typeof file === 'string' ? new DatabaseSync(file) : file;
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA foreign_keys = ON;
@@ -109,7 +111,7 @@ export class AccountStore {
   }
 
   close() {
-    this.db.close();
+    (this.db as Partial<DatabaseSync>).close?.();
   }
 
   // ---------- accounts

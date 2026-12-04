@@ -306,7 +306,7 @@ Must have:
 - [x] **Phone layout pass** from the owner's screenshots (safe areas done, D152; menu sheets D205; island clear of the rail D206)
 - [ ] **Discord listing:** activity set public in the portal, App Directory details (drafted in launch-kit/directory/,
       D236, D242); privacy page mentions Discord sign-in data and the bot (done D242)
-- [ ] **Hosting at launch:** move to Cloudflare's free tier (or keep the home server if it copes); load-test many
+- [ ] **Hosting at launch:** move to Cloudflare's free tier (decided D245, in progress: docs/CLOUDFLARE_MOVE.md); load-test many
       tables at once first
 
 Also before launch (2026-12-02 review):

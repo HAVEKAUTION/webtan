@@ -10,8 +10,8 @@
  *   POST   /api/maps/:id/report        report (once per player)
  */
 import { createHash } from 'node:crypto';
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { DatabaseSync } from 'node:sqlite';
+import type { HttpReq, HttpRes } from '../http';
+import type { Db } from '../db';
 import { draftProblems, parseDraft, type MapDraft } from '@webtan/engine';
 import {
   PUBLISH_GAP_MS,
@@ -39,7 +39,7 @@ interface Row {
 
 export class CommunityMaps {
   constructor(
-    private db: DatabaseSync,
+    private db: Db,
     private now: () => number = Date.now,
   ) {
     db.exec(`
@@ -186,8 +186,8 @@ export class CommunityMaps {
   }
 
   async handle(
-    req: IncomingMessage,
-    res: ServerResponse,
+    req: HttpReq,
+    res: HttpRes,
     ctx: {
       me: Account | null;
       store: AccountStore;

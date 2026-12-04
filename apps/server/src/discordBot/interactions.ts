@@ -4,7 +4,7 @@
  * requires (it sends forged requests to check). Answers are only visible to the person who asked.
  */
 import { createPublicKey, verify, type KeyObject } from 'node:crypto';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { HttpReq, HttpRes } from '../http';
 import type { Account } from '../accounts/store';
 import { bugFrom, type BugReport } from '../bugReports';
 import { PerKeyLimit } from '../rateLimit';
@@ -22,7 +22,12 @@ export function publicKeyFrom(hex: string): KeyObject | null {
   });
 }
 
-export function signedByDiscord(key: KeyObject, signature: string, timestamp: string, body: Buffer): boolean {
+export function signedByDiscord(
+  key: KeyObject,
+  signature: string,
+  timestamp: string,
+  body: Uint8Array,
+): boolean {
   if (!/^[0-9a-f]{128}$/i.test(signature) || !timestamp) return false;
   try {
     return verify(null, Buffer.concat([Buffer.from(timestamp), body]), key, Buffer.from(signature, 'hex'));
@@ -149,9 +154,9 @@ export class Interactions {
   }
 
   /** POST /api/discord/interactions. False when the path isn't ours. */
-  async handle(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
+  async handle(req: HttpReq, res: HttpRes): Promise<boolean> {
     if (new URL(req.url ?? '/', 'http://x').pathname !== INTERACTIONS_PATH) return false;
-    const body = req.method === 'POST' ? await rawBody(req, 64 * 1024) : null;
+    const body = req.method === 'POST' ? await req.body(64 * 1024) : null;
     const ok =
       body &&
       signedByDiscord(
@@ -163,7 +168,7 @@ export class Interactions {
     if (!ok) return (res.writeHead(401).end('invalid request signature'), true);
     let reply: unknown;
     try {
-      reply = this.answer(JSON.parse(body.toString('utf8')) as Interaction);
+      reply = this.answer(JSON.parse(new TextDecoder().decode(body)) as Interaction);
     } catch (e) {
       console.error('Discord interaction failed:', e);
       reply = say('Something went wrong on our side. Try again in a moment.');
@@ -172,20 +177,4 @@ export class Interactions {
     res.end(JSON.stringify(reply));
     return true;
   }
-}
-
-function rawBody(req: IncomingMessage, max: number): Promise<Buffer | null> {
-  return new Promise((resolve) => {
-    const chunks: Buffer[] = [];
-    let size = 0;
-    req.on('data', (c: Buffer) => {
-      size += c.length;
-      if (size > max) {
-        resolve(null);
-        req.destroy();
-      } else chunks.push(c);
-    });
-    req.on('end', () => resolve(Buffer.concat(chunks)));
-    req.on('error', () => resolve(null));
-  });
 }

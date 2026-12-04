@@ -5,8 +5,8 @@
  * no account, no name, no id of any kind. From them: games played, and the crash-free rate
  * (1 - sessionError / session). Read with `pnpm reports`.
  */
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { DatabaseSync } from 'node:sqlite';
+import type { HttpReq, HttpRes } from './http';
+import type { Db } from './db';
 import { browserFamily } from './clientErrors';
 import { PerKeyLimit } from './rateLimit';
 
@@ -23,7 +23,7 @@ export function clientKind(ua: string): 'discord' | 'phone' | 'computer' {
 
 export class PlayCounts {
   constructor(
-    private db: DatabaseSync,
+    private db: Db,
     private now: () => number = Date.now,
   ) {
     db.exec(`CREATE TABLE IF NOT EXISTS play_counts (
@@ -54,8 +54,8 @@ export class PlayCounts {
 const limit = new PerKeyLimit(120, 60 * 60_000);
 
 export async function handlePlayCount(
-  req: IncomingMessage,
-  res: ServerResponse,
+  req: HttpReq,
+  res: HttpRes,
   ip: string,
   counts: PlayCounts,
   body: () => Promise<unknown>,

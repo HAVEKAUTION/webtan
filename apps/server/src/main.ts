@@ -45,6 +45,7 @@ import {
 import type { Room } from './room';
 import { LAN_CODE, Rooms, accountSeatId, normaliseCode, publicId, type SavedRooms } from './rooms';
 import { PerKeyLimit, RateLimit } from './rateLimit';
+import { fromNode, type HttpReq } from './http';
 import { parseClientMessage } from './validate';
 import { siteFile, clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
 import { RankedStore } from './ranked/store';
@@ -114,9 +115,9 @@ function stripProxy(url: string | undefined): string {
   return u.startsWith('/.proxy/') ? u.slice(7) : u;
 }
 
-const server = createServer((req, res) => {
-  req.url = stripProxy(req.url);
-  const ip = clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for'], config.trustProxy);
+const server = createServer((nodeReq, res) => {
+  const req = fromNode(nodeReq, stripProxy(nodeReq.url));
+  const ip = clientIp(nodeReq.socket.remoteAddress, req.headers['x-forwarded-for'], config.trustProxy);
   // where the Discord server's channels are, for links in Settings > Help (D244)
   if (req.method === 'GET' && req.url === '/api/community') {
     const ids = discordBot?.bot.ids();
@@ -200,7 +201,7 @@ const server = createServer((req, res) => {
     });
 });
 
-function serveFile(req: IncomingMessage, res: ServerResponse) {
+function serveFile(req: HttpReq, res: ServerResponse) {
   if (!existsSync(dist)) {
     res.writeHead(500, { 'content-type': 'text/plain' });
     res.end('The web app has not been built. Run "pnpm host" (it builds first).');
