@@ -10,6 +10,7 @@
  *
  * SMOKE_ROOM=new: Alice creates a new table and Bob joins it with the code Alice sees (O1 tables).
  */
+import { constants, createDeflateRaw, deflateRawSync } from 'node:zlib';
 import { WebSocket } from 'ws';
 import { Rng, heuristicBot, seedRng, type PlayerView } from '@webtan/engine';
 import {
@@ -34,6 +35,9 @@ function client(
   room?: string,
 ): Promise<PlayerView | null> {
   let seen = 0;
+  const traffic = { messages: 0, bytes: 0, packed: 0, streamed: 0 };
+  const stream = createDeflateRaw();
+  stream.on('data', (c: Buffer) => (traffic.streamed += c.length));
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url);
     const rng = new Rng(seedRng(`smoke-${name}`));
@@ -55,6 +59,14 @@ function client(
       }),
     );
     ws.on('message', (data) => {
+      // how much a player downloads in a game, and what compression would save (D251)
+      const raw = data as Buffer;
+      traffic.messages++;
+      traffic.bytes += raw.length;
+      traffic.packed += deflateRawSync(raw).length;
+      // as the WebSocket compression browsers offer (one stream that remembers earlier messages)
+      stream.write(raw);
+      stream.flush(constants.Z_SYNC_FLUSH);
       if (Date.now() > deadline) reject(new Error(`${name}: timed out`));
       const m = JSON.parse(String(data)) as ServerMessage;
       if (m.t === 'error') {
@@ -71,6 +83,11 @@ function client(
         if (!proof) return reject(new Error(`${name}: no fairness proof after the game`));
         const r = verifyFairness(proof, m.log.seed, entropyFor.get(proof.commit) ?? null);
         if (!r.ok) return reject(new Error(`${name}: fairness check failed: ${r.reason}`));
+        console.log(
+          `${name}: ${traffic.messages} messages, ${Math.round(traffic.bytes / 1024)} KB` +
+            ` (${Math.round(traffic.packed / 1024)} KB if each were compressed alone,` +
+            ` ${Math.round(traffic.streamed / 1024)} KB with WebSocket compression)`,
+        );
         console.log(`${name}: fair dice verified (${proof.entropies.length} player strings mixed in)`);
         ws.close();
         resolve(final);

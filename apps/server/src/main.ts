@@ -119,6 +119,10 @@ function serveFile(req: HttpReq, res: ServerResponse) {
 const wss = new WebSocketServer({
   server,
   maxPayload: 64 * 1024,
+  // WebSocket compression (D251): each game message is the whole view, nearly the same as the last, so one stream
+  // per player that remembers earlier messages makes a game about 98% smaller (8.4 MB to 0.14 MB a player, measured
+  // with lan-smoke). Cloudflare does this on its own. Tiny messages are sent as they are.
+  perMessageDeflate: { threshold: 256 },
   verifyClient: ({ req }: { req: IncomingMessage }) => stripProxy(req.url) === '/ws',
 });
 
