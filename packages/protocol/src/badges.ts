@@ -42,6 +42,9 @@ export function ruleBadges(o: RoomOptions): string[] {
   if (o.robberSteal === 'random') out.push('Random steals');
   if (o.robberToll) out.push('Robber toll');
   if (o.dice === 'balanced') out.push('Balanced dice');
+  if (o.pairedExtremes) out.push('2 and 12 pay together');
+  if (o.startingResources === 'both') out.push('Start with more');
+  if (o.devCardMix) out.push('Own card deck');
   out.push(o.turnSeconds ? `${o.turnSeconds}s turns` : 'No turn timer');
   if (o.cardTracker) out.push('Card tracker');
   return out;

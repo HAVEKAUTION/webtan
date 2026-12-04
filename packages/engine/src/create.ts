@@ -16,6 +16,8 @@ import {
   MAX_PLAYERS,
   bankPerResource,
   devDeckCounts,
+  OWN_DECK_MAX_PER_KIND,
+  OWN_DECK_MAX_TOTAL,
   DEV_CARDS,
   PIECES,
   TERRAIN_RESOURCE,
@@ -58,6 +60,20 @@ export function normaliseConfig(config: Partial<GameConfig>): GameConfig {
   if (c.dice !== 'random' && c.dice !== 'balanced') throw new Error("dice must be 'random' or 'balanced'");
   if (typeof c.robberToll !== 'boolean') throw new Error('robberToll must be true or false');
   if (typeof c.friendlyRobber !== 'boolean') throw new Error('friendlyRobber must be true or false');
+  if (typeof c.pairedExtremes !== 'boolean') throw new Error('pairedExtremes must be true or false');
+  if (c.startingResources !== 'second' && c.startingResources !== 'both')
+    throw new Error("startingResources must be 'second' or 'both'");
+  if (c.devCardMix !== null) {
+    const d = c.devCardMix;
+    if (
+      typeof d !== 'object' ||
+      DEV_CARDS.some((k) => !Number.isInteger(d[k]) || d[k] < 0 || d[k] > OWN_DECK_MAX_PER_KIND)
+    )
+      throw new Error(`devCardMix needs 0-${OWN_DECK_MAX_PER_KIND} of each card`);
+    if (DEV_CARDS.reduce((a, k) => a + d[k], 0) > OWN_DECK_MAX_TOTAL)
+      throw new Error(`devCardMix holds at most ${OWN_DECK_MAX_TOTAL} cards`);
+    c.devCardMix = Object.fromEntries(DEV_CARDS.map((k) => [k, d[k]])) as Record<DevCard, number>;
+  }
   return c;
 }
 
@@ -81,7 +97,7 @@ export function createGame(config: Partial<GameConfig>, map: ResolvedMapDef, see
 
   const ids = Array.from({ length: cfg.playerCount }, (_, i) => i);
   const turnOrder = cfg.randomSeatOrder ? rng.shuffle(ids) : ids;
-  const counts = devDeckCounts(cfg.playerCount);
+  const counts = devDeckCounts(cfg.playerCount, cfg.devCardMix);
   const deck: DevCard[] = DEV_CARDS.flatMap((c) => Array<DevCard>(counts[c]).fill(c));
   const devDeck = rng.shuffle(deck);
 

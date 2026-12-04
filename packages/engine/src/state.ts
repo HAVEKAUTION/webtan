@@ -31,6 +31,12 @@ export interface GameConfig {
   robberSteal: 'choose' | 'random';
   /** House-rule variant (owner, RULES §6.7): whoever last moved the robber collects its tile's resource. */
   robberToll: boolean;
+  /** Variant (RULES §5.4, D220): a roll of 2 or 12 makes both the 2 and the 12 tiles produce. */
+  pairedExtremes: boolean;
+  /** Variant (RULES §3.3, D220): starting resources from the second settlement only, or from both. */
+  startingResources: 'second' | 'both';
+  /** Variant (RULES §1.5, D220): your own development deck (cards of each kind); null = the standard deck. */
+  devCardMix: Record<DevCard, number> | null;
 }
 
 export const DEFAULT_CONFIG: GameConfig = {
@@ -43,6 +49,9 @@ export const DEFAULT_CONFIG: GameConfig = {
   numberPlacement: 'randomConstrained',
   robberSteal: 'choose',
   robberToll: false,
+  pairedExtremes: false,
+  startingResources: 'second',
+  devCardMix: null,
 };
 
 export interface HexState {

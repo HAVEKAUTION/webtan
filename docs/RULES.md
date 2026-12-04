@@ -29,6 +29,7 @@ A port sits on a coastal edge; both vertices of that edge grant access.
 
 ### 1.5 Development deck (25 cards)
 14 Knight, 5 Victory Point, 2 Road Building, 2 Year of Plenty, 2 Monopoly. Shuffled with the game RNG.
+Variant (`devCardMix`, D220): a table may choose its own deck instead, 0 to 25 of each card and at most 50 cards.
 
 ### 1.6 Pieces per player
 15 roads, 5 settlements, 4 cities. A city replaces a settlement, which returns to the player's supply.
@@ -86,6 +87,7 @@ Round 2 in reverse Pn..P0: same again.
 ### 3.3 Starting resources
 After placing the round-2 settlement, the player receives 1 resource for each adjacent land hex that produces
 (desert gives nothing). Bank limits apply.
+Variant (`startingResources: "both"`, D220): the round-1 settlement pays the same way, when it is placed.
 
 ### 3.4 Robber start
 The robber starts on the desert. If a map has no desert, it starts off-board (no hex blocked) until the first 7.
@@ -119,6 +121,10 @@ Production is computed for all players simultaneously, per resource type.
 For each resource type: if the bank cannot pay the total owed of that type,
 - if exactly one player is owed that type, they receive whatever the bank has left;
 - if two or more players are owed that type, nobody receives that type this roll.
+
+### 5.4 Variant: 2 and 12 pay together (off by default, D220)
+With `pairedExtremes` on, a roll of 2 makes every 2 tile and every 12 tile produce, and so does a roll of 12
+(each tile pays as in §5.1, the robber still blocks, §5.3 still applies). Other rolls are unchanged.
 
 ## 6. The robber (a roll of 7)
 
@@ -261,6 +267,9 @@ nobody could ever score again.)
 | `dice` | `"random"` | `"balanced"` = draw from a shuffled deck of 36 outcomes |
 | `numberPlacement` | `"randomConstrained"` | `"classicSpiral"`, `"randomConstrained"`, `"fullyRandom"` |
 | `playerCount` | 4 | 2–6: 2 is the duel (§1.9), 5–6 use the large island (§1.8) |
+| `pairedExtremes` | false | §5.4: a 2 or a 12 pays both the 2 and the 12 tiles |
+| `startingResources` | `"second"` | §3.3: `"both"` = the first settlement pays at the start too |
+| `devCardMix` | null | §1.5: the table's own development deck (counts per card) |
 
 ## 13. Information visibility
 - Public: board, buildings, robber, each player's hand **count**, dev card **count**, played knights, awards, visible VP.

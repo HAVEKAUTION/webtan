@@ -2041,3 +2041,22 @@ html.calm .home-panel {
   display: inline-block;
   min-width: 8rem;
 }
+
+/* own development deck (D220) */
+.deck-mix {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 4px 10px;
+}
+.deck-mix label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.deck-mix input {
+  width: 3.5rem;
+}
+.deck-mix .hint {
+  grid-column: 1 / -1;
+}

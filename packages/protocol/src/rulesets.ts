@@ -16,6 +16,9 @@ export type RuleChoices = Pick<
   | 'robberSteal'
   | 'turnSeconds'
   | 'cardTracker'
+  | 'pairedExtremes'
+  | 'startingResources'
+  | 'devCardMix'
 >;
 export const RULE_FIELDS: readonly (keyof RuleChoices)[] = [
   'victoryPoints',
@@ -26,6 +29,9 @@ export const RULE_FIELDS: readonly (keyof RuleChoices)[] = [
   'robberSteal',
   'turnSeconds',
   'cardTracker',
+  'pairedExtremes',
+  'startingResources',
+  'devCardMix',
 ];
 
 export interface RuleSet {
@@ -48,6 +54,9 @@ export function standardRules(players: number, turnSeconds = 90): RuleChoices {
     robberSteal: 'choose',
     turnSeconds,
     cardTracker: false,
+    pairedExtremes: false,
+    startingResources: 'second',
+    devCardMix: null,
   };
 }
 
@@ -106,7 +115,8 @@ export function sameRules(
   b: RuleChoices,
   fields: readonly (keyof RuleChoices)[] = RULE_FIELDS,
 ) {
-  return fields.every((k) => a[k] === b[k]);
+  // the own deck is an object: compare its counts (missing on sets saved before D220 = standard)
+  return fields.every((k) => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
 }
 
 /** Saved sets are checked field by field, so a hand-edited or old entry can never set a bad rule. */
@@ -123,6 +133,25 @@ export function validRules(x: unknown): x is RuleChoices {
     typeof r.friendlyRobber === 'boolean' &&
     (r.robberSteal === 'choose' || r.robberSteal === 'random') &&
     (TURN_SECONDS_CHOICES as readonly number[]).includes(r.turnSeconds) &&
-    typeof r.cardTracker === 'boolean'
+    typeof r.cardTracker === 'boolean' &&
+    // added in D220: older saved sets lack them (standard)
+    (r.pairedExtremes === undefined || typeof r.pairedExtremes === 'boolean') &&
+    (r.startingResources === undefined ||
+      r.startingResources === 'second' ||
+      r.startingResources === 'both') &&
+    (r.devCardMix === undefined || r.devCardMix === null || validDeck(r.devCardMix))
+  );
+}
+
+const DECK_KINDS = ['knight', 'roadBuilding', 'yearOfPlenty', 'monopoly', 'victoryPoint'] as const;
+/** The engine's limits for a table's own deck (D220): 0-25 of each kind, at most 50 cards. */
+export function validDeck(d: unknown): boolean {
+  if (!d || typeof d !== 'object') return false;
+  const x = d as Record<string, unknown>;
+  if (Object.keys(x).some((k) => !(DECK_KINDS as readonly string[]).includes(k))) return false;
+  const n = DECK_KINDS.map((k) => x[k]);
+  return (
+    n.every((v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 25) &&
+    n.reduce((a: number, v) => a + (v as number), 0) <= 50
   );
 }

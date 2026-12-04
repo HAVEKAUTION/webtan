@@ -59,6 +59,7 @@ import {
   type CupOutcome,
   type CupRun,
   ruleBadges,
+  validDeck,
   sha256,
   type FairnessProof,
 } from '@webtan/protocol';
@@ -114,7 +115,10 @@ export function rankedProblem(o: RoomOptions): string | null {
     o.robberSteal !== 'choose' ||
     o.robberToll ||
     o.friendlyRobber ||
-    o.dice !== 'random'
+    o.dice !== 'random' ||
+    o.pairedExtremes ||
+    o.startingResources !== 'second' ||
+    o.devCardMix !== null
   )
     return 'Ranked games use the standard rules (no house rules).';
   if (o.turnSeconds === 0) return 'Ranked games need a turn timer.';
@@ -651,6 +655,11 @@ export class Room {
     if (typeof next.robberToll !== 'boolean') return 'Unknown robber option.';
     if (typeof next.friendlyRobber !== 'boolean') return 'Unknown robber option.';
     if (next.dice !== 'random' && next.dice !== 'balanced') return 'Unknown dice option.';
+    if (typeof next.pairedExtremes !== 'boolean') return 'Unknown 2 and 12 option.';
+    if (next.startingResources !== 'second' && next.startingResources !== 'both')
+      return 'Unknown starting resources option.';
+    if (next.devCardMix !== null && !validDeck(next.devCardMix))
+      return 'A deck holds 0 to 25 of each card and at most 50 cards.';
     if (!Number.isFinite(next.botDelayMs)) return 'Bad bot speed.';
     if (!isBotLevel(next.botLevel)) return 'Bad bot difficulty.';
     if (!(TURN_SECONDS_CHOICES as readonly number[]).includes(next.turnSeconds)) return 'Bad turn timer.';
@@ -734,6 +743,9 @@ export class Room {
       robberToll: this.options.robberToll,
       friendlyRobber: this.options.friendlyRobber,
       dice: this.options.dice,
+      pairedExtremes: this.options.pairedExtremes,
+      startingResources: this.options.startingResources,
+      devCardMix: this.options.devCardMix,
       numberPlacement: placementFor(this.options.mapKind),
     };
     const coded = this.options.mapCode ? decodeMap(this.options.mapCode) : null;

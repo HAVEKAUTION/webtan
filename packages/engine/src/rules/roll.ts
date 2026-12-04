@@ -8,8 +8,11 @@ import { cancelOffer, player, requireActive, wrongPhase, type Ctx, type Handler 
 export function produce(s: GameState, ctx: Ctx, total: number): void {
   const owed: ResourceCounts[] = s.players.map(() => emptyCounts());
   const topo = s.board.topology;
+  // RULES §5.4 variant (D220): a 2 or a 12 pays both the 2 and the 12 tiles
+  const extremes = s.config.pairedExtremes && (total === 2 || total === 12);
   s.board.hexes.forEach((hex, h) => {
-    if (hex.number !== total || !hex.resource) return;
+    const pays = hex.number === total || (extremes && (hex.number === 2 || hex.number === 12));
+    if (!pays || !hex.resource) return;
     if (s.robberHex === h) {
       // §6.7 robber's toll: the robber's owner collects 1 of the tile's resource (paid like production, §5.3).
       const toll = s.config.robberToll ? (s.robberOwner ?? null) : null;

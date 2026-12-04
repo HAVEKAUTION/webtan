@@ -47,9 +47,18 @@ export const LARGE_DEV_DECK_COUNTS: Record<DevCard, number> = {
 };
 
 /** Development deck for a game of this many players (RULES §1.5, §1.7). */
-export function devDeckCounts(playerCount: number): Record<DevCard, number> {
+export function devDeckCounts(
+  playerCount: number,
+  own?: Record<DevCard, number> | null,
+): Record<DevCard, number> {
+  // RULES §1.5 variant (D220): a table's own deck replaces the standard one
+  if (own) return own;
   return playerCount > 4 ? LARGE_DEV_DECK_COUNTS : DEV_DECK_COUNTS;
 }
+
+/** Limits on a table's own development deck (D220). */
+export const OWN_DECK_MAX_PER_KIND = 25;
+export const OWN_DECK_MAX_TOTAL = 50;
 
 /** RULES §1.4 */
 export const BANK_PER_RESOURCE = 19;

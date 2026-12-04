@@ -571,3 +571,20 @@ describe('featured ranked map (D218)', () => {
     });
   });
 });
+
+describe('rule extras (D220)', () => {
+  it('a table can turn on the extras; a bad deck is refused; the game is played with them', () => {
+    const room = new Room(() => {});
+    join(room, 'ann');
+    expect(room.setOptions('ann', { devCardMix: { knight: 99 } as never })).toMatch(/0 to 25/);
+    const deck = { knight: 2, roadBuilding: 0, yearOfPlenty: 0, monopoly: 0, victoryPoint: 1 };
+    expect(
+      room.setOptions('ann', { pairedExtremes: true, startingResources: 'both', devCardMix: deck }),
+    ).toBeNull();
+    expect(room.lobbyState().options.devCardMix).toEqual(deck);
+    expect(room.start('ann')).toBeNull();
+    expect(room.game!.state.config).toMatchObject({ pairedExtremes: true, startingResources: 'both' });
+    expect(room.game!.state.devDeck).toHaveLength(3);
+    room.dispose();
+  });
+});

@@ -21,3 +21,21 @@ test('rule sets apply in one pick and your own set is remembered', async ({ page
   await rules.selectOption({ label: 'Nines' });
   await expect(page.getByLabel(/^Points to win/)).toHaveValue('9');
 });
+
+test('rule extras: an own development deck and the other extras start a game (D220)', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Solo/ }).click();
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByText('More options').click();
+  await page.getByLabel(/^2 and 12/).selectOption('yes');
+  await page.getByLabel(/^Starting resources/).selectOption('both');
+  await page.getByLabel(/^Development deck/).selectOption('own');
+  await page.getByLabel('Knight', { exact: true }).fill('3');
+  await expect(page.getByText(/cards \(at most 50\)/)).toBeVisible();
+  await expect(page.getByLabel(/^Rules/)).toHaveValue('own');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.locator('.tip-bubble').waitFor({ timeout: 30000 });
+  expect(errors).toEqual([]);
+});

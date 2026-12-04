@@ -6,6 +6,7 @@ import type {
   Action,
   BiomeId,
   BotLevel,
+  DevCard,
   GameEvent,
   GameLog,
   IslandChoice,
@@ -56,6 +57,12 @@ export interface RoomOptions {
   friendlyRobber: boolean;
   /** RULES §4.3: random or balanced dice. */
   dice: 'random' | 'balanced';
+  /** RULES §5.4 variant (D220): a 2 or a 12 pays both the 2 and the 12 tiles. */
+  pairedExtremes: boolean;
+  /** RULES §3.3 variant (D220): starting resources from the second settlement (standard) or both. */
+  startingResources: 'second' | 'both';
+  /** RULES §1.5 variant (D220): the table's own development deck; null = standard. */
+  devCardMix: Record<DevCard, number> | null;
   victoryPoints: number;
   /** Pause before each bot action, so humans can follow. */
   botDelayMs: number;
@@ -102,6 +109,9 @@ export const DEFAULT_ROOM_OPTIONS: RoomOptions = {
   discardLimit: 7,
   islandSize: 'auto',
   dice: 'random',
+  pairedExtremes: false,
+  startingResources: 'second',
+  devCardMix: null,
   victoryPoints: 10,
   botDelayMs: 900,
   botLevel: 'normal',
@@ -332,6 +342,7 @@ export {
   sameRules,
   standardRules,
   validRules,
+  validDeck,
   type RuleChoices,
   type RuleSet,
   type SavedRuleSet,

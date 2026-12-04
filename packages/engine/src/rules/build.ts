@@ -71,7 +71,9 @@ export const buildSettlement: Handler<'buildSettlement'> = (s, a, ctx) => {
     if (err) return err;
     placeSettlement(s, a.player, a.vertex);
     ctx.events.push({ type: 'SettlementBuilt', player: a.player, vertex: a.vertex, free: true });
-    if (ph.round === 2) grantStartingResources(s, ctx, a.player, a.vertex);
+    // RULES §3.3: the second settlement pays; with the 'both' variant (D220) the first one does too
+    if (ph.round === 2 || s.config.startingResources === 'both')
+      grantStartingResources(s, ctx, a.player, a.vertex);
     s.phase = { kind: 'setup', round: ph.round, step: 'road', lastSettlement: a.vertex };
     updateLongestRoad(s, ctx);
     return;

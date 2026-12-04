@@ -6,9 +6,19 @@ import { MenuBackdrop } from './Backdrop';
 import { BoardChoice, FairnessBadge, readCode } from './BoardCode';
 import { RuleBadges } from './OpenTables';
 import { RuleSetPicker } from './RuleSets';
+import { RuleExtras, type ExtraRules } from './RuleExtras';
 
 /** The rules solo offers a set for (no card tracker or random steals; the timer stays yours). */
-const SOLO_RULES = ['victoryPoints', 'discardLimit', 'dice', 'robberToll', 'friendlyRobber'] as const;
+const SOLO_RULES = [
+  'victoryPoints',
+  'discardLimit',
+  'dice',
+  'robberToll',
+  'friendlyRobber',
+  'pairedExtremes',
+  'startingResources',
+  'devCardMix',
+] as const;
 import { webglAvailable } from '../render/webgl';
 import {
   BIOMES,
@@ -157,6 +167,11 @@ export function NewLocalGame({
   const [discardLimit, setDiscardLimit] = useState(7);
   const [islandSize, setIslandSize] = useState<IslandChoice>('auto');
   const [dice, setDice] = useState<'random' | 'balanced'>('random');
+  const [extras, setExtras] = useState<ExtraRules>({
+    pairedExtremes: false,
+    startingResources: 'second',
+    devCardMix: null,
+  });
   const [delay, setDelay] = useState(900);
   const [err, setErr] = useState('');
 
@@ -172,6 +187,7 @@ export function NewLocalGame({
         robberToll,
         friendlyRobber,
         dice,
+        ...extras,
         numberPlacement: placementFor(mapKind),
       };
       const seats: SeatInfo[] = Array.from({ length: count }, (_, i) => ({
@@ -205,6 +221,9 @@ export function NewLocalGame({
     discardLimit !== (duel ? 9 : 7),
     friendlyRobber !== duel,
     dice !== 'random',
+    extras.pairedExtremes,
+    extras.startingResources !== 'second',
+    extras.devCardMix !== null,
     robberToll,
     turnSeconds !== 0,
     delay !== 900,
@@ -342,6 +361,7 @@ export function NewLocalGame({
               robberSteal: 'choose',
               turnSeconds,
               cardTracker: false,
+              ...extras,
             }}
             onApply={(r) => {
               // solo keeps its own timer (off unless you pick one below)
@@ -350,6 +370,11 @@ export function NewLocalGame({
               setDice(r.dice);
               setRobberToll(r.robberToll);
               setFriendlyRobber(r.friendlyRobber);
+              setExtras({
+                pairedExtremes: r.pairedExtremes,
+                startingResources: r.startingResources,
+                devCardMix: r.devCardMix,
+              });
             }}
           />
           <details className="more-options">
@@ -400,6 +425,7 @@ export function NewLocalGame({
                 <option value="yes">Yes (they can't be robbed)</option>
               </select>
             </label>
+            <RuleExtras value={extras} players={count} onChange={(v) => setExtras({ ...extras, ...v })} />
             <label>
               Turn timer{' '}
               <select value={turnSeconds} onChange={(e) => setTurnSeconds(Number(e.target.value))}>
@@ -757,6 +783,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                     <option value="yes">Yes (they can't be robbed)</option>
                   </select>
                 </label>
+                <RuleExtras value={o} players={o.playerCount} onChange={(v) => session.setOptions(v)} />
                 <label title="Card tracker: everyone can open a panel showing what each player is probably holding, worked out from what the whole table saw">
                   Card tracker{' '}
                   <select

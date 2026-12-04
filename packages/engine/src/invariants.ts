@@ -24,7 +24,7 @@ export function checkInvariants(s: GameState): string[] {
 
   // Resources conserved and non-negative.
   const bankSize = bankPerResource(s.config.playerCount);
-  const deckCounts = devDeckCounts(s.config.playerCount);
+  const deckCounts = devDeckCounts(s.config.playerCount, s.config.devCardMix);
   for (const r of RESOURCES) {
     const sum = s.bank[r] + s.players.reduce((a, p) => a + p.resources[r], 0);
     if (sum !== bankSize) out.push(`${r}: bank + hands = ${sum}, expected ${bankSize}`);
