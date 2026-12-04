@@ -28,7 +28,9 @@
     "fuzz:all": "tsx tools/fuzz-all.ts",
     "load-test": "tsx apps/server/src/load-test.ts",
     "reports": "tsx tools/reports.ts",
-    "discord-setup": "tsx tools/discord-setup.ts"
+    "discord-setup": "tsx tools/discord-setup.ts",
+    "cloud-dev": "pnpm --filter @webtan/web build && pnpm --filter @webtan/cloud dev",
+    "e2e-cloud": "tsx tools/e2e-cloud.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

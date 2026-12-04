@@ -1,3 +1,4 @@
+import { openDb } from '../sqlite';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,7 +24,7 @@ describe('/link: a passkey account joins its Discord (D243)', () => {
   });
 
   it('links, then refuses a Discord that has its own account or an account already linked', () => {
-    const store = new AccountStore(join(mkdtempSync(join(tmpdir(), 'webtan-link-')), 'a.db'));
+    const store = new AccountStore(openDb(join(mkdtempSync(join(tmpdir(), 'webtan-link-')), 'a.db')));
     const passkey = store.discordAccount('tmp', 'x'); // any account to link to
     store.db.prepare('DELETE FROM discord_links').run();
     const codes = new LinkCodes();

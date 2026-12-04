@@ -6,7 +6,7 @@ import globals from 'globals';
 const engineForbidden = ['Date', 'performance', 'window', 'document', 'setTimeout', 'setInterval', 'fetch'];
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', 'bug-reports/**'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', 'bug-reports/**', '**/.wrangler/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

@@ -19,3 +19,4 @@ bug-reports/*-bug-*.json
 bug-reports/crashes/
 bug-reports/.pulled.json
 BUILD_ID
+.wrangler/

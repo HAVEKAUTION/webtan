@@ -62,8 +62,10 @@ Everything the server does lives in `apps/server/src` and talks only to small in
 4. [x] Split `main.ts` into `app.ts` (builds everything from a platform: db, files, env, clock) and the Node entry
    (http server, ws, static files, backups, listen). The home server must behave exactly as before.
 5. [x] `GameSocket` interface for the WebSocket handler (`app.connect`).
-6. [ ] `apps/cloud`: Worker + hub Durable Object + wrangler.toml; `pnpm cloud-dev` runs it locally (workerd, no
-   account needed); `pnpm e2e`, `pnpm lan-smoke` and `pnpm cheat-smoke` pass against it.
+6. [x] `apps/cloud`: Worker + hub Durable Object + wrangler.jsonc. `pnpm cloud-dev` runs it on this PC in
+   Cloudflare's own runtime (workerd, no account needed) at http://localhost:8790. Checked 2026-12-05: `pnpm e2e-cloud`
+   (all 60 browser tests against it), `SMOKE_ROOM=new SMOKE_URL=ws://127.0.0.1:8790/ws pnpm lan-smoke` (a full game;
+   the LAN table is refused when PUBLIC=1, as on the home server) and `pnpm cheat-smoke` (20/20).
 7. [ ] Owner-only admin API for what `pnpm reports` reads over ssh today (bug reports, browser errors), with an
    admin token kept in the owner's untracked `.env.cloud` and as a Cloudflare secret.
 8. [ ] Owner: Cloudflare account (free), `pnpm exec wrangler login` (opens the browser), secrets with

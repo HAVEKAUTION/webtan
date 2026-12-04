@@ -1,3 +1,4 @@
+import { openDb } from '../sqlite';
 import { describe, expect, it } from 'vitest';
 import { AccountStore, newAccountId } from './store';
 import { FLAG_GAMES, REPORTS_PER_DAY, Reports, lopsidedTrades, readOwners } from './reports';
@@ -9,7 +10,7 @@ const key = (id: string) => ({
   transports: ['internal'],
 });
 function people() {
-  const store = new AccountStore(':memory:');
+  const store = new AccountStore(openDb(':memory:'));
   const make = (name: string) => store.create(newAccountId(), name, key(`k-${name}`)).account;
   return { store, reports: new Reports(store.db), ann: make('Ann'), bad: make('Badname'), cat: make('Cat') };
 }

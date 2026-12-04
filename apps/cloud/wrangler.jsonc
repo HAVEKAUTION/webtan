@@ -1,0 +1,24 @@
+// Webtan on Cloudflare (D245, docs/CLOUDFLARE_MOVE.md). The web app is served as static assets (free); /api, /ws
+// and /healthz go to the Worker, which hands them to the one hub Durable Object that runs the game server.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "webtan",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ws", "/healthz", "/.proxy/*"],
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "HUB", "class_name": "Hub" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  "vars": {
+    "PUBLIC": "1",
+    "LOG_KEEP_DAYS": "14",
+  },
+  "observability": { "enabled": true },
+}

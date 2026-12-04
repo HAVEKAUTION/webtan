@@ -1,3 +1,4 @@
+import { openDb } from '../sqlite';
 import { describe, expect, it } from 'vitest';
 import { AccountStore, SESSION_DAYS, newAccountId, sha, isGivableGrant } from './store';
 import { publicCard } from './api';
@@ -11,7 +12,7 @@ const key = (id = 'cred-1') => ({
 
 describe('account store (owner: accounts must be very safe)', () => {
   it('creates an account with a friend code, a passkey and a one-time recovery code', () => {
-    const s = new AccountStore(':memory:');
+    const s = new AccountStore(openDb(':memory:'));
     const id = newAccountId();
     const { account, recoveryCode } = s.create(id, 'Sam', key());
     expect(account.friendCode).toMatch(/^[A-Z2-9]{8}$/);
@@ -23,7 +24,7 @@ describe('account store (owner: accounts must be very safe)', () => {
 
   it('sessions: only a fingerprint is stored; expired ones stop working', () => {
     let t = 1_000;
-    const s = new AccountStore(':memory:', () => t);
+    const s = new AccountStore(openDb(':memory:'), () => t);
     const id = newAccountId();
     s.create(id, 'Sam', key());
     const tok = s.startSession(id);
@@ -35,7 +36,7 @@ describe('account store (owner: accounts must be very safe)', () => {
   });
 
   it('a recovery code works once, typed loosely, and is replaced', () => {
-    const s = new AccountStore(':memory:');
+    const s = new AccountStore(openDb(':memory:'));
     const id = newAccountId();
     const { recoveryCode } = s.create(id, 'Sam', key());
     const loose = recoveryCode.toLowerCase().replace(/-/g, ' ');
@@ -47,7 +48,7 @@ describe('account store (owner: accounts must be very safe)', () => {
   });
 
   it('deleting an account removes its passkeys and sessions too', () => {
-    const s = new AccountStore(':memory:');
+    const s = new AccountStore(openDb(':memory:'));
     const id = newAccountId();
     s.create(id, 'Sam', key());
     const tok = s.startSession(id);
@@ -58,7 +59,7 @@ describe('account store (owner: accounts must be very safe)', () => {
   });
 
   it('sign out everywhere ends every session', () => {
-    const s = new AccountStore(':memory:');
+    const s = new AccountStore(openDb(':memory:'));
     const id = newAccountId();
     s.create(id, 'Sam', key());
     const a = s.startSession(id);
@@ -75,7 +76,7 @@ describe('account backups (D138)', () => {
     const { tmpdir } = await import('node:os');
     const { join } = await import('node:path');
     let t = Date.UTC(2026, 11, 1);
-    const s = new AccountStore(':memory:', () => t);
+    const s = new AccountStore(openDb(':memory:'), () => t);
     s.discordAccount('12345', 'Backed');
     const dir = mkdtempSync(join(tmpdir(), 'webtan-bk-'));
     for (let d = 0; d < 4; d++, t += 86_400_000) s.backup(dir, 3);
@@ -84,7 +85,7 @@ describe('account backups (D138)', () => {
       'accounts-2026-12-03.db',
       'accounts-2026-12-04.db',
     ]);
-    const copy = new AccountStore(join(dir, 'accounts-2026-12-04.db'));
+    const copy = new AccountStore(openDb(join(dir, 'accounts-2026-12-04.db')));
     expect(copy.discordAccount('12345', 'Backed').name).toBe('Backed');
     copy.close();
     s.close();
@@ -93,7 +94,7 @@ describe('account backups (D138)', () => {
 
 describe('server-counted progress (D162)', () => {
   it('is stored per account, and a player card never shows the level a device uploaded', () => {
-    const store = new AccountStore(':memory:');
+    const store = new AccountStore(openDb(':memory:'));
     const a = store.create(newAccountId(), 'Sam', key()).account;
     expect(store.serverProgress(a.id)).toBeNull();
     store.setServerProgress(a.id, { version: 1, xp: 250, stats: { played: 2 }, achievements: {} });
@@ -105,7 +106,7 @@ describe('server-counted progress (D162)', () => {
   });
 
   it('granted rewards (D185): only known ones, once each, shown on the public card, gone with the account', () => {
-    const s = new AccountStore(':memory:');
+    const s = new AccountStore(openDb(':memory:'));
     const id = newAccountId();
     const { account } = s.create(id, 'Sam', key());
     expect(s.grantsOf(id)).toEqual([]);

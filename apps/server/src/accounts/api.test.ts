@@ -1,3 +1,4 @@
+import { openDb } from '../sqlite';
 import { createServer, type Server } from 'node:http';
 import { fromNode } from '../http';
 import type { AddressInfo } from 'node:net';
@@ -13,7 +14,7 @@ let store: AccountStore;
 let friends: Friends;
 
 beforeAll(async () => {
-  store = new AccountStore(':memory:');
+  store = new AccountStore(openDb(':memory:'));
   friends = new Friends(store.db);
   const api = new AccountApi();
   server = createServer((req, res) => {

@@ -1,0 +1,21 @@
+{
+  "name": "@webtan/cloud",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The game server on Cloudflare: a Worker and one hub Durable Object running apps/server's core (D245).",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8790",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "wrangler": "^4.171.0"
+  },
+  "dependencies": {
+    "@webtan/engine": "workspace:*",
+    "@webtan/protocol": "workspace:*",
+    "@webtan/server": "workspace:*"
+  }
+}

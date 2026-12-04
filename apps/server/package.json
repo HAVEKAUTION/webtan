@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Local-network game server: serves the web client and hosts one game room over WebSockets.",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
   "scripts": {
     "start": "tsx src/main.ts",
     "typecheck": "tsc -p tsconfig.json",

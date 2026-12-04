@@ -1,3 +1,4 @@
+import { openDb } from '../sqlite';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,7 +14,7 @@ async function world() {
   const ids = await setupServer({ rest: fake, appId: 'app', kit: () => null, log: () => {}, previous: null });
   const dir = mkdtempSync(join(tmpdir(), 'webtan-bot-'));
   writeFileSync(join(dir, 'discord-server.json'), JSON.stringify(ids));
-  const accounts = new AccountStore(join(dir, 'accounts.db'));
+  const accounts = new AccountStore(openDb(join(dir, 'accounts.db')));
   const bot = new WebtanBot(fake, dir, accounts, new Set(), () => {});
   return { fake, ids, dir, accounts, bot };
 }

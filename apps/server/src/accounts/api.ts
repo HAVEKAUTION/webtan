@@ -341,7 +341,7 @@ export class AccountApi {
             rpName: 'Webtan',
             rpID: site.rpID,
             userName: n.name,
-            userID: new TextEncoder().encode(userId),
+            userID: new TextEncoder().encode(userId) as Uint8Array<ArrayBuffer>,
             attestationType: 'none',
             authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
           });
@@ -359,7 +359,7 @@ export class AccountApi {
             rpName: 'Webtan',
             rpID: site.rpID,
             userName: me.name,
-            userID: new TextEncoder().encode(me.id),
+            userID: new TextEncoder().encode(me.id) as Uint8Array<ArrayBuffer>,
             attestationType: 'none',
             excludeCredentials: ctx.store
               .passkeysOf(me.id)

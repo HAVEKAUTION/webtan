@@ -1,9 +1,10 @@
+import { openDb } from '../sqlite';
 import { describe, expect, it } from 'vitest';
 import { AccountStore, newAccountId } from './store';
 import { Friends } from './friends';
 
 function setup() {
-  const store = new AccountStore(':memory:');
+  const store = new AccountStore(openDb(':memory:'));
   let t = 1_000_000;
   const friends = new Friends(store.db, () => t);
   const make = (name: string) => {

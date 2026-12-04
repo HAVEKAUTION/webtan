@@ -1,3 +1,4 @@
+import { openDb } from '../sqlite';
 import { describe, expect, it } from 'vitest';
 import type { HttpReq, HttpRes } from '../http';
 import { DiscordAuth, discordOrigin, readDiscordConfig } from './discord';
@@ -38,13 +39,13 @@ describe('Discord sign-in (docs/DISCORD.md O2)', () => {
     expect(
       readDiscordConfig({ DISCORD_CLIENT_ID: '123456789012', DISCORD_CLIENT_SECRET: 'x' }),
     ).not.toBeNull();
-    const off = new DiscordAuth(null, new AccountStore(':memory:'), (n) => n);
+    const off = new DiscordAuth(null, new AccountStore(openDb(':memory:')), (n) => n);
     expect((await call(off, 'GET', '/api/discord/config')).status).toBe(404);
     expect((await call(off, 'GET', '/api/me')).handled).toBe(false);
   });
 
   it('a good code signs in to an account linked to the Discord user, the same one every time', async () => {
-    const store = new AccountStore(':memory:');
+    const store = new AccountStore(openDb(':memory:'));
     const auth = new DiscordAuth(config, store, (n) => n, fakeDiscord().http);
     expect((await call(auth, 'GET', '/api/discord/config')).body).toEqual({ clientId: config.clientId });
     const a = await call(auth, 'POST', '/api/discord/token', discordOrigin(config.clientId), {
@@ -63,7 +64,7 @@ describe('Discord sign-in (docs/DISCORD.md O2)', () => {
   });
 
   it('refuses other pages, bad codes and the client secret never leaves the server', async () => {
-    const store = new AccountStore(':memory:');
+    const store = new AccountStore(openDb(':memory:'));
     const auth = new DiscordAuth(config, store, (n) => n, fakeDiscord().http);
     expect(
       (await call(auth, 'POST', '/api/discord/token', 'https://evil.example', { code: 'good' })).status,
@@ -81,7 +82,7 @@ describe('Discord sign-in (docs/DISCORD.md O2)', () => {
   });
 
   it('a Discord name change follows them', () => {
-    const store = new AccountStore(':memory:');
+    const store = new AccountStore(openDb(':memory:'));
     const a = store.discordAccount('55555', 'Jim');
     expect(store.discordAccount('55555', 'Jimbo').id).toBe(a.id);
     expect(store.get(a.id)!.name).toBe('Jimbo');
@@ -112,7 +113,7 @@ describe('Sign in with Discord on the website (D160)', () => {
   }
 
   it('sends the browser to Discord with a one-time state, then signs in to the same Discord account', async () => {
-    const store = new AccountStore(':memory:');
+    const store = new AccountStore(openDb(':memory:'));
     const fake = fakeDiscord();
     const tokenBodies: string[] = [];
     const http: typeof fake.http = async (url, init) => {
@@ -146,7 +147,7 @@ describe('Sign in with Discord on the website (D160)', () => {
   });
 
   it('refuses a sign-in this browser did not start (missing or wrong state)', async () => {
-    const auth = new DiscordAuth(config, new AccountStore(':memory:'), (n) => n, fakeDiscord().http);
+    const auth = new DiscordAuth(config, new AccountStore(openDb(':memory:')), (n) => n, fakeDiscord().http);
     const none = await web(auth, '/api/discord/callback?code=good&state=abc');
     expect(none.headers.location).toBe('/?signin=failed');
     expect(String(none.headers['set-cookie'])).not.toContain('webtan_sid=');

@@ -8,7 +8,6 @@
  * No passwords, emails, addresses or payment details, ever.
  */
 import { createHash, randomBytes, randomInt } from 'node:crypto';
-import { DatabaseSync } from 'node:sqlite';
 import type { Db } from '../db';
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -60,12 +59,12 @@ export const normaliseRecovery = (c: string) => c.toUpperCase().replace(/[^A-Z0-
 export class AccountStore {
   readonly db: Db;
 
-  /** A file name (the home server, tests: ':memory:') or an open database (Cloudflare, D245). */
+  /** Node's SQLite (sqlite.ts `openDb`, the home server and tests) or a Durable Object's (Cloudflare, D245). */
   constructor(
-    file: string | Db,
+    db: Db,
     private now: () => number = Date.now,
   ) {
-    this.db = typeof file === 'string' ? new DatabaseSync(file) : file;
+    this.db = db;
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA foreign_keys = ON;
@@ -111,7 +110,7 @@ export class AccountStore {
   }
 
   close() {
-    (this.db as Partial<DatabaseSync>).close?.();
+    (this.db as { close?: () => void }).close?.();
   }
 
   // ---------- accounts
