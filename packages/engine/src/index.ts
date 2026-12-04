@@ -36,3 +36,16 @@ export { publicPoints, totalPoints, tradeRate } from './rules/common';
 export { longestRoadLength } from './rules/awards';
 export * from './bots';
 export { checkInvariants } from './invariants';
+export {
+  NUMBER_CHOICES,
+  WORKSHOP_MAX_TILES,
+  WORKSHOP_MIN_TILES,
+  WORKSHOP_RADIUS,
+  blankDraft,
+  draftFromMap,
+  draftProblems,
+  finishDraft,
+  onCanvas,
+  type DraftTile,
+  type MapDraft,
+} from './maps/workshop';

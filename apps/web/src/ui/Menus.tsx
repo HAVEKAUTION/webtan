@@ -98,9 +98,12 @@ function WhoPlays({
 export function NewLocalGame({
   onStart,
   onBack,
+  startCode,
 }: {
   onStart: (s: LocalSession) => void;
   onBack: () => void;
+  /** A board to play (from the map workshop's Try against bots, D216). */
+  startCode?: string;
 }) {
   const [count, setCount] = useState<2 | 3 | 4 | 5 | 6>(4);
   const [kinds, setKinds] = useState<('human' | 'bot')[]>(['human', 'bot', 'bot', 'bot', 'bot', 'bot']);
@@ -134,8 +137,8 @@ export function NewLocalGame({
   const [mapKind, setMapKind] = useState<MapKind>('randomConstrained');
   const [biome, setBiome] = useState<BiomeId>('standard');
   const [seed, setSeed] = useState('');
-  const [useCode, setUseCode] = useState(false);
-  const [boardCode, setBoardCode] = useState('');
+  const [useCode, setUseCode] = useState(!!startCode);
+  const [boardCode, setBoardCode] = useState(startCode ?? '');
   const coded = useCode ? readCode(boardCode).map : null;
   const [turnSeconds, setTurnSeconds] = useState(0);
   const [vp, setVp] = useState(10);

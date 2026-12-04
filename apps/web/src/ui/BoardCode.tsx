@@ -8,10 +8,12 @@ import {
   boardFairness,
   decodeMap,
   encodeMap,
+  finishDraft,
   shelfMap,
   type MapKind,
   type ResolvedMapDef,
 } from '@webtan/engine';
+import { playableMaps } from '../workshop/store';
 
 export const MAP_KINDS: [MapKind, string][] = [
   ['randomConstrained', 'Random (balanced numbers)'],
@@ -77,6 +79,7 @@ export function BoardChoice({
   players?: number;
 }) {
   const read = readCode(code);
+  const [mine] = useState(playableMaps);
   return (
     <>
       <label>
@@ -85,6 +88,14 @@ export function BoardChoice({
           value={useCode ? 'code' : kind}
           onChange={(e) => {
             if (e.target.value === 'code') return onUseCode(true);
+            if (e.target.value.startsWith('mine:')) {
+              // one of your workshop islands (D216): dealt now, then played like any board code
+              const m = mine.find((x) => x.id === e.target.value.slice(5));
+              const dealt = m && finishDraft(m.draft, `pick-${Date.now()}`).map;
+              if (!dealt) return;
+              onUseCode(true);
+              return onCode(encodeMap(dealt));
+            }
             onUseCode(false);
             onKind(e.target.value as MapKind);
           }}
@@ -103,6 +114,15 @@ export function BoardChoice({
               </option>
             ))}
           </optgroup>
+          {mine.length > 0 && (
+            <optgroup label="My islands">
+              {mine.map((m) => (
+                <option key={m.id} value={`mine:${m.id}`}>
+                  {m.draft.name || 'My island'}
+                </option>
+              ))}
+            </optgroup>
+          )}
           <option value="code">From a board code</option>
         </select>
       </label>

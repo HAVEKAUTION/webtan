@@ -10,6 +10,7 @@ import type { Session } from './session/types';
 import { Game } from './ui/Game';
 import { Lobby, NewLocalGame } from './ui/Menus';
 import { MainMenu } from './ui/MainMenu';
+import { Workshop } from './workshop/Workshop';
 import { ProfileScreen, openProfileTab } from './ui/profile/ProfileScreen';
 
 /** The name sent when joining (a signed-in player's account name wins on the server). */
@@ -19,7 +20,8 @@ import { DiscordJoin } from './discord/DiscordJoin';
 
 type Screen =
   | { kind: 'menu' }
-  | { kind: 'newLocal' }
+  | { kind: 'newLocal'; code?: string }
+  | { kind: 'workshop' }
   | { kind: 'local'; session: LocalSession }
   | { kind: 'net'; session: NetSession }
   | { kind: 'theatre'; session: ReplaySession }
@@ -51,6 +53,7 @@ export default function App() {
       {screen.kind === 'menu' && (
         <MainMenu
           onLocal={() => setScreen({ kind: 'newLocal' })}
+          onWorkshop={() => setScreen({ kind: 'workshop' })}
           onGuided={(session) => setScreen({ kind: 'local', session })}
           onNet={(name, room) =>
             setScreen({ kind: 'net', session: new NetSession(name, room, discordNetOptions()) })
@@ -95,7 +98,14 @@ export default function App() {
         />
       )}
       {screen.kind === 'newLocal' && (
-        <NewLocalGame onStart={(session) => setScreen({ kind: 'local', session })} onBack={toMenu} />
+        <NewLocalGame
+          startCode={screen.code}
+          onStart={(session) => setScreen({ kind: 'local', session })}
+          onBack={toMenu}
+        />
+      )}
+      {screen.kind === 'workshop' && (
+        <Workshop onBack={toMenu} onPlay={(code) => setScreen({ kind: 'newLocal', code })} />
       )}
       {screen.kind === 'local' && (
         <Game

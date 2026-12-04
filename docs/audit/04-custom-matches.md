@@ -14,7 +14,7 @@ never runs them. First maps: what's best and most popular, building on what we h
 | 2 | Fairness meter; "no same terrain touching" switch | Done (D213: meter, and the Spread out map kind) |
 | 3 | Rule badges on open tables; rematch keeps board and rules | Done (D214) |
 | 4 | Map shelf: about 10 hand-made named maps | Done (D215) |
-| 5 | Map workshop: paint, shape, random tiles, test vs bots, save, publish | To do |
+| 5 | Map workshop: paint, shape, random tiles, test vs bots, save, publish | Done (D216) |
 | 6 | Saved rule sets | To do |
 | 7 | Featured ranked map, weekly or fortnightly | To do |
 | 8 | Automatic tournaments, open to join | To do |

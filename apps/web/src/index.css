@@ -1758,3 +1758,189 @@ html.calm .home-panel {
   margin-top: 0.6rem;
   font-weight: 800;
 }
+
+/* the map workshop (D216): one centred column */
+.workshop {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 24px;
+  background: radial-gradient(circle at 50% 40%, #2f7f93, #1e5f74 70%);
+  color: var(--ink, #3a2a1c);
+}
+.workshop > * {
+  width: min(880px, 100%);
+}
+.workshop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--parchment, #f4ebd0);
+  border-radius: 12px;
+  padding: 6px 8px;
+}
+.workshop-name {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.1rem;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+.workshop-name:hover,
+.workshop-name:focus {
+  border-color: #0003;
+  background: #fff8;
+}
+.workshop-files {
+  display: flex;
+  gap: 6px;
+}
+.workshop-head button,
+.workshop-actions button {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .workshop-head {
+    flex-wrap: wrap;
+  }
+  .workshop-name {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .workshop-files {
+    margin-left: auto;
+  }
+}
+.workshop-panel {
+  background: var(--parchment, #f4ebd0);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.workshop-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.workshop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.workshop-list li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.workshop-open {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+}
+.confirm-delete {
+  display: flex;
+  gap: 4px;
+}
+.workshop-canvas-wrap {
+  display: flex;
+  justify-content: center;
+}
+.workshop-canvas {
+  width: 100%;
+  max-height: 58vh;
+  touch-action: none;
+  user-select: none;
+}
+.workshop-sea {
+  fill: #ffffff10;
+  stroke: #ffffff30;
+  stroke-width: 1;
+  cursor: pointer;
+}
+.workshop-sea:hover {
+  fill: #ffffff30;
+}
+.workshop-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 1.8rem;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+.workshop-status .fairness {
+  color: var(--ink, #3a2a1c);
+  background: var(--parchment, #f4ebd0);
+  border-radius: 10px;
+  padding: 2px 8px;
+}
+.workshop-problem {
+  background: #fff3d6;
+  color: #7a3b12;
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+.workshop-note {
+  opacity: 0.85;
+}
+.workshop-brushes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--parchment, #f4ebd0);
+  border-radius: 12px;
+  padding: 8px;
+}
+.brush-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.brush {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.brush i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid #0004;
+}
+.brush.on,
+.brush-number.on {
+  outline: 3px solid #2a1d12;
+  outline-offset: 1px;
+}
+.brush-number {
+  min-width: 2.4rem;
+  font-weight: 800;
+}
+.brush-number.red {
+  color: #c0392b;
+}
+.workshop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}

@@ -41,6 +41,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'New map: Random (resources spread out), where tiles of the same kind never sit together.',
       'Open tables and lobbies show each table rules at a glance, and after an online game the host can pick Same board again.',
       'The Map shelf: ten named islands to pick from the Map list, from the small Fishers Isle to the Great Lagoon for six. Fresh tiles every game.',
+      'Map workshop (Solo menu): paint your own island, see how fair it is, try it against bots and share its code. Saved islands show up in the Map list.',
     ],
   },
   {

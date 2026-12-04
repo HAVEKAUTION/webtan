@@ -63,6 +63,7 @@ type Panel = 'solo' | 'online' | 'settings' | null;
 
 export function MainMenu({
   onLocal,
+  onWorkshop,
   onGuided,
   onNet,
   onContinue,
@@ -75,6 +76,7 @@ export function MainMenu({
   notice?: string | null;
   onDismissNotice?: () => void;
   onLocal: () => void;
+  onWorkshop: () => void;
   /** Starts the guided first game (D172). */
   onGuided: (s: LocalSession) => void;
   /** room: 'new' (create a table), a join code, or 'LAN' (the local-network table) */
@@ -196,6 +198,9 @@ export function MainMenu({
               )}
               <button className={hasSave() ? '' : 'primary'} onClick={onLocal}>
                 New game
+              </button>
+              <button onClick={onWorkshop} title="Paint your own island, try it against bots, share its code">
+                Map workshop
               </button>
               <TheatreOpener onOpen={onTheatre} />
             </>

@@ -207,8 +207,14 @@ export function spreadTerrains(
   coords: readonly { q: number; r: number }[],
   pool: readonly Terrain[],
   rng: Rng,
+  /** Tiles already chosen (the workshop's painted tiles): kept in place; `pool` fills the rest. */
+  fixed?: readonly (Terrain | undefined)[],
 ): Terrain[] {
-  const terr = rng.shuffle(pool) as Terrain[];
+  const dealt = rng.shuffle(pool) as Terrain[];
+  let next = 0; // in deal order, so boards without fixed tiles are dealt exactly as before
+  const terr = coords.map((_, i) => fixed?.[i] ?? dealt[next++]!);
+  const free = coords.flatMap((_, i) => (fixed?.[i] ? [] : [i]));
+  if (free.length < 2) return terr;
   const index = new Map(coords.map((h, i) => [hexKey(h), i]));
   const near = coords.map((h) =>
     [
@@ -225,8 +231,8 @@ export function spreadTerrains(
   const clash = (i: number, t: Terrain) =>
     t === 'desert' ? 0 : near[i]!.filter((j) => terr[j] === t).length;
   for (let step = 0; step < 4000; step++) {
-    const i = rng.int(terr.length);
-    const j = rng.int(terr.length);
+    const i = free[rng.int(free.length)]!;
+    const j = free[rng.int(free.length)]!;
     if (terr[i] === terr[j]) continue;
     const before = clash(i, terr[i]!) + clash(j, terr[j]!);
     [terr[i], terr[j]] = [terr[j]!, terr[i]!];
