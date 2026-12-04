@@ -145,7 +145,6 @@ export async function setupServer(d: SetupDeps): Promise<ServerIds> {
     if (c) used.add(c.id);
     return c;
   };
-  const positions: { id: string; position: number; parent_id?: string }[] = [];
   for (const [ci, cat] of CATEGORIES.entries()) {
     const overwrites = permissionOverwrites(guild.id, ids.roles, botRole?.id, cat);
     const have = find(`cat:${cat.name}`, cat.name, TYPE.category);
@@ -153,6 +152,7 @@ export async function setupServer(d: SetupDeps): Promise<ServerIds> {
       ? (
           await rest.send<Channel>('PATCH', `/channels/${have.id}`, {
             name: cat.name,
+            position: ci,
             permission_overwrites: overwrites,
           })
         ).id
@@ -160,12 +160,12 @@ export async function setupServer(d: SetupDeps): Promise<ServerIds> {
           await rest.send<Channel>('POST', `/guilds/${guild.id}/channels`, {
             name: cat.name,
             type: TYPE.category,
+            position: ci,
             permission_overwrites: overwrites,
           })
         ).id;
     if (!have) log(`  category ${cat.name}: made`);
     ids.categories[cat.name] = catId;
-    positions.push({ id: catId, position: ci });
     for (const [i, ch] of cat.channels.entries()) {
       const type = TYPE[ch.kind];
       const adopt =
@@ -181,12 +181,14 @@ export async function setupServer(d: SetupDeps): Promise<ServerIds> {
         permissionOverwrites(guild.id, ids.roles, botRole?.id, cat, ch),
         existing,
       );
+      // sorted one channel at a time: Discord refused the all-at-once reorder on the owner's server (D240)
+      body.position = i;
       let c: Channel;
       try {
         c = existing
           ? await rest.send<Channel>('PATCH', `/channels/${existing.id}`, body)
           : await rest.send<Channel>('POST', `/guilds/${guild.id}/channels`, { ...body, type });
-        if (!existing) log(`  #${ch.name}: made`);
+        if (!existing) log(`  ${ch.kind === 'voice' ? '' : '#'}${ch.name}: made`);
       } catch (e) {
         if (ch.kind !== 'media') {
           // one channel Discord refuses never stops the rest
@@ -202,12 +204,8 @@ export async function setupServer(d: SetupDeps): Promise<ServerIds> {
         if (!asText) log(`  #${ch.name}: made (as a text channel; this server can't have a gallery channel)`);
       }
       ids.channels[ch.key] = c.id;
-      positions.push({ id: c.id, position: i, parent_id: catId });
     }
   }
-  await rest.send('PATCH', `/guilds/${guild.id}/channels`, positions).catch((e: Error) => {
-    log(`  could not sort the channels (${e.message.slice(0, 80)}).`);
-  });
 
   // ---------- server settings and pictures (pictures only where none is set, so the owner's own choice stays)
   const pic = (file: string, feature: string | null, now: string | null) => {
@@ -215,17 +213,39 @@ export async function setupServer(d: SetupDeps): Promise<ServerIds> {
     const data = d.kit(file);
     return data ? dataUri(data, file) : undefined;
   };
-  await rest.send('PATCH', `/guilds/${guild.id}`, {
-    ...GUILD_SETTINGS,
-    system_channel_id: ids.channels.general,
-    rules_channel_id: ids.channels.rules,
-    public_updates_channel_id: ids.channels.modLog,
-    safety_alerts_channel_id: ids.channels.modLog,
-    icon: pic('discord/server-icon-512.png', null, guild.icon),
-    banner: pic('discord/server-banner-960x540.jpg', 'BANNER', guild.banner),
-    splash: pic('discord/invite-background-1920x1080.jpg', 'INVITE_SPLASH', guild.splash),
-  });
-  log('  server settings: verification Medium, image filter on, mentions-only notifications');
+  // one setting at a time: Discord refused the all-in-one change on the owner's server without saying which part
+  // (403, D240), so each is tried on its own and a refused one is named and skipped
+  const settings: [string, Record<string, unknown>][] = [
+    [
+      'verification Medium, image filter on, mentions-only notifications',
+      {
+        verification_level: GUILD_SETTINGS.verification_level,
+        explicit_content_filter: GUILD_SETTINGS.explicit_content_filter,
+        default_message_notifications: GUILD_SETTINGS.default_message_notifications,
+      },
+    ],
+    [
+      'description and language',
+      { description: GUILD_SETTINGS.description, preferred_locale: GUILD_SETTINGS.preferred_locale },
+    ],
+    ['welcome messages in #general', { system_channel_id: ids.channels.general }],
+    ['#rules as the rules channel', { rules_channel_id: ids.channels.rules }],
+    ['#mod-log for Discord updates', { public_updates_channel_id: ids.channels.modLog }],
+    ['#mod-log for safety alerts', { safety_alerts_channel_id: ids.channels.modLog }],
+    ['server icon', { icon: pic('discord/server-icon-512.png', null, guild.icon) }],
+    ['server banner', { banner: pic('discord/server-banner-960x540.jpg', 'BANNER', guild.banner) }],
+    [
+      'invite background',
+      { splash: pic('discord/invite-background-1920x1080.jpg', 'INVITE_SPLASH', guild.splash) },
+    ],
+  ];
+  for (const [what, body] of settings) {
+    if (Object.values(body).every((v) => v === undefined)) continue;
+    await rest
+      .send('PATCH', `/guilds/${guild.id}`, body)
+      .then(() => log(`  ${what}: set`))
+      .catch((e: Error) => log(`  ${what}: skipped (${e.message.slice(0, 200)})`));
+  }
 
   await setupExtras(d, guild.id, ids);
   return ids;

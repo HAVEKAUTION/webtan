@@ -76,6 +76,16 @@ describe('Discord server setup (DISCORD_SERVER.md, D237)', () => {
     expect(fake.channels.length).toBe(count);
   });
 
+  it('server settings Discord refuses are named and skipped, the rest still happens', async () => {
+    const fake = new FakeDiscord();
+    fake.failing = [/^\/guilds\/g1$/];
+    const log: string[] = [];
+    const ids = await run(fake, null, log);
+    expect(log.some((l) => l.includes('server icon: skipped'))).toBe(true);
+    expect(fake.emojis).toHaveLength(36);
+    expect(ids.posts.welcome).toBeTruthy();
+  });
+
   it('only ever builds the server called Webtan (the bot is public, others could add it)', async () => {
     const fake = new FakeDiscord();
     fake.guild.name = 'Someone else';
