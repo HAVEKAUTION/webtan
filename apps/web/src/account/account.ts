@@ -5,7 +5,8 @@
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { loadProfile, loadShowcase, saveProfile, saveShowcase } from '../profile';
 import { onChanged } from '../progress/changes';
-import { loadProgress, replaceProgress } from '../progress/store';
+import { loadProgress, loadRecent, mergeRecent, replaceProgress } from '../progress/store';
+import type { RecentGame } from '../progress/progress';
 import { isCloudProfile, mergeProfiles, type CloudProfile } from './merge';
 import { apiBase, discordAuthHeader, isDiscord } from '../discord/discord';
 
@@ -129,6 +130,11 @@ class AccountClient {
   };
 
   private set(s: AccountState) {
+    // another account may sign in next: its matches are its own (D253)
+    if (s.status !== 'in' && this.state.status === 'in') {
+      this.sentMatches.clear();
+      this.matchesLoaded = false;
+    }
     this.state = s;
     for (const fn of this.listeners) fn();
   }
@@ -153,6 +159,7 @@ class AccountClient {
     this.applying = false;
     this.set({ status: 'in', account: { ...account, profile: merged } });
     void this.push();
+    if (!this.matchesLoaded) void this.pullMatches();
   }
 
   private localCopy(): CloudProfile {
@@ -177,6 +184,39 @@ class AccountClient {
       await call('/api/profile', { profile: this.localCopy() });
     } catch {
       // tried again on the next change
+    }
+    await this.pushMatches();
+  }
+
+  /** Games the account already has (D253): what the server sent, or what we sent it. */
+  private sentMatches = new Set<string>();
+  private matchesLoaded = false;
+
+  /** Your recent matches follow the account (D253): bring the account's in, send this device's new ones. */
+  private async pullMatches() {
+    try {
+      const { games } = await call<{ games: RecentGame[] }>('/api/matches');
+      for (const g of games) this.sentMatches.add(g.key);
+      this.matchesLoaded = true;
+      this.applying = true;
+      mergeRecent(games);
+      this.applying = false;
+      await this.pushMatches();
+    } catch {
+      // an older server, or offline: the games stay on this device
+    }
+  }
+
+  private async pushMatches() {
+    if (!this.matchesLoaded || this.state.status !== 'in') return;
+    for (const g of loadRecent().slice().reverse()) {
+      if (this.sentMatches.has(g.key)) continue;
+      try {
+        await call('/api/matches', { game: g });
+        this.sentMatches.add(g.key);
+      } catch {
+        return; // tried again on the next change
+      }
     }
   }
 

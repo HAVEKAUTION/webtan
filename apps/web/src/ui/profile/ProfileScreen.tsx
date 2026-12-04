@@ -14,6 +14,7 @@ import { EmotesTab, RarityGem } from './EmotesTab';
 import { PLAYER_COLOR_NAMES, checkText, textProblemMessage } from '@webtan/protocol';
 import { ACHIEVEMENTS, levelOf } from '../../progress/progress';
 import { loadProgress, loadRecent } from '../../progress/store';
+import { onChanged } from '../../progress/changes';
 import { summarise, titleFor } from '../../progress/summary';
 import {
   ACHIEVEMENT_REWARDS,
@@ -107,7 +108,9 @@ function ProfileBody({
 }) {
   const [profile, setProfile] = useState(loadProfile);
   const [progress] = useState(loadProgress);
-  const [recent] = useState(loadRecent);
+  const [recent, setRecent] = useState(loadRecent);
+  // matches kept with the account can arrive after the profile opens (D253)
+  useEffect(() => onChanged(() => setRecent(loadRecent())), []);
   const [save, setSave] = useState<ShowcaseSave>(loadShowcase);
   const [nameError, setNameError] = useState('');
   const [tab, setTab] = useState<Tab>(lastTab.current);

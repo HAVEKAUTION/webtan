@@ -10,7 +10,7 @@ Discord verification. Updates go out with `pnpm cloud-move deploy`; give Cloudfl
 (running hubs keep the old code until then; `/healthz` shows `since`, the hub's start time).
 
 **Owner report, 2026-12-05 (second batch; in this order):**
-1. **Matches from earlier sessions are missing** after signing in (website, Discord). Cause: the Matches list
+1. (done D253) **Matches from earlier sessions are missing** after signing in (website, Discord). Cause: the Matches list
    (`webtan.recent.v1`) lives only in the browser, with full game logs, and a new address (or Discord's frame) has
    its own empty storage; the 16 KB account profile can't carry logs. Plan: a server match history per account
    (a row per finished online game for each signed-in player: date, players, placement, points, log name; the

@@ -43,6 +43,22 @@ export function loadRecent(): RecentGame[] {
   }
 }
 
+/**
+ * Bring in games kept with the account (D253): the union of this device's and the account's, newest first, at
+ * most RECENT_LIMIT. Returns true if anything new arrived.
+ */
+export function mergeRecent(fromAccount: RecentGame[]): boolean {
+  const mine = loadRecent();
+  const have = new Set(mine.map((g) => g.key));
+  if (fromAccount.every((g) => have.has(g.key))) return false;
+  let all = [...mine, ...fromAccount.filter((g) => !have.has(g.key))]
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    .slice(0, RECENT_LIMIT);
+  while (all.length && !save(RECENT_KEY, all)) all = all.slice(0, -1);
+  notifyChanged();
+  return true;
+}
+
 /** Replace progress wholesale (an account brought it from another device). */
 export function replaceProgress(p: Progress) {
   save(PROGRESS_KEY, p);

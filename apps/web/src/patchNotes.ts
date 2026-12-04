@@ -19,6 +19,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Coming back to Webtan loads much faster, because your browser keeps the game files.',
       'More people can play in Discord at the same time.',
       'Your account plays in one place at a time. Open Webtan in a second window or in Discord and it asks whether to play there instead; the other one stops, so nothing gets mixed up.',
+      'Your recent matches now stay with your account: sign in anywhere, in the browser or in Discord, and your last 5 games are there to watch again.',
       'Games use far less data: online games are about 98% smaller over the network, which helps on phones.',
     ],
   },

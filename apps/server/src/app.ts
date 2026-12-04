@@ -34,6 +34,7 @@ import { PlayCounts, handlePlayCount } from './playCounts';
 import { Matchmaker } from './ranked/queue';
 import { RankedStore } from './ranked/store';
 import { Presence } from './presence';
+import { MAX_GAME, MatchHistory, cleanMatch } from './accounts/matches';
 import { DISCORD_SHARED, PerKeyLimit, RateLimit, SHARED_FACTOR, rateKey } from './rateLimit';
 import { ReliabilityStore } from './reliability/store';
 import type { Room } from './room';
@@ -331,6 +332,26 @@ export function createApp(p: Platform) {
       const where = body.where === 'discord' ? 'discord' : 'web';
       return answer(200, presence.here(me.id, body.device, where, body.take === true));
     }
+    // your recent matches, kept with your account (D253)
+    if (path === '/api/matches') {
+      const answer = (status: number, value: unknown) => {
+        res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+        res.end(JSON.stringify(value));
+        return true;
+      };
+      const bearer = /^Bearer ([\w-]{10,100})$/.exec(req.headers.authorization ?? '')?.[1];
+      const me = accounts.session(bearer ?? readCookie(req, COOKIE));
+      if (!me) return answer(401, { error: 'Sign in first.' });
+      if (req.method === 'GET') return answer(200, { games: matches.list(me.id) });
+      if (req.method !== 'POST') return answer(405, { error: 'Not allowed.' });
+      const origin = siteOf(req, config.trustProxy, config.publicOrigin).origin;
+      if (!bearer && req.headers.origin !== origin) return answer(403, { error: 'Wrong origin.' });
+      if (!matchLimit.take(me.id)) return answer(429, { error: 'Slow down a little.' });
+      const game = cleanMatch((await readJson(req, MAX_GAME + 1024))?.game);
+      if (!game) return answer(400, { error: 'That is not a game record.' });
+      matches.add(me.id, game);
+      return answer(200, { ok: true });
+    }
     if (await handleClientError(req, res, ip, files, () => readJson(req))) return true;
     if (await handlePlayCount(req, res, ip, playCounts, () => readJson(req))) return true;
     if (discordBot?.interactions && (await discordBot.interactions.handle(req, res))) return true;
@@ -396,6 +417,8 @@ export function createApp(p: Platform) {
   const connectionsByIp = new Map<string, number>();
   // new tables per minute from one address; raised only for a local load test (pnpm load-test)
   const presence = new Presence();
+  const matches = new MatchHistory(accounts.db);
+  const matchLimit = new PerKeyLimit(30, 60 * 60_000);
   const creations = new PerKeyLimit(Number(env.TABLES_PER_MINUTE ?? 5), 60_000);
 
   /**
