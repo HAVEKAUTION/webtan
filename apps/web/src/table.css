@@ -295,6 +295,39 @@ html.calm .toast {
     var(--shadow),
     inset 0 1px 0 #ffffff1a;
 }
+.rail-fold {
+  display: none;
+}
+/* Upright phones (D231, visual review A): the toolbar folds to the menu and a Tools button near the top, so the
+   island can take the whole width (render/scene.ts hudLeft is 0 there). Tools opens the rest below it. */
+@media (max-width: 700px) and (min-height: 521px) {
+  .rail {
+    top: 172px;
+    transform: none;
+  }
+  .rail-fold {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    width: 36px;
+    padding: 2px 0;
+    border-radius: 10px;
+    background: #fbf3dc22;
+    border: 1px solid #c4a56a66;
+    color: #fdf3d8;
+    font-size: 0.55rem;
+    font-weight: bold;
+    box-shadow: none;
+  }
+  .rail-fold.on {
+    background: #ffe27a33;
+  }
+  .rail:not(.open) > .rail-sep,
+  .rail:not(.open) > .rail-btn:not(:first-child) {
+    display: none;
+  }
+}
 .rail-sep {
   width: 28px;
   height: 2px;
@@ -561,6 +594,30 @@ html.calm .toast {
   width: 20px;
   text-align: right;
 }
+/* bigger on computers (D231, visual review G): the card read as small print in the corner */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .costs-card:not(.small) {
+    width: 280px;
+  }
+  .costs-card:not(.small) .costs-title {
+    font-size: 0.88rem;
+  }
+  .costs-card:not(.small) .cost-row {
+    font-size: 0.88rem;
+    height: 31px;
+  }
+  .costs-card:not(.small) .cost-name {
+    width: 92px;
+  }
+  .costs-card:not(.small) .cost-res svg {
+    width: 24px;
+    height: 24px;
+  }
+  .costs-card:not(.small) .cost-piece svg {
+    width: 25px;
+    height: 25px;
+  }
+}
 
 /* your hand: loose cards fanned over the table (owner: free-floating, not in a box) */
 .handbar {
@@ -583,9 +640,9 @@ html.calm .toast {
 .pcard {
   pointer-events: auto;
   position: relative;
-  width: 74px;
-  height: 104px;
-  margin: 0 -7px;
+  width: var(--cw, 88px);
+  height: var(--ch, 122px);
+  margin: 0 -4px;
   padding: 0 0 8px;
   display: flex;
   flex-direction: column;
@@ -632,10 +689,10 @@ html.calm .toast {
 }
 .pcard-name {
   align-self: stretch;
-  padding: 3px 2px 2px;
+  padding: 4px 2px 3px;
   background: var(--rc, #6b4f8a);
   color: #fff;
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   font-weight: bold;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -646,6 +703,19 @@ html.calm .toast {
 }
 .pcard svg {
   margin-bottom: 8px;
+}
+/* bigger art on the bigger computer cards (D231); phones keep the size set in Hud.tsx */
+@media (min-width: 701px) and (min-height: 521px) {
+  .handbar .pcard.res > svg {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 14px;
+  }
+  .handbar .pcard.dev > svg {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
 }
 /* stacks: card edges peeking out behind */
 .pcard.stack2::before,
@@ -665,10 +735,14 @@ html.calm .toast {
   z-index: -2;
 }
 .pcard .rcount {
-  /* top-left: the next card in the fan overlaps the right edge */
-  top: -10px;
-  left: -10px;
+  /* inside the card, bottom-left (D231): the next card in the fan overlaps the right edge, and a chip sticking out
+     over the top used to hide the card before's name */
+  bottom: 6px;
+  left: 6px;
   right: auto;
+  min-width: 26px;
+  height: 26px;
+  font-size: 0.95rem;
   z-index: 1;
 }
 .pcard.dev {
@@ -727,8 +801,26 @@ html.calm .toast {
 }
 .dice {
   display: flex;
+  align-items: center;
   gap: 8px;
   filter: drop-shadow(0 4px 6px #0008);
+}
+/* the roll's total beside the dice (D231), red for a 7 like the number discs */
+.dice-total {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffaf0, #eadcb7);
+  border: 2px solid #5b4128;
+  color: #3a2a1c;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.dice-total.seven {
+  color: #b3202a;
 }
 .actions {
   display: flex;
@@ -763,9 +855,26 @@ html.calm .toast {
 .action-btn:not(:disabled):hover {
   transform: translateY(-3px);
 }
-.action-btn:disabled {
-  filter: grayscale(0.85);
-  opacity: 0.6;
+/* Not available right now (D231, visual review D): the button keeps its wood and parchment, a shade darker and
+   flatter, and only the picture fades, so the bar reads as "not yet" instead of broken. */
+.action-btn:disabled,
+.action-btn.is-disabled {
+  background: radial-gradient(circle at 40% 32%, #efe3c4, #d4bf90 70%, #bfa671);
+  border-color: #6b4a2a;
+  box-shadow:
+    0 2px 0 #2a1d12,
+    0 4px 10px #0005;
+  transform: translateY(2px);
+  opacity: 1;
+}
+.action-btn:disabled > svg,
+.action-btn.is-disabled > svg {
+  filter: grayscale(0.9) sepia(0.35);
+  opacity: 0.38;
+}
+.action-btn:disabled .act-label,
+.action-btn.is-disabled .act-label {
+  color: #fdf3d8a6;
 }
 .act-label {
   position: absolute;
@@ -1169,6 +1278,9 @@ button.mini {
     width: 34px;
     height: 34px;
   }
+  .corner .dice-total {
+    display: none;
+  }
   .actions {
     justify-content: center;
     gap: 2px;
@@ -1186,8 +1298,15 @@ button.mini {
     padding-bottom: 14px;
   }
   .pcard {
-    width: 60px;
-    height: 84px;
+    --cw: 60px;
+    --ch: 84px;
+  }
+  .pcard .rcount {
+    min-width: 21px;
+    height: 21px;
+    font-size: 0.8rem;
+    bottom: 4px;
+    left: 4px;
   }
   .action-btn svg {
     width: 26px;
@@ -1566,10 +1685,6 @@ html.calm .ghost {
     left: 60px;
     transform: none;
   }
-}
-.action-btn.is-disabled {
-  filter: grayscale(0.85);
-  opacity: 0.6;
 }
 
 /* Robbing: pick a player (D67) */
@@ -2143,10 +2258,10 @@ html.calm .roll-show .roll-caption {
   max-width: 320px;
 }
 
-/* Your harbour rate for this resource (3:1 or 2:1), along the bottom of the card. */
+/* Your harbour rate for this resource (3:1 or 2:1), just under the name (the count sits at the bottom). */
 .pcard-rate {
   position: absolute;
-  bottom: 5px;
+  top: 25px;
   left: 50%;
   transform: translateX(-50%);
   font-size: 0.62rem;
@@ -2327,7 +2442,7 @@ button.danger {
     padding: 0;
   }
   .bottom-hud > .handbar .pcard {
-    margin-inline: min(-7px, calc((100cqw - var(--n) * 74px) / (2 * var(--n))));
+    margin-inline: min(-4px, calc((100cqw - var(--n) * var(--cw, 88px)) / (2 * var(--n))));
   }
   .bottom-hud > .corner {
     position: relative;

@@ -74,9 +74,40 @@ the same one-style panels. Design:
 - Server: a public card already carries the showcase; it gains a theme id, checked against what that account has
   unlocked like other cosmetics.
 
+**Dice cosmetics** (owner 2026-12-05: "dice cosmetics maybe?"). Placed: *with the style overhaul before verification*
+(0c). Dice skins for the HUD dice and the 3D thrown dice (wood, bone, glass, gold, the island types), earned like
+other cosmetics and kept in the profile collection with rarity; both dice drawings already read their colours from
+THEME.dice (D231), so a skin is a set of colours and a pip style.
+
 **Unique titles and tags** (owner: like Call of Duty and Stardew): a collection of earned titles shown by your name.
 A start exists (titles from achievements, "Learned the ropes", D191); the big collection waits for the campaign, per
 the owner.
+
+### 0c. Launch kit and app verification (owner 2026-12-05)
+
+Owner: "consider producing everything to fill out discord server, the dev portal and such! everything needed to
+start promoting it, presenting it as a proper app." Also: "I still need to have the app belong to a team, terms of
+service and privacy policy before getting it verified." And the whole app gets a style overhaul when we reach the
+point of making the Discord server and verifying the app, so the kit is made from the overhauled look.
+
+**Before Discord verification (owner's steps, Claude prepares what it can):**
+- [ ] Move the app into a Discord developer **team** (Developer Portal > Teams > New team, then the app's
+      Transfer to team). The owner does this; it needs their account.
+- [ ] Terms of service and privacy policy: the pages exist (/terms, /privacy, D207). Claude rereads them against
+      what the game now stores (accounts, reliability, players' maps, reports) before the owner pastes the links
+      into the Developer Portal.
+- [ ] The rest of the verification form (owner fills, Claude drafts the answers): what data is used and why,
+      support link (the Discord server), age rating answers.
+
+**Launch kit (Claude makes, all in one folder, `launch-kit/`, made from the overhauled look):**
+- [ ] **Emotes folder:** every emote, once refined, exported as PNG (and animated GIF or APNG for the moving
+      ones) at Discord's emoji size, named for upload as server emoji and stickers.
+- [ ] **Discord server:** server icon, banner, invite splash, channel headers, role icons (Founding Tester, Bug
+      Hunter, rank tiers), welcome and rules message text (plan in docs/DISCORD_SERVER.md).
+- [ ] **Developer Portal / App Directory:** app icon (done, D208), cover image, short and long description, tags,
+      screenshots on computer and phone, a short gameplay clip or GIF.
+- [ ] **Promotion:** a trailer cut (screen recording plan), screenshots, a one-page press kit (what it is, who it
+      is for, links), a tagline, and posts for launch day.
 
 ## 1. Must have, in this order
 

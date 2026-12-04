@@ -11,4 +11,4 @@ all of it, in this order. Update the status column as items land; log each in DE
 | 4 | Page for returning fans | How to play: "Coming from the board game?" what's the same, what's different, what's extra | Done (D226) |
 | 5 | Reliability mark | Share of online games you finished, on player cards and in lobbies | Done (D227 player cards, D228 lobby and open-tables dot) |
 | 6 | Quicker turns | Fewer clicks for the commonest actions (ending a turn, repeating a bank trade) | Done (D229) |
-| 7 | Visual pass on the board | The owner's top worry (memory: visual-quality-gap) | Started (D230): pieces bigger; items A-G in 02-visual-review.md round 3 wait for the owner |
+| 7 | Visual pass on the board | The owner's top worry (memory: visual-quality-gap) | Done (D230-D231): pieces bigger, then A-G of 02-visual-review.md round 3 |

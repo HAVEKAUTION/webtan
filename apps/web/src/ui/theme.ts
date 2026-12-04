@@ -22,7 +22,7 @@ export const THEME = {
     '#D64541',
     '#2E6FD8',
     '#F08A24',
-    '#F2F2F2',
+    '#F5EFE3',
     '#8E4FC4',
     '#E8649E',
     '#34302d',

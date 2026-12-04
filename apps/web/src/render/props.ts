@@ -311,14 +311,26 @@ export function buildProps(
           }
         }
       }
-      // a kiln with a chimney
+      // a kiln with a chimney and a wisp of smoke (a size up in the board visual pass, D231)
       {
         const ka = base + Math.PI * (1.75 + r() * 0.15);
-        const kb = ground(Math.cos(ka) * 0.6, Math.sin(ka) * 0.6, r() * 6.28);
-        kit.add(CYL7, '#9a4b2b', at(kb, 0, 0.06, 0, 0, 0, 0, 0.095, 0.12, 0.095), 0.08, r);
-        kit.add(HEMI, '#b5562d', at(kb, 0, 0.12, 0, 0, 0, 0, 0.095, 0.08, 0.095), 0.08, r);
-        kit.add(BOX, '#7d321b', at(kb, 0.05, 0.2, 0, 0, 0, 0, 0.035, 0.12, 0.035));
-        kit.add(BOX, '#2a1510', at(kb, 0, 0.04, 0.09, 0, 0, 0, 0.05, 0.06, 0.012));
+        const kb = ground(Math.cos(ka) * 0.58, Math.sin(ka) * 0.58, r() * 6.28, 0.14);
+        const K = 1.35;
+        kit.add(CYL7, '#9a4b2b', at(kb, 0, 0.06 * K, 0, 0, 0, 0, 0.095 * K, 0.12 * K, 0.095 * K), 0.08, r);
+        kit.add(HEMI, '#b5562d', at(kb, 0, 0.12 * K, 0, 0, 0, 0, 0.095 * K, 0.08 * K, 0.095 * K), 0.08, r);
+        kit.add(BOX, '#7d321b', at(kb, 0.05 * K, 0.2 * K, 0, 0, 0, 0, 0.035 * K, 0.14 * K, 0.035 * K));
+        kit.add(BOX, '#2a1510', at(kb, 0, 0.04 * K, 0.09 * K, 0, 0, 0, 0.05 * K, 0.06 * K, 0.012));
+        kit.add(BOX, '#ffb347', at(kb, 0, 0.035 * K, 0.088 * K, 0, 0, 0, 0.03 * K, 0.03 * K, 0.012));
+        kit.add(SPHERE, '#d9d2c6', at(kb, 0.05 * K, 0.33 * K, 0, 0, 0, 0, 0.03, 0.025, 0.03));
+        kit.add(SPHERE, '#e6e0d6', at(kb, 0.07 * K, 0.38 * K, 0.01, 0, 0, 0, 0.022, 0.018, 0.022));
+      }
+      // rolling hills with grass on top and a cut clay face (D231: the tile read as flat brown dirt)
+      for (const ma of [base + Math.PI * 0.32, base + Math.PI * 1.38]) {
+        const mb = ground(Math.cos(ma) * 0.6, Math.sin(ma) * 0.6, -ma, 0.17);
+        kit.add(HEMI, '#a85a34', at(mb, 0, 0, 0, 0, 0, 0, 0.19, 0.13, 0.14), 0.06, r);
+        kit.add(HEMI, '#c7703f', at(mb, 0, 0.002, 0.04, 0, 0, 0, 0.15, 0.1, 0.09), 0.06, r);
+        kit.add(HEMI, '#7f8f3c', at(mb, 0, 0.075, -0.02, 0, 0, 0, 0.13, 0.06, 0.1), 0.08, r);
+        kit.add(HEMI, '#8fa045', at(mb, -0.03, 0.105, -0.03, 0, 0, 0, 0.07, 0.035, 0.05), 0.08, r);
       }
       break;
     }
@@ -420,21 +432,38 @@ export function buildProps(
     }
 
     case 'desert': {
-      // dunes with a lit crest
-      ringSpots(r, 3, 0.42, 0.74).forEach((p) => {
-        const b = ground(p.x, p.z, layout.dir, 0.2);
-        kit.add(HEMI, '#e3cd94', at(b, 0, 0, 0, 0, 0, 0, 0.26 * p.s, 0.07 * p.s, 0.13 * p.s), 0.04, r);
+      // Dunes with a shaded lee side and a lit crest, a cactus, bleached bones and stones (D231: the desert was a
+      // flat beige slab from the home view).
+      ringSpots(r, 3, 0.44, 0.74).forEach((p) => {
+        const b = ground(p.x, p.z, layout.dir, 0.22);
+        kit.add(HEMI, '#c9a86a', at(b, 0.02, 0, 0.02, 0, 0, 0, 0.3 * p.s, 0.11 * p.s, 0.15 * p.s), 0.04, r);
+        kit.add(HEMI, '#e6cd8f', at(b, -0.02, 0, -0.01, 0, 0, 0, 0.28 * p.s, 0.1 * p.s, 0.13 * p.s), 0.04, r);
         kit.add(
           HEMI,
-          '#efdcaa',
-          at(b, -0.03, 0.03 * p.s, 0, 0, 0, 0, 0.16 * p.s, 0.05 * p.s, 0.07 * p.s),
+          '#f4e2b0',
+          at(b, -0.05, 0.05 * p.s, -0.02, 0, 0, 0, 0.16 * p.s, 0.06 * p.s, 0.06 * p.s),
           0.04,
           r,
         );
       });
-      // a dry bush and a couple of sun-bleached stones, nothing else: it's a desert
+      // a cactus with two arms
       {
-        const b = ground(-layout.fx, -layout.fy, r() * 6.28);
+        const b = ground(-layout.fx, -layout.fy, r() * 6.28, 0.12);
+        const G = '#4f8a3e';
+        kit.add(CYL7, G, at(b, 0, 0.12, 0, 0, 0, 0, 0.026, 0.24, 0.026), 0.05, r);
+        kit.add(SPHERE, G, at(b, 0, 0.24, 0, 0, 0, 0, 0.026, 0.02, 0.026));
+        kit.add(CYL7, G, at(b, 0.035, 0.1, 0, 0, 0, Math.PI / 2, 0.016, 0.05, 0.016));
+        kit.add(CYL7, G, at(b, 0.058, 0.145, 0, 0, 0, 0, 0.016, 0.09, 0.016));
+        kit.add(SPHERE, G, at(b, 0.058, 0.19, 0, 0, 0, 0, 0.016, 0.014, 0.016));
+        kit.add(CYL7, G, at(b, -0.033, 0.14, 0, 0, 0, Math.PI / 2, 0.014, 0.045, 0.014));
+        kit.add(CYL7, G, at(b, -0.054, 0.17, 0, 0, 0, 0, 0.014, 0.06, 0.014));
+        kit.add(SPHERE, G, at(b, -0.054, 0.2, 0, 0, 0, 0, 0.014, 0.012, 0.014));
+        kit.add(SPHERE, '#e85d75', at(b, 0, 0.262, 0, 0, 0, 0, 0.012));
+      }
+      // a dry bush
+      {
+        const a = r() * 6.28;
+        const b = ground(Math.cos(a) * 0.35, Math.sin(a) * 0.35, r() * 6.28);
         for (let k = 0; k < 5; k++)
           kit.add(
             CYL7,
@@ -442,12 +471,20 @@ export function buildProps(
             at(b, 0, 0.04, 0, (r() - 0.5) * 1.2, r() * 6.28, (r() - 0.5) * 1.2, 0.004, 0.09, 0.004),
           );
       }
-      for (let i = 0; i < 2; i++) {
+      // bleached bones
+      {
+        const a = r() * 6.28;
+        const b = ground(Math.cos(a) * 0.55, Math.sin(a) * 0.55, r() * 6.28);
+        kit.add(CYL7, '#efe6d0', at(b, 0, 0.008, 0, 0, 0.5, Math.PI / 2, 0.008, 0.1, 0.008));
+        kit.add(CYL7, '#efe6d0', at(b, 0.01, 0.01, 0.02, 0, -0.6, Math.PI / 2, 0.007, 0.08, 0.007));
+        kit.add(SPHERE, '#f4eedc', at(b, -0.06, 0.018, 0.01, 0, 0, 0, 0.026, 0.02, 0.022));
+      }
+      for (let i = 0; i < 3; i++) {
         const a = r() * 6.28;
         kit.add(
           roughen(DODECA, 0.3, r),
-          '#c8b089',
-          at(ground(Math.cos(a) * 0.6, Math.sin(a) * 0.6), 0, 0.01, 0, r(), r(), r(), 0.035),
+          ['#b89a6e', '#c8b089', '#a88a5e'][i]!,
+          at(ground(Math.cos(a) * 0.6, Math.sin(a) * 0.6), 0, 0.01, 0, r(), r(), r(), 0.03 + i * 0.008),
           0.08,
           r,
         );

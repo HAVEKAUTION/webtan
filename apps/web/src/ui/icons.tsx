@@ -589,12 +589,37 @@ export function DieFace({ value, size = 44 }: { value: number; size?: number }) 
       [44, 48],
     ],
   };
+  // A small ivory die seen slightly from above (D231, visual review C): the front face sits on a darker side that
+  // shows along the bottom, with a soft shine on the top edge and pips pressed in. Same colours as the 3D dice.
+  const D = THEME.dice;
   return (
     <Svg size={size} title={`${value}`}>
-      <rect x={5} y={5} width={54} height={54} rx={11} fill="#fffaf0" stroke={INK} strokeWidth={2.6} />
-      <rect x={9} y={9} width={46} height={46} rx={8} fill="none" stroke="#e9dcb8" strokeWidth={2} />
+      <rect x={4} y={8} width={56} height={54} rx={12} fill={D.edge} stroke={INK} strokeWidth={2.4} />
+      <rect x={4} y={3} width={56} height={53} rx={12} fill={D.body} stroke={INK} strokeWidth={2.4} />
+      <path
+        d="M12 7.5 h40 a7 7 0 0 1 6 4"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        opacity={0.85}
+      />
+      <rect
+        x={8.5}
+        y={7.5}
+        width={47}
+        height={44}
+        rx={9}
+        fill="none"
+        stroke={D.edge}
+        strokeWidth={1.4}
+        opacity={0.7}
+      />
       {(pips[value] ?? []).map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={5.2} fill={value === 1 ? '#b5312a' : INK} />
+        <g key={i} transform={`translate(${x} ${y * 0.94 - 0.4})`}>
+          <circle r={5.6} fill={value === 1 ? D.one : D.pip} />
+          <circle cx={-1.6} cy={-1.8} r={1.5} fill="#ffffff" opacity={0.28} />
+        </g>
       ))}
     </Svg>
   );

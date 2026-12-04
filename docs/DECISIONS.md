@@ -4914,23 +4914,4 @@ Defaults chosen so far. The owner can change any of these; record changes here w
 
 
 4. Any must-have feel details from Catan Universe or colonist.io you love (e.g. a specific animation, the way trades pop up)?
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+| D231 | (2026-12-05) **Board visual pass, round 3 finished** (owner "Proceed!" on items A-G of docs/audit/02-visual-review.md, in the listed order). A: upright phones fold the tool rail to the menu and a Tools button above the island (`.rail-fold`, `railOpen` in Game.tsx); `hudLeft` is 0 everywhere, so the island is about a fifth bigger on phones. B: computer cards 88x122 (CSS vars `--cw`/`--ch`), less overlap, bigger art, the count chip inside the card at the bottom-left (it used to stick out over the card before's name), the harbour rate under the name. C: the HUD dice drawn as ivory dice with a darker side, a shine and pressed pips, in THEME.dice like the 3D dice, and the roll's total beside them (red for 7; hidden on phones for room). D: disabled action buttons keep the wood and parchment, a shade darker and pressed down, and only the icon fades (the global `button:disabled` opacity is overridden). E: desert gets shaded dunes, a two-armed cactus with a flower, bleached bones and stones; hills get two rolling mounds (grass top, cut clay face) and a bigger kiln with a fire and smoke. F: pale player colours (White, Yellow, Lime: luminance over 0.5) get a wider dark outline (`rim()` in pieces.ts), and White is warmer (#F5EFE3; colour-blind palette unchanged). G: building costs card larger on computers 1100x700 and up. Layout e2e opens the folded rail on phones first. Owner notes recorded the same day: dice cosmetics (RELEASE_PLAN 0b), an emotes folder, a launch kit for the Discord server, developer portal and promotion, and app verification needing a team owner plus terms and privacy (RELEASE_PLAN 0c). |

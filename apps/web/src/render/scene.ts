@@ -1052,10 +1052,12 @@ export function hudTop(h: number, w = 1280): number {
   return Math.min(175, h * 0.22);
 }
 
-/** Screen pixels on the left taken by the tool rail on a phone held upright (the rail floats over wider screens). */
-export function hudLeft(h: number, w = 1280): number {
-  // the rail ends at 52px; a little more so the harbour signs on the island's edge clear it too
-  return w <= 700 && h > 520 ? 62 : 0;
+/**
+ * Screen pixels on the left taken by the tool rail. None now: on wider screens the rail floats over the sea, and an
+ * upright phone folds it to two small buttons above the island (D231), which used to cost the island 62px of width.
+ */
+export function hudLeft(_h: number, _w = 1280): number {
+  return 0;
 }
 
 /** Screen pixels at the bottom taken by your cards, the dice and the action bar (kept clear of the island). */

@@ -34,6 +34,16 @@ function paint(color: string, shade = 1): THREE.MeshStandardMaterial {
   return m;
 }
 
+/**
+ * How far a player piece's outline reaches out (D231, visual review F): pale colours (White, Yellow, Lime) faded
+ * into grey Mountains and pale Fields, so they get a wider dark rim than the strong colours.
+ */
+function rim(color: string, k = 1.07): number {
+  const c = new THREE.Color(color);
+  const light = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  return light > 0.5 ? k + 0.07 : k;
+}
+
 /** A triangular-prism roof: width w (across the gable), height h, length l. */
 function roofGeom(w: number, h: number, l: number): THREE.BufferGeometry {
   const s = new THREE.Shape();
@@ -66,27 +76,27 @@ function part(
 
 export function settlementMesh(color: string): THREE.Group {
   const g = new THREE.Group();
-  g.add(withOutline(part(BOX, paint(color), 0, 0.06, 0, 0.15, 0.12, 0.13)));
-  g.add(withOutline(part(roofGeom(0.19, 0.1, 0.16), paint(color, 0.72), 0, 0.12, 0)));
-  g.add(withOutline(part(BOX, paint(color, 0.6), 0.045, 0.2, 0.03, 0.03, 0.07, 0.03)));
+  g.add(withOutline(part(BOX, paint(color), 0, 0.06, 0, 0.15, 0.12, 0.13), rim(color)));
+  g.add(withOutline(part(roofGeom(0.19, 0.1, 0.16), paint(color, 0.72), 0, 0.12, 0), rim(color)));
+  g.add(withOutline(part(BOX, paint(color, 0.6), 0.045, 0.2, 0.03, 0.03, 0.07, 0.03), rim(color)));
   return g;
 }
 
 export function cityMesh(color: string): THREE.Group {
   const g = new THREE.Group();
-  g.add(withOutline(part(BOX, paint(color), 0.05, 0.065, 0, 0.2, 0.13, 0.15)));
-  g.add(withOutline(part(roofGeom(0.24, 0.1, 0.17), paint(color, 0.72), 0.05, 0.13, 0)));
-  g.add(withOutline(part(BOX, paint(color), -0.08, 0.13, 0, 0.1, 0.26, 0.1)));
+  g.add(withOutline(part(BOX, paint(color), 0.05, 0.065, 0, 0.2, 0.13, 0.15), rim(color)));
+  g.add(withOutline(part(roofGeom(0.24, 0.1, 0.17), paint(color, 0.72), 0.05, 0.13, 0), rim(color)));
+  g.add(withOutline(part(BOX, paint(color), -0.08, 0.13, 0, 0.1, 0.26, 0.1), rim(color)));
   const spire = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.12, 4), paint(color, 0.72));
   spire.position.set(-0.08, 0.32, 0);
   spire.rotation.y = Math.PI / 4;
-  g.add(withOutline(spire));
+  g.add(withOutline(spire, rim(color)));
   return g;
 }
 
 export function roadMesh(color: string, length: number): THREE.Group {
   // thicker than before (board visual pass, D230): a road should read as a player's colour from the home view
-  return withOutline(part(BOX, paint(color), 0, 0.055, 0, length, 0.1, 0.19), 1.1);
+  return withOutline(part(BOX, paint(color), 0, 0.055, 0, length, 0.1, 0.19), rim(color, 1.1));
 }
 
 /**

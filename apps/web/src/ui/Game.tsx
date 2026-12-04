@@ -270,6 +270,8 @@ export function Game({
   const speech = useSpeech(chatter);
   useEffect(() => localChat?.setMe(snap?.mySeat ?? null), [localChat, snap?.mySeat]);
   const [menuOpen, setMenuOpen] = useState(false);
+  /** Upright phones fold the toolbar to the menu and a Tools button, so the island gets the whole width (D231). */
+  const [railOpen, setRailOpen] = useState(false);
   // Esc opens the game menu when nothing else is open (open panels and dialogs close on Esc themselves).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -509,7 +511,7 @@ export function Game({
           />
         )}
 
-        <nav className="rail">
+        <nav className={`rail ${railOpen ? 'open' : ''}`}>
           <RailButton
             title="Game menu (Esc)"
             help="menu"
@@ -517,6 +519,25 @@ export function Game({
             onClick={() => setMenuOpen(true)}
             icon={<MenuIcon size={30} />}
           />
+          <button
+            type="button"
+            className={`rail-fold ${railOpen ? 'on' : ''}`}
+            aria-label={railOpen ? 'Hide tools' : 'Tools'}
+            aria-expanded={railOpen}
+            onClick={() => setRailOpen(!railOpen)}
+          >
+            <svg width={20} height={20} viewBox="0 0 20 20" aria-hidden>
+              <path
+                d={railOpen ? 'M5 12.5 L10 7.5 L15 12.5' : 'M5 7.5 L10 12.5 L15 7.5'}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>Tools</span>
+          </button>
           <div className="rail-sep" />
           <RailButton
             title="Game log and dice"
@@ -661,6 +682,12 @@ export function Game({
               <div className="dice" data-help="dice">
                 <DieFace value={view.turn.dice[0]} />
                 <DieFace value={view.turn.dice[1]} />
+                <span
+                  className={`dice-total ${view.turn.dice[0] + view.turn.dice[1] === 7 ? 'seven' : ''}`}
+                  aria-label={`Rolled ${view.turn.dice[0] + view.turn.dice[1]}`}
+                >
+                  {view.turn.dice[0] + view.turn.dice[1]}
+                </span>
               </div>
             )}
             {legal && seat !== null && (

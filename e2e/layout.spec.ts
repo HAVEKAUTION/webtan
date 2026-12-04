@@ -105,8 +105,14 @@ for (const s of SIZES) {
       expect(o, `${s.name} ${label}`).toEqual([]);
     };
     await report('main');
-    const rail = (name: RegExp) => page.locator('.rail').getByRole('button', { name });
-    await rail(/^Game log/).click();
+    const rail = async (name: RegExp) => {
+      // an upright phone folds the toolbar (D231): open it first
+      const fold = page.locator('.rail-fold');
+      if ((await fold.isVisible()) && (await fold.getAttribute('aria-expanded')) !== 'true')
+        await fold.click();
+      return page.locator('.rail').getByRole('button', { name });
+    };
+    await (await rail(/^Game log/)).click();
     await page.waitForTimeout(400);
     await report('log');
     await page.locator('.side-panel').getByRole('tab', { name: 'Dice' }).click();
@@ -122,7 +128,7 @@ for (const s of SIZES) {
     await page.waitForTimeout(400);
     await report('build');
     await page.keyboard.press('1');
-    await rail(/^Explain/).click();
+    await (await rail(/^Explain/)).click();
     await page.locator('.banners .banner').first().click();
     await page.waitForTimeout(400);
     await report('explain');
@@ -175,8 +181,14 @@ for (const s of SIZES) {
     await page.locator('.handbar').waitFor({ timeout: 30000 });
     await page.waitForTimeout(1500);
     expect(await overlaps(page), `${s.name} big main`).toEqual([]);
-    const rail = (name: RegExp) => page.locator('.rail').getByRole('button', { name });
-    await rail(/^Game log/).click();
+    const rail = async (name: RegExp) => {
+      // an upright phone folds the toolbar (D231): open it first
+      const fold = page.locator('.rail-fold');
+      if ((await fold.isVisible()) && (await fold.getAttribute('aria-expanded')) !== 'true')
+        await fold.click();
+      return page.locator('.rail').getByRole('button', { name });
+    };
+    await (await rail(/^Game log/)).click();
     await page.waitForTimeout(400);
     expect(await overlaps(page), `${s.name} big log`).toEqual([]);
     await page.keyboard.press('Escape');

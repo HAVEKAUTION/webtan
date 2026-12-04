@@ -28,8 +28,12 @@ Done:
    D224 Cup tab tidied; D225 roll history (`stats.recent`) and the end-of-game Stats tab (`ui/gameStats.ts`).
    D226 ranked opens after 3 games + the returning-fans page. D227-D228 reliability mark on player cards, and as a dot
    in lobbies and open tables. D229 quicker turns (Roll for me, End turn glows, Again for bank trades).
-   **Items 1-6 of the audience queue are done. Item 7 (visual pass on the board) started: D230 bigger pieces;
-   docs/audit/02-visual-review.md round 3 lists A-G for the owner to pick, then build them in the order picked.** Known flaky e2e: firstGame sometimes fails under
+   **The audience queue is done (items 1-7). D230-D231: board visual pass, round 3 A-G all built (phone Tools
+   fold, bigger cards, new dice, disabled buttons, desert and hills, pale-colour outlines, costs card).**
+   **Owner notes 2026-12-05 (RELEASE_PLAN 0b and 0c):** dice cosmetics; an emotes folder; a launch kit for the
+   Discord server, developer portal and promotion (`launch-kit/`); verification needs a developer team (owner)
+   and a reread of /terms and /privacy. The whole app gets a style overhaul when we reach the Discord server and
+   verification, and the kit is made from that look. Known flaky e2e: firstGame sometimes fails under
    the full suite's load and passes alone.
    **Audience-research queue, owner said "go ahead" 2026-12-05, work down it in order** (status in
    docs/audit/05-audience-queue.md): (a) ranked opens after 3 finished games; (b) "Coming from the board game?"

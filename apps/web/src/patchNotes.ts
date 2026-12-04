@@ -11,6 +11,20 @@ export interface PatchNote {
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2026-12-05',
+    title: 'A clearer board',
+    items: [
+      'Settlements, cities and roads are drawn much bigger, so you can tell them apart at a glance.',
+      'Your cards are bigger on computers, and the count sits inside the card instead of covering the next one.',
+      'New dice with a little depth, and the total of the roll beside them.',
+      'Buttons you cannot use right now keep their wood look and only the picture fades.',
+      'The desert has dunes, a cactus and old bones; the hills have rolling mounds and a smoking brick kiln.',
+      'White, yellow and lime pieces have a stronger outline so they stand out on the mountains.',
+      'Bigger building costs card on computers.',
+      'On phones the toolbar folds into a Tools button, so the island is about a fifth bigger.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'Proper ships and invites you can see',
     items: [
       'The trading ships are rebuilt: a curved hull in the ship colour, a deck with rails, a cabin with lit windows, rigging and a crow nest.',
