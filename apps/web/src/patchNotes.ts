@@ -21,6 +21,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Your account plays in one place at a time. Open Webtan in a second window or in Discord and it asks whether to play there instead; the other one stops, so nothing gets mixed up.',
       'Your recent matches now stay with your account: sign in anywhere, in the browser or in Discord, and your last 5 games are there to watch again.',
       'Fixed: a tile or two could stay oddly bright after quick rolls one after another. Every tile now always fades back to its own colour.',
+      'New Map workshop on the main menu: this week maps (the ranked map, the cup map and the players favourite), players maps, the map shelf, your own islands and the island builder, all in one place, each ready to play.',
       'Dropdown lists open in the game style instead of the browser plain list.',
       'Set any turn timer you like: pick Custom and type a time in seconds or minutes, from 15 seconds to 30 minutes.',
       'Games use far less data: online games are about 98% smaller over the network, which helps on phones.',

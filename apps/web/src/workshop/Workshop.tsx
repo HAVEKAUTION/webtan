@@ -113,9 +113,22 @@ function starter(id: string, name: string): MapDraft {
   return blankDraft(name);
 }
 
-export function Workshop({ onBack, onPlay }: { onBack: () => void; onPlay: (code: string) => void }) {
-  const [draft, setDraft] = useState<MapDraft>(() => blankDraft());
-  const [savedId, setSavedId] = useState<string | undefined>();
+export function Workshop({
+  onBack,
+  onPlay,
+  openId,
+}: {
+  onBack: () => void;
+  onPlay: (code: string) => void;
+  /** An island from My islands to open (Map workshop, D256). */
+  openId?: string;
+}) {
+  const [draft, setDraft] = useState<MapDraft>(
+    () => savedMaps().find((m) => m.id === openId)?.draft ?? blankDraft(),
+  );
+  const [savedId, setSavedId] = useState<string | undefined>(() =>
+    savedMaps().some((m) => m.id === openId) ? openId : undefined,
+  );
   const [dirty, setDirty] = useState(false);
   const [undo, setUndo] = useState<MapDraft[]>([]);
   const [brush, setBrush] = useState<Brush>({ kind: 'tile', terrain: 'forest' });

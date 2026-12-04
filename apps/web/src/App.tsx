@@ -18,11 +18,14 @@ const myName = () => loadProfile().name.trim() || 'Player';
 import { discordNetOptions, isDiscord } from './discord/discord';
 import { beginDiscord } from './discord/DiscordJoin';
 import { Elsewhere } from './ui/Elsewhere';
+import { MapHub } from './workshop/MapHub';
+import type { MapKind } from '@webtan/engine';
 
 type Screen =
   | { kind: 'menu' }
-  | { kind: 'newLocal'; code?: string }
-  | { kind: 'workshop' }
+  | { kind: 'newLocal'; code?: string; map?: MapKind }
+  | { kind: 'maps' }
+  | { kind: 'workshop'; openId?: string }
   | { kind: 'local'; session: LocalSession }
   | { kind: 'net'; session: NetSession }
   | { kind: 'theatre'; session: ReplaySession }
@@ -55,7 +58,7 @@ export default function App() {
       {screen.kind === 'menu' && (
         <MainMenu
           onLocal={() => setScreen({ kind: 'newLocal' })}
-          onWorkshop={() => setScreen({ kind: 'workshop' })}
+          onWorkshop={() => setScreen({ kind: 'maps' })}
           onGuided={(session) => setScreen({ kind: 'local', session })}
           onNet={(name, room) =>
             setScreen({ kind: 'net', session: new NetSession(name, room, discordNetOptions()) })
@@ -88,15 +91,28 @@ export default function App() {
           }
         />
       )}
+      {screen.kind === 'maps' && (
+        <MapHub
+          onBack={toMenu}
+          onBuild={(openId) => setScreen({ kind: 'workshop', ...(openId ? { openId } : {}) })}
+          onPlayKind={(map) => setScreen({ kind: 'newLocal', map })}
+          onPlayCode={(code) => setScreen({ kind: 'newLocal', code })}
+        />
+      )}
       {screen.kind === 'newLocal' && (
         <NewLocalGame
           startCode={screen.code}
+          startMap={screen.map}
           onStart={(session) => setScreen({ kind: 'local', session })}
           onBack={toMenu}
         />
       )}
       {screen.kind === 'workshop' && (
-        <Workshop onBack={toMenu} onPlay={(code) => setScreen({ kind: 'newLocal', code })} />
+        <Workshop
+          openId={screen.openId}
+          onBack={() => setScreen({ kind: 'maps' })}
+          onPlay={(code) => setScreen({ kind: 'newLocal', code })}
+        />
       )}
       {screen.kind === 'local' && (
         <Game

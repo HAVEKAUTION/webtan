@@ -81,7 +81,7 @@ const RANDOM_KINDS: { kind: MapKind; name: string; blurb: string; cells: Cell[] 
   },
 ];
 
-const draftCells = (tiles: { q: number; r: number; terrain: string }[]): Cell[] =>
+export const draftCells = (tiles: { q: number; r: number; terrain: string }[]): Cell[] =>
   tiles.map((t) => ({
     q: t.q,
     r: t.r,
@@ -132,7 +132,7 @@ export function MapThumb({ cells }: { cells: Cell[] }) {
   );
 }
 
-function MapCard({
+export function MapCard({
   name,
   blurb,
   meta,

@@ -5,8 +5,8 @@ test('paint an island in the workshop, save it and play it', async ({ page }) =>
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('button', { name: /^Solo/ }).click();
-  await page.getByRole('button', { name: 'Map workshop' }).click();
+  await page.getByRole('button', { name: /^Map workshop/ }).click();
+  await page.getByRole('button', { name: 'Build an island' }).click();
   await expect(page.getByText(/19 tiles/)).toBeVisible();
 
   // start from empty sea: too small to play
@@ -71,8 +71,8 @@ test("players' maps: browse the shelf, see the level lock, play an island", asyn
     }),
   );
   await page.goto('/');
-  await page.getByRole('button', { name: /^Solo/ }).click();
-  await page.getByRole('button', { name: 'Map workshop' }).click();
+  await page.getByRole('button', { name: /^Map workshop/ }).click();
+  await page.getByRole('button', { name: 'Build an island' }).click();
   await page.getByRole('button', { name: 'Players\u2019 maps' }).click();
   await expect(page.getByText('Shared Isle')).toBeVisible();
   await expect(page.getByText(/Publishing opens at level 3/)).toBeVisible();

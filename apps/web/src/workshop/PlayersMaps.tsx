@@ -29,8 +29,8 @@ export function PlayersMaps({
   onPlay,
   onOpen,
 }: {
-  /** The island on the canvas, for Publish. */
-  draft: MapDraft;
+  /** The island on the canvas, for Publish; absent in the Map workshop's Players' maps tab (publish from Build). */
+  draft?: MapDraft;
   onPlay: (code: string) => void;
   onOpen: (d: MapDraft) => void;
 }) {
@@ -54,9 +54,10 @@ export function PlayersMaps({
   }, [sort, tick]);
   const refresh = () => setTick((t) => t + 1);
   const block = shelf ? publishBlock(shelf.you, now) : null;
-  const problems = draftProblems(draft);
+  const problems = draft ? draftProblems(draft) : [];
 
   const publish = async () => {
+    if (!draft) return;
     setBusy(true);
     try {
       await call('/api/maps', { name: draft.name, draft });
@@ -72,16 +73,18 @@ export function PlayersMaps({
 
   return (
     <div className="players-maps">
-      <div className="publish-row">
-        <button
-          className="primary"
-          disabled={busy || !shelf || !!block || problems.length > 0}
-          onClick={() => void publish()}
-        >
-          Publish {draft.name || 'this island'}
-        </button>
-        <small className="hint">{note || problems[0] || block || ''}</small>
-      </div>
+      {draft && (
+        <div className="publish-row">
+          <button
+            className="primary"
+            disabled={busy || !shelf || !!block || problems.length > 0}
+            onClick={() => void publish()}
+          >
+            Publish {draft.name || 'this island'}
+          </button>
+          <small className="hint">{note || problems[0] || block || ''}</small>
+        </div>
+      )}
       <div className="settings-tabs" role="tablist">
         {(['top', 'new'] as const).map((s) => (
           <button key={s} role="tab" aria-selected={sort === s} onClick={() => setSort(s)}>

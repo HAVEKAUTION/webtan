@@ -2545,3 +2545,55 @@ html.calm .home-panel {
     box-shadow: 0 0 0 4px #f5cf1f;
   }
 }
+
+/* The Map workshop (workshop/MapHub.tsx, D256): one framed parchment page, Back | title | Build in one row */
+.menu.map-hub {
+  width: min(820px, calc(100vw - 1.5rem));
+  margin: 1.25rem auto;
+  padding: 1rem 1.2rem 1.4rem;
+  border: 18px solid transparent;
+  border-image: var(--plank-frame) 18 round;
+  background: linear-gradient(170deg, #f8efd5, #eadcb7) padding-box;
+  box-shadow:
+    0 0 0 2px #1d140c,
+    0 14px 34px #000a;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.map-hub-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+.map-hub-head h2 {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  color: var(--ink);
+}
+.map-hub .hint {
+  color: var(--ink);
+  opacity: 0.8;
+}
+@media (max-width: 520px) {
+  .menu.map-hub {
+    margin: 0;
+    width: 100vw;
+    min-height: 100dvh;
+    border-width: 10px;
+  }
+  .map-hub-head {
+    grid-template-columns: auto 1fr;
+  }
+  .map-hub-head .primary {
+    grid-column: 1 / -1;
+  }
+  /* four tabs don't fit one phone row: two rows of two */
+  .map-hub .settings-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

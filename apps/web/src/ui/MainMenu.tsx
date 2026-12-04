@@ -24,7 +24,7 @@ import { Emblem } from './profile/Emblem';
 import { cleanShowcase, unlocks } from '../progress/cosmetics';
 import { loadProgress } from '../progress/store';
 import { Suspense, useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
-import { BookIcon, GearIcon, SettlementIcon, TradeIcon } from './icons';
+import { BookIcon, GearIcon, ScrollIcon, SettlementIcon, TradeIcon } from './icons';
 import { ENGINE_VERSION } from '@webtan/engine';
 import { brokenSave, hasSave } from '../session/local';
 import { discordStart, isDiscord, openCommunity, openLink } from '../discord/discord';
@@ -185,6 +185,13 @@ export function MainMenu({
           pip={!!invite}
         />
         <HomeButton
+          on={false}
+          onClick={onWorkshop}
+          label="Map workshop"
+          icon={<ScrollIcon size={34} />}
+          sub="This week's maps, players' islands, build your own"
+        />
+        <HomeButton
           on={panel === 'settings'}
           onClick={() => toggle('settings')}
           label="Settings"
@@ -218,9 +225,6 @@ export function MainMenu({
               )}
               <button className={hasSave() ? '' : 'primary'} onClick={onLocal}>
                 New game
-              </button>
-              <button onClick={onWorkshop} title="Paint your own island, try it against bots, share its code">
-                Map workshop
               </button>
               <TheatreOpener onOpen={onTheatre} />
             </>
