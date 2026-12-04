@@ -65,3 +65,22 @@ export function rankedLock(played: number, min = RANKED_MIN_GAMES): string | nul
   const left = min - played;
   return `Ranked and the cup open after ${min} finished online games. ${left} more to go: play a casual table (bots count).`;
 }
+
+/** The reliability mark (D227): shown once a player has started this many online games. */
+export const RELIABILITY_MIN_GAMES = 5;
+
+export interface Reliability {
+  started: number;
+  finished: number;
+  /** Whole percent finished, or null until RELIABILITY_MIN_GAMES games. */
+  percent: number | null;
+  /** 'steady' 90%+, 'fair' 70-89%, 'shaky' below. */
+  band: 'steady' | 'fair' | 'shaky' | null;
+}
+
+export function reliabilityOf(started: number, finished: number): Reliability {
+  const f = Math.min(finished, started);
+  if (started < RELIABILITY_MIN_GAMES) return { started, finished: f, percent: null, band: null };
+  const percent = Math.round((100 * f) / started);
+  return { started, finished: f, percent, band: percent >= 90 ? 'steady' : percent >= 70 ? 'fair' : 'shaky' };
+}

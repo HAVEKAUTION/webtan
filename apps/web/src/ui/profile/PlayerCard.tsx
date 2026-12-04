@@ -3,6 +3,7 @@
  * achievements, as they chose them in their profile. Loaded by friend code from GET /api/players/<code>.
  * What they show is checked against what their progress unlocks (cleanShowcase), as on your own profile.
  */
+import { RELIABILITY_MIN_GAMES, type Reliability } from '@webtan/protocol';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { account, call } from '../../account/account';
 import { ACHIEVEMENTS, emptyProgress, levelOf, type Progress } from '../../progress/progress';
@@ -25,6 +26,8 @@ interface Card {
   } | null;
   /** Counted by the server from ranked games (D148). */
   ranked?: { rating: number; games: number; wins: number };
+  /** The reliability mark (D227): online games finished out of started. */
+  reliability?: Reliability;
 }
 
 export function PlayerCard({ code, onClose }: { code: string; onClose: () => void }) {
@@ -95,6 +98,7 @@ export function PlayerCard({ code, onClose }: { code: string; onClose: () => voi
             {data.ranked.games > 1 ? 's' : ''}, {data.ranked.wins} won
           </div>
         )}
+        {data.reliability && <ReliabilityMark r={data.reliability} />}
         <p className="hint pc-counted">
           Level, stats and achievements from online games, counted by the server.
         </p>
@@ -195,5 +199,23 @@ function ReportPlayer({ friendCode, name }: { friendCode: string; name: string }
         </button>
       </div>
     </form>
+  );
+}
+
+/** "Finishes 96% of online games", in green, amber or red (D227); "New: N of 5 games" before it counts. */
+export function ReliabilityMark({ r }: { r: Reliability }) {
+  if (r.percent === null)
+    return (
+      <div className="pc-reliable new" title="Shown after 5 online games">
+        New player: {r.started} of {RELIABILITY_MIN_GAMES} online games
+      </div>
+    );
+  return (
+    <div
+      className={`pc-reliable ${r.band}`}
+      title={`Still at the table at the end of ${r.finished} of ${r.started} online games`}
+    >
+      <i aria-hidden /> Finishes <b>{r.percent}%</b> of online games
+    </div>
   );
 }

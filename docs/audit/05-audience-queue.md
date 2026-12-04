@@ -9,6 +9,6 @@ all of it, in this order. Update the status column as items land; log each in DE
 | 2 | End-of-game stats | Stats tab on the win screen: highlights and every player's numbers | Done (D225) |
 | 3 | Ranked after 3 games | Ranked and the cup open once you've finished 3 games, so ranked tables are fairer | Done (D226) |
 | 4 | Page for returning fans | How to play: "Coming from the board game?" what's the same, what's different, what's extra | Done (D226) |
-| 5 | Reliability mark | Share of online games you finished, on player cards and in lobbies | To do |
+| 5 | Reliability mark | Share of online games you finished, on player cards and in lobbies | Done on player cards (D227); lobby dot still to do |
 | 6 | Quicker turns | Fewer clicks for the commonest actions (ending a turn, repeating a bank trade) | To do |
 | 7 | Visual pass on the board | The owner's top worry (memory: visual-quality-gap) | To do |

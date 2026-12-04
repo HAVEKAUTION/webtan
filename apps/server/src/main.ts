@@ -49,6 +49,7 @@ import { siteFile, clientIp, fileHeaders, pruneLogs, readConfig } from './hostin
 import { RankedStore } from './ranked/store';
 import { CupStore } from './cup/store';
 import { CommunityMaps } from './maps/community';
+import { ReliabilityStore } from './reliability/store';
 import { AccountStore } from './accounts/store';
 import { AccountApi, COOKIE, readCookie, readJson, siteOf } from './accounts/api';
 import { DiscordAuth, readDiscordConfig } from './accounts/discord';
@@ -137,6 +138,7 @@ const server = createServer((req, res) => {
               const r = ranked.get(id);
               return { rating: r.rating, games: r.games, wins: r.wins };
             },
+            reliabilityOf: (id) => reliability.get(id),
             leaderboard: () => ranked.top(),
             cup: {
               info: (id) => {
@@ -248,6 +250,7 @@ function flush() {
 const ranked = new RankedStore(accounts.db);
 const cups = new CupStore(accounts.db);
 const communityMaps = new CommunityMaps(accounts.db);
+const reliability = new ReliabilityStore(accounts.db);
 const playCounts = new PlayCounts(accounts.db);
 const reports = new Reports(accounts.db);
 const owners = readOwners(process.env.OWNER_FRIEND_CODES);
@@ -273,6 +276,7 @@ const rooms = new Rooms(saveLog, Date.now, {
     return out;
   },
   // XP and achievements counted by the server from the games it ran (D162), so player cards can't be faked
+  reliability: (what, ids) => reliability[what](ids),
   progress: (log, seats) => {
     const date = new Date().toISOString();
     for (const { accountId, seat, opponents } of seats) {

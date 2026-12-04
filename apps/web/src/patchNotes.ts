@@ -54,6 +54,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'A new Stats tab when a game ends: best harvest, master builder, biggest thief and every players numbers.',
       'Ranked and the weekly cup open after 3 finished online games.',
       'How to play has a page for players who already know the classic board game.',
+      'Player cards show how often someone finishes their online games.',
     ],
   },
   {

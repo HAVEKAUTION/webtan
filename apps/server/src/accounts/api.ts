@@ -6,7 +6,7 @@
  * - per-address limits on sign-in and recovery attempts;
  * - names pass the same filter as everywhere else.
  */
-import { RANKED_MIN_GAMES, rankedLock } from '@webtan/protocol';
+import { RANKED_MIN_GAMES, rankedLock, type Reliability } from '@webtan/protocol';
 import type { CommunityMaps } from '../maps/community';
 import { DEVICE_ACHIEVEMENTS } from '@webtan/protocol/progress';
 import type { Reports } from './reports';
@@ -56,6 +56,8 @@ export interface ApiContext {
   playing: () => number;
   /** A player's ranked record (D148), shown on their player card. */
   rankedOf?: (accountId: string) => { rating: number; games: number; wins: number };
+  /** The reliability mark (D227). */
+  reliabilityOf?: (accountId: string) => Reliability;
   /** Player reports (D163) and the accounts that may act on them. */
   reports?: Reports;
   owners?: Set<string>;
@@ -268,6 +270,7 @@ export class AccountApi {
             friendCode: a.friendCode,
             card: publicCard(a.profile, ctx.store.serverProgress(a.id), ctx.store.grantsOf(a.id)),
             ...(ctx.rankedOf ? { ranked: ctx.rankedOf(a.id) } : {}),
+            ...(ctx.reliabilityOf ? { reliability: ctx.reliabilityOf(a.id) } : {}),
           }),
           true
         );

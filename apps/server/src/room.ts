@@ -99,6 +99,8 @@ export interface RankedHooks {
   ): { outcome: CupOutcome; run: CupRun }[];
   /** Any finished game (ranked or not): count XP and achievements for the signed-in seats (D162). */
   progress?(log: EngineLog, seats: { accountId: string; seat: number; opponents: Opponent[] }[]): void;
+  /** The reliability mark (D227): signed-in players seated when a game starts, at its end, or when the host ends it. */
+  reliability?(what: 'started' | 'finished' | 'cancelled', accounts: string[]): void;
 }
 
 /** The rules a ranked game must use (D148): the standard game, nothing that changes the odds. */
@@ -767,6 +769,7 @@ export class Room {
       : null;
     this.rankedResult = null;
     this.lastProof = proof;
+    this.rankedHooks?.reliability?.('started', this.seatedAccounts());
     for (const c of this.clients.values()) c.eventCursor = 0;
     this.broadcast();
     this.scheduleBots();
@@ -779,6 +782,8 @@ export class Room {
     if (this.botTimer) clearTimeout(this.botTimer);
     this.botTimer = null;
     if (this.game) this.lastBoard = encodeMap(this.game.log.map);
+    if (this.game && this.game.state.winner === null)
+      this.rankedHooks?.reliability?.('cancelled', this.seatedAccounts());
     this.game = null;
     this.pauser.reset();
     if (this.pauseTimer) clearTimeout(this.pauseTimer);
@@ -983,8 +988,17 @@ export class Room {
     this.broadcast();
   }
 
+  /** Signed-in people sitting at the table now. */
+  private seatedAccounts(): string[] {
+    return this.seats.flatMap((s) => {
+      const id = s.kind === 'human' && s.clientId ? this.clients.get(s.clientId)?.accountId : undefined;
+      return id ? [id] : [];
+    });
+  }
+
   /** Counts the finished game toward each signed-in player's server-side XP and achievements (D162). */
   private countProgress() {
+    this.rankedHooks?.reliability?.('finished', this.seatedAccounts());
     const g = this.game;
     if (!g || !this.rankedHooks?.progress) return;
     const seats = this.seats.flatMap((s, seat) => {
