@@ -9,6 +9,28 @@ Next: the owner retests (website sign-in, Activity, /status), then step 10 (swit
 Discord verification. Updates go out with `pnpm cloud-move deploy`; give Cloudflare up to 5 minutes before checking
 (running hubs keep the old code until then; `/healthz` shows `since`, the hub's start time).
 
+**Owner report, 2026-12-05 (second batch; in this order):**
+1. **Matches from earlier sessions are missing** after signing in (website, Discord). Cause: the Matches list
+   (`webtan.recent.v1`) lives only in the browser, with full game logs, and a new address (or Discord's frame) has
+   its own empty storage; the 16 KB account profile can't carry logs. Plan: a server match history per account
+   (a row per finished online game for each signed-in player: date, players, placement, points, log name; the
+   log itself is already kept 14 days), plus solo results pushed by the client as summaries; the Matches tab reads
+   the account's list when signed in and offers the replay while the log is kept.
+2. **"New rewards" note every sign-in**: fixed in D250 (seen rewards travel with the account). Owner: check every
+   such "seen/claimed" state is per account, not per browser (patch notes seen, first-game guide, tips).
+3. **One place at a time**: don't allow the same account in the browser and a Discord voice channel at once (risk
+   of double seats and odd states). Design: the server keeps one game connection per account; a second one asks
+   "Playing somewhere else. Play here instead?" and the first gets "You opened Webtan somewhere else".
+4. **Map workshop hub**: rename and rebuild "Map shelf" into one place holding the map builder, players' maps,
+   the featured maps (owner: "3 weekly made maps") and the shelf. The builder is hard to find today.
+5. **Custom turn timer**: any time in seconds or minutes, not only the list.
+6. **Game-styled dropdowns**: replace the browser's own dropdown lists with the game's look everywhere.
+7. **Off-coloured hexes again** (in Discord: a Hills and a Forest hex looked different from the others). Find the
+   root cause this time; owner wonders whether separate colour definitions are to blame. Check the theme's tile
+   colours, the per-tile tint/variation and textures, and the Discord WebView's colour handling.
+8. Owner wants Discord app verification only once the game feels stable.
+Owner confirmed: launching in a voice channel goes to the menu ("very nice! this is what I was wanting!").
+
 **Owner ideas, 2026-12-05 (not started; do after the move):**
 1. **Keep the Discord server minimal**: playing and bug reporting only. Remove the looking-for-game side (channels,
    pings). If there are server events at all, the only one is the weekly cup that is running. Owner: an overcrowded

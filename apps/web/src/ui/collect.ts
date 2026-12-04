@@ -4,6 +4,7 @@
  */
 import { claimable } from '../progress/cosmetics';
 import type { Progress } from '../progress/progress';
+import { loadShowcase, saveShowcase } from '../profile';
 
 const SEEN_KEY = 'webtan.seenGrants';
 
@@ -40,19 +41,22 @@ export function collectNote(
   return null;
 }
 
+/** Seen on this browser before D250 (kept for players who saw them then) plus seen on the account. */
 export function seenGrants(): string[] {
+  let old: string[] = [];
   try {
     const v = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]') as unknown;
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+    old = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
   } catch {
-    return [];
+    /* storage blocked */
   }
+  return [...new Set([...old, ...(loadShowcase().seen ?? [])])];
 }
 
+/** Remembered with the showcase, which travels with the account (D250). */
 export function markGrantsSeen(grants: readonly string[]) {
-  try {
-    localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...seenGrants(), ...grants])]));
-  } catch {
-    // private mode: the note just shows again next time
-  }
+  const s = loadShowcase();
+  const seen = [...new Set([...seenGrants(), ...grants])].sort();
+  if (seen.length === (s.seen ?? []).length) return;
+  saveShowcase({ ...s, seen });
 }

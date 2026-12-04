@@ -34,3 +34,14 @@ describe('profile on two devices (accounts)', () => {
     expect(mergeProfiles(r, l).color).toBe(4);
   });
 });
+
+describe('rewards already looked at travel with the account (D250)', () => {
+  it('seen on the website, then opened in Discord: the note does not come back', () => {
+    const web = copy({ updated: 2 });
+    web.showcase = { ...web.showcase, seen: ['founding-tester'] } as typeof web.showcase;
+    const discord = copy({ updated: 3 });
+    discord.showcase = { ...discord.showcase, seen: ['bug-hunter'] } as typeof discord.showcase;
+    expect(mergeProfiles(discord, web).showcase.seen).toEqual(['bug-hunter', 'founding-tester']);
+    expect(mergeProfiles(copy({}), web).showcase.seen).toEqual(['founding-tester']);
+  });
+});

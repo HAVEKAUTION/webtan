@@ -11,6 +11,17 @@ export interface PatchNote {
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2026-12-05',
+    title: 'A new home for Webtan',
+    items: [
+      'Webtan now runs on Cloudflare instead of a home computer, so it stays up and is quicker to reach from anywhere.',
+      'Sign in with Discord works on the new address, in the browser and in voice channels.',
+      'Rewards you have already looked at stay looked at, in Discord and on every device: no more New rewards unlocked every time you sign in.',
+      'Coming back to Webtan loads much faster, because your browser keeps the game files.',
+      'More people can play in Discord at the same time.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'Quicker start in Discord',
     items: [
       'Opening Webtan in a Discord voice channel shows the menu straight away: no more waiting on a joining screen.',

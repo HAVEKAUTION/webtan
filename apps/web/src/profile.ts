@@ -42,13 +42,19 @@ const SHOWCASE_KEY = 'webtan.showcase.v1';
 export interface ShowcaseSave {
   showcase?: Partial<Showcase>;
   claimed: number[];
+  /**
+   * Server rewards (Founding Tester, Bug Hunter...) already looked at. Kept with the account, not only this browser,
+   * so the "New rewards unlocked" note does not come back in Discord or on another device (owner 2026-12-05, D250).
+   */
+  seen?: string[];
 }
 
 export function loadShowcase(): ShowcaseSave {
   try {
     const raw = JSON.parse(read(SHOWCASE_KEY) ?? 'null') as Partial<ShowcaseSave> | null;
     const claimed = Array.isArray(raw?.claimed) ? raw!.claimed.filter((n) => Number.isInteger(n)) : [];
-    return { showcase: raw?.showcase ?? undefined, claimed };
+    const seen = Array.isArray(raw?.seen) ? raw!.seen.filter((g): g is string => typeof g === 'string') : [];
+    return { showcase: raw?.showcase ?? undefined, claimed, ...(seen.length ? { seen } : {}) };
   } catch {
     return { claimed: [] };
   }

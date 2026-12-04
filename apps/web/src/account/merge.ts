@@ -39,6 +39,7 @@ export function mergeProfiles(local: CloudProfile, remote: CloudProfile | null):
     showcase: {
       showcase: newer.showcase.showcase ?? local.showcase.showcase ?? remote.showcase.showcase,
       claimed: [...new Set([...local.showcase.claimed, ...remote.showcase.claimed])].sort((a, b) => a - b),
+      seen: [...new Set([...(local.showcase.seen ?? []), ...(remote.showcase.seen ?? [])])].sort(),
     },
     progress: { ...base, achievements, counted },
   };
