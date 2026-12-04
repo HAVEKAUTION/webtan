@@ -45,7 +45,7 @@ import {
   type RankedSeatResult,
   type RoomOptions,
   type ServerMessage,
-  TURN_SECONDS_CHOICES,
+  isTurnSeconds,
   TurnClock,
   QUICK_CHAT,
   EMOTES,
@@ -668,7 +668,7 @@ export class Room {
       return 'A deck holds 0 to 25 of each card and at most 50 cards.';
     if (!Number.isFinite(next.botDelayMs)) return 'Bad bot speed.';
     if (!isBotLevel(next.botLevel)) return 'Bad bot difficulty.';
-    if (!(TURN_SECONDS_CHOICES as readonly number[]).includes(next.turnSeconds)) return 'Bad turn timer.';
+    if (!isTurnSeconds(next.turnSeconds)) return 'Bad turn timer.';
     if (typeof next.cardTracker !== 'boolean' || typeof next.showBank !== 'boolean')
       return 'Unknown table info option.';
     if (typeof next.ranked !== 'boolean') return 'Unknown ranked option.';

@@ -3,6 +3,7 @@
  * 2 and 12 paying together, starting resources from both settlements, and the table's own development deck.
  */
 import { DEV_CARDS, DEV_DECK_COUNTS, LARGE_DEV_DECK_COUNTS, type DevCard } from '@webtan/engine';
+import { Select } from './Select';
 
 export interface ExtraRules {
   pairedExtremes: boolean;
@@ -36,44 +37,44 @@ export function RuleExtras({
       {players === 2 && (
         <label title="Going first is a big edge between two players. Each player secretly bids extra points they will play to, to go first; the higher bid starts.">
           First seat{' '}
-          <select
+          <Select
             value={value.seatBidding ? 'bid' : 'random'}
             onChange={(e) => onChange({ seatBidding: e.target.value === 'bid' })}
           >
             <option value="random">Chosen at random (standard)</option>
             <option value="bid">Players bid points for it</option>
-          </select>
+          </Select>
         </label>
       )}
       <label title="The 2 and 12 tiles rarely pay. With this on, a roll of 2 or 12 pays both kinds of tile.">
         2 and 12{' '}
-        <select
+        <Select
           value={value.pairedExtremes ? 'yes' : 'no'}
           onChange={(e) => onChange({ pairedExtremes: e.target.value === 'yes' })}
         >
           <option value="no">Pay on their own (standard)</option>
           <option value="yes">Pay together</option>
-        </select>
+        </Select>
       </label>
       <label title="Standard: only your second settlement pays at the start. Both: your first one pays too, for a faster start.">
         Starting resources{' '}
-        <select
+        <Select
           value={value.startingResources}
           onChange={(e) => onChange({ startingResources: e.target.value as 'second' | 'both' })}
         >
           <option value="second">From the second settlement (standard)</option>
           <option value="both">From both settlements</option>
-        </select>
+        </Select>
       </label>
       <label title="Choose how many of each development card are in the deck">
         Development deck{' '}
-        <select
+        <Select
           value={deck ? 'own' : 'standard'}
           onChange={(e) => onChange({ devCardMix: e.target.value === 'own' ? { ...standard } : null })}
         >
           <option value="standard">Standard ({DEV_CARDS.reduce((a, k) => a + standard[k], 0)} cards)</option>
           <option value="own">Your own mix</option>
-        </select>
+        </Select>
       </label>
       {deck && (
         <div className="deck-mix">

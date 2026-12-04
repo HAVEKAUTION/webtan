@@ -19,7 +19,26 @@ declare function setTimeout(fn: () => void, ms: number): unknown;
 declare function clearTimeout(id: unknown): void;
 
 /** Choices offered in the menus; 0 = no timer. */
+/** Quick picks for the turn timer; any whole number of seconds in TURN_SECONDS_MIN..MAX is allowed too (D255). */
 export const TURN_SECONDS_CHOICES = [0, 60, 90, 120] as const;
+export const TURN_SECONDS_MIN = 15;
+export const TURN_SECONDS_MAX = 30 * 60;
+
+/** A turn timer the server accepts: 0 (off) or whole seconds from 15 s to 30 minutes (owner 2026-12-05). */
+export function isTurnSeconds(t: unknown): t is number {
+  return (
+    t === 0 || (Number.isInteger(t) && (t as number) >= TURN_SECONDS_MIN && (t as number) <= TURN_SECONDS_MAX)
+  );
+}
+
+/** "Off", "45 seconds", "2 minutes", "1 min 30 s". */
+export function formatTurnSeconds(t: number): string {
+  if (t === 0) return 'Off';
+  if (t < 60) return `${t} seconds`;
+  const m = Math.floor(t / 60);
+  const s = t % 60;
+  return s ? `${m} min ${s} s` : `${m} minute${m === 1 ? '' : 's'}`;
+}
 
 /** Identifies the current wait (changes on any new step); null once the game is over. Used by runTimeouts. */
 export function clockKey(s: GameState): string | null {

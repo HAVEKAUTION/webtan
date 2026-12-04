@@ -4,7 +4,7 @@
  * only: the map has its own picker.
  */
 import type { RoomOptions } from './index';
-import { TURN_SECONDS_CHOICES } from './clock';
+import { isTurnSeconds } from './clock';
 
 export type RuleChoices = Pick<
   RoomOptions,
@@ -141,7 +141,7 @@ export function validRules(x: unknown): x is RuleChoices {
     typeof r.robberToll === 'boolean' &&
     typeof r.friendlyRobber === 'boolean' &&
     (r.robberSteal === 'choose' || r.robberSteal === 'random') &&
-    (TURN_SECONDS_CHOICES as readonly number[]).includes(r.turnSeconds) &&
+    isTurnSeconds(r.turnSeconds) &&
     typeof r.cardTracker === 'boolean' &&
     // added in D220: older saved sets lack them (standard)
     (r.pairedExtremes === undefined || typeof r.pairedExtremes === 'boolean') &&

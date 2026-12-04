@@ -3,7 +3,7 @@ import { DEFAULT_ROOM_OPTIONS, ruleBadges } from './index';
 
 describe('rule badges (D214)', () => {
   it('a standard table says only its board, points and timer', () => {
-    expect(ruleBadges(DEFAULT_ROOM_OPTIONS)).toEqual(['Balanced board', 'First to 10', '90s turns']);
+    expect(ruleBadges(DEFAULT_ROOM_OPTIONS)).toEqual(['Balanced board', 'First to 10', '1 min 30 s turns']);
   });
   it('house rules and a shared board show up in plain words', () => {
     const b = ruleBadges({

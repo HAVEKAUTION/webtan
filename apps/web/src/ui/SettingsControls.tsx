@@ -9,6 +9,7 @@ import { tips, autoRoll } from './prefs';
 import { USER_MAX, USER_MIN, uiSize } from '../uiScale';
 import { COLORBLIND_PLAYERS, colorBlind, colorById, setColorBlind } from './theme';
 import { useState } from 'react';
+import { Select } from './Select';
 
 /** Music, game sounds, sea and wind, and mute: the main menu's Settings and the in-game sound panel share it. */
 export function SoundSliders() {
@@ -50,11 +51,11 @@ export function MotionChoice() {
     <div className="field">
       <label className="slider">
         <span>Motion</span>
-        <select value={c} onChange={(e) => motion.set(e.target.value as MotionChoiceT)}>
+        <Select value={c} onChange={(e) => motion.set(e.target.value as MotionChoiceT)}>
           <option value="auto">Follow device</option>
           <option value="full">Full</option>
           <option value="still">Still</option>
-        </select>
+        </Select>
       </label>
       {c === 'auto' && motion.systemReduce && (
         <p className="hint">

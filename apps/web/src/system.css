@@ -552,3 +552,68 @@ label:has(> input[type='checkbox']:first-child) {
   gap: 0.45rem;
   padding: 0.6rem 0.8rem 0.8rem;
 }
+
+/* ------------------------------------------------------------------ the open list of a dropdown (ui/Select.tsx,
+   D255): parchment in a dark wood edge, like the game's dialogs, instead of the browser's own list */
+.gsel-list {
+  position: fixed;
+  z-index: 6000;
+  overflow-y: auto;
+  padding: 4px;
+  border: 2px solid #1d140c;
+  border-radius: 8px;
+  background: linear-gradient(170deg, #f8efd5, #eadcb7);
+  box-shadow:
+    0 0 0 3px #5a3d28,
+    0 10px 26px #000a;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+.gsel-option {
+  padding: 0.42rem 0.75rem 0.42rem 1.6rem;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+}
+.gsel-option[aria-selected='true'] {
+  background: linear-gradient(#e2c98f, #d4b673);
+  box-shadow: inset 0 0 0 1px #8a6a44;
+}
+.gsel-option.current::before {
+  content: '';
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px #1d140c;
+}
+.gsel-option[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* the turn timer: quick picks, or Custom with a number and seconds/minutes (ui/TurnTimerPicker.tsx, D255) */
+.turn-timer {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.turn-timer-custom {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.turn-timer-custom input {
+  width: 4.5rem;
+}
+.turn-timer-custom .error {
+  flex-basis: 100%;
+}

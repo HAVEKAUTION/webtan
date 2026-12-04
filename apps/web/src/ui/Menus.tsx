@@ -44,7 +44,6 @@ import type { NetSession } from '../session/net';
 import { secureSeed, type SeatInfo } from '../session/types';
 import {
   PLAYER_COLOR_NAMES,
-  TURN_SECONDS_CHOICES,
   changedRules,
   mapName,
   pickRules,
@@ -58,6 +57,8 @@ import { account } from '../account/account';
 import { friends } from '../account/friends';
 import { PlayerCard, ReliabilityDot } from './profile/PlayerCard';
 import { PlatformIcon } from './PlatformIcon';
+import { Select } from './Select';
+import { TurnTimerPicker } from './TurnTimerPicker';
 
 const COLOR_NAMES: readonly string[] = PLAYER_COLOR_NAMES;
 
@@ -263,7 +264,7 @@ export function NewLocalGame({
                 <>
                   <label>
                     Players{' '}
-                    <select
+                    <Select
                       value={count}
                       onChange={(e) => {
                         const n = Number(e.target.value) as 2 | 3 | 4 | 5 | 6;
@@ -285,7 +286,7 @@ export function NewLocalGame({
                       <option value={4}>4</option>
                       <option value={5}>5 (large island)</option>
                       <option value={6}>6 (large island)</option>
-                    </select>
+                    </Select>
                   </label>
                   <div className="seat-grid">
                     {Array.from({ length: count }, (_, i) => (
@@ -424,37 +425,37 @@ export function NewLocalGame({
                     </label>
                     <label title="On a 7, everyone holding more cards than this gives back half">
                       Discard on a 7 above{' '}
-                      <select value={discardLimit} onChange={(e) => setDiscardLimit(Number(e.target.value))}>
+                      <Select value={discardLimit} onChange={(e) => setDiscardLimit(Number(e.target.value))}>
                         <option value={7}>7 cards (standard)</option>
                         <option value={9}>9 cards (duel)</option>
-                      </select>
+                      </Select>
                     </label>
                     <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
                       Dice{' '}
-                      <select value={dice} onChange={(e) => setDice(e.target.value as 'random' | 'balanced')}>
+                      <Select value={dice} onChange={(e) => setDice(e.target.value as 'random' | 'balanced')}>
                         <option value="random">Random</option>
                         <option value="balanced">Balanced (less luck)</option>
-                      </select>
+                      </Select>
                     </label>
                     <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
                       Robber{' '}
-                      <select
+                      <Select
                         value={robberToll ? 'toll' : 'block'}
                         onChange={(e) => setRobberToll(e.target.value === 'toll')}
                       >
                         <option value="block">Blocks its tile (standard)</option>
                         <option value="toll">Collects a toll (house rule)</option>
-                      </select>
+                      </Select>
                     </label>
                     <label title="Friendly robber: the robber can't be moved next to anyone with 2 points or fewer, so new players get a fair start">
                       Protect players on 2 points or fewer{' '}
-                      <select
+                      <Select
                         value={friendlyRobber ? 'yes' : 'no'}
                         onChange={(e) => setFriendlyRobber(e.target.value === 'yes')}
                       >
                         <option value="no">No</option>
                         <option value="yes">Yes (they can't be robbed)</option>
-                      </select>
+                      </Select>
                     </label>
                     <RuleExtras
                       value={extras}
@@ -462,23 +463,16 @@ export function NewLocalGame({
                       onChange={(v) => setExtras({ ...extras, ...v })}
                     />
                     <label>
-                      Turn timer{' '}
-                      <select value={turnSeconds} onChange={(e) => setTurnSeconds(Number(e.target.value))}>
-                        {TURN_SECONDS_CHOICES.map((t) => (
-                          <option key={t} value={t}>
-                            {t === 0 ? 'Off' : `${t} seconds`}
-                          </option>
-                        ))}
-                      </select>
+                      Turn timer <TurnTimerPicker value={turnSeconds} onChange={setTurnSeconds} />
                     </label>
                     <label>
                       Bot speed{' '}
-                      <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
+                      <Select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
                         <option value={1500}>Slow</option>
                         <option value={900}>Normal</option>
                         <option value={350}>Fast</option>
                         <option value={30}>Instant</option>
-                      </select>
+                      </Select>
                     </label>
                     <label>
                       Seed (optional){' '}
@@ -624,7 +618,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                       <>
                         <label>
                           Players{' '}
-                          <select
+                          <Select
                             value={o.playerCount}
                             onChange={(e) => {
                               const n = Number(e.target.value) as RoomOptions['playerCount'];
@@ -653,28 +647,28 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                             <option value={4}>4</option>
                             <option value={5}>5 (large island)</option>
                             <option value={6}>6 (large island)</option>
-                          </select>
+                          </Select>
                         </label>
                         <label title="Ranked: every seat a signed-in person, standard rules, a turn timer. The server rates the result; leaving or going AFK places you last and gives a short ranked cooldown.">
                           Ranked{' '}
-                          <select
+                          <Select
                             value={o.ranked ? 'yes' : 'no'}
                             onChange={(e) => session.setOptions({ ranked: e.target.value === 'yes' })}
                           >
                             <option value="no">No (casual)</option>
                             <option value="yes">Yes (rated, standard rules)</option>
-                          </select>
+                          </Select>
                         </label>
                         {!o.ranked && (
                           <label title="Public: your table shows in Multiplayer > Open tables while it waits, so anyone can join a free seat. Set seats to Person for them to sit in.">
                             Public table{' '}
-                            <select
+                            <Select
                               value={o.listed ? 'yes' : 'no'}
                               onChange={(e) => session.setOptions({ listed: e.target.value === 'yes' })}
                             >
                               <option value="no">No (code only)</option>
                               <option value="yes">Yes (in Open tables)</option>
-                            </select>
+                            </Select>
                           </label>
                         )}
                         <div className="seat-grid">
@@ -749,7 +743,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                                   )}
                                   {s.kind === 'bot' &&
                                     (isHost && !lobby.started && !o.ranked ? (
-                                      <select
+                                      <Select
                                         aria-label={`${s.name} difficulty`}
                                         value={s.level ?? o.botLevel}
                                         onChange={(e) => session.setBotLevel(i, e.target.value as BotLevel)}
@@ -759,7 +753,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                                             {BOT_LEVEL_NAMES[l]}
                                           </option>
                                         ))}
-                                      </select>
+                                      </Select>
                                     ) : (
                                       <small className="hint">{BOT_LEVEL_NAMES[s.level ?? o.botLevel]}</small>
                                     ))}
@@ -854,7 +848,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                           </label>
                           <label title="Balanced: every dice pair comes up once before any repeats too much, so totals follow the true odds closely (less luck)">
                             Dice{' '}
-                            <select
+                            <Select
                               value={o.dice}
                               onChange={(e) =>
                                 ((d: 'random' | 'balanced') => session.setOptions({ dice: d }))(
@@ -864,11 +858,11 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                             >
                               <option value="random">Random</option>
                               <option value="balanced">Balanced (less luck)</option>
-                            </select>
+                            </Select>
                           </label>
                           <label title="Your group's house rule: whoever moves the robber collects that tile's resource every time it rolls, until someone moves it">
                             Robber{' '}
-                            <select
+                            <Select
                               value={o.robberToll ? 'toll' : 'block'}
                               onChange={(e) =>
                                 ((t: boolean) => session.setOptions({ robberToll: t }))(
@@ -878,11 +872,11 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                             >
                               <option value="block">Blocks its tile (standard)</option>
                               <option value="toll">Collects a toll (house rule)</option>
-                            </select>
+                            </Select>
                           </label>
                           <label title="Friendly robber: the robber can't be moved next to anyone with 2 points or fewer, so new players get a fair start">
                             Protect players on 2 points or fewer{' '}
-                            <select
+                            <Select
                               value={o.friendlyRobber ? 'yes' : 'no'}
                               onChange={(e) =>
                                 ((t: boolean) => session.setOptions({ friendlyRobber: t }))(
@@ -892,7 +886,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                             >
                               <option value="no">No</option>
                               <option value="yes">Yes (they can't be robbed)</option>
-                            </select>
+                            </Select>
                           </label>
                           <RuleExtras
                             value={o}
@@ -901,27 +895,27 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                           />
                           <label title="Card tracker: everyone can open a panel showing what each player is probably holding, worked out from what the whole table saw">
                             Card tracker{' '}
-                            <select
+                            <Select
                               value={(o.cardTracker ?? false) ? 'yes' : 'no'}
                               onChange={(e) => session.setOptions({ cardTracker: e.target.value === 'yes' })}
                             >
                               <option value="yes">On</option>
                               <option value="no">Off (keep count yourself)</option>
-                            </select>
+                            </Select>
                           </label>
                           <label title="How many cards of each kind the bank has left">
                             Bank cards left{' '}
-                            <select
+                            <Select
                               value={(o.showBank ?? true) ? 'yes' : 'no'}
                               onChange={(e) => session.setOptions({ showBank: e.target.value === 'yes' })}
                             >
                               <option value="yes">Shown</option>
                               <option value="no">Hidden</option>
-                            </select>
+                            </Select>
                           </label>
                           <label title="On a 7, everyone holding more cards than this gives back half">
                             Discard on a 7 above{' '}
-                            <select
+                            <Select
                               value={o.discardLimit}
                               onChange={(e) =>
                                 session.setOptions({ discardLimit: Number(e.target.value) as 7 | 9 })
@@ -929,24 +923,18 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                             >
                               <option value={7}>7 cards (standard)</option>
                               <option value={9}>9 cards (duel)</option>
-                            </select>
+                            </Select>
                           </label>
                           <label>
                             Turn timer{' '}
-                            <select
+                            <TurnTimerPicker
                               value={o.turnSeconds}
-                              onChange={(e) => session.setOptions({ turnSeconds: Number(e.target.value) })}
-                            >
-                              {TURN_SECONDS_CHOICES.map((t) => (
-                                <option key={t} value={t}>
-                                  {t === 0 ? 'Off' : `${t} seconds`}
-                                </option>
-                              ))}
-                            </select>
+                              onChange={(turnSeconds) => session.setOptions({ turnSeconds })}
+                            />
                           </label>
                           <label>
                             All bots{' '}
-                            <select
+                            <Select
                               value={o.botLevel}
                               onChange={(e) => session.setOptions({ botLevel: e.target.value as BotLevel })}
                             >
@@ -955,11 +943,11 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                                   {BOT_LEVEL_NAMES[l]}
                                 </option>
                               ))}
-                            </select>
+                            </Select>
                           </label>
                           <label>
                             Bot speed{' '}
-                            <select
+                            <Select
                               value={o.botDelayMs}
                               onChange={(e) => session.setOptions({ botDelayMs: Number(e.target.value) })}
                             >
@@ -967,7 +955,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                               <option value={900}>Normal</option>
                               <option value={350}>Fast</option>
                               <option value={60}>Instant</option>
-                            </select>
+                            </Select>
                           </label>
                         </details>
                       </>
@@ -1052,7 +1040,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                                   )}
                                   {s.kind === 'bot' &&
                                     (isHost && !lobby.started && !o.ranked ? (
-                                      <select
+                                      <Select
                                         aria-label={`${s.name} difficulty`}
                                         value={s.level ?? o.botLevel}
                                         onChange={(e) => session.setBotLevel(i, e.target.value as BotLevel)}
@@ -1062,7 +1050,7 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                                             {BOT_LEVEL_NAMES[l]}
                                           </option>
                                         ))}
-                                      </select>
+                                      </Select>
                                     ) : (
                                       <small className="hint">{BOT_LEVEL_NAMES[s.level ?? o.botLevel]}</small>
                                     ))}

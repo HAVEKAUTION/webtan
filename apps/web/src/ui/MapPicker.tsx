@@ -21,6 +21,7 @@ import { playableMaps } from '../workshop/store';
 import { dealCode, loadShelf } from '../workshop/PlayersMaps';
 import { FairnessBadge, readCode } from './BoardCode';
 import { THEME } from './theme';
+import { Select } from './Select';
 
 type Cell = { q: number; r: number; fill?: string };
 type Cat = 'random' | 'shelf' | 'mine' | 'players' | 'code';
@@ -339,22 +340,22 @@ export function IslandLook({
     <div className="island-look">
       <label>
         Island type{' '}
-        <select value={biome} onChange={(e) => onBiome(e.target.value as BiomeId)}>
+        <Select value={biome} onChange={(e) => onBiome(e.target.value as BiomeId)}>
           {BIOME_IDS.map((id) => (
             <option key={id} value={id}>
               {BIOMES[id].name}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <p className="setup-note">{BIOMES[biome].blurb}</p>
       <label title="The large island has 30 tiles instead of 19: more room to expand, longer games">
         Island size{' '}
-        <select value={size} onChange={(e) => onSize(e.target.value as IslandChoice)}>
+        <Select value={size} onChange={(e) => onSize(e.target.value as IslandChoice)}>
           <option value="auto">Automatic (large for 5-6 players)</option>
           <option value="standard">Standard (19 tiles)</option>
           <option value="large">Large (30 tiles)</option>
-        </select>
+        </Select>
       </label>
     </div>
   );

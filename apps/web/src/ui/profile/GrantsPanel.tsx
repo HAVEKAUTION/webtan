@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { call } from '../../account/account';
+import { Select } from '../Select';
 
 interface Grant {
   name: string;
@@ -63,13 +64,13 @@ export function GrantsPanel() {
           maxLength={12}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
         />
-        <select aria-label="Reward" value={which} onChange={(e) => setWhich(e.target.value)}>
+        <Select aria-label="Reward" value={which} onChange={(e) => setWhich(e.target.value)}>
           {Object.entries(NAMES).map(([id, n]) => (
             <option key={id} value={id}>
               {n}
             </option>
           ))}
-        </select>
+        </Select>
         <button className="primary" disabled={busy || !code.trim()}>
           Give
         </button>

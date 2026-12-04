@@ -14,6 +14,7 @@ import { Emblem } from './Emblem';
 import { StarIcon } from '../icons';
 import { colorById } from '../theme';
 import './profile.css';
+import { Select } from '../Select';
 
 interface Card {
   name: string;
@@ -174,7 +175,7 @@ function ReportPlayer({ friendCode, name }: { friendCode: string; name: string }
     >
       <label>
         Why?
-        <select value={reason} onChange={(e) => setReason(e.target.value)} required>
+        <Select value={reason} onChange={(e) => setReason(e.target.value)} required>
           <option value="" disabled>
             Pick a reason
           </option>
@@ -183,7 +184,7 @@ function ReportPlayer({ friendCode, name }: { friendCode: string; name: string }
               {t}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         What happened? (optional)

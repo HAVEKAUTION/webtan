@@ -3,6 +3,7 @@
  * be told apart at a glance (players' top lobby request). Standard choices are left out, except the map and the
  * points to win, which every table shows.
  */
+import { formatTurnSeconds } from './clock';
 import { BIOMES, shelfMap, type MapKind } from '@webtan/engine';
 import type { RoomOptions } from './index';
 
@@ -46,7 +47,7 @@ export function ruleBadges(o: RoomOptions): string[] {
   if (o.startingResources === 'both') out.push('Start with more');
   if (o.devCardMix) out.push('Own card deck');
   if (o.seatBidding && o.playerCount === 2) out.push('Seat bidding');
-  out.push(o.turnSeconds ? `${o.turnSeconds}s turns` : 'No turn timer');
+  out.push(o.turnSeconds ? `${formatTurnSeconds(o.turnSeconds)} turns` : 'No turn timer');
   if (o.cardTracker) out.push('Card tracker');
   return out;
 }

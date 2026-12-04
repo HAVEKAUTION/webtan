@@ -1,6 +1,7 @@
 /** Playback controls for the theatre (watching a game back). */
 import { useSyncExternalStore } from 'react';
 import { REPLAY_SPEEDS, type ReplaySession } from '../session/replay';
+import { Select } from './Select';
 
 const INK = '#3a2a1c';
 
@@ -65,13 +66,13 @@ export function TheatreBar({ session }: { session: ReplaySession }) {
         </span>
         <label>
           Speed{' '}
-          <select value={session.stepMs} onChange={(e) => session.setSpeed(Number(e.target.value))}>
+          <Select value={session.stepMs} onChange={(e) => session.setSpeed(Number(e.target.value))}>
             {REPLAY_SPEEDS.map((ms, i) => (
               <option key={ms} value={ms}>
                 {['Slow', 'Normal', 'Fast', 'Very fast'][i]}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label>
           <input

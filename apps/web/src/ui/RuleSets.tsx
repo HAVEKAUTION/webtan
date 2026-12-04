@@ -12,6 +12,7 @@ import {
   type RuleChoices,
   type SavedRuleSet,
 } from '@webtan/protocol';
+import { Select } from './Select';
 
 const KEY = 'webtan.rulesets.v1';
 export const MAX_RULE_SETS = 20;
@@ -83,7 +84,7 @@ export function RuleSetPicker({
     <div className="rule-sets">
       <label>
         Rules{' '}
-        <select
+        <Select
           value={current ?? 'own'}
           disabled={disabled}
           onChange={(e) => {
@@ -108,7 +109,7 @@ export function RuleSetPicker({
               ))}
             </optgroup>
           )}
-        </select>
+        </Select>
       </label>
       {built && <p className="setup-note">{built.blurb}</p>}
       {!disabled && current === null && naming === null && (
