@@ -18,7 +18,8 @@ const DAY = 86_400_000;
 /** Rewards only the server can give (D185): Founding Tester (played in the closed beta), Bug Hunter (a report led to a fix). */
 export const GIVABLE_GRANTS = ['founder', 'bugHunter'] as const;
 /** 'maker': the two who made the game (owner 2026-12-05), every emote; set on the server by hand, never from a panel. */
-export const GRANT_IDS = [...GIVABLE_GRANTS, 'maker'] as const;
+/** 'cupFinalist' / 'cupChampion': earned in the weekly cup (D219), given by the server when a run ends. */
+export const GRANT_IDS = [...GIVABLE_GRANTS, 'maker', 'cupFinalist', 'cupChampion'] as const;
 export type GrantId = (typeof GRANT_IDS)[number];
 export const isGrantId = (x: unknown): x is GrantId => (GRANT_IDS as readonly unknown[]).includes(x);
 /** What the owner's Tester rewards panel may hand out. */

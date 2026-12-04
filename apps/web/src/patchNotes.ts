@@ -44,6 +44,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Map workshop (Solo menu): paint your own island, see how fair it is, try it against bots and share its code. Saved islands show up in the Map list.',
       'Rule sets: pick Standard, Quick game, Friendly, Competitive or Long game in one go, or save your own house rules.',
       'Ranked now plays a featured map that changes every fortnight. See this fortnight in Online, Ranked.',
+      'The weekly cup (Online, Cup): a new cup every week with its own map and rules. Play a run of matches, up to 5 wins or 3 losses, and earn the Cup finalist title or the Golden cup card.',
     ],
   },
   {

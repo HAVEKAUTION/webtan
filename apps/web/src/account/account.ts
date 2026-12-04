@@ -16,7 +16,7 @@ export interface OwnAccount {
   profile: unknown;
   /** Can see and act on player reports (D163). */
   owner?: boolean;
-  /** Rewards the server gave (D185): 'founder', 'bugHunter'. */
+  /** Rewards the server gave (D185, D219): 'founder', 'bugHunter', 'cupFinalist', 'cupChampion'. */
   grants?: string[];
 }
 

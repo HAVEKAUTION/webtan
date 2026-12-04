@@ -45,3 +45,22 @@ test('four players queue for ranked and are seated together in one game that sta
     for (const n of names) await expect(p.locator('.banners').getByText(n)).toBeVisible();
   }
 });
+
+test('four players start weekly cup runs and meet at one cup match on the cup map (D219)', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const names = ['Cup Ana', 'Cup Ben', 'Cup Cat', 'Cup Dov'];
+  const pages = await Promise.all(names.map((n) => player(browser, n)));
+  for (const p of pages) {
+    await p.getByRole('button', { name: /^Multiplayer/ }).click();
+    await p.getByRole('tab', { name: 'Cup' }).click();
+    await expect(p.locator('.cup-head b')).toBeVisible();
+    await p.getByRole('button', { name: 'Start a cup run' }).click();
+    await expect(p.getByRole('dialog', { name: 'Finding a cup match' })).toBeVisible();
+  }
+  for (const p of pages) {
+    await expect(p.locator('.banners')).toBeVisible({ timeout: 30_000 });
+    for (const n of names) await expect(p.locator('.banners').getByText(n)).toBeVisible();
+  }
+});

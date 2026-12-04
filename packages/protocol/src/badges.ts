@@ -24,6 +24,7 @@ export function mapName(kind: MapKind): string {
 export function ruleBadges(o: RoomOptions): string[] {
   const out: string[] = [];
   if (o.ranked) out.push('Ranked');
+  if (o.cup) out.push('Weekly cup');
   if (o.mapCode) out.push('Shared board');
   else {
     const shelf = o.mapKind.startsWith('shelf:') ? shelfMap(o.mapKind.slice(6)) : undefined;

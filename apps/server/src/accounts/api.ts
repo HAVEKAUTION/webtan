@@ -65,6 +65,13 @@ export interface ApiContext {
     status: (accountId: string) => unknown;
     leave: (accountId: string) => void;
   };
+  /** The weekly cup (D219): this week's cup, your run and the board; its own queue. */
+  cup?: {
+    info: (accountId: string | null) => unknown;
+    join: (accountId: string, name: string) => string | null;
+    status: (accountId: string) => unknown;
+    leave: (accountId: string) => void;
+  };
   /** The ranked leaderboard (D149). */
   leaderboard?: () => { name: string; friendCode: string; rating: number; games: number; wins: number }[];
 }
@@ -255,6 +262,20 @@ export class AccountApi {
         }
         if (req.method === 'GET') return (void send(200, ctx.queue.status(me.id) ?? { state: 'none' }), true);
         if (req.method === 'DELETE') return (ctx.queue.leave(me.id), void send(200, { state: 'none' }), true);
+      }
+      if (req.method === 'GET' && url.pathname === '/api/cup' && ctx.cup) {
+        if (!this.writeLimit.take(`cup:${ctx.ip}`)) return (void fail(429, 'Slow down a little.'), true);
+        return (void send(200, ctx.cup.info(me?.id ?? null)), true);
+      }
+      if (url.pathname === '/api/cup/queue' && ctx.cup) {
+        if (!me) return (void fail(401, 'Sign in to play in the cup.'), true);
+        if (req.method === 'POST') {
+          if (!this.writeLimit.take(`queue:${me.id}`)) return (void fail(429, 'Slow down a little.'), true);
+          const why = ctx.cup.join(me.id, me.name);
+          return (void (why ? fail(403, why) : send(200, ctx.cup.status(me.id) ?? { state: 'none' })), true);
+        }
+        if (req.method === 'GET') return (void send(200, ctx.cup.status(me.id) ?? { state: 'none' }), true);
+        if (req.method === 'DELETE') return (ctx.cup.leave(me.id), void send(200, { state: 'none' }), true);
       }
       if (req.method === 'GET' && url.pathname === '/api/leaderboard') {
         if (!this.writeLimit.take(`board:${ctx.ip}`)) return (void fail(429, 'Slow down a little.'), true);

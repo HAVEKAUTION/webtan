@@ -1977,3 +1977,67 @@ html.calm .home-panel {
 .featured-map b {
   font-size: 1.05rem;
 }
+
+/* the weekly cup (D219) */
+.cup-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cup-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #0000001a;
+}
+.cup-head b {
+  font-size: 1.15rem;
+}
+.cup-run {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.run-marks {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.run-wins,
+.run-losses {
+  display: inline-flex;
+  gap: 3px;
+}
+.run-wins i,
+.run-losses i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #0005;
+}
+.run-wins i.on {
+  background: #e3b341;
+  border-color: #8a6420;
+}
+.run-losses i {
+  border-radius: 2px;
+}
+.run-losses i.on {
+  background: #c0392b;
+  border-color: #7a1f16;
+}
+.cup-board {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.cup-board li span:first-child {
+  display: inline-block;
+  min-width: 8rem;
+}

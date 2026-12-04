@@ -375,6 +375,41 @@ function scene(id: CardId, g: (n: string) => string): ReactNode {
           <path d="M410 68 L226 102 L300 148 L428 70 Z" fill="#ffe9a8" opacity="0.12" />
         </>
       );
+    case 'cup':
+      // Golden cup (a full run in the weekly cup, D219): a trophy on a gold-lit plinth, rays behind
+      return (
+        <>
+          <rect width="600" height="150" fill={`url(#${g('night')})`} />
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (i / 12) * Math.PI * 2;
+            return (
+              <path
+                key={i}
+                d={`M300 70 L${300 + Math.cos(a) * 340} ${70 + Math.sin(a) * 340} L${300 + Math.cos(a + 0.18) * 340} ${70 + Math.sin(a + 0.18) * 340} Z`}
+                fill="#f0cf6a"
+                opacity="0.08"
+              />
+            );
+          })}
+          <circle cx="300" cy="68" r="62" fill="#f0cf6a" opacity="0.12" />
+          <rect x="250" y="122" width="100" height="22" rx="3" fill="#5a3d22" />
+          <rect x="262" y="112" width="76" height="12" rx="2" fill="#7a5a34" />
+          <path d="M290 112 L292 96 L308 96 L310 112 Z" fill={`url(#${g('gold')})`} />
+          <path
+            d="M262 30 L338 30 L334 58 Q330 92 300 96 Q270 92 266 58 Z"
+            fill={`url(#${g('gold')})`}
+            stroke="#8a6420"
+            strokeWidth="2"
+          />
+          <path d="M266 40 Q238 40 242 60 Q246 76 270 76" fill="none" stroke="#c99a3a" strokeWidth="6" />
+          <path d="M334 40 Q362 40 358 60 Q354 76 330 76" fill="none" stroke="#c99a3a" strokeWidth="6" />
+          <path d="M276 38 Q278 70 296 84" fill="none" stroke="#fff6d0" strokeWidth="4" opacity="0.5" />
+          <path
+            d="M300 46 L305 57 L317 58 L308 66 L311 78 L300 71 L289 78 L292 66 L283 58 L295 57 Z"
+            fill="#8a6420"
+          />
+        </>
+      );
     case 'chart':
       // First chart (finishing the guided first game, D191): an old sea chart, a dotted course to a small island,
       // a compass rose

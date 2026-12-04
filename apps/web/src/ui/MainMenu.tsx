@@ -7,6 +7,7 @@ import { InviteList, InvitePopup } from './InvitePopup';
 import { PATCH_NOTES, markNotesSeen, unseenNotes } from '../patchNotes';
 import { RankedQueue } from './RankedQueue';
 import { FeaturedMap } from './FeaturedMap';
+import { CupPanel } from './CupPanel';
 import { HelpBook } from './HelpBook';
 import { CloseButton } from './CloseButton';
 import { ColorBlindSwitch, MotionChoice, SoundSliders, TipsSwitch, UiSizeSlider } from './SettingsControls';
@@ -261,7 +262,7 @@ function HomeButton({
   );
 }
 
-type MpTab = 'Casual' | 'Ranked' | 'Friends';
+type MpTab = 'Casual' | 'Ranked' | 'Cup' | 'Friends';
 
 /**
  * Multiplayer in three tabs (owner 2026-12-04: it felt "semi jank ... trying to find what you need"): Casual (make or
@@ -316,7 +317,7 @@ function OnlinePanel({
     <>
       <h3>Multiplayer</h3>
       <div className="settings-tabs" role="tablist">
-        {(['Casual', 'Ranked', 'Friends'] as MpTab[]).map((t) => (
+        {(['Casual', 'Ranked', 'Cup', 'Friends'] as MpTab[]).map((t) => (
           <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>
             {t}
             {t === 'Friends' && invite && <span className="collect-pip" aria-label="an invite" />}
@@ -358,6 +359,7 @@ function OnlinePanel({
             {!discord && <OpenTables onJoin={(t) => onNet(name, t)} />}
           </>
         )}
+        {tab === 'Cup' && <CupPanel signedIn={signedIn} onTable={(t) => onNet(name, t)} />}
         {tab === 'Friends' && <FriendsPlay onJoin={(t) => onNet(name, t)} onProfile={onProfile} />}
         {tab === 'Ranked' && (
           <>

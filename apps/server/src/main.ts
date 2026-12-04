@@ -33,13 +33,21 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { GameLog } from '@webtan/engine';
-import { PROTOCOL_VERSION, checkText, type ServerMessage } from '@webtan/protocol';
+import {
+  CUP_FINALIST_WINS,
+  CUP_MAX_WINS,
+  PROTOCOL_VERSION,
+  checkText,
+  weeklyCup,
+  type ServerMessage,
+} from '@webtan/protocol';
 import type { Room } from './room';
 import { LAN_CODE, Rooms, accountSeatId, normaliseCode, publicId, type SavedRooms } from './rooms';
 import { PerKeyLimit, RateLimit } from './rateLimit';
 import { parseClientMessage } from './validate';
 import { siteFile, clientIp, fileHeaders, pruneLogs, readConfig } from './hosting';
 import { RankedStore } from './ranked/store';
+import { CupStore } from './cup/store';
 import { AccountStore } from './accounts/store';
 import { AccountApi, COOKIE, readCookie, readJson, siteOf } from './accounts/api';
 import { DiscordAuth, readDiscordConfig } from './accounts/discord';
@@ -129,6 +137,28 @@ const server = createServer((req, res) => {
               return { rating: r.rating, games: r.games, wins: r.wins };
             },
             leaderboard: () => ranked.top(),
+            cup: {
+              info: (id) => {
+                const cup = weeklyCup(Date.now());
+                return {
+                  cup,
+                  run: id ? cups.active(id, cup.id) : null,
+                  best: id ? cups.best(id, cup.id) : null,
+                  board: cups.top(cup.id, 30),
+                  inQueue: cupQueue.size,
+                };
+              },
+              join: (id, name) => {
+                const why = rankedCheck([id], [name]);
+                if (why) return why.replace('ranked games', 'cup matches');
+                const cup = weeklyCup(Date.now());
+                const run = cups.activeOrNew(id, cup.id);
+                cupQueue.join(id, run.wins * CUP_STEP, Date.now());
+                return null;
+              },
+              status: (id) => cupQueue.status(id, Date.now()),
+              leave: (id) => cupQueue.leave(id),
+            },
             reports,
             owners,
             bugs,
@@ -213,6 +243,7 @@ function flush() {
 }
 
 const ranked = new RankedStore(accounts.db);
+const cups = new CupStore(accounts.db);
 const playCounts = new PlayCounts(accounts.db);
 const reports = new Reports(accounts.db);
 const owners = readOwners(process.env.OWNER_FRIEND_CODES);
@@ -226,6 +257,17 @@ const rooms = new Rooms(saveLog, Date.now, {
   check: rankedCheck,
   trades: (ids, events) => reports.noteRankedTrades(ids, lopsidedTrades(events)),
   record: (code, seats) => ranked.record(code, seats),
+  // weekly cup runs (D219); a run that ends well earns its reward then and there
+  cup: (cup, seats) => {
+    const out = cups.record(cup, seats);
+    out.forEach(({ run }, i) => {
+      if (!run.done) return;
+      const id = seats[i]!.accountId;
+      if (run.wins >= CUP_FINALIST_WINS) accounts.grant(id, 'cupFinalist', cup);
+      if (run.wins >= CUP_MAX_WINS) accounts.grant(id, 'cupChampion', cup);
+    });
+    return out;
+  },
   // XP and achievements counted by the server from the games it ran (D162), so player cards can't be faked
   progress: (log, seats) => {
     const date = new Date().toISOString();
@@ -248,6 +290,16 @@ const matchmaker = new Matchmaker((ids) => {
   return made.code;
 });
 setInterval(() => matchmaker.tick(Date.now()), 2_000).unref();
+// The weekly cup's own queue (D219): players meet others on a similar run (wins count like rating points), and
+// the table plays the cup of the week it was made in.
+const cupQueue = new Matchmaker((ids) => {
+  const made = rooms.create();
+  if (!made) return null;
+  made.room.reserve(ids, weeklyCup(Date.now()));
+  return made.code;
+});
+setInterval(() => cupQueue.tick(Date.now()), 2_000).unref();
+const CUP_STEP = 200;
 // Running tables survive a restart or deploy (RELEASE_PLAN 1.3, D159): written every few seconds and at
 // shutdown, read back at start-up; players reconnect to their own seats.
 // bug reports (D179): files in data/bugs; a summary to Discord when the owner set BUG_WEBHOOK_URL

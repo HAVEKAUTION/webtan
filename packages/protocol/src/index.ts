@@ -73,6 +73,8 @@ export interface RoomOptions {
   ranked: boolean;
   /** Open tables (D171): shown in Multiplayer > Open tables while waiting to start, so strangers can join. */
   listed: boolean;
+  /** A weekly cup match (D219): the cup's id; '' for any other table. Only the cup queue makes these. */
+  cup?: string;
 }
 
 /** One table waiting for players, as the open-tables list shows it (D171). */
@@ -165,6 +167,8 @@ export interface RankedSeatResult {
   after: number;
   /** Left or AFK at the end: placed last and given a ranked cooldown. */
   abandoned: boolean;
+  /** A cup match (D219): what it did to this player's run (before/after are then unused). */
+  cup?: { outcome: 'win' | 'safe' | 'loss'; wins: number; losses: number; done: boolean };
 }
 
 export type ClientMessage =
@@ -333,3 +337,17 @@ export {
   type SavedRuleSet,
 } from './rulesets';
 export { FEATURED_ROTATION, featuredRanked, type Featured } from './featured';
+export {
+  CUP_FINALIST_WINS,
+  CUP_MAX_LOSSES,
+  CUP_MAX_WINS,
+  CUP_THEMES,
+  addToRun,
+  cupOutcome,
+  cupRules,
+  weeklyCup,
+  type Cup,
+  type CupOutcome,
+  type CupRun,
+  type CupTheme,
+} from './cup';

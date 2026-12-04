@@ -54,6 +54,10 @@ import {
   runTimeouts,
   fairSeed,
   featuredRanked,
+  cupRules,
+  type Cup,
+  type CupOutcome,
+  type CupRun,
   ruleBadges,
   sha256,
   type FairnessProof,
@@ -87,6 +91,11 @@ export interface RankedHooks {
   ): { before: number; after: number }[];
   /** A ranked game ended: its events, for the anti-collusion check (D170). */
   trades?(accounts: string[], events: readonly GameEvent[]): void;
+  /** A weekly cup match ended (D219): each seat's outcome goes on their run; returns the runs in seat order. */
+  cup?(
+    cup: string,
+    seats: { accountId: string; place: number; abandoned: boolean }[],
+  ): { outcome: CupOutcome; run: CupRun }[];
   /** Any finished game (ranked or not): count XP and achievements for the signed-in seats (D162). */
   progress?(log: EngineLog, seats: { accountId: string; seat: number; opponents: Opponent[] }[]): void;
 }
@@ -136,7 +145,7 @@ export interface SavedRoom {
   log: EngineLog | null;
   secret: string;
   lastProof: FairnessProof | null;
-  ranked: { accounts: string[]; done: boolean } | null;
+  ranked: { accounts: string[]; done: boolean; cup?: string } | null;
   rankedResult: RankedSeatResult[] | null;
   removed: string[];
   /** Matchmade table: the accounts it is for (D161). */
@@ -214,7 +223,8 @@ export class Room {
   }
 
   /** Ranked game in progress (D148): the account at each seat, and whether its result is counted yet. */
-  private ranked: { accounts: string[]; done: boolean } | null = null;
+  /** A ranked game, or a cup match (`cup` set, D219): who must play it out, and whether it was counted. */
+  private ranked: { accounts: string[]; done: boolean; cup?: string } | null = null;
   private rankedResult: RankedSeatResult[] | null = null;
 
   constructor(
@@ -474,14 +484,25 @@ export class Room {
    * starts by itself once all of them are here. If anyone hasn't arrived within RESERVE_WAIT_MS it is called off
    * (no penalty: the game never started) and everyone goes back to the queue.
    */
-  reserve(accounts: string[]) {
-    this.options = {
-      ...DEFAULT_ROOM_OPTIONS,
-      ranked: true,
-      playerCount: accounts.length === 3 ? 3 : 4,
-      cardTracker: false,
-      mapKind: featuredRanked(Date.now()).mapKind,
-    };
+  reserve(accounts: string[], cup?: Cup) {
+    const playerCount = accounts.length === 3 ? 3 : 4;
+    this.options = cup
+      ? // a weekly cup match (D219): the cup's map and rules, not rated
+        {
+          ...DEFAULT_ROOM_OPTIONS,
+          ...cupRules(cup, playerCount),
+          playerCount,
+          mapKind: cup.mapKind,
+          cardTracker: false,
+          cup: cup.id,
+        }
+      : {
+          ...DEFAULT_ROOM_OPTIONS,
+          ranked: true,
+          playerCount,
+          cardTracker: false,
+          mapKind: featuredRanked(Date.now()).mapKind,
+        };
     this.resetSeats();
     this.seats = this.seats.map((s, i) => ({
       kind: 'human',
@@ -641,6 +662,8 @@ export class Room {
       return 'Ranked games are only on the online server.';
     // ranked tables keep the card tracker off: remembering cards is part of the skill (D145)
     if (next.ranked) next.cardTracker = false;
+    // only the cup queue makes cup tables (D219)
+    next.cup = this.options.cup ?? '';
     // ranked plays this fortnight's featured map on the standard tiles (D218)
     if (next.ranked) Object.assign(next, rankedMap(Date.now()));
     // ranked tables come from the queue, and the LAN table is local: neither goes on the open list (D171)
@@ -678,6 +701,12 @@ export class Room {
       if (banned) return banned;
       // a table made before the fortnight turned over still plays the map of the day it starts (D218)
       this.options = { ...this.options, ...rankedMap(Date.now()) };
+    } else if (this.options.cup) {
+      // a cup match (D219): exactly the matched accounts, in their own seats
+      const accts = this.seats.map((s) => (s.clientId ? this.clients.get(s.clientId)?.accountId : undefined));
+      if (!this.reserved || accts.some((a, i) => a !== this.reserved![i]))
+        return 'A cup match is for the players the cup matched.';
+      rankedAccounts = accts as string[];
     }
     this.clock.newGame();
     this.pauser.reset();
@@ -719,7 +748,9 @@ export class Room {
     this.timeouts.clear();
     this.idle.clear();
     this.game = { state: createGame(config, map, seed), log: newLog(config, map, seed), events: [] };
-    this.ranked = rankedAccounts ? { accounts: rankedAccounts, done: false } : null;
+    this.ranked = rankedAccounts
+      ? { accounts: rankedAccounts, done: false, ...(this.options.cup ? { cup: this.options.cup } : {}) }
+      : null;
     this.rankedResult = null;
     this.lastProof = proof;
     for (const c of this.clients.values()) c.eventCursor = 0;
@@ -812,6 +843,21 @@ export class Room {
       won: g.state.winner === p,
       abandoned: abandoned.has(p),
     }));
+    if (this.ranked.cup) {
+      // a cup match: placings go on each player's run; ratings are untouched (D219)
+      const runs = this.rankedHooks.cup?.(this.ranked.cup, seats) ?? [];
+      this.rankedResult = seats.map((s, p) => ({
+        seat: p,
+        name: this.seats[p]!.name,
+        place: s.place,
+        before: 0,
+        after: 0,
+        abandoned: s.abandoned,
+        ...(runs[p] ? { cup: { outcome: runs[p].outcome, ...runs[p].run } } : {}),
+      }));
+      if (!this.disposed) this.broadcast();
+      return;
+    }
     const r = this.rankedHooks.record(this.code, seats);
     this.rankedHooks.trades?.(this.ranked.accounts, g.events);
     this.rankedResult = seats.map((s, p) => ({

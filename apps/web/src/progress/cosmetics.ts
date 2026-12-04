@@ -20,7 +20,8 @@ export type CardId =
   | 'legend'
   | 'founder'
   | 'bugHunter'
-  | 'chart';
+  | 'chart'
+  | 'cup';
 export type EmblemId =
   | 'settlement'
   | 'road'
@@ -51,6 +52,7 @@ export const CARDS: Record<CardId, string> = {
   founder: 'First voyage',
   bugHunter: "Bug hunter's lamp",
   chart: 'First chart',
+  cup: 'Golden cup',
 };
 
 export const EMBLEMS: Record<EmblemId, string> = {
@@ -91,6 +93,17 @@ export const GRANT_REWARDS: Record<string, { rewards: Reward[]; hint: string }> 
       { kind: 'title', id: 'Bug Hunter' },
     ],
     hint: 'Report a bug (signed in) that gets fixed',
+  },
+  cupFinalist: {
+    rewards: [{ kind: 'title', id: 'Cup finalist' }],
+    hint: 'Win 3 games in one weekly cup run',
+  },
+  cupChampion: {
+    rewards: [
+      { kind: 'card', id: 'cup' },
+      { kind: 'title', id: 'Cup champion' },
+    ],
+    hint: 'A perfect weekly cup run: 5 wins',
   },
 };
 
