@@ -42,6 +42,11 @@ export function preRollSave(seed = 'preroll-1') {
   );
 }
 
+/** A finished game: the win screen shows on Continue (visual review of the end-of-game screen, D232). */
+export function finishedSave(seed = 'end-1') {
+  return botsUntil(seed, (state) => state.phase.kind === 'gameOver');
+}
+
 /** Your first setup turn, after at least one other player has built (so some corners are crossed out). */
 export function setupSave(seed = 'setup-1') {
   return botsUntil(

@@ -62,3 +62,19 @@ almost twice as thick (`BUILDING_SCALE` in render/scene.ts, `roadMesh` in render
 | E | Terrain | Desert is a flat beige slab; Hills read as brown dirt | Desert: dunes, a cactus or bones; Hills: clay pits and a brick kiln (our own models, or one CC0 pack) | Done with our own models: dunes, cactus, bones; mounds, bigger kiln |
 | F | White player | White pieces fade on grey Mountains | A warm off-white with a stronger outline | Done (also Yellow and Lime get the wider outline) |
 | G | Building costs | Small text in the corner | Larger, or folded into a "?" next to the build buttons | Done: larger on computers |
+
+## Round 4: style overhaul, first pass (2026-12-05, D232)
+
+Every screen photographed on computer and phone before and after (`REVIEW=<folder> pnpm e2e review`).
+
+| What looked off | Now |
+|---|---|
+| Eight different tab styles | One: a parchment tray, the open tab a raised gold chip (dark tray in quick chat, wooden folder tabs in the profile) |
+| Browser-blue sliders and plain tick boxes | Brass-knob sliders in a carved groove; on/off switches |
+| Plain browser dropdowns | Parchment dropdowns with our own arrow |
+| Flat buttons | Chunky buttons with a dark lower edge that presses in |
+| Locked achievements see-through grey on the sea | Darker parchment, faded icon |
+| Phone end-of-game: five stacked buttons hid the results | Two-column grid, Back to menu full width |
+
+**Next passes (open):** panel headings and section cards inside panels in one style; the profile's empty tabs;
+the main menu's title and buttons as part of the launch look; icons for the launch kit (RELEASE_PLAN 0c).

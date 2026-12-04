@@ -356,3 +356,41 @@ label:has(> input[type='checkbox']:first-child) {
   min-height: 28px;
   cursor: pointer;
 }
+
+/* end of game on phones: the buttons in a tidy two-column grid so the results stay in view (D232) */
+@media (max-width: 700px) {
+  .vic-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  .vic-actions button {
+    min-width: 0;
+    min-height: 40px;
+    padding: 0.3rem 0.4rem;
+    font-size: 0.85rem;
+  }
+  .vic-actions button.primary {
+    grid-column: 1 / -1;
+  }
+}
+/* every dropdown keeps room for its arrow, whatever padding a screen gives it */
+:root select:not([multiple]) {
+  padding-right: 1.9rem;
+}
+/* end-of-game tabs: one row */
+.vic-tabs {
+  flex-wrap: nowrap;
+}
+.vic-tabs > button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 0.3rem;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .vic-tabs > button {
+    font-size: var(--text-xs);
+  }
+}

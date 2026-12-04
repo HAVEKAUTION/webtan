@@ -33,7 +33,10 @@ Done:
    **Owner notes 2026-12-05 (RELEASE_PLAN 0b and 0c):** dice cosmetics; an emotes folder; a launch kit for the
    Discord server, developer portal and promotion (`launch-kit/`); verification needs a developer team (owner)
    and a reread of /terms and /privacy. The whole app gets a style overhaul when we reach the Discord server and
-   verification, and the kit is made from that look. Known flaky e2e: firstGame sometimes fails under
+   verification, and the kit is made from that look.
+   **Style overhaul started (owner "go ham"): first pass D232, `apps/web/src/system.css` (tabs, sliders, switches,
+   dropdowns, buttons in one style). Next passes listed in 02-visual-review.md round 4. Owner then reviews what
+   else is needed.** Known flaky e2e: firstGame sometimes fails under
    the full suite's load and passes alone.
    **Audience-research queue, owner said "go ahead" 2026-12-05, work down it in order** (status in
    docs/audit/05-audience-queue.md): (a) ranked opens after 3 finished games; (b) "Coming from the board game?"

@@ -327,6 +327,7 @@ Closed beta and polish (owner 2026-12-03, RELEASE_PLAN 2c, docs/BETA.md):
 - [x] In-game "Report a bug" with the game log attached; server stores it, webhook posts to #bug-reports
 - [x] `pnpm reports`: pull bug reports and crash logs from the server into bug-reports/
 - [x] One style: bundled OFL fonts (done D187: Fraunces + Nunito), every panel in the trade desk's style (plank frames D197; New game D197; lobby D206; phone sheets and big screens D205); owner sign-off per screen as they play
+- [ ] Style overhaul before Discord verification (owner 2026-12-05): first pass done (D232: one style for tabs, sliders, switches, dropdowns, buttons); next passes in docs/audit/02-visual-review.md round 4
 - [x] Quick chat like a mobile card battler (D193): a badge on your own banner, lines and emotes come out of the sender's banner, 12 sheep-mascot emotes (5 earned), answers and banter phrases. Before that (D192): 8 drawn emotes that pop over your banner, a Chat button on the toolbar, and in solo games the bots sometimes answer (D192)
 - [ ] (not needed for the beta, owner 2026-12-05 "low power mode really needed?") **Low power mode** (owner 2026-12-04, for the notes): one switch that stops motion (Motion: Still), drops the ambience, lowers the frame rate and pixel count, and renders only on change; offered automatically when the device says it is on battery saver
 - [x] Profile themes, Steam-style: backgrounds, tints, frames, gentle animations; earned, never sold for advantage (RELEASE_PLAN 0b): seven themes with rarity (D204)

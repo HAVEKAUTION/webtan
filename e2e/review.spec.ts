@@ -1,5 +1,5 @@
 import { test, type Page } from '@playwright/test';
-import { midgameSave } from './support/midgame';
+import { finishedSave, midgameSave } from './support/midgame';
 
 /**
  * Visual review screenshots (every screen, PC and phone). Skipped in normal runs; take them with:
@@ -123,6 +123,19 @@ for (const [size, vp] of Object.entries(SIZES)) {
         .click()
         .catch(() => {});
       await shot(page, size, '26-game-menu');
+    });
+
+    test('end of game', async ({ page }) => {
+      await page.addInitScript(
+        (sv) => localStorage.setItem('webtan.save.v1', JSON.stringify(sv)),
+        finishedSave(),
+      );
+      await page.goto('/');
+      await tap(page, /^Solo/);
+      await tap(page, /^Continue/);
+      await shot(page, size, '30-victory', 3000);
+      await tap(page, /^Stats$/);
+      await shot(page, size, '31-victory-stats');
     });
   });
 }

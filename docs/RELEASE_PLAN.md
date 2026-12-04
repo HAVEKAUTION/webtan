@@ -89,6 +89,8 @@ Owner: "consider producing everything to fill out discord server, the dev portal
 start promoting it, presenting it as a proper app." Also: "I still need to have the app belong to a team, terms of
 service and privacy policy before getting it verified." And the whole app gets a style overhaul when we reach the
 point of making the Discord server and verifying the app, so the kit is made from the overhauled look.
+**Style overhaul started 2026-12-05 (owner: "start the style overhaul now"): first pass done, D232; status in
+docs/audit/02-visual-review.md round 4.**
 
 **Before Discord verification (owner's steps, Claude prepares what it can):**
 - [ ] Move the app into a Discord developer **team** (Developer Portal > Teams > New team, then the app's

@@ -11,6 +11,17 @@ export interface PatchNote {
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2026-12-05',
+    title: 'A new coat of paint',
+    items: [
+      'Every tab bar in the game now looks the same: the open tab is a raised gold chip.',
+      'Sliders have a brass knob, tick boxes are on/off switches, and dropdowns match the parchment.',
+      'Buttons are chunkier and press in when you tap them.',
+      'Achievements you have not earned yet look like parchment waiting to be filled, not greyed out.',
+      'On phones, the end-of-game buttons sit in two columns so you can see the results.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'A clearer board',
     items: [
       'Settlements, cities and roads are drawn much bigger, so you can tell them apart at a glance.',
