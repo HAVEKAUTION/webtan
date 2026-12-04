@@ -90,6 +90,15 @@ const draftCells = (tiles: { q: number; r: number; terrain: string }[]): Cell[] 
         : ((THEME.terrain as Record<string, string>)[t.terrain] ?? THEME.sand),
   }));
 
+/** The drawing for a map kind (the cup and featured map use it too). */
+export function thumbCells(kind: MapKind): Cell[] {
+  if (kind.startsWith('shelf:')) {
+    const m = SHELF.find((x) => x.id === kind.slice(6));
+    if (m) return shelfShape(m.rows).map((h) => ({ q: h.q, r: h.r }));
+  }
+  return (RANDOM_KINDS.find((x) => x.kind === kind) ?? RANDOM_KINDS[0]!).cells;
+}
+
 /** A small drawing of an island's shape. */
 export function MapThumb({ cells }: { cells: Cell[] }) {
   if (!cells.length) return <svg className="map-thumb" viewBox="0 0 10 10" aria-hidden />;

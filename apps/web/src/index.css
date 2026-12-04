@@ -1986,19 +1986,123 @@ html.calm .home-panel {
 }
 .cup-head {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: #0000001a;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff3d6, #f3dca8);
+  border: 2px solid #c99a3a;
 }
-.cup-head b {
-  font-size: 1.15rem;
+.cup-head .map-thumb {
+  width: 5rem;
+  height: 4.2rem;
+}
+.cup-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cup-title small {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  font-size: 0.68rem;
+  color: #8a6420;
+}
+.cup-title b {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+.cup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cup-chips span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #3a2a1c14;
+}
+.cup-chips .cup-days {
+  background: #3a2a1c;
+  color: var(--parchment);
 }
 .cup-run {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 6px 12px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #3a2a1c0d;
+}
+.cup-run .run-marks i {
+  width: 16px;
+  height: 16px;
+}
+.cup-label {
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.cup-how {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.cup-how > span {
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #fff;
+}
+.cup-how .win {
+  background: #b88a1e;
+}
+.cup-how .safe {
+  background: #6f7d86;
+}
+.cup-how .loss {
+  background: #a8352a;
+}
+.cup-how small {
+  flex-basis: 100%;
+  text-align: center;
+}
+.cup-play {
+  font-size: 1.05rem;
+  padding: 0.55rem;
+}
+.cup-rewards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.cup-reward {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 2px dashed #3a2a1c33;
+  font-size: 0.8rem;
+}
+.cup-reward small {
+  opacity: 0.8;
+  line-height: 1.2;
+}
+.cup-reward.gold {
+  border-color: #c99a3a88;
+}
+.cup-reward.won {
+  border-style: solid;
+  border-color: #c99a3a;
+  background: #fff1c9;
 }
 .run-marks {
   display: inline-flex;
@@ -2037,9 +2141,21 @@ html.calm .home-panel {
   max-height: 180px;
   overflow-y: auto;
 }
-.cup-board li span:first-child {
-  display: inline-block;
-  min-width: 8rem;
+.cup-board li {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.cup-board {
+  padding-left: 0;
+  list-style: none;
+}
+.cup-board .cup-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
 }
 
 /* own development deck (D220) */

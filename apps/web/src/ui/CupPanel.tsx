@@ -15,6 +15,7 @@ import {
 import { shelfMap } from '@webtan/engine';
 import { call } from '../account/account';
 import { RankedQueue } from './RankedQueue';
+import { MapThumb, thumbCells } from './MapPicker';
 
 interface CupInfo {
   cup: Cup;
@@ -70,55 +71,83 @@ export function CupPanel({ signedIn, onTable }: { signedIn: boolean; onTable: (t
   const shelf = cup.mapKind.startsWith('shelf:') ? shelfMap(cup.mapKind.slice(6)) : undefined;
   const days = Math.max(1, Math.ceil((cup.endsAt - now) / DAY));
   const rules = cupRules(cup, 4);
+  const going = !!run && run.games > 0;
+  const top = Math.max(best?.wins ?? 0, run?.wins ?? 0);
   return (
     <div className="cup-panel">
       <div className="cup-head">
-        <small>This week&rsquo;s cup, {days === 1 ? 'last day' : `${days} days left`}</small>
-        <b>{cup.name}</b>
-        <span className="hint">
-          {mapName(cup.mapKind)}
-          {shelf ? `: ${shelf.blurb}` : ''} {RULE_NAMES[cup.rules]}, first to {rules.victoryPoints}.
+        <MapThumb cells={thumbCells(cup.mapKind)} />
+        <span className="cup-title">
+          <small>Weekly cup</small>
+          <b>{cup.name}</b>
+          <span className="cup-chips">
+            <span title={shelf?.blurb}>{mapName(cup.mapKind)}</span>
+            <span>{RULE_NAMES[cup.rules]}</span>
+            <span>First to {rules.victoryPoints}</span>
+            <span className="cup-days">{days === 1 ? 'Last day' : `${days} days left`}</span>
+          </span>
         </span>
       </div>
+
       <div className="cup-run">
-        {run && run.games > 0 ? (
+        {going ? (
           <>
-            <span>Your run</span>
+            <span className="cup-label">Your run</span>
             <RunMarks run={run} />
+            <small className="hint">
+              {CUP_MAX_WINS - run.wins} win{CUP_MAX_WINS - run.wins === 1 ? '' : 's'} to go,{' '}
+              {CUP_MAX_LOSSES - run.losses} loss{CUP_MAX_LOSSES - run.losses === 1 ? '' : 'es'} left
+            </small>
           </>
         ) : (
-          <span className="hint">
-            Play matches against other cup players. First place wins, second is safe, lower is a loss. Your
-            run ends at {CUP_MAX_WINS} wins or {CUP_MAX_LOSSES} losses.
+          <span className="cup-how">
+            <span className="win">1st: win</span>
+            <span className="safe">2nd: safe</span>
+            <span className="loss">Lower: loss</span>
+            <small className="hint">
+              A run ends at {CUP_MAX_WINS} wins or {CUP_MAX_LOSSES} losses
+            </small>
           </span>
         )}
       </div>
+
       {signedIn ? (
-        <button className="primary" onClick={() => setQueue(true)}>
-          {run && run.games > 0 ? 'Play your next cup match' : 'Start a cup run'}
+        <button className="primary cup-play" onClick={() => setQueue(true)}>
+          {going ? 'Play your next cup match' : 'Start a cup run'}
         </button>
       ) : (
-        <p className="hint">Sign in (Profile, Account) to play in the cup.</p>
+        <p className="setup-note">Sign in (Profile, Account) to play in the cup.</p>
       )}
-      {best && (
+
+      <div className="cup-rewards">
+        <span className={`cup-reward ${top >= CUP_FINALIST_WINS ? 'won' : ''}`}>
+          <b>{CUP_FINALIST_WINS} wins</b>
+          <small>Cup finalist title</small>
+        </span>
+        <span className={`cup-reward gold ${top >= CUP_MAX_WINS ? 'won' : ''}`}>
+          <b>{CUP_MAX_WINS} wins</b>
+          <small>Golden cup card and Cup champion title</small>
+        </span>
+      </div>
+      {best && best.games > 0 && (best.wins !== run?.wins || best.losses !== run?.losses) && (
         <small className="hint">
-          Your best run this week: {best.wins} win{best.wins === 1 ? '' : 's'}, {best.losses} loss
-          {best.losses === 1 ? '' : 'es'}.
+          Best run this week: <RunMarks run={best} />
         </small>
       )}
-      <small className="hint">
-        Rewards: {CUP_FINALIST_WINS} wins in a run earns the Cup finalist title; all {CUP_MAX_WINS}, the
-        Golden cup card and the Cup champion title.
-      </small>
+
       {board.length > 0 && (
-        <ol className="cup-board">
-          {board.slice(0, 10).map((r) => (
-            <li key={r.friendCode}>
-              <span>{r.name}</span>
-              <RunMarks run={r} />
-            </li>
-          ))}
-        </ol>
+        <>
+          <span className="cup-label">This week&rsquo;s best runs</span>
+          <ol className="cup-board">
+            {board.slice(0, 10).map((r, i) => (
+              <li key={r.friendCode}>
+                <small>{i + 1}.</small>
+                <span className="cup-name">{r.name}</span>
+                <RunMarks run={r} />
+              </li>
+            ))}
+          </ol>
+        </>
       )}
       {queue && (
         <RankedQueue

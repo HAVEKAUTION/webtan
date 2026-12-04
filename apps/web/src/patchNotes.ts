@@ -49,6 +49,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Duels can let players bid for the first seat: the higher bid goes first but needs that many more points to win.',
       'Players maps: publish your workshop islands for everyone from level 3, like the ones you enjoy, and play the most liked from the map picker.',
       'New game and the table screen are centred and split into Players, Island and Rules, with island cards that show each shape.',
+      'The Weekly cup tab is easier to read: your run as marks, the rewards as tiles, and less text.',
     ],
   },
   {
