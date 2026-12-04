@@ -181,10 +181,26 @@ export async function setupServer(d: SetupDeps): Promise<ServerIds> {
         permissionOverwrites(guild.id, ids.roles, botRole?.id, cat, ch),
         existing,
       );
-      const c = existing
-        ? await rest.send<Channel>('PATCH', `/channels/${existing.id}`, body)
-        : await rest.send<Channel>('POST', `/guilds/${guild.id}/channels`, { ...body, type });
-      if (!existing) log(`  #${ch.name}: made`);
+      let c: Channel;
+      try {
+        c = existing
+          ? await rest.send<Channel>('PATCH', `/channels/${existing.id}`, body)
+          : await rest.send<Channel>('POST', `/guilds/${guild.id}/channels`, { ...body, type });
+        if (!existing) log(`  #${ch.name}: made`);
+      } catch (e) {
+        if (ch.kind !== 'media') {
+          // one channel Discord refuses never stops the rest
+          log(`  #${ch.name}: skipped (${(e as Error).message.slice(0, 120)})`);
+          continue;
+        }
+        // not every server may have media (gallery) channels (owner's first run, 2026-12-05): a text channel does
+        const asText = channels.find((x) => x.name === ch.name && x.type === TYPE.text && !used.has(x.id));
+        if (asText) used.add(asText.id);
+        c = asText
+          ? await rest.send<Channel>('PATCH', `/channels/${asText.id}`, body)
+          : await rest.send<Channel>('POST', `/guilds/${guild.id}/channels`, { ...body, type: TYPE.text });
+        if (!asText) log(`  #${ch.name}: made (as a text channel; this server can't have a gallery channel)`);
+      }
       ids.channels[ch.key] = c.id;
       positions.push({ id: c.id, position: i, parent_id: catId });
     }

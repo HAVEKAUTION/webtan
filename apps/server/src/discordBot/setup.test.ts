@@ -60,6 +60,22 @@ describe('Discord server setup (DISCORD_SERVER.md, D237)', () => {
     expect(second.posts).toEqual(first.posts);
   });
 
+  it('a server that refuses gallery channels gets a text channel instead, also on later runs', async () => {
+    const fake = new FakeDiscord();
+    const make = fake.send.bind(fake);
+    fake.send = ((method: string, path: string, body?: unknown, files?: never) =>
+      method === 'POST' && (body as { type?: number })?.type === 16
+        ? Promise.reject(new Error('400 Cannot execute action on this channel type'))
+        : make(method as never, path, body, files)) as typeof fake.send;
+    const ids = await run(fake);
+    const clips = fake.channels.find((c) => c.id === ids.channels.clips)!;
+    expect(clips).toMatchObject({ name: 'clips-and-screenshots', type: 0 });
+    expect(ids.channels.general).toBeTruthy(); // the rest carried on
+    const count = fake.channels.length;
+    await run(fake); // even without the saved ids, it finds the text channel rather than making another
+    expect(fake.channels.length).toBe(count);
+  });
+
   it('only ever builds the server called Webtan (the bot is public, others could add it)', async () => {
     const fake = new FakeDiscord();
     fake.guild.name = 'Someone else';
