@@ -17,6 +17,7 @@ import { ProfileScreen, openProfileTab } from './ui/profile/ProfileScreen';
 const myName = () => loadProfile().name.trim() || 'Player';
 import { discordNetOptions, isDiscord } from './discord/discord';
 import { beginDiscord } from './discord/DiscordJoin';
+import { Elsewhere } from './ui/Elsewhere';
 
 type Screen =
   | { kind: 'menu' }
@@ -116,6 +117,12 @@ export default function App() {
         />
       )}
       {screen.kind === 'theatre' && <Game key="theatre" session={screen.session} onExit={toMenu} />}
+      <Elsewhere
+        onPlayHere={() => {
+          // an online table here was closed by the server when the other place took over: rejoin it
+          if (screen.kind === 'net' && screen.session.noRoom) toMenu();
+        }}
+      />
     </CrashOverlay>
   );
 }

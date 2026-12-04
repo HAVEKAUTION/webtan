@@ -4089,3 +4089,15 @@ html.calm .qc-emotes button .emote-art * {
 html.calm .xp-level.up {
   animation: none;
 }
+
+/* one place at a time (D252): above everything, the game behind stays visible but can't be touched */
+.overlay.elsewhere {
+  z-index: 5000;
+  background: #000a;
+}
+.overlay.elsewhere .dialog {
+  max-width: min(26rem, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}

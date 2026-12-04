@@ -205,6 +205,8 @@ export type ClientMessage =
       /** Where this player is playing from (D155): shown as a small icon by their name. Cosmetic only. */
       platform?: Platform;
       phone?: boolean;
+      /** This page's id for "one place at a time" (D252): a signed-in account plays in one window at once. */
+      device?: string;
     }
   | { t: 'sit'; seat: number }
   | { t: 'stand' }

@@ -27,7 +27,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         (m.room === undefined || typeof m.room === 'string') &&
         (m.session === undefined || (typeof m.session === 'string' && m.session.length <= 100)) &&
         (m.platform === undefined || m.platform === 'discord' || m.platform === 'web') &&
-        (m.phone === undefined || typeof m.phone === 'boolean')
+        (m.phone === undefined || typeof m.phone === 'boolean') &&
+        (m.device === undefined || (typeof m.device === 'string' && m.device.length <= 64))
         ? (m as ClientMessage)
         : null;
     case 'chat':

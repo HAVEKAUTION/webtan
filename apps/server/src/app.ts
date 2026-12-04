@@ -33,6 +33,7 @@ import { CommunityMaps } from './maps/community';
 import { PlayCounts, handlePlayCount } from './playCounts';
 import { Matchmaker } from './ranked/queue';
 import { RankedStore } from './ranked/store';
+import { Presence } from './presence';
 import { DISCORD_SHARED, PerKeyLimit, RateLimit, SHARED_FACTOR, rateKey } from './rateLimit';
 import { ReliabilityStore } from './reliability/store';
 import type { Room } from './room';
@@ -305,6 +306,31 @@ export function createApp(p: Platform) {
       )
     )
       return true;
+    // one place at a time (D252): check-ins and "Play here"
+    if (path === '/api/here' || path === '/api/here/leave') {
+      const answer = (status: number, value: unknown) => {
+        res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+        res.end(JSON.stringify(value));
+        return true;
+      };
+      if (req.method !== 'POST') return answer(405, { error: 'Not allowed.' });
+      const body = (await readJson(req, 1024)) as {
+        device?: unknown;
+        where?: unknown;
+        take?: unknown;
+      } | null;
+      if (!body || !Presence.validDevice(body.device)) return answer(400, { error: 'Bad request.' });
+      // leaving needs only the page's own secret, random id (sent as the page closes, without sign-in headers)
+      if (path === '/api/here/leave') return (presence.leave(body.device), answer(200, { ok: true }));
+      const bearer = /^Bearer ([\w-]{10,100})$/.exec(req.headers.authorization ?? '')?.[1];
+      // another site may not take your account away from your own window
+      const origin = siteOf(req, config.trustProxy, config.publicOrigin).origin;
+      if (!bearer && req.headers.origin !== origin) return answer(403, { error: 'Wrong origin.' });
+      const me = accounts.session(bearer ?? readCookie(req, COOKIE));
+      if (!me) return answer(401, { error: 'Sign in first.' });
+      const where = body.where === 'discord' ? 'discord' : 'web';
+      return answer(200, presence.here(me.id, body.device, where, body.take === true));
+    }
     if (await handleClientError(req, res, ip, files, () => readJson(req))) return true;
     if (await handlePlayCount(req, res, ip, playCounts, () => readJson(req))) return true;
     if (discordBot?.interactions && (await discordBot.interactions.handle(req, res))) return true;
@@ -369,6 +395,7 @@ export function createApp(p: Platform) {
   const MAX_CONNECTIONS_PER_IP = Number(env.CONNECTIONS_PER_IP ?? 24);
   const connectionsByIp = new Map<string, number>();
   // new tables per minute from one address; raised only for a local load test (pnpm load-test)
+  const presence = new Presence();
   const creations = new PerKeyLimit(Number(env.TABLES_PER_MINUTE ?? 5), 60_000);
 
   /**
@@ -394,6 +421,7 @@ export function createApp(p: Platform) {
     let clientId: string | null = null;
     let accountId: string | null = null;
     let room: Room | null = null;
+    let detach: (() => void) | null = null;
     // Flood guard: a person clicks a few times a second; a script sending hundreds gets dropped, then cut off.
     const limit = new RateLimit(20, 40);
     const send = (m: ServerMessage) => {
@@ -464,6 +492,22 @@ export function createApp(p: Platform) {
         // signed in, you are your account on any device; otherwise this tab's token
         clientId = account ? accountSeatId(account.id) : publicId(token);
         const name = account ? account.name : cleanName(String(m.name ?? ''));
+        // one place at a time (D252): this account may already be playing in another window or in Discord
+        if (account && !presence.mayPlay(account.id, m.device, m.platform ?? 'web')) {
+          send({
+            t: 'noRoom',
+            message: 'You are playing Webtan somewhere else. Choose Play here in this window first.',
+          });
+          return ws.close();
+        }
+        if (account)
+          detach = presence.attach(account.id, m.device, () => {
+            send({
+              t: 'noRoom',
+              message: 'You opened Webtan somewhere else, so this window stopped playing.',
+            });
+            ws.close();
+          });
         if (target.isRemoved(clientId)) {
           send({ t: 'noRoom', message: 'The host removed you from this table.' });
           return ws.close();
@@ -550,6 +594,7 @@ export function createApp(p: Platform) {
       },
       closed() {
         uncount();
+        detach?.();
         if (clientId && room) {
           room.leave(clientId, send);
           if (accountId) friends.atTable(accountId, null);

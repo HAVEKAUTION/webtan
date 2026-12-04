@@ -18,7 +18,7 @@ Discord verification. Updates go out with `pnpm cloud-move deploy`; give Cloudfl
    the account's list when signed in and offers the replay while the log is kept.
 2. **"New rewards" note every sign-in**: fixed in D250 (seen rewards travel with the account). Owner: check every
    such "seen/claimed" state is per account, not per browser (patch notes seen, first-game guide, tips).
-3. **One place at a time**: don't allow the same account in the browser and a Discord voice channel at once (risk
+3. (done D252) **One place at a time**: don't allow the same account in the browser and a Discord voice channel at once (risk
    of double seats and odd states). Design: the server keeps one game connection per account; a second one asks
    "Playing somewhere else. Play here instead?" and the first gets "You opened Webtan somewhere else".
 4. **Map workshop hub**: rename and rebuild "Map shelf" into one place holding the map builder, players' maps,
