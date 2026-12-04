@@ -102,4 +102,10 @@ Everything the server does lives in `apps/server/src` and talks only to small in
   hand (`pnpm --filter @webtan/cloud exec wrangler deploy`).
 - lan-smoke over the internet: a move can land just after the other player withdrew an offer; the server rightly
   refuses it. The smoke test now fails only on 20 errors with no progress in between.
+- After `pnpm cloud-move deploy`, a running hub keeps the old code for up to 5 minutes (Cloudflare's code-update
+  delay): check `/healthz` (`since` is the hub's start time) before testing a fix.
+- Cloudflare refuses the global `fetch` called as a method of another object ("Illegal invocation"): always call it
+  plainly or through a wrapper (D248). It broke Discord sign-in on the first live try.
+- The hub's own console lines do not reach `wrangler tail`; its errors go to logs/server-errors-DAY.log instead,
+  which `pnpm reports` fetches.
 

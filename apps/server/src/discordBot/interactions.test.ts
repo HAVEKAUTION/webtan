@@ -82,6 +82,7 @@ describe("the bot's slash commands (BETA.md 4b, D237)", () => {
       }),
     );
     expect(s.content).toContain('confirmed');
+    expect(s.content).toContain('a fix is being worked on'); // the meaning, not just the word (D248)
     expect(s.content).toContain('https://discord.com/channels/g1/t1');
     expect(
       reply(

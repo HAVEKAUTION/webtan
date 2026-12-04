@@ -83,6 +83,8 @@ export function stripProxy(url: string | undefined): string {
 }
 
 export function createApp(p: Platform) {
+  /** When this server (or Cloudflare hub) started: after a deploy it should be recent (D248). */
+  const startedAt = new Date().toISOString();
   const { env, config, files } = p;
   const accounts = new AccountStore(p.db);
   p.every(3_600_000, () => accounts.sweep());
@@ -272,7 +274,7 @@ export function createApp(p: Platform) {
     // for the host's health checks and uptime monitors
     if (path === '/healthz') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ ok: true, protocol: PROTOCOL_VERSION, tables: rooms.size }));
+      res.end(JSON.stringify({ ok: true, protocol: PROTOCOL_VERSION, tables: rooms.size, since: startedAt }));
       return true;
     }
     // where the Discord server's channels are, for links in Settings > Help (D244)

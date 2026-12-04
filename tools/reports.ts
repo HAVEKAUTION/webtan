@@ -46,7 +46,7 @@ function cloudSource(url: string, token: string): Source {
     crashLogs: async () =>
       (await get<{ name: string }[]>('list?folder=logs'))
         .map((f) => f.name)
-        .filter((n) => n.startsWith('client-errors-')),
+        .filter((n) => n.startsWith('client-errors-') || n.startsWith('server-errors-')),
     crashLog: async (name) => (await get<{ text: string }>(`file?name=logs/${name}`)).text,
     async setStatus(id, status) {
       const r = await fetch(`${url}/api/admin/bug-status`, {

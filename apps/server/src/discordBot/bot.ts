@@ -42,7 +42,8 @@ const GRANT_ROLES: Record<string, RoleKey> = { founder: 'founding', bugHunter: '
 
 export const STATUS_LINES: Record<string, string> = {
   confirmed: 'Confirmed: we can see it happen, and a fix is on the way.',
-  fixed: 'Fixed in the latest update. Please try it again and say here if it is still there.',
+  fixed:
+    'Fixed: a fix is out in the latest update, not checked yet. Please try it again and say here whether it is gone.',
   verified: 'Verified: checked again after the fix and it is gone. Thank you!',
   closed: 'Closed.',
 };

@@ -9,6 +9,16 @@ import type { Account } from '../accounts/store';
 import { bugFrom, type BugReport } from '../bugReports';
 import { PerKeyLimit } from '../rateLimit';
 
+/** What each report status means, for /status (owner 2026-12-05: "fixed" read as if someone had checked it). */
+export const STATUS_MEANING: Record<string, string> = {
+  new: 'Waiting for us to look at it.',
+  confirmed: 'We can see it happen, and a fix is being worked on.',
+  fixed:
+    'A fix is out in the latest update, but nobody has checked it yet. Please try it again and say in the report post whether it is gone.',
+  verified: 'Checked again after the fix: it is gone.',
+  closed: 'Closed.',
+};
+
 export const INTERACTIONS_PATH = '/api/discord/interactions';
 const EPHEMERAL = 64;
 
@@ -116,7 +126,8 @@ export class Interactions {
             );
           const t = this.d.threadOf(b.id);
           const link = t ? `\nhttps://discord.com/channels/${t.guild}/${t.thread}` : '';
-          return say(`Bug ${b.id}: **${b.status}**.${link}`);
+          // say what the word means: "fixed" is "a fix is out, please check", not "checked and gone" (that is verified)
+          return say(`Bug ${b.id}: **${b.status}**. ${STATUS_MEANING[b.status] ?? ''}${link}`);
         }
         case 'profile':
           return say(

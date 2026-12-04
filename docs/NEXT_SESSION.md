@@ -2,10 +2,28 @@
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
-**In progress: the move to Cloudflare (D245-D246, owner 2026-12-05).** All code is done and tested (steps 1-7 of
-docs/CLOUDFLARE_MOVE.md; `pnpm e2e-cloud` passes). Waiting on the owner: a free Cloudflare account, `pnpm cloud-login`,
-then `pnpm cloud-move`, then the four Discord portal changes it prints. Discord verification waits for the new
-address. D247 fixed the Discord start (menu at once, Solo straight away).
+**In progress: the move to Cloudflare (D245-D248).** Live at https://webtan.webtan-game.workers.dev with the home
+data imported (CLOUDFLARE_MOVE.md steps 1-9 done). The owner has made the four Discord portal changes; their first
+tries failed with "Couldn't reach Discord" (D248: Cloudflare refuses `fetch` called as a method; fixed and live).
+Next: the owner retests (website sign-in, Activity, /status), then step 10 (switch, home server as standby), then
+Discord verification. Updates go out with `pnpm cloud-move deploy`; give Cloudflare up to 5 minutes before checking
+(running hubs keep the old code until then; `/healthz` shows `since`, the hub's start time).
+
+**Owner ideas, 2026-12-05 (not started; do after the move):**
+1. **Keep the Discord server minimal**: playing and bug reporting only. Remove the looking-for-game side (channels,
+   pings). If there are server events at all, the only one is the weekly cup that is running. Owner: an overcrowded
+   server is something "no one likes". Touches discordBot/plan.ts (channels and roles) and `pnpm discord-setup`.
+2. **Pieces left**: show how many roads, settlements and cities a player still has (RULES: 15 / 5 / 4), so nobody
+   saves up for a piece they cannot place. Near the build buttons or the building-costs card; greyed build button
+   when none left, with the reason.
+3. **Discord Rich Presence in depth** (Developer Portal > Rich Presence art assets + the SDK's setActivity): what
+   shows on a player's profile while they play (menu, solo vs bots, online table, ranked, the cup; turn and score;
+   party size and a join button). Research Discord's current Activity presence rules first.
+4. **A nicer web address** than webtan.webtan-game.workers.dev. Free options only ($0 rule): rename the worker
+   (address is <worker>.<account-name>.workers.dev; the account name can be changed once in the dashboard), so for
+   example play.webtan-game.workers.dev. A real domain (webtan.gg or similar) costs about $10-30 a year: owner's
+   call. Any change means the Discord portal URLs and PUBLIC_ORIGIN change again, and passkeys are tied to the
+   address, so settle the address before launch and before Discord verification.
 
 ### Handover at the end of the 2026-12-05 session (D195-D209, all deployed)
 Done:

@@ -47,7 +47,9 @@ export class DiscordAuth {
     private config: DiscordConfig | null,
     private store: AccountStore,
     private cleanName: (raw: string) => string,
-    private http: Fetch = fetch as unknown as Fetch,
+    // never `fetch` itself: called as this.http(...), Cloudflare refuses it ("Illegal invocation"), which showed as
+    // "Could not reach Discord" on every sign-in there (D248)
+    private http: Fetch = ((url: string, init?: RequestInit) => fetch(url, init)) as unknown as Fetch,
     /** The website's own origin for a request (for Discord sign-in on the website, D160). */
     private siteOrigin: (req: HttpReq) => string = (req) => `https://${req.headers.host ?? ''}`,
   ) {}
@@ -85,7 +87,8 @@ export class DiscordAuth {
       const r = await this.signIn(code);
       if (!r) return (send(401, { error: 'Discord did not accept the sign-in. Try again.' }), true);
       send(200, r);
-    } catch {
+    } catch (e) {
+      console.error('Discord sign-in failed:', e);
       send(502, { error: 'Could not reach Discord. Try again in a moment.' });
     }
     return true;
@@ -132,7 +135,8 @@ export class DiscordAuth {
       const r = await this.signIn(code, redirectUri);
       if (!r) return go('/?signin=failed', [clear]);
       return go('/?signin=discord', [clear, sessionCookie(r.session, secure)]);
-    } catch {
+    } catch (e) {
+      console.error('Discord sign-in (website) failed:', e);
       return go('/?signin=unreachable', [clear]);
     }
   }

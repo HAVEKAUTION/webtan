@@ -32,11 +32,40 @@ export class Hub extends DurableObject<Env> {
     super(ctx, env);
     const vars = settings(env);
     const db = durableDb(ctx.storage.sql, (fn) => ctx.storage.transactionSync(fn));
+    const files = sqlFiles(db);
+    // Cloudflare's live log does not show what the hub prints, so its errors also go to a daily file that
+    // `pnpm reports` fetches (logs/server-errors-YYYY-MM-DD.log), at most 300 lines a day (D248).
+    const original = console.error.bind(console);
+    let day = '';
+    let lines = 0;
+    console.error = (...args: unknown[]) => {
+      original(...args);
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        if (today !== day) [day, lines] = [today, 0];
+        if (lines++ >= 300) return;
+        const text = args
+          .map((a) =>
+            a instanceof Error
+              ? `${a.name}: ${a.message}${a.cause ? ` (cause: ${String(a.cause)})` : ''}
+${a.stack ?? ''}`
+              : String(a),
+          )
+          .join(' ')
+          .slice(0, 4000);
+        files.append(
+          `logs/server-errors-${today}.log`,
+          JSON.stringify({ at: new Date().toISOString(), text }),
+        );
+      } catch {
+        /* never let logging break the server */
+      }
+    };
     this.app = createApp({
       env: vars,
       config: readConfig(vars),
       db,
-      files: sqlFiles(db),
+      files,
       every: (ms, fn) => void setInterval(fn, ms),
       // writes are budgeted on the free plan: a running table's save and log at most every 30 s (D245)
       saveEveryMs: 30_000,

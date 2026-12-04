@@ -155,3 +155,23 @@ describe('Sign in with Discord on the website (D160)', () => {
     expect(wrong.headers.location).toBe('/?signin=failed');
   });
 });
+
+describe('Discord sign-in on Cloudflare (D248)', () => {
+  it('calls fetch the way Cloudflare allows (never as a method of the sign-in object)', async () => {
+    const real = globalThis.fetch;
+    let called = 0;
+    // Cloudflare's fetch throws "Illegal invocation" when called with another object as `this`
+    globalThis.fetch = function (this: unknown) {
+      if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+      called++;
+      return Promise.resolve(new Response('{}', { status: 400 }));
+    } as typeof fetch;
+    try {
+      const auth = new DiscordAuth(config, new AccountStore(openDb(':memory:')), (n) => n);
+      expect(await auth.signIn('bogus')).toBeNull(); // Discord said no: not "could not reach Discord"
+      expect(called).toBe(1);
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+});
