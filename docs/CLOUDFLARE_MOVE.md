@@ -66,8 +66,9 @@ Everything the server does lives in `apps/server/src` and talks only to small in
    Cloudflare's own runtime (workerd, no account needed) at http://localhost:8790. Checked 2026-12-05: `pnpm e2e-cloud`
    (all 60 browser tests against it), `SMOKE_ROOM=new SMOKE_URL=ws://127.0.0.1:8790/ws pnpm lan-smoke` (a full game;
    the LAN table is refused when PUBLIC=1, as on the home server) and `pnpm cheat-smoke` (20/20).
-7. [ ] Owner-only admin API for what `pnpm reports` reads over ssh today (bug reports, browser errors), with an
-   admin token kept in the owner's untracked `.env.cloud` and as a Cloudflare secret.
+7. [x] Owner-only admin API (admin.ts, `/api/admin/*` with the ADMIN_TOKEN secret; absent without it): list and
+   read bug reports and browser-error logs, mark a report, play counts, and the one-time data import. `pnpm reports`
+   uses it when data/cloud.env exists (CLOUD_URL, ADMIN_TOKEN), and the home server over ssh otherwise.
 8. [ ] Owner: Cloudflare account (free), `pnpm exec wrangler login` (opens the browser), secrets with
    `pnpm cloud-secrets` (typed into the owner's own terminal, never into chat).
 9. [ ] Data import: accounts database and bot files copied from the home server into the hub (one command).

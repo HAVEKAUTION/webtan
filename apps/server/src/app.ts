@@ -20,6 +20,7 @@ import { Friends } from './accounts/friends';
 import { Reports, lopsidedTrades, readOwners } from './accounts/reports';
 import { AccountStore } from './accounts/store';
 import { Activity } from './activity';
+import { handleAdmin } from './admin';
 import { BugReports } from './bugReports';
 import { handleClientError } from './clientErrors';
 import { CupStore } from './cup/store';
@@ -288,6 +289,13 @@ export function createApp(p: Platform) {
       res.end(JSON.stringify({ tables: rooms.openTables() }));
       return true;
     }
+    // the owner's tools (D245): reports and the data import, only with the ADMIN_TOKEN secret
+    if (
+      await handleAdmin(req, res, { token: env.ADMIN_TOKEN, files, bugs, db: accounts.db }, (max) =>
+        readJson(req, max),
+      )
+    )
+      return true;
     if (await handleClientError(req, res, ip, files, () => readJson(req))) return true;
     if (await handlePlayCount(req, res, ip, playCounts, () => readJson(req))) return true;
     if (discordBot?.interactions && (await discordBot.interactions.handle(req, res))) return true;
