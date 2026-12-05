@@ -3,7 +3,8 @@
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
 **Latest (2026-12-05, D265):** owner gift desk in Profile > Account (owner only: by friend code or OWNER_DISCORD_IDS),
-including "Move an old account" (for Riannaj: her old passkey account's code to her Discord account's code); help
+including "Move an old account"; D266 fixed the panels saying Not allowed on Cloudflare and moved Ri's passkey
+account's rewards onto her Discord account (done 2026-12-05); help
 book reorganised; Jimbob's sign removed.
 
 **Earlier (2026-12-05, D263-D264):** security check done and live (docs/audit/ write-up pending: see D263 for the list);
