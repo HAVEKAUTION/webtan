@@ -2,6 +2,7 @@
  * One game room: lobby (seats, options), then a server-authoritative game. The room owns the GameLog; clients
  * only ever receive viewFor(their seat). Bots run here with a readable delay.
  */
+import { gameConfigFor, optionsProblem } from './roomOptions';
 import { PauseVote } from './pause';
 import type { Opponent } from '@webtan/protocol/progress';
 import { randomBytes } from 'node:crypto';
@@ -13,14 +14,11 @@ import {
   eventFor,
   decodeMap,
   encodeMap,
-  placementFor,
-  isMapKind,
   generateMap,
   mapSizeFor,
   BOT_LEVELS,
   type BotLevel,
   isBotLevel,
-  isBiomeId,
   legalActions,
   newLog,
   replay,
@@ -28,7 +26,6 @@ import {
   seedRng,
   totalPoints,
   viewFor,
-  DEFAULT_CONFIG,
   type Action,
   type GameEvent,
   type GameLog,
@@ -41,133 +38,46 @@ import {
   PLAYER_COLOR_NAMES,
   type LobbySeat,
   type LobbyState,
-  type Platform,
   type RankedSeatResult,
   type RoomOptions,
   type ServerMessage,
-  isTurnSeconds,
   TurnClock,
   QUICK_CHAT,
   EMOTES,
   type OpenTable,
-  type Reliability,
   botPauseMs,
   runTimeouts,
   fairSeed,
   featuredRanked,
   cupRules,
   type Cup,
-  type CupOutcome,
-  type CupRun,
   ruleBadges,
-  validDeck,
   sha256,
   type FairnessProof,
 } from '@webtan/protocol';
 import { placements } from './ranked/rating';
-
-export interface Client {
-  id: string;
-  name: string;
-  connected: boolean;
-  send: (m: ServerMessage) => void;
-  /** Index into room.events of the next event this client hasn't received. */
-  eventCursor: number;
-  /** Ends this client's connection (used when the host removes them). */
-  close?: () => void;
-  /** Signed-in players: their friend code, so others can open their player card (D144). */
-  profile?: string;
-  /** Signed-in players: their account (ranked games, D148). Never sent to other clients. */
-  accountId?: string;
-  /** Where they play from (D155). */
-  platform?: Platform;
-  phone?: boolean;
-}
-
-/** What a table needs from the ranked records (ranked/store.ts), so Room stays free of the database. */
-export interface RankedHooks {
-  check(accountIds: string[], names: string[]): string | null;
-  record(
-    code: string,
-    seats: { accountId: string; place: number; won: boolean; abandoned: boolean }[],
-  ): { before: number; after: number }[];
-  /** A ranked game ended: its events, for the anti-collusion check (D170). */
-  trades?(accounts: string[], events: readonly GameEvent[]): void;
-  /** A weekly cup match ended (D219): each seat's outcome goes on their run; returns the runs in seat order. */
-  cup?(
-    cup: string,
-    seats: { accountId: string; place: number; abandoned: boolean }[],
-  ): { outcome: CupOutcome; run: CupRun }[];
-  /** Any finished game (ranked or not): count XP and achievements for the signed-in seats (D162). */
-  progress?(log: EngineLog, seats: { accountId: string; seat: number; opponents: Opponent[] }[]): void;
-  /** The reliability mark (D227): signed-in players seated when a game starts, at its end, or when the host ends it. */
-  reliability?(what: 'started' | 'finished' | 'cancelled', accounts: string[]): void;
-  /** A signed-in player's mark, for lobbies and open tables (D227). */
-  reliabilityOf?(accountId: string): Reliability;
-}
-
-/** The rules a ranked game must use (D148): the standard game, nothing that changes the odds. */
-/** The board ranked plays right now (D218): the featured map, standard tiles, size by player count. */
-export function rankedMap(now: number): Pick<RoomOptions, 'mapKind' | 'mapCode' | 'biome' | 'islandSize'> {
-  return { mapKind: featuredRanked(now).mapKind, mapCode: '', biome: 'standard', islandSize: 'auto' };
-}
-
-export function rankedProblem(o: RoomOptions): string | null {
-  if (o.playerCount !== 3 && o.playerCount !== 4) return 'Ranked games are for 3 or 4 players.';
-  if (o.victoryPoints !== 10) return 'Ranked games are played to 10 points.';
-  if (
-    o.discardLimit !== 7 ||
-    o.robberSteal !== 'choose' ||
-    o.robberToll ||
-    o.friendlyRobber ||
-    o.dice !== 'random' ||
-    o.pairedExtremes ||
-    o.startingResources !== 'second' ||
-    o.devCardMix !== null
-  )
-    return 'Ranked games use the standard rules (no house rules).';
-  if (o.turnSeconds === 0) return 'Ranked games need a turn timer.';
-  return null;
-}
-
-/** A player who drops out mid-game gets this long to come back before a bot stands in for them (D57). */
-/** How long a matchmade table waits for everyone to arrive (D161). */
-export const RESERVE_WAIT_MS = 90_000;
-
-/** Most people connected to one table at once (players plus watchers). */
-export const MAX_CLIENTS_PER_ROOM = 16;
-
-/** Timed-out turns in a row before a bot plays for a person who is still connected but not responding. */
-export const IDLE_STAND_IN = 3;
-
-export const STAND_IN_AFTER_MS = Number(process.env.STAND_IN_MS ?? 45_000);
-
-/** A table as written to disk (Room.toSaved). */
-export interface SavedRoom {
-  v: 1;
-  code: string;
-  hostId: string | null;
-  options: RoomOptions;
-  seats: LobbySeat[];
-  colors: number[];
-  gameId: number;
-  log: EngineLog | null;
-  secret: string;
-  lastProof: FairnessProof | null;
-  ranked: { accounts: string[]; done: boolean; cup?: string } | null;
-  rankedResult: RankedSeatResult[] | null;
-  removed: string[];
-  /** Matchmade table: the accounts it is for (D161). */
-  reserved?: string[];
-  clients: {
-    id: string;
-    name: string;
-    profile?: string;
-    accountId?: string;
-    platform?: Platform;
-    phone?: boolean;
-  }[];
-}
+import {
+  type Client,
+  type RankedHooks,
+  rankedMap,
+  rankedProblem,
+  RESERVE_WAIT_MS,
+  MAX_CLIENTS_PER_ROOM,
+  IDLE_STAND_IN,
+  STAND_IN_AFTER_MS,
+  type SavedRoom,
+} from './roomTypes';
+export {
+  type Client,
+  type RankedHooks,
+  rankedMap,
+  rankedProblem,
+  RESERVE_WAIT_MS,
+  MAX_CLIENTS_PER_ROOM,
+  IDLE_STAND_IN,
+  STAND_IN_AFTER_MS,
+  type SavedRoom,
+} from './roomTypes';
 
 export class Room {
   clients = new Map<string, Client>();
@@ -646,34 +556,8 @@ export class Room {
     if (clientId !== this.hostId) return 'Only the host can change options.';
     if (this.game) return 'The game has already started.';
     const next = { ...this.options, ...o };
-    if (![2, 3, 4, 5, 6].includes(next.playerCount)) return 'Player count must be 2 to 6.';
-    if (next.discardLimit !== 7 && next.discardLimit !== 9) return 'Unknown discard option.';
-    if (!['auto', 'standard', 'large'].includes(next.islandSize)) return 'Unknown island size.';
-    if (!Number.isInteger(next.victoryPoints) || next.victoryPoints < 3 || next.victoryPoints > 20) {
-      return 'Points to win must be between 3 and 20.';
-    }
-    if (!isMapKind(next.mapKind)) return 'Unknown map.';
-    if (!isBiomeId(next.biome)) return 'Unknown biome.';
-    next.mapCode = next.mapCode ?? '';
-    if (typeof next.mapCode !== 'string' || next.mapCode.length > 200) return 'Bad board code.';
-    if (next.mapCode && !decodeMap(next.mapCode)) return 'That board code is not a board.';
-    if (next.robberSteal !== 'choose' && next.robberSteal !== 'random') return 'Unknown robber option.';
-    if (typeof next.robberToll !== 'boolean') return 'Unknown robber option.';
-    if (typeof next.friendlyRobber !== 'boolean') return 'Unknown robber option.';
-    if (next.dice !== 'random' && next.dice !== 'balanced') return 'Unknown dice option.';
-    if (typeof next.pairedExtremes !== 'boolean') return 'Unknown 2 and 12 option.';
-    if (next.startingResources !== 'second' && next.startingResources !== 'both')
-      return 'Unknown starting resources option.';
-    if (typeof next.seatBidding !== 'boolean') return 'Unknown seat bidding option.';
-    if (next.devCardMix !== null && !validDeck(next.devCardMix))
-      return 'A deck holds 0 to 25 of each card and at most 50 cards.';
-    if (!Number.isFinite(next.botDelayMs)) return 'Bad bot speed.';
-    if (!isBotLevel(next.botLevel)) return 'Bad bot difficulty.';
-    if (!isTurnSeconds(next.turnSeconds)) return 'Bad turn timer.';
-    if (typeof next.cardTracker !== 'boolean' || typeof next.showBank !== 'boolean')
-      return 'Unknown table info option.';
-    if (typeof next.ranked !== 'boolean') return 'Unknown ranked option.';
-    if (typeof next.listed !== 'boolean') return 'Unknown table option.';
+    const problem = optionsProblem(next);
+    if (problem) return problem;
     if (next.ranked && (!this.rankedHooks || this.code === 'LAN'))
       return 'Ranked games are only on the online server.';
     // ranked tables keep the card tracker off: remembering cards is part of the skill (D145)
@@ -741,22 +625,7 @@ export class Room {
     this.secret = randomBytes(16).toString('hex');
     this.commit = sha256(this.secret);
     this.entropy.clear();
-    const config = {
-      ...DEFAULT_CONFIG,
-      playerCount: this.options.playerCount,
-      victoryPoints: this.options.victoryPoints,
-      discardLimit: this.options.discardLimit,
-      robberSteal: this.options.robberSteal,
-      robberToll: this.options.robberToll,
-      friendlyRobber: this.options.friendlyRobber,
-      dice: this.options.dice,
-      pairedExtremes: this.options.pairedExtremes,
-      startingResources: this.options.startingResources,
-      devCardMix: this.options.devCardMix,
-      seatBidding: this.options.seatBidding,
-      numberPlacement: placementFor(this.options.mapKind),
-      specialBuild: true, // RULES §4.4 (D267): only takes effect with 5 or 6 players
-    };
+    const config = gameConfigFor(this.options);
     const coded = this.options.mapCode ? decodeMap(this.options.mapCode) : null;
     const map =
       coded ??

@@ -4,38 +4,29 @@
  * Reads only what the UI passes in (PlayerView + highlights); clicks are reported back, never applied here.
  */
 import { uiSize } from '../uiScale';
-import { addWind, sailSpeed, tickWind, type WindUniforms } from './wind';
+import { sailSpeed, tickWind, type WindUniforms } from './wind';
 import * as THREE from 'three';
 import type { Board as BoardData, PlayerView } from '@webtan/engine';
-import { geometry, HEX_R, type BoardTargets, type Ghost } from '../ui/Board';
+import { type BoardTargets, type Ghost } from '../ui/Board';
 import { THEME, playerColor } from '../ui/theme';
-import { Kit } from './kit';
 import {
   HIGHLIGHT,
   RING_SOFT,
   PICK,
   cityMesh,
   ghostMaterial,
-  pier,
-  portSign,
   roadMesh,
   robberMesh,
   settlementMesh,
-  tokenMesh,
 } from './pieces';
-import { buildProps } from './props';
-import { groundLayout, paintGround } from '../ui/groundPaint';
-import { createWater } from './water';
+import type { createWater } from './water';
 import { calmMotion } from '../ui/motion';
 import { frameGap, shouldDraw } from './pacing';
 import { glowLevels, type Glow } from './glow';
 import { Dice3D } from './dice3d';
-import { createSeascape, type Mooring, type Seascape } from './seascape';
+import { type Seascape } from './seascape';
+import { buildIsland, TOP } from './island';
 
-// Owner: a gentler rise, so the sea can wash up over the beach and the piers.
-const TOP = 0.16; // tile surface height above the still water line
-const BEACH_TOP = 0.04;
-const BEACH_R = 1.1;
 const DROP_MS = 420;
 const PIECE_SCALE = 2.15;
 /** Placed settlements and cities (board visual pass, D230): bigger so they read from the home view. */
@@ -180,162 +171,21 @@ export class BoardScene {
     this.clearGroup(this.piecesG);
     this.pieces.clear();
     this.robber = null;
-    this.spinners = [];
-    this.signs = [];
-    this.tokens = [];
-    this.tileTops = [];
-    this.tiles = [];
-    const g = geometry(board);
-    const w = (p: { x: number; y: number }, y = TOP) => new THREE.Vector3(p.x / HEX_R, y, p.y / HEX_R);
-    this.hexPos = g.hex.map((p) => w(p));
-    this.vertPos = g.vertex.map((p) => w(p));
-    this.edgeSeg = g.edge.map((s) => {
-      const a = w({ x: s.x1, y: s.y1 });
-      const b = w({ x: s.x2, y: s.y2 });
-      return { mid: a.clone().lerp(b, 0.5), len: a.distanceTo(b), ang: Math.atan2(-(b.z - a.z), b.x - a.x) };
-    });
-    this.centre = this.hexPos
-      .reduce((acc, p) => acc.add(p), new THREE.Vector3())
-      .divideScalar(this.hexPos.length);
-    this.centre.y = 0;
-    this.radius =
-      Math.max(...this.hexPos.map((p) => Math.hypot(p.x - this.centre.x, p.z - this.centre.z))) + 1.3;
-
-    // beach plinths, then tiles
-    const beachGeom = this.hexPrism(BEACH_R, -0.9, BEACH_TOP, 0.015);
-    const beachMat = new THREE.MeshStandardMaterial({
-      color: THEME.world.beach,
-      flatShading: true,
-      roughness: 0.95,
-    });
-    const side = new THREE.MeshStandardMaterial({
-      color: THEME.world.islandSide,
-      flatShading: true,
-      roughness: 0.9,
-    });
-    const kit = new Kit();
-    const gems = new Kit();
-    const propMat = new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      flatShading: true,
-      roughness: 0.85,
-    });
-    this.wind = addWind(propMat);
-    board.hexes.forEach((hex, h) => {
-      const p = this.hexPos[h]!;
-      const beach = new THREE.Mesh(beachGeom, beachMat);
-      beach.position.set(p.x, 0, p.z);
-      beach.receiveShadow = true;
-      this.world.add(beach);
-
-      const jitter = (((h * 7919) % 13) / 13 - 0.5) * 0.012;
-      const top = TOP + jitter;
-      // The painted landscape covers the whole top (owner: tiles like painted board tiles). The cap's UVs are
-      // tile units [-1, 1], so the texture is mapped onto that square.
-      const ground = new THREE.CanvasTexture(paintGround(hex.terrain, h, 512));
-      ground.colorSpace = THREE.SRGBColorSpace;
-      ground.anisotropy = 4;
-      ground.repeat.set(0.5, 0.5);
-      ground.offset.set(0.5, 0.5);
-      const topMat = new THREE.MeshStandardMaterial({
-        map: ground,
-        color: '#ffffff',
-        flatShading: true,
-        roughness: 0.92,
-        emissive: '#000000',
-      });
-      this.tileTops.push(topMat);
-      const tile = new THREE.Mesh(this.hexPrism(0.997, -0.9, top, 0.018), [topMat, side]);
-      tile.position.set(p.x, 0, p.z);
-      tile.receiveShadow = true;
-      tile.castShadow = true;
-      tile.userData = { kind: 'hex', id: h };
-      this.tiles.push(tile);
-      this.world.add(tile);
-
-      const layout = groundLayout(hex.terrain, h);
-      const out = buildProps(kit, gems, hex.terrain, h + 1, layout, p.x, top, p.z, propMat, this.world);
-      this.spinners.push(...out.spinners);
-
-      if (hex.number !== undefined && hex.number !== null) {
-        const t = tokenMesh(hex.number);
-        t.position.set(p.x, top + 0.025, p.z);
-        t.userData.y = top + 0.025;
-        this.world.add(t);
-        this.tokens.push(t);
-      }
-    });
-    const props = kit.build(propMat);
-    if (props) this.world.add(props);
-    const shiny = gems.build(
-      new THREE.MeshStandardMaterial({
-        vertexColors: true,
-        flatShading: true,
-        roughness: 0.15,
-        metalness: 0.55,
-        emissive: THEME.world.nightGlow,
-      }),
-    );
-    if (shiny) this.world.add(shiny);
-
-    // harbours: a pier from the coast to a sign in the water; ships tie up beside the pier's end
-    const moorings: Mooring[] = [];
-    g.port.forEach((port, i) => {
-      const a = w(port.v[0]!, BEACH_TOP);
-      const b = w(port.v[1]!, BEACH_TOP);
-      const coast = a.clone().lerp(b, 0.5);
-      const sign = w({ x: port.x, y: port.y }, 0);
-      const out = sign.clone().sub(coast).setY(0).normalize();
-      const end = coast.clone().addScaledVector(out, 0.55);
-      end.y = BEACH_TOP;
-      this.world.add(pier(coast.clone().addScaledVector(out, -0.1), end));
-      const s = portSign(port.type);
-      s.position.set(end.x, BEACH_TOP, end.z);
-      this.world.add(s);
-      this.signs.push(s);
-      const side = new THREE.Vector3(-out.z, 0, out.x);
-      // beyond the pier's end and a little to one side, so a ship (about 1.25 long) never sits on the pier or
-      // its sign; it lies bow out to sea, in line with the pier
-      const moor = end.clone().addScaledVector(out, 1.0).addScaledVector(side, 0.3);
-      moorings.push({ port: i, x: moor.x, z: moor.z, heading: Math.atan2(-out.z, out.x) });
-    });
-
-    // ocean
-    this.water = createWater(
-      this.hexPos.map((p) => ({ x: p.x, z: p.z })),
-      BEACH_R,
-      this.centre,
-      this.radius,
-    );
-    this.sea = createSeascape(this.centre, this.radius, board.hexes.length * 7 + 3, moorings);
-    this.world.add(this.sea.group);
-    this.water.mesh.position.set(this.centre.x, 0, this.centre.z);
-    this.world.add(this.water.mesh);
+    const isl = buildIsland(board, this.world);
+    this.hexPos = isl.hexPos;
+    this.vertPos = isl.vertPos;
+    this.edgeSeg = isl.edgeSeg;
+    this.centre = isl.centre;
+    this.radius = isl.radius;
+    this.tileTops = isl.tileTops;
+    this.tiles = isl.tiles;
+    this.spinners = isl.spinners;
+    this.signs = isl.signs;
+    this.tokens = isl.tokens;
+    this.wind = isl.wind;
+    this.water = isl.water;
+    this.sea = isl.sea;
     this.resetView();
-  }
-
-  /** A pointy-top hex prism from y0 up to y1 (top face = group 0, sides = group 1). */
-  private hexPrism(radius: number, y0: number, y1: number, bevel: number): THREE.BufferGeometry {
-    const s = new THREE.Shape();
-    for (let k = 0; k < 6; k++) {
-      const a = ((-30 + 60 * k) * Math.PI) / 180;
-      const x = Math.cos(a) * (radius - bevel);
-      const y = -Math.sin(a) * (radius - bevel); // shape y becomes world -z
-      if (k === 0) s.moveTo(x, y);
-      else s.lineTo(x, y);
-    }
-    s.closePath();
-    const g = new THREE.ExtrudeGeometry(s, {
-      depth: y1 - y0 - 2 * bevel,
-      bevelEnabled: bevel > 0,
-      bevelThickness: bevel,
-      bevelSize: bevel,
-      bevelSegments: 2,
-    });
-    g.rotateX(-Math.PI / 2);
-    g.computeBoundingBox();
-    g.translate(0, y1 - g.boundingBox!.max.y, 0);
-    return g;
   }
 
   // ------------------------------------------------------------ dynamic state

@@ -22,7 +22,7 @@ plan's daily request allowance.
 | Monitoring | Crash reports and anonymous play counts work (100% crash-free on 3, 4 and 5 Dec); no uptime alert yet | Before going public (owner) |
 | Frontend and design | Style overhaul pass 1 done (D232-D234); layout tests at 6 screen sizes, nothing overlaps; phone sheets | Ready. More polish is a patch item, Discord does not review art |
 | Sound | Two original tracks, credited ("made with Suno"); sea, wind and effects made in code; loudness pass by ear still to do | Ready for verification. Suno free-plan tracks are fine while Webtan earns nothing |
-| Code quality and formatting | Strict TypeScript, ESLint and Prettier clean, 1 TODO, no stray console logging. Some big files (Game.tsx 1,579 lines, Menus.tsx, room.ts, scene.ts) | Ready; splitting is after release |
+| Code quality and formatting | Strict TypeScript, ESLint and Prettier clean, 1 TODO, no stray console logging. Big files split before publishing (D270): Game.tsx 819 lines, Menus.tsx 469, ProfileScreen.tsx 211; room.ts (1,043) and scene.ts (922) are one live class each and stay whole for now | Ready |
 | SEO and link previews | Description, Open Graph title, description and 1200x630 picture, icons, manifest. robots.txt and sitemap.xml were missing (the address returned the game page): added today | Ready |
 | Accessibility | Reduced motion, Explain mode, keyboard shortcuts, interface size slider. Pinch zoom is off in the page settings (normal for games, the board has its own zoom) | Ready; review later |
 | Privacy, terms, Discord policy | /privacy and /terms live and match what is stored (now naming Cloudflare as host, D268); in-app account delete; 13+; chat is set phrases only; no privileged intents; nothing sold, no ads or trackers | Ready |
@@ -52,7 +52,6 @@ plan's daily request allowance.
 - Music: the new tracks, the music player with unlockable tracks, loudness pass.
 - Looks: next style passes (title and launch look), launch kit refreshed from them.
 - Enforce the Content-Security-Policy once the Discord reports are understood.
-- Split the big files; load less 3D code for the menu island.
+- Load less 3D code for the menu island; split room.ts and scene.ts further when they next need real changes.
 - A page title per page (/privacy, /terms...); a domain of our own if ever wanted (not free).
-- Rewrite the commit email before the code goes public.
 - Release-plan section 7: seasons, campaign, expansions, map editor and size slider.

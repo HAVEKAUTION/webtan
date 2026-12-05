@@ -2,7 +2,11 @@
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
-**Latest (2026-12-05, D269):** readiness check for Discord verification: docs/audit/06-pre-verification-check.md
+**Latest (2026-12-05, D270):** big files split (pure moves, all tests and browser tests pass); the owner's email
+rewritten out of all commits (GitHub private address, force-pushed; backup bundle in data/). Owner: in GitHub
+Settings > Emails, tick Keep my email addresses private and Block command line pushes that expose my email.
+
+**D269:** readiness check for Discord verification: docs/audit/06-pre-verification-check.md
 (what the owner does before Verify, what must happen before going public, what waits for patches). Next for Claude:
 invites and presence down one socket instead of polling (free plan request allowance) before the public listing.
 
@@ -21,8 +25,7 @@ account's rewards onto her Discord account (done 2026-12-05); help
 book reorganised; Jimbob's sign removed.
 
 **Earlier (2026-12-05, D263-D264):** security check done and live (docs/audit/ write-up pending: see D263 for the list);
-rules check against the official FAQ done (D264, test/unit/rulesFaq.test.ts). Owner to decide: rewriting the commit author
-email before the repo goes public (the special building phase was done in D267). Owner to retest: Discord sign-in inside Discord (proxy detection changed in D263). e2e: one test fails
+rules check against the official FAQ done (D264, test/unit/rulesFaq.test.ts). The special building phase was done in D267 and the email rewrite in D270. Owner to retest: Discord sign-in inside Discord (proxy detection changed in D263). e2e: one test fails
 per full run on a busy PC (friends, firstGame); each passes alone.
 
 **In progress: the move to Cloudflare (D245-D248).** Live at https://webtan.webtan-game.workers.dev with the home
