@@ -103,8 +103,8 @@ export async function handleAdmin(
     return text === null ? reply(404, { error: 'No such file.' }) : reply(200, { name, text });
   }
   if (req.method === 'GET' && what === 'play-counts') {
-    // anonymous counts (playCounts.ts), the last 14 days, for the crash-free rate
-    const since = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
+    // anonymous counts (playCounts.ts): the last 45 days, for the crash-free rate and coming back (D273)
+    const since = new Date(Date.now() - 45 * 86_400_000).toISOString().slice(0, 10);
     return reply(
       200,
       d.db

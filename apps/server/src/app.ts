@@ -529,7 +529,9 @@ export function createApp(p: Platform) {
         if (room) return fail('Already at a table.');
         let target: Room | null;
         const wantsLan =
-          m.room === undefined || m.room === null || (m.room !== 'new' && normaliseCode(m.room) === LAN_CODE);
+          m.room === undefined ||
+          m.room === null ||
+          (m.room !== 'new' && m.room !== 'quick' && normaliseCode(m.room) === LAN_CODE);
         if (config.public && wantsLan) {
           // on the internet a shared "LAN" table would let strangers wander in
           send({ t: 'noRoom', message: 'Create a new table, or ask your friend for their table code.' });
@@ -548,6 +550,23 @@ export function createApp(p: Platform) {
             return ws.close();
           }
           target = made.room;
+        } else if (m.room === 'quick') {
+          // Quick play (D273): a waiting or just-started Quick table, else a new one (counted like a new table)
+          const who = accounts.session(readCookie({ headers }, COOKIE)) ?? accounts.session(m.session);
+          const found = rooms.quick();
+          if (found?.made && !creations.take(who ? `account:${who.id}` : ip)) {
+            rooms.drop(found.code);
+            send({
+              t: 'noRoom',
+              message: 'Too many new tables from your connection. Wait a minute and try again.',
+            });
+            return ws.close();
+          }
+          if (!found) {
+            send({ t: 'noRoom', message: 'The server is full right now. Try again in a little while.' });
+            return ws.close();
+          }
+          target = found.room;
         } else if (m.room === 'new') {
           // signed in: counted per account (Discord players all share Discord's addresses, D249)
           const who = accounts.session(readCookie({ headers }, COOKIE)) ?? accounts.session(m.session);
@@ -630,6 +649,11 @@ export function createApp(p: Platform) {
         // friends can see which table you're at (not the LAN table: that one has no code to join with)
         accountId = account?.id ?? null;
         if (accountId && room.code !== LAN_CODE) friends.atTable(accountId, room.code);
+        // Quick play: straight into a seat (an open one, or a bot's in a game just started)
+        if (m.room === 'quick') {
+          const why = room.quickSeat(clientId);
+          if (why) send({ t: 'error', message: why });
+        }
         rooms.touch(room.code);
         console.log(`${name} joined table ${room.code}`);
         return;

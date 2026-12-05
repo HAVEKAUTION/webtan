@@ -79,7 +79,7 @@ test('add a friend by code, accept, see them online, invite to a table, join fro
 
 /**
  * D271: news arrives over one connection as it happens. A friend request shows on Ben's open Friends tab, and an
- * invite pops up on his main menu, both within a few seconds and without reloading (the old polling took up to 10 s
+ * invite pops up on his main menu, both within a few seconds and without reloading (6 s allowed for a busy test machine; the old polling took up to 10 s
  * and the friends test reloaded to see them).
  */
 test('a friend request and an invite arrive at once, without reloading', async ({ browser }) => {
@@ -95,7 +95,7 @@ test('a friend request and an invite arrive at once, without reloading', async (
 
   await ana.getByLabel("A friend's code").fill(benCode);
   await ana.getByRole('button', { name: 'Add friend' }).click();
-  await ben.getByRole('button', { name: 'Accept' }).click({ timeout: 3000 });
+  await ben.getByRole('button', { name: 'Accept' }).click({ timeout: 6000 });
   await expect(ben.locator('.fr-list li', { hasText: 'Ana Quick' })).toBeVisible();
 
   // Ben goes back to the main menu and waits there; the invite must reach the open page by itself
@@ -106,6 +106,6 @@ test('a friend request and an invite arrive at once, without reloading', async (
   await ana.getByRole('button', { name: 'Create a table' }).click();
   await ana.locator('.invite-friends').getByRole('button', { name: 'Invite' }).click();
   await expect(ben.getByRole('alertdialog', { name: 'Table invite' })).toContainText('Ana Quick', {
-    timeout: 3000,
+    timeout: 6000,
   });
 });

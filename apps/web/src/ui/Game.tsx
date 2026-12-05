@@ -1,4 +1,5 @@
 /** The in-game screen: board + HUD. All legality comes from the engine's LegalSummary. */
+import { countGame } from '../comeback';
 import { count } from '../playCounts';
 import { ChatPicker, useSpeech } from './QuickChat';
 import { LocalChat } from '../session/localChat';
@@ -102,9 +103,9 @@ export function Game({
   const [playKey] = useState(() => Math.random().toString(36).slice(2));
   useEffect(() => {
     if (session.mode === 'replay' || !phaseKind) return;
-    if (freshStart) count('gameStart', `start:${playKey}`);
+    if (freshStart && count('gameStart', `start:${playKey}`)) countGame('start');
     if (phaseKind !== 'gameOver') seenPlaying.current = true;
-    else if (seenPlaying.current) count('gameFinish', `finish:${playKey}`);
+    else if (seenPlaying.current && count('gameFinish', `finish:${playKey}`)) countGame('finish');
   }, [phaseKind, freshStart, session.mode, playKey]);
   const [buildSel, setBuildSel] = useState<{ mode: BuildMode; key: string }>({ mode: null, key: '' });
   const [dialog, setDialog] = useState<Dialog>(null);

@@ -96,7 +96,8 @@ export class NetSession extends Emitter implements Session {
     super();
     try {
       localStorage.setItem(NAME_KEY, name);
-      if (room !== 'new' && !room.startsWith('discord:')) sessionStorage.setItem(AT_TABLE_KEY, room);
+      if (room !== 'new' && room !== 'quick' && !room.startsWith('discord:'))
+        sessionStorage.setItem(AT_TABLE_KEY, room);
     } catch {
       // storage blocked (e.g. some iframes): no auto-rejoin after a reload
     }

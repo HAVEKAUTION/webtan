@@ -13,6 +13,8 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '2026-12-05',
     title: 'A new home for Webtan',
     items: [
+      'New: Quick play, under Multiplayer. One tap seats you at a table with whoever is around; after 45 seconds bots take any empty seats and the game starts. Invite friends to fill the seats with people, and anyone arriving later can take over a bot early in the game.',
+      'New: Quick game, under Solo. You and three bots, first to 8 points: about 20 minutes.',
       'Friend requests and table invites now arrive instantly, no waiting or reloading. Webtan also keeps one quiet connection open instead of checking for news every few seconds, so it uses less data and battery.',
       'Webtan does less in the background: friend lists, open tables and player counts stop checking for news while the game is hidden, and catch up the moment you come back.',
       'Games with 5 or 6 players now follow the official rule for big tables: when a turn ends, everyone else gets a chance to build before the next roll, one at a time. Build or buy a card, then press Done. No trading then, and anyone with nothing to build is skipped.',

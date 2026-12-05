@@ -4,6 +4,8 @@
  *
  *   pnpm cloud-move            deploy, copy the secrets, import accounts and bug reports (first time)
  *   pnpm cloud-move deploy     deploy the current code only (later updates)
+ *   pnpm cloud-move rollback   put the previous version back (an update went wrong; D273). Game files and server
+ *                              code go back together; players' data is kept as it is (it is not part of a version)
  *
  * The secrets (bot token, client secret, webhook) go from the home server straight to Cloudflare through this PC's
  * memory: never printed, never written to this PC's disk. The admin token it makes is kept in data/cloud.env
@@ -84,6 +86,22 @@ if (who.status !== 0 || /not authenticated|You are not/i.test(who.stdout + who.s
     'This PC is not signed in to Cloudflare yet. Run this, sign in to your free Cloudflare account in the browser ' +
       'window it opens, press Allow, then run pnpm cloud-move again:\n\n    pnpm cloud-login',
   );
+
+// rollback: the previous version back, then wait for the hub (it keeps old code for up to 5 minutes)
+if (process.argv[2] === 'rollback') {
+  say('Putting the previous version back...');
+  const r = spawnSync('pnpm exec wrangler rollback --yes --message "pnpm cloud-move rollback"', {
+    cwd: cloudDir,
+    shell: true,
+    stdio: 'inherit',
+  });
+  if (r.status !== 0) stop('The rollback did not go through (see above). Nothing was changed.');
+  say(
+    'Done. Cloudflare switches within a few minutes (games in progress carry on). Tell Claude what went wrong; ' +
+      'the next pnpm cloud-move deploy sends the fixed code.',
+  );
+  process.exit(0);
+}
 
 const url = await deploy().catch((e: Error) => stop(e.message));
 say(`Webtan is on Cloudflare at ${url}`);

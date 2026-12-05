@@ -116,3 +116,11 @@ export interface SavedRoom {
     phone?: boolean;
   }[];
 }
+
+/** Quick play (D273): how long a Quick table waits for people before bots take the empty seats. */
+export const QUICK_WAIT_MS = Number(process.env.QUICK_WAIT_MS ?? 45_000);
+/** A full Quick table starts after this (a moment to see who's there). */
+export const QUICK_FULL_MS = 3_000;
+/** Quick play drops people into a started Quick game in a bot's place only this early in it. */
+export const QUICK_JOIN_TURNS = 20;
+export const QUICK_PLAYERS = 4;

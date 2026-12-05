@@ -10,7 +10,28 @@ import type { Db } from './db';
 import { browserFamily } from './clientErrors';
 import { PerKeyLimit } from './rateLimit';
 
-export const COUNT_EVENTS = ['session', 'sessionError', 'gameStart', 'gameFinish'] as const;
+export const COUNT_EVENTS = [
+  'session',
+  'sessionError',
+  'gameStart',
+  'gameFinish',
+  ...['newPlayer', 'firstGame', 'firstFinish', 'secondGame', 'back1', 'back7', 'back30'],
+] as const;
+/**
+ * Coming back (D273, web comeback.ts): filed under the day the player first came (sent along), so each starting day
+ * is a group: "of the players who started on the 6th, how many came back a week later". A bare date, nothing more.
+ */
+export const COHORT_EVENTS: readonly string[] = [
+  'newPlayer',
+  'firstGame',
+  'firstFinish',
+  'secondGame',
+  'back1',
+  'back7',
+  'back30',
+];
+/** How far back a first day may be (older ones are filed under today). */
+const COHORT_DAYS = 400;
 export type CountEvent = (typeof COUNT_EVENTS)[number];
 const isEvent = (x: unknown): x is CountEvent => (COUNT_EVENTS as readonly unknown[]).includes(x);
 
@@ -31,13 +52,26 @@ export class PlayCounts {
       PRIMARY KEY (day, event, client))`);
   }
 
-  add(event: CountEvent, client: string) {
-    const day = new Date(this.now()).toISOString().slice(0, 10);
+  add(event: CountEvent, client: string, cohort?: unknown) {
+    const day = COHORT_EVENTS.includes(event) ? this.cohortDay(cohort) : this.today();
     this.db
       .prepare(
         'INSERT INTO play_counts (day, event, client, n) VALUES (?, ?, ?, 1) ON CONFLICT(day, event, client) DO UPDATE SET n = n + 1',
       )
       .run(day, event, client);
+  }
+
+  private today() {
+    return new Date(this.now()).toISOString().slice(0, 10);
+  }
+
+  /** A first day the page sent: a real date, not in the future (a day of slack for time zones), within reach. */
+  private cohortDay(d: unknown): string {
+    if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return this.today();
+    const t = Date.parse(`${d}T00:00:00Z`);
+    if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== d) return this.today();
+    const age = (this.now() - t) / 86_400_000;
+    return age >= -1 && age <= COHORT_DAYS ? d : this.today();
   }
 
   /** Totals per day (newest first) for the last `days` days. */
@@ -66,9 +100,9 @@ export async function handlePlayCount(
     res.end('{}');
   };
   if (!limit.take(ip)) return (done(429), true);
-  const b = (await body().catch(() => null)) as { event?: unknown } | null;
+  const b = (await body().catch(() => null)) as { event?: unknown; day?: unknown } | null;
   if (!isEvent(b?.event)) return (done(400), true);
-  counts.add(b.event, clientKind(String(req.headers['user-agent'] ?? '')));
+  counts.add(b.event, clientKind(String(req.headers['user-agent'] ?? '')), b.day);
   done(200);
   return true;
 }

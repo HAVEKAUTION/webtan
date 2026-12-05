@@ -29,3 +29,23 @@ describe('anonymous play counts (owner 2026-12-05)', () => {
     expect(clientKind('Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari/537')).toBe('computer');
   });
 });
+
+describe('coming back (D273)', () => {
+  it('files coming-back events under the first day sent, and only a sensible one', () => {
+    const t = Date.parse('2026-12-20T10:00:00Z');
+    const c = new PlayCounts(new DatabaseSync(':memory:'), () => t);
+    c.add('back7', 'phone', '2026-12-06');
+    c.add('back1', 'phone', 'not a day'); // not a date: today
+    c.add('back1', 'phone', '2026-02-30'); // no such date: today
+    c.add('back1', 'phone', '2027-01-05'); // the future: today
+    c.add('newPlayer', 'phone', '2026-12-21'); // tomorrow somewhere in the world: allowed
+    c.add('session', 'phone', '2026-12-06'); // ordinary events ignore a day sent along
+    const rows = c.summary(30).map((r) => `${r.day} ${r.event} ${r.n}`);
+    expect(rows).toEqual([
+      '2026-12-21 newPlayer 1',
+      '2026-12-20 back1 3',
+      '2026-12-20 session 1',
+      '2026-12-06 back7 1',
+    ]);
+  });
+});

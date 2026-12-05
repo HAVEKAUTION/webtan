@@ -2,6 +2,7 @@
  * The main menu (owner 2026-12-01): Solo / Online / Settings and a profile button, over a living island
  * (MenuBackdrop). Each choice opens a parchment panel beside the menu; everything still works offline.
  */
+import { QUICK_POINTS, quickSession } from './quickGame';
 import { RANKED_MIN_GAMES } from '@webtan/protocol';
 import { FriendsPlay, useNewestInvite } from './FriendsPlay';
 import { InviteList, InvitePopup } from './InvitePopup';
@@ -222,6 +223,14 @@ export function MainMenu({
               <button className={hasSave() ? '' : 'primary'} onClick={onLocal}>
                 New game
               </button>
+              {/* one click to a short game (D273); onGuided just opens the session it is given */}
+              <button
+                className="quick-game"
+                onClick={() => onGuided(quickSession())}
+                title={`You and 3 bots, first to ${QUICK_POINTS} points, fast bots`}
+              >
+                Quick game <small>{hasSave() ? 'replaces your saved game' : 'about 20 minutes'}</small>
+              </button>
             </>
           )}
           {panel === 'online' && (
@@ -368,9 +377,11 @@ function OnlinePanel({
                 Play with this channel
               </button>
             )}
-            <button className={discord ? '' : 'primary'} onClick={() => onNet(name, 'new')}>
-              Create a table
+            {/* Quick play (D273): a seat at once with whoever is around; bots fill the rest after 45 s */}
+            <button className={discord ? '' : 'primary'} onClick={() => onNet(name, 'quick')}>
+              Quick play <small>with whoever is around</small>
             </button>
+            <button onClick={() => onNet(name, 'new')}>Create a table</button>
             <form
               className="join-code"
               onSubmit={(e) => {

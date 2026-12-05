@@ -66,6 +66,10 @@ import {
   IDLE_STAND_IN,
   STAND_IN_AFTER_MS,
   type SavedRoom,
+  QUICK_FULL_MS,
+  QUICK_JOIN_TURNS,
+  QUICK_PLAYERS,
+  QUICK_WAIT_MS,
 } from './roomTypes';
 export {
   type Client,
@@ -158,6 +162,7 @@ export class Room {
 
   /** Stops every timer (the table is being thrown away). */
   dispose() {
+    if (this.quickTimer) clearTimeout(this.quickTimer);
     if (this.botTimer) clearTimeout(this.botTimer);
     this.botTimer = null;
     this.clock.stop();
@@ -396,7 +401,86 @@ export class Room {
   private standUp(clientId: string) {
     const seat = this.seatOf(clientId);
     if (seat === null) return;
-    this.seats[seat] = this.botSeat(seat);
+    // a Quick table keeps the seat open for the next person (D273); others get a bot
+    this.seats[seat] = this.quick ? this.openSeat(seat) : this.botSeat(seat);
+    this.quickSchedule();
+  }
+
+  private openSeat(seat: number): LobbySeat {
+    return { kind: 'human', clientId: null, name: 'Open seat', connected: false, color: this.colors[seat]! };
+  }
+
+  // ---------- Quick play (D273)
+
+  /**
+   * A Quick table: public, casual, standard rules, 4 open seats. The server starts it: QUICK_WAIT_MS after the
+   * first person sits, empty seats become bots (QUICK_FULL_MS once all four are people). Later arrivals may take a
+   * bot's seat early in the game (`quickSeat`).
+   */
+  private quick: { startsAt: number | null } | null = null;
+  private quickTimer: ReturnType<typeof setTimeout> | null = null;
+
+  makeQuick() {
+    this.options = { ...DEFAULT_ROOM_OPTIONS, listed: true, playerCount: QUICK_PLAYERS };
+    this.resetSeats();
+    this.seats = this.seats.map((_, i) => this.openSeat(i));
+    this.quick = { startsAt: null };
+    this.broadcast();
+  }
+
+  /**
+   * How welcome a Quick play arrival is here: higher is better, null if not at all. A waiting table with people
+   * beats a game in progress (taking a bot's seat), which beats an empty waiting table.
+   */
+  quickScore(): number | null {
+    if (!this.quick || this.reserved || this.code === 'LAN') return null;
+    if ([...this.clients.values()].filter((x) => x.connected).length >= MAX_CLIENTS_PER_ROOM) return null;
+    if (!this.game) {
+      const open = this.seats.filter((s) => s.kind === 'human' && !s.clientId).length;
+      const people = this.seats.length - open - this.seats.filter((s) => s.kind === 'bot').length;
+      return open ? 10 + people : null;
+    }
+    const st = this.game.state;
+    if (st.winner !== null || st.turn.number > QUICK_JOIN_TURNS || this.pauser.paused) return null;
+    return this.seats.some((s) => s.kind === 'bot') ? 5 : null;
+  }
+
+  /** The seat a Quick play arrival takes: an open seat while waiting, a bot's in a game. */
+  quickSeat(clientId: string): string | null {
+    if (this.seatOf(clientId) !== null) return null;
+    const seat = this.game
+      ? this.seats.findIndex((s) => s.kind === 'bot')
+      : this.seats.findIndex((s) => s.kind === 'human' && !s.clientId);
+    return seat < 0 ? 'That table just filled up.' : this.sit(clientId, seat);
+  }
+
+  /** When the waiting Quick table starts, from who is sitting now. */
+  private quickSchedule() {
+    if (!this.quick || this.game) return;
+    const people = this.seats.filter((s) => s.kind === 'human' && s.clientId).length;
+    const open = this.seats.filter((s) => s.kind === 'human' && !s.clientId).length;
+    const now = Date.now();
+    let at = this.quick.startsAt;
+    if (!people) at = null;
+    else if (!open) at = Math.min(at ?? Infinity, now + QUICK_FULL_MS);
+    else at ??= now + QUICK_WAIT_MS;
+    if (at === this.quick.startsAt && (at === null || this.quickTimer)) return;
+    this.quick.startsAt = at;
+    if (this.quickTimer) clearTimeout(this.quickTimer);
+    this.quickTimer = at === null ? null : setTimeout(() => this.quickGo(), Math.max(0, at - now));
+  }
+
+  private quickGo() {
+    this.quickTimer = null;
+    if (!this.quick || this.game || this.disposed) return;
+    this.quick.startsAt = null;
+    const seated = this.seats.filter((s) => s.kind === 'human' && s.clientId);
+    if (!seated.length) return this.broadcast();
+    this.seats = this.seats.map((s, i) => (s.kind === 'human' && !s.clientId ? this.botSeat(i) : s));
+    // the game starts in the host's name; the host is whoever has been here longest and is still connected
+    if (!this.seats.some((s) => s.clientId === this.hostId)) this.hostId = seated[0]!.clientId;
+    const why = this.start(this.hostId!);
+    if (why) console.error(`Quick table ${this.code} could not start: ${why}`);
   }
 
   /**
@@ -497,6 +581,7 @@ export class Room {
       ...(c.platform ? { platform: c.platform } : {}),
       ...(c.phone ? { phone: true } : {}),
     };
+    this.quickSchedule();
     this.broadcast();
     this.scheduleBots();
     return null;
@@ -513,6 +598,8 @@ export class Room {
   setSeat(clientId: string, seat: number, kind: 'human' | 'bot'): string | null {
     if (this.reserved) return 'A matchmade table has its seats set.';
     if (clientId !== this.hostId) return 'Only the host can change seats.';
+    if (this.quick && !this.game)
+      return 'Quick play seats are for anyone who comes; bots take the empty ones at the start.';
     const s = this.seats[seat];
     if (!s) return 'No such seat.';
     if (kind === 'bot') {
@@ -555,6 +642,7 @@ export class Room {
     if (this.reserved) return 'A matchmade table uses the standard ranked rules.';
     if (clientId !== this.hostId) return 'Only the host can change options.';
     if (this.game) return 'The game has already started.';
+    if (this.quick) return 'Quick play tables use the standard game.';
     const next = { ...this.options, ...o };
     const problem = optionsProblem(next);
     if (problem) return problem;
@@ -653,6 +741,7 @@ export class Room {
   backToLobby(clientId: string): string | null {
     if (clientId !== this.hostId) return 'Only the host can end the game.';
     if (this.ranked && !this.ranked.done) return 'A ranked game plays to the end.';
+    this.quick = null; // after its first game a Quick table is an ordinary table: the host starts the next one
     if (this.botTimer) clearTimeout(this.botTimer);
     this.botTimer = null;
     if (this.game) this.lastBoard = encodeMap(this.game.log.map);
@@ -991,6 +1080,13 @@ export class Room {
           : {}),
       })),
       options: { ...this.options },
+      ...(this.quick
+        ? {
+            quick: {
+              startsInMs: this.quick.startsAt === null ? null : Math.max(0, this.quick.startsAt - Date.now()),
+            },
+          }
+        : {}),
       lastBoard: this.lastBoard,
       rankedResult: this.rankedResult,
       fairness: {

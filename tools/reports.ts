@@ -79,7 +79,7 @@ const { DatabaseSync } = require('node:sqlite');
 const d = new DatabaseSync('/data/accounts.db', { readOnly: true });
 let rows = [];
 try {
-  rows = d.prepare("SELECT day, event, SUM(n) n FROM play_counts WHERE day >= date('now', '-14 day') GROUP BY day, event ORDER BY day").all();
+  rows = d.prepare("SELECT day, event, SUM(n) n FROM play_counts WHERE day >= date('now', '-45 day') GROUP BY day, event ORDER BY day").all();
 } catch {}
 console.log(JSON.stringify(rows));
 `;
@@ -193,13 +193,29 @@ try {
   console.log(
     '\nPlay counts (anonymous): day, visits, visits with an error, games started, finished, crash-free',
   );
-  for (const day of days) {
+  const recent = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
+  for (const day of days.filter((d) => d >= recent)) {
     const v = get(day, 'session');
     const err = get(day, 'sessionError');
     const free = v ? `${(100 * (1 - err / v)).toFixed(1)}%` : '-';
     console.log(`  ${day}  ${v}  ${err}  ${get(day, 'gameStart')}  ${get(day, 'gameFinish')}  ${free}`);
   }
   if (!days.length) console.log('  none yet');
+  // coming back (D273): players grouped by the day they first came
+  const starts = days.filter((d) => get(d, 'newPlayer') > 0);
+  console.log(
+    '\nComing back (anonymous; players grouped by their first day): new players, played a game, finished one,\n' +
+      'played a second, came back 1+ days later, 7+ days later, 30+ days later',
+  );
+  const pct = (n: number, of: number) => (of ? `${n} (${Math.round((100 * n) / of)}%)` : '-');
+  for (const day of starts) {
+    const n = get(day, 'newPlayer');
+    const cols = ['firstGame', 'firstFinish', 'secondGame', 'back1', 'back7', 'back30'].map((e) =>
+      pct(get(day, e), n),
+    );
+    console.log(`  ${day}  ${n}  ${cols.join('  ')}`);
+  }
+  if (!starts.length) console.log('  none yet');
 } catch {
   console.log('\n(Play counts: could not read them from the server.)');
 }

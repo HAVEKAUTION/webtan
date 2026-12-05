@@ -179,6 +179,12 @@ function Privacy() {
         computer. We keep daily totals and nothing else: no name, account, address or anything that tells one
         player from another.
       </p>
+      <p>
+        To see whether players come back, your browser remembers the day you first opened Webtan. A few times
+        ever it sends a count filed under that day: your first visit, your first game, finishing it, a second
+        game, and coming back a day, a week or a month later. The day stays a plain date in a daily total; it
+        never says who you are.
+      </p>
       <h4>Cookies</h4>
       <p>One cookie keeps you signed in, if you have an account. Nothing else.</p>
     </>

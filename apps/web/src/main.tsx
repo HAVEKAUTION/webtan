@@ -13,6 +13,7 @@ import './index.css';
 import './table.css';
 import { installErrorReports } from './errorReports';
 import { count } from './playCounts';
+import { countVisit } from './comeback';
 import { installUiScale } from './uiScale';
 import { watch } from './online/watch';
 // one style for every screen, loaded last so it wins over older per-screen rules (D232)
@@ -24,6 +25,7 @@ installUiScale();
 const page = ABOUT_PATHS[location.pathname.replace(/\/+$/, '')];
 if (!page) {
   count('session');
+  countVisit(); // coming back (D273)
   watch.start(); // news over one connection instead of polling (D271)
 }
 

@@ -101,6 +101,16 @@ the server: `cd ~/webtan && sudo docker compose logs --tail 50` (add `webtan` or
 
 ## Going back to the previous version (rollback)
 
+**Cloudflare (the live site, D273):** one line puts the previous version back (game files and server code
+together; players' data stays as it is):
+
+```
+pnpm cloud-move rollback
+```
+
+Give it up to 5 minutes, then fix forward on `main` and `pnpm cloud-move deploy` again.
+
+**Home server (standby):**
 Every successful `pnpm server` tags the commit it sent (`deploy-YYYYMMDD-HHMM`, on Claude's machine). If an update
 breaks something for players:
 

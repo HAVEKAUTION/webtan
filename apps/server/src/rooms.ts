@@ -100,6 +100,23 @@ export class Rooms {
     return { code, room: this.add(code) };
   }
 
+  /**
+   * Quick play (D273): the best Quick table to drop into (waiting with people, then a game just started with a bot
+   * seat, then an empty waiting one), or a new Quick table. Null when the server is full.
+   */
+  quick(): { code: string; room: Room; made: boolean } | null {
+    let best: { code: string; room: Room; score: number } | null = null;
+    for (const [code, { room }] of this.rooms) {
+      const score = room.quickScore();
+      if (score !== null && (!best || score > best.score)) best = { code, room, score };
+    }
+    if (best) return { code: best.code, room: best.room, made: false };
+    const made = this.create();
+    if (!made) return null;
+    made.room.makeQuick();
+    return { ...made, made: true };
+  }
+
   private instances = new Map<string, string>();
 
   /**
@@ -122,6 +139,14 @@ export class Rooms {
     if (!r) return;
     const anyone = [...r.room.clients.values()].some((c) => c.connected);
     r.emptySince = anyone ? null : (r.emptySince ?? this.now());
+  }
+
+  /** Throw away a table nobody has used (a Quick table refused by the rate limit). */
+  drop(code: string) {
+    const r = this.rooms.get(code);
+    if (!r || code === LAN_CODE) return;
+    r.room.dispose();
+    this.rooms.delete(code);
   }
 
   sweep() {

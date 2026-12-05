@@ -7,6 +7,11 @@ one WebSocket per page (server watch.ts, page online/watch.ts) instead of pollin
 it is down. That was the last Claude item before the public listing. Owner items left (docs/audit/06): uptime
 alert, fresh start, home server on standby, name check, then switch on Discovery.
 
+**Latest (D273):** Quick play (Multiplayer), Quick game (Solo), anonymous coming-back counts in `pnpm reports`,
+`pnpm cloud-move rollback`. The free-plan meter (audit 07 item 3) waits: the owner wants to talk it through first,
+together with ideas to get solo players to invite friends (never paid tiers; keep it minimal). Start the next
+session by asking about that. Owner items before Verify: uptime alert, fresh start, then Verify and Discovery.
+
 **D272:** launch and beyond plan: docs/audit/07-launch-and-beyond.md. Next for Claude, before the owner clicks
 Verify (section 2): coming-back counts and first-game funnel, casual Quick play with bot fill, free-plan meter,
 `pnpm cloud-move rollback`, one-click short game. Then the update rhythm in section 5.

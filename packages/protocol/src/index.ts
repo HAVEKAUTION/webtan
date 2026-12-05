@@ -169,6 +169,11 @@ export interface LobbyState {
   /** The board code of the table's last game (D214), for "Same board again"; null before the first game. */
   lastBoard?: string | null;
   /**
+   * A Quick play table (D273): the server starts it by itself. `startsInMs`: when, counted from this message (bots
+   * take the empty seats then); null while nobody is sitting.
+   */
+  quick?: { startsInMs: number | null };
+  /**
    * Provable fairness (D96): `commit` = sha256 of the server's secret for the next game, published before anyone
    * sends their random string; `last` reveals the previous game's secret once that game is over.
    */

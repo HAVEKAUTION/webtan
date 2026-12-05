@@ -40,7 +40,8 @@ pnpm load-test      # many tables at once against a server (local only, see the 
 pnpm cloud-dev      # the Cloudflare build on this PC (workerd, http://localhost:8790, no account needed)
 pnpm e2e-cloud      # the browser tests against the Cloudflare build
 pnpm cloud-login    # owner, once: sign this PC in to Cloudflare
-pnpm cloud-move     # owner: deploy to Cloudflare, copy secrets and data (`pnpm cloud-move deploy` for updates)
+pnpm cloud-move     # owner: deploy to Cloudflare, copy secrets and data (`pnpm cloud-move deploy` for updates,
+                    # `pnpm cloud-move rollback` to put the previous version back)
 pnpm typecheck
 pnpm lint
 pnpm check          # typecheck + lint + test (run before declaring any task done)

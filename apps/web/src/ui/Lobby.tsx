@@ -1,6 +1,6 @@
 /** The online table lobby: seats, options, invites and the table code. Split out of Menus.tsx (D270). */
 import { isDiscord, openDiscordInvite } from '../discord/discord';
-import { Suspense, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { Suspense, useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { MenuBackdrop } from './Backdrop';
 import { FairnessBadge, readCode } from './BoardCode';
 import { IslandLook, MapPicker } from './MapPicker';
@@ -54,7 +54,8 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
   const o = lobby.options;
   // only the first seat you could take is the big orange one
   const firstFree = lobby.seats.findIndex((s) => !s.clientId || (lobby.started && !s.connected));
-  const setup = isHost && !lobby.started;
+  // a Quick play table (D273) uses the standard game and starts by itself: no settings, no Start button
+  const setup = isHost && !lobby.started && !lobby.quick;
   const invite = (
     <>
       <div className="hint people">
@@ -116,6 +117,9 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                   Ranked: everyone must be signed in and no seat can be a bot. Leaving or going AFK places you
                   last and gives a short ranked cooldown.
                 </p>
+              )}
+              {lobby.quick && !lobby.started && (
+                <QuickCountdown key={`${lobby.quick.startsInMs}`} ms={lobby.quick.startsInMs} />
               )}
               {lobby.code !== 'LAN' && <TableCode code={lobby.code} />}
             </>
@@ -251,9 +255,12 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                                   {mySeat === i && !lobby.started && (
                                     <button onClick={() => session.stand()}>Stand up</button>
                                   )}
-                                  {isHost && s.kind === 'human' && s.clientId !== me && (
-                                    <button onClick={() => session.setSeat(i, 'bot')}>Make bot</button>
-                                  )}
+                                  {isHost &&
+                                    !(lobby.quick && !lobby.started) &&
+                                    s.kind === 'human' &&
+                                    s.clientId !== me && (
+                                      <button onClick={() => session.setSeat(i, 'bot')}>Make bot</button>
+                                    )}
                                   {s.kind === 'bot' &&
                                     (isHost && !lobby.started && !o.ranked ? (
                                       <Select
@@ -548,9 +555,12 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
                                   {mySeat === i && !lobby.started && (
                                     <button onClick={() => session.stand()}>Stand up</button>
                                   )}
-                                  {isHost && s.kind === 'human' && s.clientId !== me && (
-                                    <button onClick={() => session.setSeat(i, 'bot')}>Make bot</button>
-                                  )}
+                                  {isHost &&
+                                    !(lobby.quick && !lobby.started) &&
+                                    s.kind === 'human' &&
+                                    s.clientId !== me && (
+                                      <button onClick={() => session.setSeat(i, 'bot')}>Make bot</button>
+                                    )}
                                   {s.kind === 'bot' &&
                                     (isHost && !lobby.started && !o.ranked ? (
                                       <Select
@@ -693,3 +703,27 @@ export function TableCode({ code }: { code: string }) {
 }
 
 /** Island size (owner wishlist "pick island size"): automatic, or either island for any number of players. */
+
+/** Quick play (D273): when the server starts this table, counted down here from the last lobby message. */
+function QuickCountdown({ ms }: { ms: number | null }) {
+  // a new lobby message remounts this (key), so the deadline is set once from it
+  const [deadline] = useState(() => (ms === null ? null : Date.now() + ms));
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (deadline === null) return;
+    const t = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(t);
+  }, [deadline]);
+  const left = deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
+  return (
+    <p className="hint quick-countdown" role="status">
+      <b>Quick play.</b>{' '}
+      {left === null
+        ? 'The countdown starts when someone sits down.'
+        : left > 0
+          ? `The game starts in ${left} s. Bots take any empty seats then.`
+          : 'Starting...'}{' '}
+      Invite friends to fill the seats with people.
+    </p>
+  );
+}
