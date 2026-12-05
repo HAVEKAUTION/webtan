@@ -10,6 +10,7 @@ import { secureSeed, type SeatInfo } from '../session/types';
 import { loadProfile } from '../profile';
 import { tips } from './prefs';
 import { markGuided } from '../progress/store';
+import { notifyChanged } from '../progress/changes';
 
 const OFFERED_KEY = 'webtan.firstGameOffered';
 
@@ -24,6 +25,7 @@ export function firstGameOffered(): boolean {
 function markOffered() {
   try {
     localStorage.setItem(OFFERED_KEY, '1');
+    notifyChanged(); // the account remembers it too (D257)
   } catch {
     // ignore
   }

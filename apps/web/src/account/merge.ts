@@ -3,6 +3,7 @@
  * Rules: the copy with more XP wins for progress and stats; achievements and claimed Voyage rewards are joined
  * (you never lose one); the newest showcase and colour win. Pure, so it is tested (merge.test.ts).
  */
+import { mergeFlags, type Flags } from './flags';
 import type { Progress } from '../progress/progress';
 import type { ShowcaseSave } from '../profile';
 
@@ -13,6 +14,8 @@ export interface CloudProfile {
   color: number;
   showcase: ShowcaseSave;
   progress: Progress;
+  /** small "already seen" states (D257) */
+  flags?: Flags;
 }
 
 const COUNTED_KEEP = 300;
@@ -42,5 +45,6 @@ export function mergeProfiles(local: CloudProfile, remote: CloudProfile | null):
       seen: [...new Set([...(local.showcase.seen ?? []), ...(remote.showcase.seen ?? [])])].sort(),
     },
     progress: { ...base, achievements, counted },
+    flags: mergeFlags(local.flags ?? {}, remote.flags, remote.updated > local.updated),
   };
 }

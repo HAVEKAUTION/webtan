@@ -8,6 +8,7 @@ import { onChanged } from '../progress/changes';
 import { loadProgress, loadRecent, mergeRecent, replaceProgress } from '../progress/store';
 import type { RecentGame } from '../progress/progress';
 import { isCloudProfile, mergeProfiles, type CloudProfile } from './merge';
+import { applyFlags, loadFlags } from './flags';
 import { apiBase, discordAuthHeader, isDiscord } from '../discord/discord';
 
 export interface OwnAccount {
@@ -156,6 +157,7 @@ class AccountClient {
     replaceProgress(merged.progress);
     saveShowcase(merged.showcase);
     saveProfile({ name: account.name, color: merged.color });
+    applyFlags(merged.flags ?? {});
     this.applying = false;
     this.set({ status: 'in', account: { ...account, profile: merged } });
     void this.push();
@@ -169,6 +171,7 @@ class AccountClient {
       color: loadProfile().color,
       showcase: loadShowcase(),
       progress: loadProgress(),
+      flags: loadFlags(),
     };
   }
 

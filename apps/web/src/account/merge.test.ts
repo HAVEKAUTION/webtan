@@ -45,3 +45,18 @@ describe('rewards already looked at travel with the account (D250)', () => {
     expect(mergeProfiles(copy({}), web).showcase.seen).toEqual(['founding-tester']);
   });
 });
+
+describe('small "already seen" states travel with the account (D257)', () => {
+  it('seen anywhere counts as seen; tips follow the newer copy', async () => {
+    const { mergeFlags } = await import('./flags');
+    expect(
+      mergeFlags({ notesSeen: '2026-12-04' }, { notesSeen: '2026-12-05', guideOffered: true }, true),
+    ).toEqual({
+      notesSeen: '2026-12-05',
+      guideOffered: true,
+    });
+    expect(mergeFlags({ tipsOff: true }, {}, false)).toEqual({ tipsOff: true });
+    expect(mergeFlags({ tipsOff: true }, {}, true)).toEqual({}); // switched back on more recently elsewhere
+    expect(mergeFlags({ guideOffered: true }, undefined, true)).toEqual({ guideOffered: true });
+  });
+});

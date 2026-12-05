@@ -2,6 +2,8 @@
  * Small preferences that several screens show and change (owner 2026-12-01: tips on/off from the game or from
  * Settings). Each is a tiny store so every checkbox stays in step.
  */
+import { notifyChanged } from '../progress/changes';
+
 const TIPS_KEY = 'webtan.tips';
 
 function read(key: string): string | null {
@@ -31,6 +33,7 @@ export const tips = {
     tipsValue = on;
     write(TIPS_KEY, on ? '1' : '0');
     for (const l of tipsListeners) l();
+    notifyChanged(); // the account remembers tips off too (D257)
   },
   subscribe(fn: () => void) {
     tipsListeners.add(fn);

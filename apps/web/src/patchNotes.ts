@@ -15,7 +15,7 @@ export const PATCH_NOTES: PatchNote[] = [
     items: [
       'Webtan now runs on Cloudflare instead of a home computer, so it stays up and is quicker to reach from anywhere.',
       'Sign in with Discord works on the new address, in the browser and in voice channels.',
-      'Rewards you have already looked at stay looked at, in Discord and on every device: no more New rewards unlocked every time you sign in.',
+      'Rewards you have already looked at stay looked at, in Discord and on every device: no more New rewards unlocked every time you sign in. The same goes for the News marker, the first-game offer and tips switched off.',
       'Coming back to Webtan loads much faster, because your browser keeps the game files.',
       'More people can play in Discord at the same time.',
       'Your account plays in one place at a time. Open Webtan in a second window or in Discord and it asks whether to play there instead; the other one stops, so nothing gets mixed up.',
