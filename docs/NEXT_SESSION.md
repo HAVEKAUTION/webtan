@@ -2,7 +2,11 @@
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
-**Latest (2026-12-05, D267):** the 5-6 player special building phase (RULES §4.4, owner: "do whatever is best"
+**Latest (2026-12-05, D268):** verification paperwork (launch-kit/directory/) now points at the Cloudflare address;
+Privacy names Cloudflare as host. Owner next: Teams > New Team, move the app, 2FA, then open App Verification and
+report the checklist.
+
+**D267:** the 5-6 player special building phase (RULES §4.4, owner: "do whatever is best"
 after asking for the official rules to be followed closely). New 5-6 player games (solo and online) have it; old
 logs and saves replay unchanged. Owner to try: a 5-player solo game, end a turn, watch the bots build, and press
 Done on your own chance to build.

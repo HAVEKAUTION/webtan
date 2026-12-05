@@ -142,6 +142,11 @@ function Privacy() {
         kept for up to 14 days so we can fix bugs, then deleted automatically. Your internet address is used
         only while you are connected, to stop abuse such as flooding, and is not stored.
       </p>
+      <h4>Where it is kept</h4>
+      <p>
+        The game and everything above that leaves your device are hosted on Cloudflare, which runs the
+        servers for us. Everything travels over an encrypted connection. Nothing is shared with anyone else.
+      </p>
       <h4>Accounts</h4>
       <p>
         If you create an account, we store your display name, your profile (showcase, progress and stats),

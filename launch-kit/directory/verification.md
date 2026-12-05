@@ -55,21 +55,20 @@ Founding Tester and Bug Hunter roles that match rewards earned in the game.
 **How can a user delete their data?** In the game: Profile > Account > Delete account. Or ask in our Discord server
 (#help) or message a Team member, and we delete it by hand.
 
-**Where is it stored and how is it protected?** On our own server: an encrypted (HTTPS) connection only; the game runs
-in a container with no special rights; the bot token and client secret are kept only on the server, never in the
+**Where is it stored and how is it protected?** On Cloudflare (Workers and a Durable Object database, since D245): an
+encrypted (HTTPS) connection only; the bot token and client secret are kept only on the server, never in the
 code or in chats; sign-in uses passkeys or Discord, so we never store passwords; daily backups of accounts, the last
 14 kept.
 
 ## Links
 
-- Terms of Service: https://webtan.tail1d0aed.ts.net/terms
-- Privacy Policy: https://webtan.tail1d0aed.ts.net/privacy
+- Terms of Service: https://webtan.webtan-game.workers.dev/terms
+- Privacy Policy: https://webtan.webtan-game.workers.dev/privacy
 - Support server: https://discord.gg/PT4KTwfZhQ
-- Interactions endpoint: https://webtan.tail1d0aed.ts.net/api/discord/interactions
+- Interactions endpoint: https://webtan.webtan-game.workers.dev/api/discord/interactions
 
 ## Things Discord may still ask for
 
-- **A stable address.** Our site address is a Tailscale one (`webtan.tail1d0aed.ts.net`). If they ask for a domain
-  of our own, that is the hosting decision in RELEASE_PLAN section 0 (Cloudflare, free) and a domain (not free;
-  ask the owner).
+- **A stable address.** Since the move to Cloudflare (D245) the address is `webtan.webtan-game.workers.dev`, which
+  stays ours for free. A domain of our own is not free; ask the owner if Discord insists.
 - **A support email.** We have none yet; the support server is the contact. A free mailbox for Webtan would do.
