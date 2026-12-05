@@ -69,10 +69,14 @@ export function useActivity(): Activity | null {
         .then((d) => alive && setA(d && typeof d.online === 'number' ? { ...d, region } : null))
         .catch(() => alive && setA(null));
     void check();
-    const t = setInterval(check, 30_000);
+    // skipped while the page is hidden (D269: requests count against the free hosting allowance)
+    const t = setInterval(() => !document.hidden && check(), 30_000);
+    const onShow = () => !document.hidden && check();
+    document.addEventListener('visibilitychange', onShow);
     return () => {
       alive = false;
       clearInterval(t);
+      document.removeEventListener('visibilitychange', onShow);
     };
   }, []);
   return a;

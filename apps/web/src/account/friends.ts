@@ -53,15 +53,23 @@ class FriendsStore {
     this.listeners.add(fn);
     if (this.listeners.size === 1) {
       void this.refresh();
-      this.timer = setInterval(() => void this.refresh(), POLL_MS);
+      // a hidden page (another tab, Discord in the background) skips the poll and catches up when shown again:
+      // every request counts against the free hosting allowance (D269)
+      this.timer = setInterval(() => !document.hidden && void this.refresh(), POLL_MS);
+      document.addEventListener('visibilitychange', this.onShow);
     }
     return () => {
       this.listeners.delete(fn);
       if (!this.listeners.size && this.timer) {
         clearInterval(this.timer);
         this.timer = null;
+        document.removeEventListener('visibilitychange', this.onShow);
       }
     };
+  };
+
+  private onShow = () => {
+    if (!document.hidden) void this.refresh();
   };
 
   private emit() {

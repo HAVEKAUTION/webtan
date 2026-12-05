@@ -2,7 +2,11 @@
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
-**Latest (2026-12-05, D268):** verification paperwork (launch-kit/directory/) now points at the Cloudflare address;
+**Latest (2026-12-05, D269):** readiness check for Discord verification: docs/audit/06-pre-verification-check.md
+(what the owner does before Verify, what must happen before going public, what waits for patches). Next for Claude:
+invites and presence down one socket instead of polling (free plan request allowance) before the public listing.
+
+**D268:** verification paperwork (launch-kit/directory/) now points at the Cloudflare address;
 Privacy names Cloudflare as host. Owner next: Teams > New Team, move the app, 2FA, then open App Verification and
 report the checklist.
 

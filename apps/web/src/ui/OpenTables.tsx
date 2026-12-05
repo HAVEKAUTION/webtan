@@ -17,7 +17,8 @@ export function OpenTables({ onJoin }: { onJoin: (code: string) => void }) {
         .then((r) => live && setTables(r.tables))
         .catch(() => live && setTables([]));
     void load();
-    const t = setInterval(load, 4000);
+    // every 6 s while shown, never while the page is hidden (D269: free hosting allowance)
+    const t = setInterval(() => !document.hidden && load(), 6000);
     return () => {
       live = false;
       clearInterval(t);

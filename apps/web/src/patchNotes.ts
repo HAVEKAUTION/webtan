@@ -13,6 +13,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '2026-12-05',
     title: 'A new home for Webtan',
     items: [
+      'Webtan does less in the background: friend lists, open tables and player counts stop checking for news while the game is hidden, and catch up the moment you come back.',
       'Games with 5 or 6 players now follow the official rule for big tables: when a turn ends, everyone else gets a chance to build before the next roll, one at a time. Build or buy a card, then press Done. No trading then, and anyone with nothing to build is skipped.',
       'Webtan now runs on Cloudflare instead of a home computer, so it stays up and is quicker to reach from anywhere.',
       'Sign in with Discord works on the new address, in the browser and in voice channels.',
