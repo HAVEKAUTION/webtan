@@ -63,7 +63,6 @@ export default function App() {
           onNet={(name, room) =>
             setScreen({ kind: 'net', session: new NetSession(name, room, discordNetOptions()) })
           }
-          onTheatre={(session) => setScreen({ kind: 'theatre', session })}
           onProfile={() => setScreen({ kind: 'profile' })}
           notice={notice}
           onDismissNotice={() => setNotice(null)}

@@ -39,7 +39,6 @@ import {
 
 const BOT_LEVEL_CHOICES = Object.keys(BOT_LEVELS) as BotLevel[];
 import { LocalSession, clearSave } from '../session/local';
-import { ReplaySession } from '../session/replay';
 import type { NetSession } from '../session/net';
 import { secureSeed, type SeatInfo } from '../session/types';
 import {
@@ -1104,32 +1103,6 @@ export function Lobby({ session, onBack }: { session: NetSession; onBack: () => 
         />
       </div>
     </div>
-  );
-}
-
-/** Main-menu entry to the theatre: pick a saved game log (from "Copy log" or the server's logs folder). */
-export function TheatreOpener({ onOpen }: { onOpen: (s: ReplaySession) => void }) {
-  const [err, setErr] = useState('');
-  return (
-    <>
-      <label className="file-btn">
-        Theatre: watch a game back
-        <input
-          type="file"
-          accept=".json,application/json"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-              onOpen(ReplaySession.fromJson(await file.text()));
-            } catch (x) {
-              setErr(x instanceof Error ? x.message : String(x));
-            }
-          }}
-        />
-      </label>
-      {err && <p className="error">{err}</p>}
-    </>
   );
 }
 

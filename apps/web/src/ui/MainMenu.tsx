@@ -50,12 +50,10 @@ function useCollectables() {
   return countCollectables(p, s.claimed, grants, seenGrants(), list.incoming.length);
 }
 
-import type { ReplaySession } from '../session/replay';
 import { sound } from '../audio/sound';
 import { loadProfile, loadShowcase, type Profile } from '../profile';
 import { Wordmark } from './Brand';
 import { About, type AboutTab } from './About';
-import { TheatreOpener } from './Menus';
 import { colorById } from './theme';
 import { webglAvailable } from '../render/webgl';
 import { REGION_NAMES, useActivity } from '../online/activity';
@@ -81,7 +79,6 @@ export function MainMenu({
   onGuided,
   onNet,
   onContinue,
-  onTheatre,
   onProfile,
   notice = null,
   onDismissNotice = () => {},
@@ -96,7 +93,6 @@ export function MainMenu({
   /** room: 'new' (create a table), a join code, or 'LAN' (the local-network table) */
   onNet: (name: string, room: string) => void;
   onContinue: () => void;
-  onTheatre: (s: ReplaySession) => void;
   /** Opens the profile screen. */
   onProfile: () => void;
 }) {
@@ -226,7 +222,6 @@ export function MainMenu({
               <button className={hasSave() ? '' : 'primary'} onClick={onLocal}>
                 New game
               </button>
-              <TheatreOpener onOpen={onTheatre} />
             </>
           )}
           {panel === 'online' && (
