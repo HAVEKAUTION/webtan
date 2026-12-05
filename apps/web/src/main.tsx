@@ -14,6 +14,7 @@ import './table.css';
 import { installErrorReports } from './errorReports';
 import { count } from './playCounts';
 import { installUiScale } from './uiScale';
+import { watch } from './online/watch';
 // one style for every screen, loaded last so it wins over older per-screen rules (D232)
 import './system.css';
 
@@ -21,7 +22,10 @@ installErrorReports();
 installUiScale();
 // Privacy, Terms, Fair play and Credits at their own addresses (Discord app review, D207)
 const page = ABOUT_PATHS[location.pathname.replace(/\/+$/, '')];
-if (!page) count('session');
+if (!page) {
+  count('session');
+  watch.start(); // news over one connection instead of polling (D271)
+}
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

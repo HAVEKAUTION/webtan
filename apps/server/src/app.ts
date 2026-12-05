@@ -24,7 +24,8 @@ import { DiscordAuth, readDiscordConfig } from './accounts/discord';
 import { Friends } from './accounts/friends';
 import { Reports, lopsidedTrades, readOwners } from './accounts/reports';
 import { AccountStore } from './accounts/store';
-import { Activity } from './activity';
+import { Activity, isRegion } from './activity';
+import { TICK_MS, Watchers, type Watcher } from './watch';
 import { handleAdmin } from './admin';
 import { BugReports } from './bugReports';
 import { handleClientError } from './clientErrors';
@@ -447,6 +448,19 @@ export function createApp(p: Platform) {
   const connectionsByIp = new Map<string, number>();
   // new tables per minute from one address; raised only for a local load test (pnpm load-test)
   const presence = new Presence();
+  // open pages kept up to date over their socket instead of polling (D271)
+  const watchers = new Watchers({ friends, presence, activity, playing: () => rooms.playing() });
+  // the timer runs only while a page watches, so an empty server (or Cloudflare hub) can go to sleep
+  let watchTick: ReturnType<typeof setInterval> | null = null;
+  const watchTimer = () => {
+    if (watchers.size && !watchTick) {
+      watchTick = setInterval(() => watchers.tick(), TICK_MS);
+      (watchTick as { unref?: () => void }).unref?.();
+    } else if (!watchers.size && watchTick) {
+      clearInterval(watchTick);
+      watchTick = null;
+    }
+  };
   const matches = new MatchHistory(accounts.db);
   const matchLimit = new PerKeyLimit(30, 60 * 60_000);
   const kept = new Kept(accounts.db);
@@ -477,6 +491,7 @@ export function createApp(p: Platform) {
     let accountId: string | null = null;
     let room: Room | null = null;
     let detach: (() => void) | null = null;
+    let watcher: Watcher | null = null;
     // Flood guard: a person clicks a few times a second; a script sending hundreds gets dropped, then cut off.
     const limit = new RateLimit(20, 40);
     const send = (m: ServerMessage) => {
@@ -489,6 +504,26 @@ export function createApp(p: Platform) {
     const handle = (data: string) => {
       const m = parseClientMessage(data);
       if (!m) return fail('Bad message.');
+      // D271: a page that only wants news (friends, invites, one place at a time, counts), not a table
+      if (m.t === 'watch') {
+        if (room || watcher) return fail('Already connected.');
+        if (m.protocol !== PROTOCOL_VERSION) return fail('Version mismatch: refresh the page.');
+        if (!Presence.validDevice(m.device)) return fail('Bad watch.');
+        const account = accounts.session(readCookie({ headers }, COOKIE)) ?? accounts.session(m.session);
+        watcher = {
+          accountId: account?.id ?? null,
+          device: m.device,
+          where: m.where,
+          region: isRegion(m.region) ? m.region : 'eu',
+          visitor: m.visitor,
+          send,
+        };
+        watchers.add(watcher);
+        watchTimer();
+        return;
+      }
+      if (m.t === 'here') return void (watcher && watchers.here(watcher, true));
+      if (watcher) return fail('This connection only watches.');
       if (m.t === 'hello') {
         if (m.protocol !== PROTOCOL_VERSION) return fail('Version mismatch: refresh the page.');
         if (room) return fail('Already at a table.');
@@ -660,6 +695,10 @@ export function createApp(p: Platform) {
       closed() {
         uncount();
         detach?.();
+        if (watcher) {
+          watchers.remove(watcher);
+          watchTimer();
+        }
         if (clientId && room) {
           room.leave(clientId, send);
           if (accountId) friends.atTable(accountId, null);
@@ -672,6 +711,7 @@ export function createApp(p: Platform) {
   /** Before the server stops: the tables as they are (written by the caller), and every game log written. */
   function shutdown(): { rooms: string; logsWritten: Promise<unknown> } {
     closing = true;
+    if (watchTick) clearInterval(watchTick);
     return { rooms: rooms.saveJson(), logsWritten: flushLogs() };
   }
 

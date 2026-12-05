@@ -7,6 +7,8 @@
  * is in use and may take over ("Play here"), which closes the first one's game connection and tells it on its next
  * check-in. A device that stops checking in (closed, crashed, offline) lets go after STALE_MS, and closing a page
  * lets go at once (`POST /api/here/leave`, sent as the page closes). Signed-out players are not affected.
+ * Since D271 an open page is kept here by its watch socket (watch.ts) instead, and told at once when the account
+ * changes hands (`onChange`); the HTTP check-ins remain for when that socket is down.
  */
 import type { Platform } from '@webtan/protocol';
 
@@ -28,6 +30,9 @@ export class Presence {
   /** game connections per account, to close the old place's when another takes over */
   private sockets = new Map<string, Set<{ device: string; kick: () => void }>>();
 
+  /** Told when an account changes hands (D271), so its open pages hear at once (watch.ts). */
+  onChange: (account: string) => void = () => {};
+
   constructor(private now: () => number = Date.now) {}
 
   static validDevice(d: unknown): d is string {
@@ -39,6 +44,7 @@ export class Presence {
     const t = this.now();
     const h = this.held.get(account);
     if (h && h.device !== device && t - h.seen < STALE_MS && !take) return { ok: false, where: h.where };
+    const moved = !h || h.device !== device;
     if (h && h.device !== device) {
       this.owners.delete(h.device);
       this.kick(account, device);
@@ -46,6 +52,7 @@ export class Presence {
     this.held.set(account, { device, where, seen: t });
     this.owners.set(device, account);
     this.sweep(t);
+    if (moved) this.onChange(account);
     return { ok: true };
   }
 
@@ -54,7 +61,10 @@ export class Presence {
     const account = this.owners.get(device);
     if (!account) return;
     this.owners.delete(device);
-    if (this.held.get(account)?.device === device) this.held.delete(account);
+    if (this.held.get(account)?.device === device) {
+      this.held.delete(account);
+      this.onChange(account);
+    }
   }
 
   /**

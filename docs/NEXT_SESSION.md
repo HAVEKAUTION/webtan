@@ -2,7 +2,12 @@
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
-**Latest (2026-12-05, D270):** big files split (pure moves, all tests and browser tests pass); the owner's email
+**Latest (2026-12-05, D271):** instant invites: friends, invites, one place at a time and player counts arrive over
+one WebSocket per page (server watch.ts, page online/watch.ts) instead of polling; the old timers only stand in while
+it is down. That was the last Claude item before the public listing. Owner items left (docs/audit/06): uptime
+alert, fresh start, home server on standby, name check, then switch on Discovery.
+
+**D270:** big files split (pure moves, all tests and browser tests pass); the owner's email
 rewritten out of all commits (GitHub private address, force-pushed; backup bundle in data/). Owner: in GitHub
 Settings > Emails, tick Keep my email addresses private and Block command line pushes that expose my email.
 

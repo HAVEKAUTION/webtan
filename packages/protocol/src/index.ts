@@ -231,7 +231,22 @@ export type ClientMessage =
   /** Emote (D192): one of EMOTES by number, shown over the sender's banner; same limit as chat. */
   | { t: 'emote'; emote: number }
   /** Vote to pause (D165): ask, answer, or resume early. */
-  | { t: 'pause'; do: 'ask' | 'yes' | 'no' | 'resume' };
+  | { t: 'pause'; do: 'ask' | 'yes' | 'no' | 'resume' }
+  /**
+   * D271: keep this open page up to date (friends, invites, one place at a time, player counts) over this socket
+   * instead of polling. Instead of hello, not with it. `session`: as in hello. `region`, `visitor`: as /api/activity.
+   */
+  | {
+      t: 'watch';
+      protocol: number;
+      device: string;
+      where: Platform;
+      region: string;
+      visitor: string;
+      session?: string;
+    }
+  /** On a watch socket: "Play here" (D252). */
+  | { t: 'here'; take: true };
 
 /** Quick chat phrases (D169): fixed, friendly, useful mid-game. Index = the number sent. Append only. */
 export const QUICK_CHAT = [
@@ -312,6 +327,13 @@ export interface PausePublic {
 }
 
 export type ServerMessage =
+  /** Watch sockets (D271): the friends list (the shape /api/friends returns), sent when it changes. */
+  | { t: 'friends'; list: unknown }
+  /** Watch sockets: whether this page holds the account (one place at a time, D252). */
+  | { t: 'here'; ok: true }
+  | { t: 'here'; ok: false; where: Platform }
+  /** Watch sockets: how many people are on (as /api/activity). */
+  | { t: 'activity'; online: number; inRegion: number; playing: number }
   | { t: 'lobby'; lobby: LobbyState; you: string }
   | {
       t: 'game';

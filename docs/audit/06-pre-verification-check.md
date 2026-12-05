@@ -18,7 +18,7 @@ plan's daily request allowance.
 | Security | Cheat test on the live server 20/20 refused; security check D263; HTTPS only, HSTS, nosniff, Permissions-Policy; sign-in by passkey or Discord (`identify` only), no passwords stored. One package advisory (zod inside Discord's own SDK, runs only in the player's browser on Discord's messages; Discord's newest SDK still needs it) | Ready |
 | Content-Security-Policy | Report-only on purpose. 8 reports in 2 days, all "inline script", from inside Discord's frame and from Firefox (browser add-ons or Discord's own script, not ours: our page has no inline script) | Ready as is; enforce later |
 | Speed | First byte 34 ms; main code 232 KB + 3D code 242 KB over the wire (Brotli), cached for a year; phones draw fewer frames when idle | Ready |
-| Backend capacity (free plan) | Free plan: 100,000 requests a day, then errors until 00:00 UTC. A signed-in player with the menu open used about 660 requests an hour (friends every 10 s, presence every 20 s, activity every 30 s, open tables every 4 s). Fixed today: friends, activity and open tables pause while the page is hidden, open tables every 6 s. Still about 150-250 player-hours a day before the limit | Fine for verification and the closed beta. **Must fix before going public** (below) |
+| Backend capacity (free plan) | Free plan: 100,000 requests a day, then errors until 00:00 UTC. A signed-in player with the menu open used about 660 requests an hour (friends every 10 s, presence every 20 s, activity every 30 s, open tables every 4 s). Fixed today: friends, activity and open tables pause while the page is hidden, open tables every 6 s. Then (D271) all of it except open tables moved to one socket per page: one request per visit | Ready |
 | Monitoring | Crash reports and anonymous play counts work (100% crash-free on 3, 4 and 5 Dec); no uptime alert yet | Before going public (owner) |
 | Frontend and design | Style overhaul pass 1 done (D232-D234); layout tests at 6 screen sizes, nothing overlaps; phone sheets | Ready. More polish is a patch item, Discord does not review art |
 | Sound | Two original tracks, credited ("made with Suno"); sea, wind and effects made in code; loudness pass by ear still to do | Ready for verification. Suno free-plan tracks are fine while Webtan earns nothing |
@@ -40,8 +40,8 @@ plan's daily request allowance.
 
 ## Before switching to public (Discovery / App Directory)
 
-1. **Request allowance (Claude):** send friend invites and presence down one socket instead of polling, so an idle
-   player costs almost nothing. Alternative: the $5 plan lifts the limit 10-100 times (owner's call, $0 rule).
+1. **Request allowance (Claude): done (D271).** Friends, invites, one place at a time and player counts now come down
+   one socket per page; an open page costs one request instead of about 660 an hour.
 2. **Uptime alert (owner):** a free uptime monitor on `/healthz` that emails you when the site is down.
 3. **Fresh start (owner decides when):** wipe the test accounts, keep Ri and tdQau.
 4. **Home server on standby** (CLOUDFLARE_MOVE step 10).

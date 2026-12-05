@@ -40,12 +40,12 @@ test('a second window is asked to Play here, and the first one stops when it doe
   await second.getByRole('button', { name: 'Play here instead' }).click();
   await expect(second.getByRole('alertdialog')).toHaveCount(0);
 
-  // the first window hears at its next check-in (made at once here by coming back to the tab)
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.getByRole('heading', { name: 'You opened Webtan somewhere else' })).toBeVisible();
+  // the first window hears at once (D271: told over its watch connection)
+  await expect(page.getByRole('heading', { name: 'You opened Webtan somewhere else' })).toBeVisible({
+    timeout: 3000,
+  });
 
-  // closing the second window lets go at once: the first can play again without waiting
+  // closing the second window lets go at once, and the first is handed the game back by itself (D271)
   await second.close();
-  await page.getByRole('button', { name: 'Play here instead' }).click();
-  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(page.getByRole('alertdialog')).toHaveCount(0, { timeout: 3000 });
 });

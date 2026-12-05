@@ -27,6 +27,8 @@ export class Friends {
   private seen = new Map<string, number>();
   private tables = new Map<string, string>();
   private invites = new Map<string, Invite[]>();
+  /** Told whose friends list just changed (D271): open pages get the new list at once (watch.ts). */
+  onChange: (ids: string[]) => void = () => {};
 
   constructor(
     private db: Db,
@@ -55,9 +57,22 @@ export class Friends {
     this.seen.set(id, this.now());
   }
   atTable(id: string, table: string | null) {
+    const was = this.tables.get(id) ?? null;
     if (table) this.tables.set(id, table);
     else this.tables.delete(id);
     this.touch(id);
+    // friends see the table at once (to join you); everyone of theirs is told
+    if (was !== table) this.onChange(this.friendIds(id));
+  }
+  /** Accepted friends of `id`. */
+  friendIds(id: string): string[] {
+    return (
+      this.db
+        .prepare(
+          'SELECT CASE WHEN a = ? THEN b ELSE a END AS other FROM friends WHERE (a = ? OR b = ?) AND accepted = 1',
+        )
+        .all(id, id, id) as { other: string }[]
+    ).map((r) => r.other);
   }
   isOnline(id: string) {
     return this.now() - (this.seen.get(id) ?? 0) < ONLINE_MS || this.tables.has(id);
@@ -104,6 +119,7 @@ export class Friends {
     this.db
       .prepare('INSERT INTO friends (a, b, accepted, created) VALUES (?, ?, 0, ?)')
       .run(from, to, this.now());
+    this.onChange([from, to]);
     return { ok: true, message: 'Request sent.' };
   }
 
@@ -113,6 +129,7 @@ export class Friends {
     if (this.count(me) >= MAX_FRIENDS)
       return { ok: false, message: `You can have up to ${MAX_FRIENDS} friends.` };
     this.db.prepare('UPDATE friends SET accepted = 1 WHERE a = ? AND b = ?').run(them, me);
+    this.onChange([me, them]);
     return { ok: true, message: "You're now friends." };
   }
 
@@ -122,16 +139,19 @@ export class Friends {
       .prepare('DELETE FROM friends WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)')
       .run(me, them, them, me);
     this.dropInvites(me, them);
+    this.onChange([me, them]);
   }
 
   block(me: string, them: string) {
     if (me === them) return;
     this.remove(me, them);
     this.db.prepare('INSERT OR IGNORE INTO blocks (blocker, blocked) VALUES (?, ?)').run(me, them);
+    this.onChange([me]);
   }
 
   unblock(me: string, them: string) {
     this.db.prepare('DELETE FROM blocks WHERE blocker = ? AND blocked = ?').run(me, them);
+    this.onChange([me]);
   }
 
   // ---------- lists
@@ -189,6 +209,7 @@ export class Friends {
     );
     list.push({ from: from.name, fromCode: from.friendCode, table, at: t });
     this.invites.set(to, list.slice(-10));
+    this.onChange([to]); // the invite pops up on their screen at once
     return null;
   }
 
@@ -197,6 +218,7 @@ export class Friends {
       me,
       (this.invites.get(me) ?? []).filter((i) => i.fromCode !== fromCode),
     );
+    this.onChange([me]);
   }
 
   private dropInvites(a: string, b: string) {

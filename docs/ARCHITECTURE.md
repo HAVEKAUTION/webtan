@@ -38,7 +38,8 @@ webtan/
         progress/      # profile progress on this device: store.ts, cosmetics.ts (cards/emblems/titles/voyage,
                        # profile THEMES, rewardRarity), emotes.ts (which emotes you own, EMOTE_FAMILIES, the emote
                        # deck, emote rarity); the Showcase (incl. deck and theme) syncs with the account
-        account/       # sign-in (Discord OAuth), friends.ts (list, invites; polls every 20 s while shown)
+        account/       # sign-in (Discord OAuth), friends.ts (list, invites), presence.ts (one place at a time)
+        online/        # watch.ts: one socket per page brings friends, invites, presence, counts (D271)
         discord/       # Discord Activity glue (embedded SDK, presence)
         online/        # lobby / table views for online play
         uiScale.ts     # interface size: auto per screen + the user's slider (CSS zoom on HUD layers)
@@ -195,6 +196,8 @@ What exists: `apps/server` runs the same engine and holds the log; every client 
 events after each accepted action (no optimistic UI yet). Clients join a table by code (or the LAN table) with a
 secret token; others only see its fingerprint. Seeds are committed before the game and mixed with each player's
 randomness (provable fairness). The turn clock and stand-in bots run on the server.
+Besides tables, each open page keeps one `watch` socket (D271, server watch.ts): the server pushes the friends list,
+invites, one place at a time and player counts as they change, instead of the page polling.
 
 The original plan, kept for the parts not done yet (optimistic UI, hosting):
 - Server-authoritative: the server runs the same engine, holds the log, and broadcasts each accepted action +

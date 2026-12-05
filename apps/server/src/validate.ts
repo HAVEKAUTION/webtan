@@ -31,6 +31,20 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         (m.device === undefined || (typeof m.device === 'string' && m.device.length <= 64))
         ? (m as ClientMessage)
         : null;
+    case 'watch':
+      return typeof m.protocol === 'number' &&
+        typeof m.device === 'string' &&
+        m.device.length <= 64 &&
+        (m.where === 'discord' || m.where === 'web') &&
+        typeof m.region === 'string' &&
+        m.region.length <= 10 &&
+        typeof m.visitor === 'string' &&
+        m.visitor.length <= 40 &&
+        (m.session === undefined || (typeof m.session === 'string' && m.session.length <= 100))
+        ? (m as ClientMessage)
+        : null;
+    case 'here':
+      return m.take === true ? (m as ClientMessage) : null;
     case 'chat':
       return isInt(m.phrase, 0, 99) ? (m as ClientMessage) : null;
     case 'emote':

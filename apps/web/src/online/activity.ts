@@ -5,50 +5,11 @@
  */
 import { apiBase } from '../discord/discord';
 import { useEffect, useState } from 'react';
+import { watch } from './watch';
 
-export type Region = 'oce' | 'asia' | 'eu' | 'africa' | 'na' | 'sa';
-export const REGION_NAMES: Record<Region, string> = {
-  oce: 'Oceania',
-  asia: 'Asia',
-  eu: 'Europe',
-  africa: 'Africa',
-  na: 'North America',
-  sa: 'South America',
-};
-
-const SOUTH_AMERICA =
-  /^America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Lima|Bogota|Caracas|Montevideo|Asuncion|La_Paz|Guayaquil|Cayenne|Paramaribo|Guyana|Recife|Fortaleza|Manaus|Belem|Bahia)/;
-
-/** Time zone (e.g. "Australia/Adelaide") to a broad region. */
-export function regionOf(timeZone: string): Region {
-  if (/^(Australia|Pacific)\//.test(timeZone)) return 'oce';
-  if (/^(Asia|Indian)\//.test(timeZone)) return 'asia';
-  if (/^Africa\//.test(timeZone)) return 'africa';
-  if (SOUTH_AMERICA.test(timeZone)) return 'sa';
-  if (/^(America|Canada|US)\//.test(timeZone)) return 'na';
-  return 'eu';
-}
-
-export function myRegion(): Region {
-  try {
-    return regionOf(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '');
-  } catch {
-    return 'eu';
-  }
-}
-
-function visitorId(): string {
-  try {
-    let v = sessionStorage.getItem('webtan.visitor');
-    if (!v) {
-      v = crypto.randomUUID().replace(/-/g, '');
-      sessionStorage.setItem('webtan.visitor', v);
-    }
-    return v;
-  } catch {
-    return 'anonymous0';
-  }
-}
+import { myRegion, visitorId } from './region';
+export { REGION_NAMES, myRegion, regionOf, type Region } from './region';
+import type { Region } from './region';
 
 export interface Activity {
   online: number;
@@ -59,7 +20,10 @@ export interface Activity {
 
 /** Polls every 30 s while mounted; null when the game server can't be reached (offline play still works). */
 export function useActivity(): Activity | null {
-  const [a, setA] = useState<Activity | null>(null);
+  const [a, setA] = useState<Activity | null>(() => {
+    const l = watch.lastActivity;
+    return l ? { online: l.online, inRegion: l.inRegion, playing: l.playing, region: myRegion() } : null;
+  });
   useEffect(() => {
     const region = myRegion();
     let alive = true;
@@ -68,13 +32,18 @@ export function useActivity(): Activity | null {
         .then((r) => (r.ok ? (r.json() as Promise<Omit<Activity, 'region'>>) : null))
         .then((d) => alive && setA(d && typeof d.online === 'number' ? { ...d, region } : null))
         .catch(() => alive && setA(null));
-    void check();
-    // skipped while the page is hidden (D269: requests count against the free hosting allowance)
-    const t = setInterval(() => !document.hidden && check(), 30_000);
-    const onShow = () => !document.hidden && check();
+    // the counts arrive over the watch connection (D271); ask ourselves only while it is down, never while hidden
+    const off = watch.on((m) => {
+      if (m.t === 'activity' && alive)
+        setA({ online: m.online, inRegion: m.inRegion, playing: m.playing, region });
+    });
+    if (!watch.isOpen()) void check();
+    const t = setInterval(() => !document.hidden && !watch.isOpen() && check(), 30_000);
+    const onShow = () => !document.hidden && !watch.isOpen() && check();
     document.addEventListener('visibilitychange', onShow);
     return () => {
       alive = false;
+      off();
       clearInterval(t);
       document.removeEventListener('visibilitychange', onShow);
     };

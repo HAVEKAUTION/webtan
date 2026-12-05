@@ -1,8 +1,10 @@
 /**
  * Friends (server: apps/server/src/accounts/friends.ts). Add by friend code, accept, see who is online and at which
- * table, invite to yours, block. Signed-in players only. The list refreshes every 10 s while anything shows it.
+ * table, invite to yours, block. Signed-in players only. New lists arrive over the watch connection the moment they
+ * change (D271); only while that is down does the list refresh every 10 s while anything shows it.
  */
 import { account, call } from './account';
+import { watch } from '../online/watch';
 
 export interface Friend {
   name: string;
@@ -40,6 +42,13 @@ class FriendsStore {
   private lastStatus = account.state.status;
 
   constructor() {
+    // pushed by the server as it changes (D271)
+    watch.on((m) => {
+      if (m.t !== 'friends' || account.state.status !== 'in') return;
+      this.state = m.list as FriendsList;
+      this.error = null;
+      this.emit();
+    });
     // signing in (or the page finding out you already are) loads the list at once, not on the next poll
     account.subscribe(() => {
       const now = account.state.status;
@@ -55,7 +64,7 @@ class FriendsStore {
       void this.refresh();
       // a hidden page (another tab, Discord in the background) skips the poll and catches up when shown again:
       // every request counts against the free hosting allowance (D269)
-      this.timer = setInterval(() => !document.hidden && void this.refresh(), POLL_MS);
+      this.timer = setInterval(() => !document.hidden && !watch.isOpen() && void this.refresh(), POLL_MS);
       document.addEventListener('visibilitychange', this.onShow);
     }
     return () => {
@@ -69,7 +78,7 @@ class FriendsStore {
   };
 
   private onShow = () => {
-    if (!document.hidden) void this.refresh();
+    if (!document.hidden && !watch.isOpen()) void this.refresh();
   };
 
   private emit() {

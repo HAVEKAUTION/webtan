@@ -76,3 +76,36 @@ test('add a friend by code, accept, see them online, invite to a table, join fro
   await popup.getByRole('button', { name: 'Join', exact: true }).click();
   await expect(ben.locator('.table-code b')).toHaveText(table);
 });
+
+/**
+ * D271: news arrives over one connection as it happens. A friend request shows on Ben's open Friends tab, and an
+ * invite pops up on his main menu, both within a few seconds and without reloading (the old polling took up to 10 s
+ * and the friends test reloaded to see them).
+ */
+test('a friend request and an invite arrive at once, without reloading', async ({ browser }) => {
+  const ana = await player(browser, 'Ana Quick');
+  const ben = await player(browser, 'Ben Quick');
+  const watched: string[] = [];
+  ben.on('websocket', (ws) => ws.on('framesent', (f) => watched.push(String(f.payload))));
+  await ben.reload(); // so the watch connection is seen from its start
+  await ben.getByRole('button', { name: 'Your profile' }).click();
+  await ben.getByRole('tab', { name: 'Friends' }).click();
+  const benCode = (await ben.locator('.fr-code code').textContent())!.trim();
+  await expect.poll(() => watched.some((p) => p.includes('"t":"watch"'))).toBe(true);
+
+  await ana.getByLabel("A friend's code").fill(benCode);
+  await ana.getByRole('button', { name: 'Add friend' }).click();
+  await ben.getByRole('button', { name: 'Accept' }).click({ timeout: 3000 });
+  await expect(ben.locator('.fr-list li', { hasText: 'Ana Quick' })).toBeVisible();
+
+  // Ben goes back to the main menu and waits there; the invite must reach the open page by itself
+  await ben.goto('/');
+  await expect.poll(() => watched.filter((p) => p.includes('"t":"watch"')).length).toBeGreaterThan(1);
+  await ana.reload();
+  await ana.getByRole('button', { name: /^Multiplayer/ }).click();
+  await ana.getByRole('button', { name: 'Create a table' }).click();
+  await ana.locator('.invite-friends').getByRole('button', { name: 'Invite' }).click();
+  await expect(ben.getByRole('alertdialog', { name: 'Table invite' })).toContainText('Ana Quick', {
+    timeout: 3000,
+  });
+});
