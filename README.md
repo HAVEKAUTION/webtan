@@ -4,7 +4,7 @@ A free hex-island trading and building game for 2–6 players, in the tradition 
 board games. The traditional rules, with our own name, art, music and wording. It runs in the browser on computers
 and phones, and inside Discord as an Activity.
 
-**Play:** https://webtan.tail1d0aed.ts.net (or start it from a Discord voice channel)
+**Play:** https://webtan.webtan-game.workers.dev (or start it from a Discord voice channel)
 
 **Show someone:** [`docs/showcase/`](docs/showcase/README.md) is a simple page of screenshots and a plain
 explanation of the game (screenshots retaken with `SHOWCASE=1 npx playwright test e2e/showcase.spec.ts`).
@@ -110,5 +110,5 @@ original game's: our own name, procedural art, rules in our own words, our own m
 
 ## Licence
 
-Private for now; all rights reserved. The licence for a public release is still to be chosen (see
-`docs/RELEASE_PLAN.md`).
+All rights reserved. The code is public so people can read and review it (see [`SECURITY.md`](SECURITY.md)); it
+is not licensed for reuse. A licence for a later open release is still to be chosen (`docs/RELEASE_PLAN.md`).

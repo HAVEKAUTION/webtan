@@ -39,6 +39,13 @@ export class PerKeyLimit {
     private now: () => number = Date.now,
   ) {}
 
+  /** Would `take` refuse right now? (Counts nothing.) */
+  full(key: string): boolean {
+    const t = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t - x < this.windowMs);
+    return recent.length >= (key === DISCORD_SHARED ? this.max * SHARED_FACTOR : this.max);
+  }
+
   take(key: string): boolean {
     const t = this.now();
     const recent = (this.hits.get(key) ?? []).filter((x) => t - x < this.windowMs);
@@ -63,26 +70,24 @@ export class PerKeyLimit {
  */
 export const DISCORD_SHARED = 'discord-proxy';
 export const SHARED_FACTOR = 100;
-/** Where Cloudflare Workers' own requests come from (Discord's proxy is one). */
-const WORKER_EGRESS = '2a06:98c0:3600::103';
+/** Cloudflare Workers' outgoing addresses (2a06:98c0::/29); Discord's proxy is a Worker. */
+const WORKER_RANGE = /^2a06:98c[0-7]:/i;
 
 type Headers = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 
+/**
+ * Is this request really Discord's proxy? Only what a sender can't fake counts (security check 2026-12-05, D263):
+ * the connecting address (set by Cloudflare or our own proxy) is one of Cloudflare Workers' outgoing addresses,
+ * and Cloudflare's own `cf-worker` header, if there is one, names Discord's site. Origin and Referer are not used:
+ * anyone can send `Origin: https://x.discordsays.com` from home, and before this they were put in the one shared
+ * Discord allowance and could use it up for every Discord player. Someone else's Worker comes from the same
+ * addresses, but Cloudflare sets its `cf-worker` to that person's own site, never Discord's.
+ */
 export function viaDiscordProxy(ip: string, headers: Headers): boolean {
-  const host = (v: string) => {
-    try {
-      return new URL(v).hostname;
-    } catch {
-      return '';
-    }
-  };
-  return (
-    ip === WORKER_EGRESS ||
-    one(headers['cf-worker']).endsWith('discordsays.com') ||
-    host(one(headers.origin)).endsWith('.discordsays.com') ||
-    host(one(headers.referer)).endsWith('.discordsays.com')
-  );
+  if (!WORKER_RANGE.test(ip)) return false;
+  const worker = one(headers['cf-worker']);
+  return worker === '' || /(^|\.)discordsays\.com$/.test(worker);
 }
 
 /**

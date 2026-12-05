@@ -21,6 +21,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'Your account plays in one place at a time. Open Webtan in a second window or in Discord and it asks whether to play there instead; the other one stops, so nothing gets mixed up.',
       'Your recent matches now stay with your account: sign in anywhere, in the browser or in Discord, and your last 5 games are there to watch again.',
       'Fixed: a tile or two could stay oddly bright after quick rolls one after another. Every tile now always fades back to its own colour.',
+      'Safety: names can no longer be made of invisible characters, guessing table codes is limited, and bug reports in Discord show exactly what was typed.',
+      'The pieces-left numbers sit neatly inside their bubbles.',
       'In Discord, your profile now shows what you are doing in Webtan: solo against bots, a ranked game or the cup, the turn and your points, and how long you have been playing. Discord asks you once to allow it.',
       'Signed in, your islands from the Map workshop and your saved rule sets now follow you to every device and into Discord.',
       'The Road, Settlement and City buttons now show how many of each piece you have left, and so does the building costs card.',

@@ -68,12 +68,26 @@ export function bugFrom(
   };
 }
 
+/**
+ * A player's words as a Discord quote that shows exactly what they typed (security check D263). Every markdown
+ * character is escaped, so a report can't dress itself up with headings or a link whose text says one place and
+ * goes to another ("Official: claim your reward here"). Posts also go out with link previews off.
+ */
+export function quotePlain(text: string, max: number): string {
+  const cut = text.length > max ? `${text.slice(0, max)}...` : text;
+  const escaped = cut.replace(/[\\`*_~|<>#[\]()@:-]/g, '\\$&');
+  return `> ${escaped.replace(/\n/g, '\n> ')}`;
+}
+
+/** Discord's "no link previews" message flag. */
+export const SUPPRESS_EMBEDS = 1 << 2;
+
 /** The Discord post for a new report: short, no pings, the name only if the player agreed. */
 export function webhookText(b: BugReport): string {
   const who = b.contact && b.account ? ` from ${b.account.name}` : '';
   const dev = `${b.platform}${b.phone ? ', phone' : ''}, ${b.browser}`;
-  const text = b.text.length > 300 ? `${b.text.slice(0, 300)}...` : b.text;
-  return `**Bug ${b.id}**${who} (${dev}, ${b.version || 'unknown version'}${b.log ? ', game log attached' : ''})\n> ${text.replace(/\n/g, '\n> ')}`;
+  const head = `**Bug ${b.id}**${who} (${dev}, ${b.version || 'unknown version'}${b.log ? ', game log attached' : ''})`;
+  return `${head}\n${quotePlain(b.text, 300)}`;
 }
 
 export class BugReports {
@@ -106,9 +120,11 @@ export class BugReports {
     this.files.write(`bugs/${b.id}.json`, JSON.stringify(b));
     if (this.onAdded?.(b)) return;
     if (this.webhook)
-      void this.post(this.webhook, { content: webhookText(b), allowed_mentions: { parse: [] } }).catch(
-        () => {},
-      );
+      void this.post(this.webhook, {
+        content: webhookText(b),
+        allowed_mentions: { parse: [] },
+        flags: SUPPRESS_EMBEDS,
+      }).catch(() => {});
   }
 
   /** Summaries, newest first (no logs), for the owner. */

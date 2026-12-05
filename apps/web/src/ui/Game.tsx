@@ -5,8 +5,7 @@ import { LocalChat } from '../session/localChat';
 import type { Chatter } from '../session/types';
 import { PauseBar } from './PauseBar';
 import { useCloseToWin } from '../audio/closeToWin';
-import { isDiscord, showPresence } from '../discord/discord';
-import { gameSince, type Mode } from '../discord/presence';
+import { useGamePresence } from '../discord/useGamePresence';
 import { CardsPanel } from './CardsPanel';
 import {
   lazy,
@@ -285,56 +284,8 @@ export function Game({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // inside Discord: "Solo vs 3 bots · Turn 12 · 7 points" on your profile (discord/presence.ts, D262)
-  const presenceSeat = snap ? actingSeat(snap) : null;
-  const presenceTurn = snap?.view.turn.number ?? 0;
-  const presencePoints =
-    snap && presenceSeat !== null ? (snap.view.players[presenceSeat]?.publicPoints ?? null) : null;
-  const presenceWinner = snap?.view.winner ?? null;
-  const presencePeople = snap ? snap.seats.filter((s) => s.kind === 'human').length : 0;
-  const presenceSeats = snap?.seats.length ?? 0;
-  const netLobby =
-    session.mode === 'net'
-      ? (
-          session as unknown as {
-            lobby?: { gameId: number; options: { ranked: boolean; cup?: string } } | null;
-          }
-        ).lobby
-      : null;
-  const presenceGame = netLobby?.gameId ?? 0;
-  const presenceMode: Mode =
-    session.mode === 'net'
-      ? netLobby?.options.cup
-        ? 'cup'
-        : netLobby?.options.ranked
-          ? 'ranked'
-          : 'casual'
-      : presencePeople > 1
-        ? 'pass'
-        : 'solo';
-  useEffect(() => {
-    if (!isDiscord() || session.mode === 'replay' || !presenceTurn) return;
-    showPresence({
-      at: 'game',
-      mode: presenceMode,
-      turn: presenceTurn,
-      points: presencePoints,
-      people: presencePeople,
-      seats: presenceSeats,
-      since: gameSince(session, presenceGame),
-      ...(presenceWinner === null ? {} : { result: presenceWinner === presenceSeat ? 'won' : 'over' }),
-    });
-  }, [
-    session,
-    presenceTurn,
-    presencePoints,
-    presenceWinner,
-    presenceMode,
-    presencePeople,
-    presenceSeats,
-    presenceSeat,
-    presenceGame,
-  ]);
+  // inside Discord: what you're doing, on your profile (D262)
+  useGamePresence(session, snap, snap ? actingSeat(snap) : null);
 
   if (!snap) return <div className="center-msg">Waiting for the game…</div>;
   const { view, seats } = snap;

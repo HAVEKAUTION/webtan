@@ -71,3 +71,15 @@ describe('bug reports (BETA.md 4, D179)', () => {
     expect(posts).toHaveLength(0);
   });
 });
+
+describe('player text in Discord posts (security check D263)', () => {
+  it('shows exactly what was typed: no headings, disguised links or pings', async () => {
+    const { quotePlain } = await import('./bugReports');
+    const q = quotePlain('# Official\n[Claim reward](https://evil.example) @everyone', 500);
+    const bs = String.fromCharCode(92); // one backslash, written out so it can't be lost in editing
+    expect(q).toBe(
+      `> ${bs}# Official\n> ${bs}[Claim reward${bs}]${bs}(https${bs}://evil.example${bs}) ${bs}@everyone`,
+    );
+    expect(quotePlain('x'.repeat(10), 4)).toBe('> xxxx...');
+  });
+});

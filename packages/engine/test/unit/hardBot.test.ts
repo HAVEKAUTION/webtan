@@ -19,5 +19,6 @@ describe('Hard bot', () => {
     }
     // Even share is 25% (100). Measured 34% over 2,000 games (tools/bench-bots.ts); floor at 30%.
     expect(wins).toBeGreaterThanOrEqual(120);
-  });
+    // fixed seeds, so the result never changes; only the time does, and a busy machine took it past the default
+  }, 120_000);
 });

@@ -4105,16 +4105,22 @@ html.calm .xp-level.up {
 /* Pieces left (D259): a small count on the Road / Settlement / City buttons and on the costs card */
 .pieces-left {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  top: -5px;
+  right: -5px;
   min-width: 20px;
   height: 20px;
   padding: 0 4px;
-  border-radius: 10px;
+  border-radius: 9px;
   background: #3a2716;
   color: #f6e7c1;
   border: 2px solid #e8d6a8;
-  font: 700 12px/16px var(--font-ui, inherit);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  /* separate properties: a `font` shorthand with `inherit` inside is invalid and was dropped whole */
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
   text-align: center;
   pointer-events: none;
 }

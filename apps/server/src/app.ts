@@ -12,6 +12,8 @@ import {
   KEEP_KINDS,
   checkText,
   cleanKept,
+  clipChars,
+  stripInvisible,
   isKeepKind,
   weeklyCup,
   type ServerMessage,
@@ -73,11 +75,9 @@ export interface SocketHandlers {
 const ROOMS_FILE = 'rooms.json';
 const CUP_STEP = 200;
 
-/** Names: no control or invisible/direction characters, trimmed, at most 20. */
+/** Names at a table: invisible and direction characters gone, at most 20 characters (moderation.ts). */
 export function cleanName(raw: string): string {
-  // eslint-disable-next-line no-control-regex -- stripping control characters is the point
-  const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g;
-  const name = raw.replace(CONTROL, '').trim().slice(0, 20);
+  const name = clipChars(stripInvisible(raw), 20).trim();
   // others will see this name: anything rude or posing as staff becomes plain "Player" (moderation.ts)
   return name && !checkText(name, 'name') ? name : 'Player';
 }
@@ -439,6 +439,8 @@ export function createApp(p: Platform) {
   /** Per-address limits: concurrent connections, and how fast one address may open new tables. */
   // connections from one address; raised only for a local load test (pnpm load-test)
   const MAX_CONNECTIONS_PER_IP = Number(env.CONNECTIONS_PER_IP ?? 24);
+  /** Wrong table codes per address (or Discord account) in 10 minutes before joining by code pauses. */
+  const wrongCodes = new PerKeyLimit(30, 10 * 60_000);
   const connectionsByIp = new Map<string, number>();
   // new tables per minute from one address; raised only for a local load test (pnpm load-test)
   const presence = new Presence();
@@ -525,9 +527,19 @@ export function createApp(p: Platform) {
           }
           target = made.room;
         } else {
+          // guessing codes to wander into other people's tables (security check D263): a few wrong codes are a
+          // typo; dozens are a script, and each wrong guess opens a new connection, so they are counted here
+          if (wrongCodes.full(ip)) {
+            send({
+              t: 'noRoom',
+              message: 'Too many wrong table codes. Wait a few minutes and check the code.',
+            });
+            return ws.close();
+          }
           const code = normaliseCode(m.room);
           target = code === null ? null : code === LAN_CODE ? rooms.lan() : rooms.get(code);
           if (!target) {
+            wrongCodes.take(ip);
             send({ t: 'noRoom', message: 'No table with that code. Check the code, or create a new table.' });
             return ws.close();
           }

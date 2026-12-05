@@ -12,7 +12,7 @@
  */
 import { nodeFiles, type Files } from '../files';
 import { join } from 'node:path';
-import type { BugReport } from '../bugReports';
+import { SUPPRESS_EMBEDS, quotePlain, type BugReport } from '../bugReports';
 import { COMMANDS } from './commands';
 import type { PatchNote } from './patchNotes';
 import type { RoleKey } from './plan';
@@ -126,8 +126,9 @@ export class WebtanBot {
           ...(b.log ? ['from the game'] : []),
         ]),
         message: {
-          content: `**Bug ${b.id}**${who}\n${where}, ${b.version || 'unknown version'}${b.log ? ', game record attached (the team replays it)' : ''}\n\n> ${b.text.slice(0, 1500).replace(/\n/g, '\n> ')}\n\nTrack it with \`/status ${b.id}\`.`,
+          content: `**Bug ${b.id}**${who}\n${where}, ${b.version || 'unknown version'}${b.log ? ', game record attached (the team replays it)' : ''}\n\n${quotePlain(b.text, 1200)}\n\nTrack it with \`/status ${b.id}\`.`,
           allowed_mentions: { parse: [] },
+          flags: SUPPRESS_EMBEDS,
         },
       });
       this.state.threads[b.id] = thread.id;

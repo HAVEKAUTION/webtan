@@ -186,14 +186,29 @@ export function textProblemMessage(p: TextProblem, kind: 'name' | 'comment' = 'n
 }
 
 /** Names: printable, trimmed, 2-20 characters, and passing checkText. */
+/**
+ * Characters that draw nothing or change how text around them reads (security check 2026-12-05, D263): every
+ * control, format and private-use character (Unicode category C: zero-width spaces, direction overrides and
+ * isolates, word joiners, the byte order mark, soft hyphens) and the "filler" letters that look like a blank
+ * (Hangul fillers, the blank braille pattern). Without this a name could look empty, or show backwards.
+ */
+const INVISIBLE = /[\p{C}\u115f\u1160\u3164\uffa0\u2800\u180e]/gu;
+
+/** A name with the invisible characters gone and its spaces tidied. */
+export function stripInvisible(raw: string): string {
+  return raw.replace(INVISIBLE, '').replace(/\s+/g, ' ').trim();
+}
+
+/** The first `max` characters, never cutting an emoji or other two-part character in half. */
+export function clipChars(text: string, max: number): string {
+  return Array.from(text).slice(0, max).join('');
+}
+
 export function cleanDisplayName(raw: string): { name: string } | { error: string } {
-  const name = raw
-    // eslint-disable-next-line no-control-regex -- stripping control characters is the point
-    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060\ufeff]/g, '')
-    .trim()
-    .replace(/\s+/g, ' ');
-  if (name.length < 2) return { error: 'Names need at least 2 characters.' };
-  if (name.length > 20) return { error: 'Names can be at most 20 characters.' };
+  const name = stripInvisible(raw);
+  const length = Array.from(name).length;
+  if (length < 2) return { error: 'Names need at least 2 characters.' };
+  if (length > 20) return { error: 'Names can be at most 20 characters.' };
   const p = checkText(name, 'name');
   return p ? { error: textProblemMessage(p, 'name') } : { name };
 }
