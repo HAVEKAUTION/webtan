@@ -144,8 +144,8 @@ function Privacy() {
       </p>
       <h4>Where it is kept</h4>
       <p>
-        The game and everything above that leaves your device are hosted on Cloudflare, which runs the
-        servers for us. Everything travels over an encrypted connection. Nothing is shared with anyone else.
+        The game and everything above that leaves your device are hosted on Cloudflare, which runs the servers
+        for us. Everything travels over an encrypted connection. Nothing is shared with anyone else.
       </p>
       <h4>Accounts</h4>
       <p>
