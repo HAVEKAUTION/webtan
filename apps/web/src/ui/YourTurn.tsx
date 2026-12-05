@@ -27,6 +27,9 @@ function alertFor(
     };
   if (view.turn.active !== seat) return null;
   if (ph.kind === 'preRoll') return { key: `turn:${view.turn.number}`, text: `${who} turn`, sfx: 'turn' };
+  // RULES §4.4 (D267): your moment to build between turns
+  if (ph.kind === 'specialBuild')
+    return { key: `build:${view.turn.number}:${seat}`, text: `${who} chance to build`, sfx: 'turn' };
   if (ph.kind === 'setup' && ph.step === 'settlement')
     return {
       key: `setup:${ph.round}:${view.turn.active}`,

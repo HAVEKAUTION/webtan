@@ -65,9 +65,18 @@ export function botTurnSave(seed = 'setup-2') {
   );
 }
 
-function botsUntil(seed: string, ready: (s: GameState) => boolean) {
-  const config = { ...DEFAULT_CONFIG };
-  const map = generateMap('randomConstrained', seed, { biome: 'standard', size: mapSizeFor(4) });
+/** Five players, your chance to build between turns (RULES §4.4, D267). */
+export function specialBuildSave(seed = 'sbp-1') {
+  return botsUntil(
+    seed,
+    (state) => state.phase.kind === 'specialBuild' && state.turn.active === 0 && state.turn.number > 4,
+    5,
+  );
+}
+
+function botsUntil(seed: string, ready: (s: GameState) => boolean, playerCount = 4) {
+  const config = { ...DEFAULT_CONFIG, playerCount, specialBuild: true };
+  const map = generateMap('randomConstrained', seed, { biome: 'standard', size: mapSizeFor(playerCount) });
   const log = newLog(config, map, seed);
   let state = createGame(config, map, seed);
   const rng = new Rng(seedRng(`${seed}#bots`));
@@ -81,7 +90,7 @@ function botsUntil(seed: string, ready: (s: GameState) => boolean) {
     state = r.state;
     log.actions.push(action);
   }
-  const names = ['Red', 'Blue bot', 'Orange bot', 'White bot'];
+  const names = ['Red', 'Blue bot', 'Orange bot', 'White bot', 'Green bot'].slice(0, playerCount);
   return {
     log,
     seats: names.map((name, i) => ({ name, kind: i === 0 ? 'human' : 'bot', connected: true, color: i })),

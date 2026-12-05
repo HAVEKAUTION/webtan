@@ -197,7 +197,8 @@ export class Room {
       () => this.game!.state,
       (a) => {
         // only missed turns count (not ignored trade offers or discards)
-        if (a.player === this.game!.state.turn.active) timedOut.add(a.player);
+        const st = this.game!.state;
+        if (a.player === st.turn.active && st.phase.kind !== 'specialBuild') timedOut.add(a.player);
         void this.apply(a);
       },
       (p) => this.seats[p]?.kind === 'human',
@@ -754,6 +755,7 @@ export class Room {
       devCardMix: this.options.devCardMix,
       seatBidding: this.options.seatBidding,
       numberPlacement: placementFor(this.options.mapKind),
+      specialBuild: true, // RULES §4.4 (D267): only takes effect with 5 or 6 players
     };
     const coded = this.options.mapCode ? decodeMap(this.options.mapCode) : null;
     const map =

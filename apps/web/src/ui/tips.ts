@@ -48,6 +48,8 @@ export function beginnerTip(
     return 'Move the robber to another tile: it stops that tile producing, and you may steal a card from someone there.';
   if (ph.kind === 'steal') return 'Pick whose card to steal. You get one at random from their hand.';
   if (ph.kind === 'roadBuilding') return 'Road Building: place your free roads.';
+  if (ph.kind === 'specialBuild')
+    return 'With 5 or 6 players, everyone else may build between turns, one at a time. No trading or cards now: build what you can afford, then press Done.';
   if (legal.canRoll)
     return legal.playable.knight
       ? 'Roll the dice. You could play your Knight first to move the robber off your tiles.'

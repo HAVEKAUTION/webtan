@@ -1,11 +1,22 @@
 /** Rolling, production and ending the turn (RULES §4, §5, §6.1 trigger). */
 import { ruleError } from '../errors';
 import type { GameState } from '../state';
-import { RESOURCES, emptyCounts, totalCards, type PlayerId, type ResourceCounts } from '../types';
+import { COSTS, RESOURCES, emptyCounts, totalCards, type PlayerId, type ResourceCounts } from '../types';
+import { legalCityVertices, legalRoadEdges, legalSettlementVertices } from './placement';
 
 /** How many recent rolls the state keeps in order (the roll history strip, D225). */
 export const ROLL_HISTORY = 20;
-import { cancelOffer, player, requireActive, wrongPhase, type Ctx, type Handler } from './common';
+import {
+  canAfford,
+  cancelOffer,
+  hasSpecialBuild,
+  nextSeat,
+  player,
+  requireActive,
+  wrongPhase,
+  type Ctx,
+  type Handler,
+} from './common';
 
 /** RULES §5.1–5.3. */
 export function produce(s: GameState, ctx: Ctx, total: number): void {
@@ -115,20 +126,60 @@ export const rollDice: Handler<'rollDice'> = (s, a, ctx) => {
   }
 };
 
-/** RULES §4.1 step 4 and §4.2. */
+function startTurn(s: GameState, ctx: Ctx, next: PlayerId): void {
+  s.turn = { number: s.turn.number + 1, active: next, rolled: false, devCardPlayed: false, dice: null };
+  s.phase = { kind: 'preRoll' };
+  ctx.events.push({ type: 'TurnStarted', player: next, turn: s.turn.number });
+}
+
+/**
+ * RULES §4.1 step 4 and §4.2. With the special building phase (§4.4, D267) ending the turn hands the board to the
+ * next seat to build; each builder's endTurn ("Done") passes it on, and the last one starts the next turn.
+ */
 export const endTurn: Handler<'endTurn'> = (s, a, ctx) => {
   const notActive = requireActive(s, a.player);
   if (notActive) return notActive;
-  if (s.phase.kind !== 'main') return wrongPhase(s, 'end your turn');
+  const ph = s.phase;
+  if (ph.kind === 'specialBuild') {
+    ctx.events.push({ type: 'SpecialBuildDone', player: a.player });
+    return handOn(s, ctx, ph.ender, a.player);
+  }
+  if (ph.kind !== 'main') return wrongPhase(s, 'end your turn');
   const pl = player(s, a.player);
   pl.devCards.push(...pl.newDevCards);
   pl.newDevCards = [];
   cancelOffer(s, ctx, 'turnEnded');
   ctx.events.push({ type: 'TurnEnded', player: a.player });
 
-  const pos = s.turnOrder.indexOf(a.player);
-  const next = s.turnOrder[(pos + 1) % s.turnOrder.length]!;
-  s.turn = { number: s.turn.number + 1, active: next, rolled: false, devCardPlayed: false, dice: null };
-  s.phase = { kind: 'preRoll' };
-  ctx.events.push({ type: 'TurnStarted', player: next, turn: s.turn.number });
+  if (!hasSpecialBuild(s)) return startTurn(s, ctx, nextSeat(s, a.player));
+  s.phase = { kind: 'specialBuild', ender: a.player };
+  handOn(s, ctx, a.player, a.player);
 };
+
+/** §4.4: something this player could build or buy right now (pieces, cards to pay and a legal spot). */
+function canBuildAnything(s: GameState, p: PlayerId): boolean {
+  const pl = player(s, p);
+  if (pl.supply.roads > 0 && canAfford(s, p, COSTS.road) && legalRoadEdges(s, p).length > 0) return true;
+  if (
+    pl.supply.settlements > 0 &&
+    canAfford(s, p, COSTS.settlement) &&
+    legalSettlementVertices(s, p, false).length
+  )
+    return true;
+  if (pl.supply.cities > 0 && canAfford(s, p, COSTS.city) && legalCityVertices(s, p).length) return true;
+  return s.devDeck.length > 0 && canAfford(s, p, COSTS.devCard);
+}
+
+/**
+ * §4.4: the next builder after `from`, skipping anyone who could not build or buy anything (they would only press
+ * Done); after the last seat before the ender, the next turn starts.
+ */
+function handOn(s: GameState, ctx: Ctx, ender: PlayerId, from: PlayerId): void {
+  for (let p = nextSeat(s, from); p !== ender; p = nextSeat(s, p)) {
+    if (!canBuildAnything(s, p)) continue;
+    s.turn.active = p;
+    ctx.events.push({ type: 'SpecialBuildStarted', player: p });
+    return;
+  }
+  startTurn(s, ctx, nextSeat(s, ender));
+}

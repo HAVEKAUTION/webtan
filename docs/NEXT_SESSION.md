@@ -2,15 +2,19 @@
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
-**Latest (2026-12-05, D265):** owner gift desk in Profile > Account (owner only: by friend code or OWNER_DISCORD_IDS),
+**Latest (2026-12-05, D267):** the 5-6 player special building phase (RULES §4.4, owner: "do whatever is best"
+after asking for the official rules to be followed closely). New 5-6 player games (solo and online) have it; old
+logs and saves replay unchanged. Owner to try: a 5-player solo game, end a turn, watch the bots build, and press
+Done on your own chance to build.
+
+**Earlier (2026-12-05, D265):** owner gift desk in Profile > Account (owner only: by friend code or OWNER_DISCORD_IDS),
 including "Move an old account"; D266 fixed the panels saying Not allowed on Cloudflare and moved Ri's passkey
 account's rewards onto her Discord account (done 2026-12-05); help
 book reorganised; Jimbob's sign removed.
 
 **Earlier (2026-12-05, D263-D264):** security check done and live (docs/audit/ write-up pending: see D263 for the list);
-rules check against the official FAQ done (D264, test/unit/rulesFaq.test.ts). Owner to decide: the 5-6 player
-special building phase (official rule, left out in D97) and rewriting the commit author email before the repo goes
-public. Owner to retest: Discord sign-in inside Discord (proxy detection changed in D263). e2e: one test fails
+rules check against the official FAQ done (D264, test/unit/rulesFaq.test.ts). Owner to decide: rewriting the commit author
+email before the repo goes public (the special building phase was done in D267). Owner to retest: Discord sign-in inside Discord (proxy detection changed in D263). e2e: one test fails
 per full run on a busy PC (friends, firstGame); each passes alone.
 
 **In progress: the move to Cloudflare (D245-D248).** Live at https://webtan.webtan-game.workers.dev with the home

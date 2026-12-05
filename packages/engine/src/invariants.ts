@@ -155,6 +155,13 @@ export function checkInvariants(s: GameState): string[] {
     ph.kind === 'main' || ph.kind === 'discard' || (ph.kind === 'moveRobber' && ph.source === 'seven');
   if (needsRoll && !s.turn.rolled) out.push(`phase ${ph.kind} before rolling`);
   if (ph.kind === 'preRoll' && s.turn.rolled) out.push('preRoll after rolling');
+  if (ph.kind === 'specialBuild') {
+    // RULES §4.4: only with the rule on and 5-6 players, after a rolled turn, never the ender building
+    if (!s.config.specialBuild || s.players.length < 5) out.push('special building phase without the rule');
+    if (s.turn.active === ph.ender)
+      out.push('the player who ended the turn is building in the special phase');
+    if (!s.turn.rolled) out.push('special building phase after an unrolled turn');
+  }
   if ((ph.kind === 'gameOver') !== (s.winner !== null)) out.push('winner and gameOver disagree');
   if (s.winner !== null && s.endReason !== 'stalemate' && totalPoints(s, s.winner) < pointsToWin(s, s.winner))
     out.push('winner lacks points');
@@ -162,6 +169,7 @@ export function checkInvariants(s: GameState): string[] {
     ph.kind !== 'gameOver' &&
     ph.kind !== 'setup' &&
     ph.kind !== 'bidding' &&
+    ph.kind !== 'specialBuild' && // §4.4: they win at the start of their own turn
     totalPoints(s, s.turn.active) >= pointsToWin(s, s.turn.active)
   ) {
     out.push(`active P${s.turn.active} has enough points but the game is not over`);

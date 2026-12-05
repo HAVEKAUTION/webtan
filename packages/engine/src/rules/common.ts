@@ -87,6 +87,21 @@ export function wrongPhase(s: GameState, what: string): RuleError {
   return ruleError('WRONG_PHASE', `You can't ${what} right now.`);
 }
 
+/** Where building and buying are allowed: the active player's main phase, or their part of §4.4. */
+export function canBuildNow(s: GameState): boolean {
+  return s.phase.kind === 'main' || s.phase.kind === 'specialBuild';
+}
+
+/** RULES §4.4 (D267): this game has the special building phase between turns. */
+export function hasSpecialBuild(s: GameState): boolean {
+  return s.config.specialBuild === true && s.players.length >= 5;
+}
+
+/** The next seat after `p` in turn order. */
+export function nextSeat(s: GameState, p: PlayerId): PlayerId {
+  return s.turnOrder[(s.turnOrder.indexOf(p) + 1) % s.turnOrder.length]!;
+}
+
 /** Phase to return to after a robber/road-building interlude. */
 export function resumePhase(s: GameState): Phase {
   return s.turn.rolled ? { kind: 'main' } : { kind: 'preRoll' };

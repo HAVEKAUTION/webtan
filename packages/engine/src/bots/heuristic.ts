@@ -24,6 +24,8 @@ import {
   type Goal,
 } from './plan';
 
+import { specialBuildMove } from './specialBuild';
+
 export { answerAnyOffer, isLeader, tradePlan } from './plan';
 export const heuristicBot: Bot = (view, legal, rng) => {
   const p = me(view);
@@ -49,6 +51,7 @@ export const heuristicBot: Bot = (view, legal, rng) => {
     return { type: 'respondTrade', player: p, accept: helps && affordable && spare && !leaderish };
   }
 
+  if (ph.kind === 'specialBuild') return specialBuildMove(view, legal, rng);
   if (ph.kind === 'setup') {
     if (ph.step === 'settlement') {
       return {

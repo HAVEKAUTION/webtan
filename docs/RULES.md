@@ -43,8 +43,8 @@ Variant (`devCardMix`, D220): a table may choose its own deck instead, 0 to 25 o
 | Development card | 1 Ore + 1 Wool + 1 Grain |
 
 ### 1.8 Five or six players
-With 5 or 6 players (`playerCount` up to 6) the game uses a larger island and bigger supplies; every other rule is
-unchanged.
+With 5 or 6 players (`playerCount` up to 6) the game uses a larger island and bigger supplies, and has the special
+building phase between turns (§4.4); every other rule is unchanged.
 - Island: 30 tiles in rows of 3-4-5-6-5-4-3 (6 Forest, 6 Pasture, 6 Fields, 5 Hills, 5 Mountains, 2 Desert; a
   biome's mix is scaled up in the same proportions).
 - Number tokens (28): 2 and 12 twice each; 3, 4, 5, 6, 8, 9, 10, 11 three times each.
@@ -117,6 +117,14 @@ The turn cannot end, and no trading/building can happen, until the dice are roll
 With `dice: 'balanced'`, rolls are drawn without replacement from a deck holding each of the 36 ordered dice
 pairs once. When 12 or fewer pairs remain (before a draw), the deck is refilled to all 36. Over a game every total
 turns up close to its true odds, so long droughts and streaks are rarer, but nobody can count the last rolls exactly.
+
+### 4.4 Special building phase (5-6 players, D267)
+With 5 or 6 players, when a player ends their turn, every other player in turn, starting with the next seat, may
+build: roads, settlements, cities and development cards, paid as usual and under the normal placement rules. In
+this phase nobody may trade (not with players, not with the bank or a harbour) or play a development card. Each
+builder ends their part with Done; after the last one, the next player's turn starts. A card bought in this phase
+can be played from the buyer's next turn. Points reached in this phase win only at the start of that player's own
+turn (§11.2). Games started before D267 (no `specialBuild` in the config) have no such phase.
 
 ## 5. Production
 
@@ -259,8 +267,8 @@ Settlement 1, City 2, Longest Road 2, Largest Army 2, each VP card 1.
 
 ### 11.2 Win
 The game ends immediately when the **active** player has ≥ 10 VP (configurable, §12) during their turn, counting
-hidden VP cards. A player reaching 10 off-turn (e.g. gaining Longest Road when someone else's road breaks) wins at
-the first check in their next turn (start of their turn).
+hidden VP cards. A player reaching 10 off-turn (e.g. gaining Longest Road when someone else's road breaks, or
+building in the special building phase, §4.4) wins at the first check in their next turn (start of their turn).
 
 ### 11.3 Stalemate (D167)
 Once the development deck is empty, if no player's points (hidden VP cards included) have changed for 50 full
@@ -281,6 +289,7 @@ nobody could ever score again.)
 | `startingResources` | `"second"` | §3.3: `"both"` = the first settlement pays at the start too |
 | `devCardMix` | null | §1.5: the table's own development deck (counts per card) |
 | `seatBidding` | false | §3.5: duel only; players bid extra points to win for the first seat |
+| `specialBuild` | true for 5-6 players | §4.4: the special building phase; ignored below 5 players |
 
 ## 13. Information visibility
 - Public: board, buildings, robber, each player's hand **count**, dev card **count**, played knights, awards, visible VP.

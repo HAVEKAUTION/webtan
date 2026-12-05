@@ -39,6 +39,11 @@ export interface GameConfig {
   devCardMix: Record<DevCard, number> | null;
   /** Variant (RULES §3.5, D221): the duel's players bid points for the first seat. Two players only. */
   seatBidding: boolean;
+  /**
+   * RULES §4.4 (D267): 5-6 players, the special building phase. After each turn the other players, in seat order,
+   * may build and buy development cards (no trading, no cards played). Missing in older logs = off.
+   */
+  specialBuild?: boolean;
 }
 
 export const DEFAULT_CONFIG: GameConfig = {
@@ -124,6 +129,11 @@ export type Phase =
   | { kind: 'steal'; candidates: PlayerId[]; source?: 'seven' | 'knight' }
   | { kind: 'main' }
   | { kind: 'roadBuilding'; remaining: number }
+  /**
+   * RULES §4.4 (D267): after `ender`'s turn, `turn.active` is the player now building (one at a time, in seat
+   * order). `turn.number` stays the ender's until the next turn starts.
+   */
+  | { kind: 'specialBuild'; ender: PlayerId }
   | { kind: 'gameOver' };
 
 export interface TurnState {

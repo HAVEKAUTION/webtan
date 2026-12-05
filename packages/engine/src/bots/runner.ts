@@ -56,7 +56,7 @@ export interface BotGameResult {
 }
 
 export function playBotGame(opts: BotGameOptions): BotGameResult {
-  const config: GameConfig = { ...DEFAULT_CONFIG, ...opts.config };
+  const config: GameConfig = { ...DEFAULT_CONFIG, specialBuild: true, ...opts.config };
   const map =
     opts.map ??
     generateMap(opts.mapKind ?? config.numberPlacement, opts.seed, {

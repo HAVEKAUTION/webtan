@@ -79,6 +79,9 @@ export function legalActions(s: GameState, p: PlayerId): LegalSummary {
   const active = s.turn.active === p;
   const pl = player(s, p);
   const main = active && ph.kind === 'main';
+  // RULES §4.4 (D267): building between turns: build and buy only, no trades or cards
+  const special = active && ph.kind === 'specialBuild';
+  const building = main || special;
 
   const affordable = {
     road: canAfford(s, p, COSTS.road) && pl.supply.roads > 0,
@@ -98,7 +101,7 @@ export function legalActions(s: GameState, p: PlayerId): LegalSummary {
     } else roadEdges = legalRoadEdges(s, p, ph.lastSettlement);
   } else if (active && ph.kind === 'roadBuilding') {
     if (pl.supply.roads > 0) roadEdges = legalRoadEdges(s, p);
-  } else if (main) {
+  } else if (building) {
     if (affordable.settlement) {
       settlementVertices = legalSettlementVertices(s, p, false);
       blockedVertices = distanceBlockedVertices(s, p, false);
@@ -154,12 +157,12 @@ export function legalActions(s: GameState, p: PlayerId): LegalSummary {
     phase: ph.kind,
     mustAct: actorsFor(s).includes(p),
     canRoll: active && ph.kind === 'preRoll',
-    canEndTurn: main,
+    canEndTurn: main || special,
     settlementVertices,
     blockedVertices,
     roadEdges,
     cityVertices,
-    canBuyDevCard: main && affordable.devCard,
+    canBuyDevCard: building && affordable.devCard,
     affordable,
     tradeRates,
     canTrade,

@@ -196,6 +196,7 @@ export function NewLocalGame({
         dice,
         ...extras,
         numberPlacement: placementFor(mapKind),
+        specialBuild: true, // RULES §4.4 (D267): only takes effect with 5 or 6 players
       };
       const seats: SeatInfo[] = Array.from({ length: count }, (_, i) => ({
         name: names[i]!.trim() || `${COLOR_NAMES[colors[i]!]}`,

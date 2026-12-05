@@ -309,7 +309,7 @@ export function Game({
       targets.vertices = legal.settlementVertices;
       targets.edges = legal.roadEdges;
       if (tipsShown) targets.blocked = legal.blockedVertices;
-    } else if (phase.kind === 'main') {
+    } else if (phase.kind === 'main' || phase.kind === 'specialBuild') {
       if (build === 'road') targets.edges = legal.roadEdges;
       if (build === 'settlement') {
         targets.vertices = legal.settlementVertices;
@@ -335,7 +335,7 @@ export function Game({
         : 'road'
       : phase.kind === 'roadBuilding'
         ? 'road'
-        : phase.kind === 'main' && build !== 'devCard'
+        : (phase.kind === 'main' || phase.kind === 'specialBuild') && build !== 'devCard'
           ? build
           : null;
   const onMiss =
@@ -900,6 +900,11 @@ function statusLine(
       return mine ? `${who}: choose who to rob` : `${who} is choosing who to rob`;
     case 'main':
       return mine ? `${who}: build, trade, or end your turn` : `${who}'s turn`;
+    case 'specialBuild':
+      // RULES §4.4 (D267): 5-6 players build in turn between turns
+      return mine
+        ? `${who}: build before the next turn (no trading or cards), then Done`
+        : `${who} may build before the next turn`;
     case 'roadBuilding':
       return mine
         ? `Road Building: place ${ph.remaining} road${ph.remaining > 1 ? 's' : ''}`
@@ -929,6 +934,8 @@ function ActionBar({
   act: (a: Action) => void;
 }) {
   const main = legal.phase === 'main' && view.turn.active === seat && !view.tradeOffer;
+  // RULES §4.4 (D267): your part of the special building phase: the build buttons and Done, no trading
+  const special = legal.phase === 'specialBuild' && view.turn.active === seat;
   const toggle = (b: Exclude<BuildMode, null>) => setBuild(build === b ? null : b);
   const hand = view.players[seat]!.resources ?? emptyCounts();
   const supply = view.players[seat]!.supply; // pieces left (owner idea, D259)
@@ -944,7 +951,7 @@ function ActionBar({
       : undefined;
   // and End turn glows when there is nothing left you could build, buy, trade or play
   const nothingLeft =
-    main &&
+    (main || special) &&
     !legal.canBuyDevCard &&
     !legal.roadEdges.length &&
     !legal.settlementVertices.length &&
@@ -1006,7 +1013,7 @@ function ActionBar({
   if (!main && !legal.canEndTurn) return null;
   return (
     <div className="actions">
-      {main && (
+      {(main || special) && (
         <>
           <div className="act-group">
             {/* First and away from Trade / End turn, and two presses to buy: players bought cards by accident. */}
@@ -1056,13 +1063,15 @@ function ActionBar({
               icon={<CityIcon size={34} />}
             />
           </div>
-          <TradeButton
-            repeat={repeat}
-            canBank={legal.canTrade}
-            canPlayers={hasCards}
-            onBank={() => openDialog('bank')}
-            onPlayers={() => openDialog('trade')}
-          />
+          {main && (
+            <TradeButton
+              repeat={repeat}
+              canBank={legal.canTrade}
+              canPlayers={hasCards}
+              onBank={() => openDialog('bank')}
+              onPlayers={() => openDialog('trade')}
+            />
+          )}
         </>
       )}
       {legal.canEndTurn && (
@@ -1070,11 +1079,17 @@ function ActionBar({
           <button
             className={`end-turn ${nothingLeft ? 'nothing-left' : ''}`}
             data-help="end-turn"
-            title={nothingLeft ? 'Nothing left you can do this turn: end it' : 'End your turn'}
+            title={
+              special
+                ? 'Done building: the next player may build, then the next turn starts'
+                : nothingLeft
+                  ? 'Nothing left you can do this turn: end it'
+                  : 'End your turn'
+            }
             onClick={() => act({ type: 'endTurn', player: seat })}
           >
             <EndTurnIcon size={30} />
-            <span>End turn</span>
+            <span>{special ? 'Done' : 'End turn'}</span>
           </button>
         </ClockRing>
       )}
@@ -1462,7 +1477,10 @@ function Shortcuts({
         return;
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       const k = e.key.toLowerCase();
-      const main = legal.phase === 'main' && view.turn.active === seat && !view.tradeOffer;
+      const main =
+        (legal.phase === 'main' && !view.tradeOffer) || legal.phase === 'specialBuild'
+          ? view.turn.active === seat
+          : false;
       if ((k === 'r' || k === ' ') && legal.canRoll) {
         e.preventDefault();
         act({ type: 'rollDice', player: seat });

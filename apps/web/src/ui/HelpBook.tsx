@@ -514,6 +514,12 @@ export const CHAPTERS: Chapter[] = [
           a card played before the roll is your one card for the turn. Production can't be turned down: every
           card you are owed comes to you.
         </Know>
+        <Know>
+          with 5 or 6 players, everyone else gets a chance to build between turns. When a turn ends, the next
+          players in order may build roads, settlements and cities or buy a card, then press <b>Done</b>. No
+          trading and no cards played then. Anyone who can't afford anything is skipped, and points scored
+          this way win at the start of your own turn.
+        </Know>
       </>
     ),
   },

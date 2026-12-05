@@ -57,7 +57,7 @@ export function turnKey(s: GameState): string {
   return `${s.turn.number}:${s.turn.active}${setup}`;
 }
 
-/** Discards and replies to someone else's trade offer are quick decisions: a third of the turn time, at least 20 s. */
+/** Discards, replies to someone else's trade offer and building between turns are quick: a third of the turn time, at least 20 s. */
 export function clockMs(s: GameState, turnSeconds: number): number {
   return quickStep(s) ? quickMs(turnSeconds) : turnSeconds * 1000;
 }
@@ -66,9 +66,12 @@ function quickMs(turnSeconds: number): number {
   return Math.max(20, Math.round(turnSeconds / 3)) * 1000;
 }
 
-/** Steps where people other than the active player decide: they get their own short clock (the turn pauses). */
+/**
+ * Steps where people other than the turn's player decide: they get their own short clock (the turn pauses). The
+ * special building phase (RULES §4.4) is one: each builder gets a quick clock of their own.
+ */
 function quickStep(s: GameState): boolean {
-  return s.phase.kind === 'discard' || s.phase.kind === 'bidding';
+  return s.phase.kind === 'discard' || s.phase.kind === 'bidding' || s.phase.kind === 'specialBuild';
 }
 
 export class TurnClock {

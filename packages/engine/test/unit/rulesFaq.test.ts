@@ -309,6 +309,7 @@ describe('FAQ: trading', () => {
  * - Already at 10 at the start of your turn: you win without rolling -> scoring.test.ts "off-turn ... next turn"
  * - Game ends the moment the active player reaches the target      -> scoring.test.ts "§11.2"
  * - 5-6 players: starting cards from the last settlement           -> setup.test.ts "§3.3"
- * Not in Webtan (by decision): the 5-6 player special building phase (D97); expansions (Seafarers, Cities &
- * Knights, Traders & Barbarians, Explorers & Pirates and the rest).
+ * - 5-6 players: the special building phase between turns           -> specialBuild.test.ts "RULES §4.4" (D267)
+ * Not in Webtan (by decision): expansions (Seafarers, Cities & Knights, Traders & Barbarians, Explorers & Pirates
+ * and the rest).
  */

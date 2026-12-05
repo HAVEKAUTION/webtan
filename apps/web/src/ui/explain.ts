@@ -358,7 +358,10 @@ export function explain(ctx: ExplainContext, key: string): Explanation | null {
     case 'end-turn':
       return {
         title: 'End turn',
-        lines: ['Passes play to the next player. Cards bought this turn become playable on your next turn.'],
+        lines: [
+          'Passes play to the next player. Cards bought this turn become playable on your next turn.',
+          'With 5 or 6 players the others may first build, one at a time (no trading or cards); each presses Done.',
+        ],
       };
     case 'res':
       return resourceHelp(ctx, arg as Resource);

@@ -76,6 +76,10 @@ export function eventText(e: GameEvent, name: (p: number) => string): string | n
     }
     case 'TurnEnded':
       return null;
+    case 'SpecialBuildStarted':
+      return `${name(e.player)} may build before the next turn`;
+    case 'SpecialBuildDone':
+      return null;
     case 'SeatBidPlaced':
       return `${name(e.player)} has bid for the first seat`;
     case 'SeatBidsRevealed':

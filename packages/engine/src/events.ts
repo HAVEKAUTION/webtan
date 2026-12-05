@@ -47,6 +47,9 @@ export type GameEvent =
       value: number;
     }
   | { type: 'TurnEnded'; player: PlayerId }
+  /** RULES §4.4 (D267): this player may now build between turns; then their Done. */
+  | { type: 'SpecialBuildStarted'; player: PlayerId }
+  | { type: 'SpecialBuildDone'; player: PlayerId }
   /** RULES §3.5: a bid is in (its amount stays secret until both are). */
   | { type: 'SeatBidPlaced'; player: PlayerId }
   /** Both bids, the first seat, and whether a tie was settled at random. */

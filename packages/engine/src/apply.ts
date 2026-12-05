@@ -19,6 +19,9 @@
  *   steal --steal--> preRoll|main
  *   main --build/trade/buy/offer actions--> main
  *   main --endTurn--> preRoll [next seat]
+ *   main --endTurn--> specialBuild [next seat builds] (5-6 players, §4.4, D267)
+ *   specialBuild --endTurn ("Done")--> specialBuild [next builder] | preRoll [seat after the ender, new turn]
+ *   specialBuild --buildRoad/buildSettlement/buildCity/buyDevCard--> specialBuild
  *   any --(active player reaches victoryPoints)--> gameOver
  *
  * "preRoll|main" = main if the dice have been rolled this turn, else preRoll.
@@ -73,7 +76,9 @@ const HANDLERS: { [T in ActionType]: Handler<T> } = {
 
 /** RULES §11.2: the active player wins as soon as they have enough points during their turn. */
 function checkWin(s: GameState, ctx: Ctx): void {
-  if (s.phase.kind === 'setup' || s.phase.kind === 'bidding' || s.phase.kind === 'gameOver') return;
+  const k = s.phase.kind;
+  // §4.4: points reached while building between turns count at the start of that player's own turn
+  if (k === 'setup' || k === 'bidding' || k === 'gameOver' || k === 'specialBuild') return;
   const p = s.turn.active;
   const points = totalPoints(s, p);
   if (points >= pointsToWin(s, p)) {
@@ -98,7 +103,7 @@ export function applyAction(state: GameState, action: Action): ApplyResult {
     if (err) return { ok: false, error: err };
     draft.rng = ctx.rng.state;
     checkWin(draft, ctx);
-    if (normalised.type === 'endTurn') checkStalemate(draft, ctx);
+    if (normalised.type === 'endTurn' && draft.phase.kind === 'preRoll') checkStalemate(draft, ctx);
     draft.actionCount = state.actionCount + 1;
     return { ok: true, state: draft, events: ctx.events };
   } catch (e) {

@@ -2,6 +2,7 @@
  * randomBot: a uniformly random legal action with sensible weights, used for fuzzing. It builds whenever it
  * can (so games finish), trades and plays cards sometimes, and always ends its turn eventually.
  */
+import { specialBuildMove } from './specialBuild';
 import type { Action } from '../actions';
 import { COSTS, RESOURCES, emptyCounts, type Resource, type ResourceCounts } from '../types';
 import type { PlayerView } from '../view';
@@ -24,6 +25,8 @@ export const randomBot: Bot = (view, legal, rng) => {
   if (legal.discardCount > 0) {
     return { type: 'discard', player: p, resources: discardRandom(hand, legal.discardCount, rng) };
   }
+  if (ph.kind === 'specialBuild')
+    return rng.int(2) ? specialBuildMove(view, legal, rng) : { type: 'endTurn', player: p };
   if (legal.canRespondToTrade) {
     const offer = view.tradeOffer!;
     const canPay = RESOURCES.every((r) => hand[r] >= offer.get[r]);

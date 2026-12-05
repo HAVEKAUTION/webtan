@@ -5,6 +5,7 @@ import { COSTS, TERRAIN_RESOURCE, emptyCounts, type PlayerId } from '../types';
 import { updateLongestRoad } from './awards';
 import {
   canAfford,
+  canBuildNow,
   cancelOffer,
   giveFromBank,
   pay,
@@ -79,7 +80,7 @@ export const buildSettlement: Handler<'buildSettlement'> = (s, a, ctx) => {
     return;
   }
 
-  if (ph.kind !== 'main') return wrongPhase(s, 'build a settlement');
+  if (!canBuildNow(s)) return wrongPhase(s, 'build a settlement');
   if (pl.supply.settlements <= 0) return ruleError('NO_PIECES', 'You have no settlements left.');
   if (!canAfford(s, a.player, COSTS.settlement)) {
     return ruleError('CANT_AFFORD', 'A settlement costs 1 Brick, 1 Lumber, 1 Wool and 1 Grain.');
@@ -124,7 +125,7 @@ export const buildRoad: Handler<'buildRoad'> = (s, a, ctx) => {
     return;
   }
 
-  if (ph.kind !== 'main') return wrongPhase(s, 'build a road');
+  if (!canBuildNow(s)) return wrongPhase(s, 'build a road');
   if (pl.supply.roads <= 0) return ruleError('NO_PIECES', 'You have no roads left.');
   if (!canAfford(s, a.player, COSTS.road))
     return ruleError('CANT_AFFORD', 'A road costs 1 Brick and 1 Lumber.');
@@ -140,7 +141,7 @@ export const buildRoad: Handler<'buildRoad'> = (s, a, ctx) => {
 export const buildCity: Handler<'buildCity'> = (s, a, ctx) => {
   const notActive = requireActive(s, a.player);
   if (notActive) return notActive;
-  if (s.phase.kind !== 'main') return wrongPhase(s, 'build a city');
+  if (!canBuildNow(s)) return wrongPhase(s, 'build a city');
   const pl = player(s, a.player);
   if (pl.supply.cities <= 0) return ruleError('NO_PIECES', 'You have no cities left.');
   if (!canAfford(s, a.player, COSTS.city)) return ruleError('CANT_AFFORD', 'A city costs 3 Ore and 2 Grain.');
@@ -158,14 +159,16 @@ export const buildCity: Handler<'buildCity'> = (s, a, ctx) => {
 export const buyDevCard: Handler<'buyDevCard'> = (s, a, ctx) => {
   const notActive = requireActive(s, a.player);
   if (notActive) return notActive;
-  if (s.phase.kind !== 'main') return wrongPhase(s, 'buy a development card');
+  if (!canBuildNow(s)) return wrongPhase(s, 'buy a development card');
   if (s.devDeck.length === 0) return ruleError('DECK_EMPTY', 'No development cards are left.');
   if (!canAfford(s, a.player, COSTS.devCard)) {
     return ruleError('CANT_AFFORD', 'A development card costs 1 Ore, 1 Wool and 1 Grain.');
   }
   pay(s, a.player, COSTS.devCard);
   const card = s.devDeck.pop()!;
-  player(s, a.player).newDevCards.push(card);
+  // §4.4: a card bought outside your own turn is playable from your next turn (it never was "this turn")
+  if (s.phase.kind === 'specialBuild') player(s, a.player).devCards.push(card);
+  else player(s, a.player).newDevCards.push(card);
   cancelOffer(s, ctx, 'built');
   ctx.events.push({ type: 'DevCardBought', player: a.player, card });
 };

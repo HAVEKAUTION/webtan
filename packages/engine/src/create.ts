@@ -64,6 +64,8 @@ export function normaliseConfig(config: Partial<GameConfig>): GameConfig {
   if (c.startingResources !== 'second' && c.startingResources !== 'both')
     throw new Error("startingResources must be 'second' or 'both'");
   if (typeof c.seatBidding !== 'boolean') throw new Error('seatBidding must be true or false');
+  if (c.specialBuild !== undefined && typeof c.specialBuild !== 'boolean')
+    throw new Error('specialBuild must be true or false');
   // RULES §3.5: seat bidding is for the duel only
   if (c.playerCount !== 2) c.seatBidding = false;
   if (c.devCardMix !== null) {

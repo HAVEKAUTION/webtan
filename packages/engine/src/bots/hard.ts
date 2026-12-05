@@ -9,6 +9,7 @@
  *  - trades with the bank more readily toward its next build.
  * Everything else is delegated to heuristicBot.
  */
+import { specialBuildMove } from './specialBuild';
 import type { LegalSummary } from '../legal';
 import {
   COSTS,
@@ -175,6 +176,7 @@ export const hardBot: Bot = (view, legal, rng) => {
   if (legal.canBid) return { type: 'bidSeat', player: p, points: 1 };
   if (legal.discardCount > 0)
     return { type: 'discard', player: p, resources: smartDiscard(hand, legal.discardCount, keep) };
+  if (ph.kind === 'specialBuild') return specialBuildMove(view, legal, rng);
 
   if (ph.kind === 'setup' && ph.step === 'settlement' && legal.settlementVertices.length) {
     let top = legal.settlementVertices[0]!;
