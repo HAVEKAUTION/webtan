@@ -3,7 +3,7 @@
  * that circle the island and bob on the swell, and a few tiny islets with palms and rocks. Decoration only.
  */
 import * as THREE from 'three';
-import { createJimbob, dedicationNote, makeFish, type Jimbob } from './jimbob';
+import { createJimbob, makeFish, type Jimbob } from './jimbob';
 import { callShip, keepApart, newShip, stepShip, type Sea } from './shipNav';
 import { createRig, windAt, type Rig } from './sails';
 import { Kit, mat, rng, roughen } from './kit';
@@ -232,11 +232,7 @@ export function islet(
     jim.group.position.set(jx + 0.3, 0.066, 0);
     g.add(jim.group);
     g.userData.jimbob = jim;
-    // the dedication, on a little post at the land end of his jetty (D75)
-    const note = dedicationNote();
-    note.position.set(jx - 0.08, 0.05, -0.14);
-    note.rotation.y = 0.35;
-    g.add(note);
+    // no sign (owner 2026-12-05, D265): he stays a mystery; the 5-click egg is in jimbob.ts
     // a fish that jumps in the bay now and then
     const fish = makeFish(0.07);
     fish.position.set(jx + 0.45, -0.05, 0.18);

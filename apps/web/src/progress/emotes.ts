@@ -48,9 +48,15 @@ export const EMOTE_FAMILIES: { id: string; label: string; emotes: EmoteId[] }[] 
 export function emotesOwned(p: Progress, grants: readonly string[] = []): Set<EmoteId> {
   const level = levelOf(p.xp).level;
   const out = new Set<EmoteId>();
+  const gifted = grants.filter((g) => g.startsWith('gift:emote:')).map((g) => g.slice('gift:emote:'.length));
   for (const e of EMOTES) {
     const r = EARNED[e.id]?.rule;
-    if (grants.includes('maker') || !r || ('level' in r ? level >= r.level : r.achievement in p.achievements))
+    if (
+      grants.includes('maker') ||
+      gifted.includes(e.id) ||
+      !r ||
+      ('level' in r ? level >= r.level : r.achievement in p.achievements)
+    )
       out.add(e.id);
   }
   return out;

@@ -139,8 +139,8 @@ The one place that describes him; change it here when the owner asks for a chang
 - **Fishing:** one continuous cast loop (nothing teleports); now and then he lands a real fish (body, darker back,
   forked tail, fins) and swings it into the bucket.
 - **Nearby:** the fisher's hut on stilts with a moored boat.
-- **The note:** a small card on a post by his jetty: "For Jimbob, gone fishing. Always with the boys." with a red
-  heart. Kept small on purpose: readable only at the closest zoom. The same words are in Credits.
+- **No sign** (owner 2026-12-05, D265): the note by his jetty was removed; he is a mystery to find. The words
+  "For Jimbob, gone fishing. Always with the boys." stay in About > Credits.
 - **Click:** every fifth click on him shows a bubble saying "egg".
 - **Code:** `apps/web/src/render/jimbob.ts`; check models close up with `apps/web/model-preview.html` (dev only).
 

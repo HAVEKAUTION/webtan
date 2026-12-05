@@ -117,7 +117,7 @@ Cosmetics only, never gameplay (STRATEGY.md values). Granted by the server, so t
 - These are never sold or given again after the beta: that's what makes them worth having.
 
 Built (D185): the server's `grants` table; the owner gives Founding Tester (or Bug Hunter by hand) in Profile >
-Account > Tester rewards, by friend code; Bug Hunter is given automatically when a signed-in player's report is
+Account > Gifts, by friend code (since D265 also any single emote, calling card, emblem, title or board theme, and "Move an old account"; owners are set on the server by friend code, OWNER_FRIEND_CODES, or Discord account, OWNER_DISCORD_IDS); Bug Hunter is given automatically when a signed-in player's report is
 marked fixed (`pnpm reports status <id> fixed`). The beta island theme is still an idea; the **Gilded** profile
 theme (Legendary, D204) goes with Founding Tester. Both makers (Ri, tdQau) also hold `maker`: every emote and
 theme, set on the server by hand and never offered in the panel (D202).

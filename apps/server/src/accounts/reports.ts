@@ -246,13 +246,38 @@ export class Reports {
 }
 
 /** OWNER_FRIEND_CODES="ABCD1234,EFGH5678": the accounts that can see and act on reports. */
-export const readOwners = (raw: string | undefined) =>
-  new Set(
-    (raw ?? '')
-      .split(',')
-      .map((s) => s.trim().toUpperCase())
-      .filter(Boolean),
-  );
+const list = (raw: string | undefined) =>
+  (raw ?? '')
+    .split(',')
+    .map((s) => s.trim().toUpperCase())
+    .filter(Boolean);
+
+/**
+ * The game's owners (owner panel, report inbox, gifts), set on the server only, never in code: by friend code
+ * (OWNER_FRIEND_CODES) and, since D265, by Discord account (OWNER_DISCORD_IDS), so the owner stays the owner on
+ * whichever account their Discord sign-in uses. `has(friendCode)` everywhere, as before.
+ */
+export class Owners extends Set<string> {
+  constructor(
+    codes: string[],
+    private discordIds: Set<string> = new Set(),
+    private discordOf: (friendCode: string) => string | null = () => null,
+  ) {
+    super(codes);
+  }
+  override has(friendCode: string): boolean {
+    if (super.has(friendCode)) return true;
+    if (!this.discordIds.size) return false;
+    const d = this.discordOf(friendCode);
+    return !!d && this.discordIds.has(d);
+  }
+}
+
+export const readOwners = (
+  raw: string | undefined,
+  discordRaw?: string,
+  discordOf?: (friendCode: string) => string | null,
+) => new Owners(list(raw), new Set(list(discordRaw)), discordOf);
 
 /** Net cards each player gave another in completed trades this game: [giver, taker, cards], givers only (D170). */
 export function lopsidedTrades(events: readonly { type: string }[]): [number, number, number][] {

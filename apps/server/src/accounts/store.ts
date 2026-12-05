@@ -20,11 +20,19 @@ export const GIVABLE_GRANTS = ['founder', 'bugHunter'] as const;
 /** 'maker': the two who made the game (owner 2026-12-05), every emote; set on the server by hand, never from a panel. */
 /** 'cupFinalist' / 'cupChampion': earned in the weekly cup (D219), given by the server when a run ends. */
 export const GRANT_IDS = [...GIVABLE_GRANTS, 'maker', 'cupFinalist', 'cupChampion'] as const;
-export type GrantId = (typeof GRANT_IDS)[number];
-export const isGrantId = (x: unknown): x is GrantId => (GRANT_IDS as readonly unknown[]).includes(x);
+/**
+ * A single item the owner gave someone by hand (D265): `gift:<kind>:<id>`, e.g. `gift:emote:farmer`. The server
+ * only checks the shape; the game decides what the id unlocks, and an id it doesn't know unlocks nothing.
+ */
+export type GiftId = `gift:${'card' | 'emblem' | 'title' | 'emote' | 'theme'}:${string}`;
+const GIFT = /^gift:(card|emblem|title|emote|theme):[A-Za-z0-9' -]{1,40}$/;
+export const isGiftId = (x: unknown): x is GiftId => typeof x === 'string' && GIFT.test(x);
+export type GrantId = (typeof GRANT_IDS)[number] | GiftId;
+export const isGrantId = (x: unknown): x is GrantId =>
+  (GRANT_IDS as readonly unknown[]).includes(x) || isGiftId(x);
 /** What the owner's Tester rewards panel may hand out. */
 export const isGivableGrant = (x: unknown): x is GrantId =>
-  (GIVABLE_GRANTS as readonly unknown[]).includes(x);
+  (GIVABLE_GRANTS as readonly unknown[]).includes(x) || isGiftId(x);
 
 export interface Account {
   id: string;
@@ -176,6 +184,25 @@ export class AccountStore {
 
   revoke(id: string, grantId: GrantId) {
     this.db.prepare('DELETE FROM grants WHERE account_id = ? AND grant_id = ?').run(id, grantId);
+  }
+
+  /**
+   * Owner tool (D265): everything one account earned moves to another, e.g. a player whose Discord sign-in made a
+   * new account. Rewards move (the maker grant too), server-counted progress is added in, and the old account is
+   * left empty so a second move can't count anything twice. Its sign-in and friends stay as they were.
+   */
+  moveEarnings(fromId: string, toId: string, merge: (a: unknown, b: unknown) => unknown): number {
+    if (fromId === toId) return 0;
+    const moved = this.grantsOf(fromId);
+    for (const g of moved) this.grant(toId, g, 'moved from an old account');
+    this.db.prepare('DELETE FROM grants WHERE account_id = ?').run(fromId);
+    const from = this.serverProgress(fromId);
+    if (from) {
+      const to = this.serverProgress(toId);
+      this.setServerProgress(toId, to ? merge(from, to) : from);
+      this.db.prepare('DELETE FROM server_progress WHERE account_id = ?').run(fromId);
+    }
+    return moved.length;
   }
 
   grantsOf(id: string): GrantId[] {

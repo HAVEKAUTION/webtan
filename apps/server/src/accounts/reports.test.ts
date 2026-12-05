@@ -57,7 +57,7 @@ describe('reporting players (RELEASE_PLAN 1.6, D163)', () => {
   });
 
   it('owners come from the server setting', () => {
-    expect(readOwners(' abcd1234, EFGH5678 ,')).toEqual(new Set(['ABCD1234', 'EFGH5678']));
+    expect([...readOwners(' abcd1234, EFGH5678 ,')]).toEqual(['ABCD1234', 'EFGH5678']);
     expect(readOwners(undefined).size).toBe(0);
   });
 });

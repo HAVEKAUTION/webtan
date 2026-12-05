@@ -21,6 +21,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'Your account plays in one place at a time. Open Webtan in a second window or in Discord and it asks whether to play there instead; the other one stops, so nothing gets mixed up.',
       'Your recent matches now stay with your account: sign in anywhere, in the browser or in Discord, and your last 5 games are there to watch again.',
       'Fixed: a tile or two could stay oddly bright after quick rolls one after another. Every tile now always fades back to its own colour.',
+      'How to play is easier to read: a one-minute guide to start, chapters in three groups, Good to know boxes with the questions players ask most, and a new Common questions page.',
+      'Jimbob keeps his secrets: the sign by his jetty is gone.',
       'Rules check: every answer in the official rules FAQ for the base game is now tested against Webtan, and all of them pass.',
       'Clearer wording for the distance rule: a settlement needs one of your roads and an empty corner on every side. It never needs two roads.',
       'Safety: names can no longer be made of invisible characters, guessing table codes is limited, and bug reports in Discord show exactly what was typed.',

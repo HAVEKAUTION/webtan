@@ -8,7 +8,7 @@
  */
 import { RANKED_MIN_GAMES, rankedLock, type Reliability } from '@webtan/protocol';
 import type { CommunityMaps } from '../maps/community';
-import { DEVICE_ACHIEVEMENTS } from '@webtan/protocol/progress';
+import { DEVICE_ACHIEVEMENTS, mergeProgress, type Progress } from '@webtan/protocol/progress';
 import type { Reports } from './reports';
 import type { BugReports } from '../bugReports';
 import type { HttpReq, HttpRes } from '../http';
@@ -229,11 +229,23 @@ export class AccountApi {
         if (!me || !ctx.owners?.has(me.friendCode)) return (void fail(404, 'Not found.'), true);
         if (req.method === 'POST') {
           const body = await readJson(req);
-          const who = ctx.store.byFriendCode(String(body?.friendCode ?? '').trim());
+          const who = ctx.store.byFriendCode(
+            String(body?.friendCode ?? '')
+              .trim()
+              .toUpperCase(),
+          );
           if (!who) return (void fail(400, 'No player with that friend code.'), true);
-          if (!isGivableGrant(body?.grant)) return (void fail(400, 'Unknown reward.'), true);
-          if (body?.on === false) ctx.store.revoke(who.id, body.grant);
-          else ctx.store.grant(who.id, body.grant, `given by the owner`);
+          if (typeof body?.moveFrom === 'string') {
+            // D265: move everything an old account earned onto this one (e.g. a passkey account -> Discord)
+            const old = ctx.store.byFriendCode(body.moveFrom.trim().toUpperCase());
+            if (!old) return (void fail(400, 'No player with the old friend code.'), true);
+            if (old.id === who.id) return (void fail(400, 'Those are the same account.'), true);
+            ctx.store.moveEarnings(old.id, who.id, (x, y) => mergeProgress(x as Progress, y as Progress));
+          } else {
+            if (!isGivableGrant(body?.grant)) return (void fail(400, 'Unknown reward.'), true);
+            if (body?.on === false) ctx.store.revoke(who.id, body.grant);
+            else ctx.store.grant(who.id, body.grant, `given by the owner`);
+          }
         }
         return (void send(200, { grants: ctx.store.allGrants() }), true);
       }

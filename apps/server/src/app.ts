@@ -164,7 +164,10 @@ export function createApp(p: Platform) {
   const reliability = new ReliabilityStore(accounts.db);
   const playCounts = new PlayCounts(accounts.db);
   const reports = new Reports(accounts.db);
-  const owners = readOwners(env.OWNER_FRIEND_CODES);
+  const owners = readOwners(env.OWNER_FRIEND_CODES, env.OWNER_DISCORD_IDS, (code) => {
+    const a = accounts.byFriendCode(code);
+    return a ? accounts.discordIdOf(a.id) : null;
+  });
   /** Ranked cooldowns (D148) and bans from reports (D163). */
   const rankedCheck = (ids: string[], names: string[]) => {
     const banned = ids.findIndex((id) => reports.rankedBanned(id));

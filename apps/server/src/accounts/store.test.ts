@@ -140,3 +140,50 @@ describe('server-counted progress (D162)', () => {
     expect(before.progress.achievements).toEqual({ graduate: '2026-12-04' });
   });
 });
+
+describe('owner gifts and moving an old account (D265)', () => {
+  it('single items can be given by the owner panel; odd shapes are refused', async () => {
+    const { isGiftId } = await import('./store');
+    expect(isGivableGrant('gift:emote:farmer')).toBe(true);
+    expect(isGivableGrant('gift:title:Road Baron')).toBe(true);
+    expect(isGiftId('gift:emote:')).toBe(false);
+    expect(isGiftId('gift:money:100')).toBe(false);
+    expect(isGiftId('gift:emote:<script>')).toBe(false);
+    expect(isGivableGrant('maker')).toBe(false);
+    const s = new AccountStore(openDb(':memory:'));
+    const id = newAccountId();
+    s.create(id, 'Sam', key());
+    s.grant(id, 'gift:emote:farmer', 'given by the owner');
+    expect(s.grantsOf(id)).toEqual(['gift:emote:farmer']);
+  });
+
+  it('moves rewards and adds progress, and leaves the old account empty so it cannot count twice', () => {
+    const s = new AccountStore(openDb(':memory:'));
+    const old = newAccountId();
+    s.create(old, 'Ria', key('c-old'));
+    const fresh = s.discordAccount('1234', 'Ria').id;
+    s.grant(old, 'bugHunter');
+    s.grant(old, 'gift:emote:farmer');
+    s.setServerProgress(old, { xp: 50 });
+    s.setServerProgress(fresh, { xp: 5 });
+    const add = (a: unknown, b: unknown) => ({ xp: (a as { xp: number }).xp + (b as { xp: number }).xp });
+    expect(s.moveEarnings(old, fresh, add)).toBe(2);
+    expect(s.grantsOf(fresh).sort()).toEqual(['bugHunter', 'gift:emote:farmer']);
+    expect(s.serverProgress(fresh)).toEqual({ xp: 55 });
+    expect(s.grantsOf(old)).toEqual([]);
+    expect(s.serverProgress(old)).toBeNull();
+    s.moveEarnings(old, fresh, add); // again: nothing left to add
+    expect(s.serverProgress(fresh)).toEqual({ xp: 55 });
+  });
+
+  it('the owner is known by friend code or by their Discord account, nobody else', async () => {
+    const { readOwners } = await import('./reports');
+    const discordOf = (code: string) => ({ AAAA2222: '479', BBBB3333: '999' })[code] ?? null;
+    const owners = readOwners('CCCC4444', '479', discordOf);
+    expect(owners.has('CCCC4444')).toBe(true);
+    expect(owners.has('AAAA2222')).toBe(true); // linked to the owner's Discord
+    expect(owners.has('BBBB3333')).toBe(false);
+    expect(owners.has('DDDD5555')).toBe(false);
+    expect(readOwners('CCCC4444').has('AAAA2222')).toBe(false);
+  });
+});

@@ -364,3 +364,29 @@ function addStats(a: Stats, b: Stats): Stats {
   }
   return out;
 }
+
+/**
+ * Two accounts' server-counted progress as one (owner tool, D265: a player who signed in with Discord and got a new
+ * account keeps what the old one earned). Games are counted once per account, so stats and points add up;
+ * achievements keep the earlier date. A game both somehow counted is counted once, by keeping the larger side.
+ */
+export function mergeProgress(a: Progress, b: Progress): Progress {
+  if (a.counted.some((k) => b.counted.includes(k))) return a.xp >= b.xp ? a : b;
+  const stats = { ...a.stats };
+  for (const k of Object.keys(stats) as (keyof Stats)[]) {
+    if (k === 'placements')
+      stats.placements = a.stats.placements.map((n, i) => n + (b.stats.placements[i] ?? 0));
+    else stats[k] = a.stats[k] + b.stats[k];
+  }
+  const achievements = { ...b.achievements };
+  for (const [id, date] of Object.entries(a.achievements))
+    if (!achievements[id] || date < achievements[id]) achievements[id] = date;
+  return {
+    version: 1,
+    xp: a.xp + b.xp,
+    shells: a.shells + b.shells,
+    stats,
+    achievements,
+    counted: [...b.counted, ...a.counted].slice(-50),
+  };
+}

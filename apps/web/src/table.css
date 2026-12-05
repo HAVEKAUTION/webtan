@@ -2024,6 +2024,13 @@ html.calm .roll-show .roll-caption {
   margin: 0 0 0.5rem 0.4rem;
   font-size: 1.3rem;
 }
+.hb-nav .hb-group {
+  margin: 0.8rem 0 0.15rem 0.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
 .hb-nav button {
   text-align: left;
   background: none;
@@ -2131,6 +2138,11 @@ html.calm .roll-show .roll-caption {
   }
   .hb-nav h2 {
     display: none;
+  }
+  /* one scrolling row on a phone: the group names become small dividers */
+  .hb-nav .hb-group {
+    margin: auto 0.2rem auto 0.6rem;
+    white-space: nowrap;
   }
   .hb-nav button {
     white-space: nowrap;

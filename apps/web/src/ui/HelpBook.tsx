@@ -28,6 +28,26 @@ interface Chapter {
   body: ReactNode;
 }
 
+/**
+ * The chapter list in three groups (owner 2026-12-05: "friendlier, easier to consume"): the few pages a new player
+ * needs, then the rules one by one, then extras. The pages themselves stay in CHAPTERS.
+ */
+const GROUPS: { title: string; ids: string[] }[] = [
+  { title: 'Start here', ids: ['quick', 'goal', 'turn'] },
+  {
+    title: 'The rules',
+    ids: ['land', 'setup', 'placing', 'odds', 'robber', 'build', 'trade', 'dev', 'awards', 'win'],
+  },
+  { title: 'Extras', ids: ['faq', 'fans', 'house', 'keys', 'words'] },
+];
+
+/** A "good to know" box at the end of a chapter: the mix-ups players actually ask about. */
+const Know = ({ children }: { children: ReactNode }) => (
+  <p className="hb-tip">
+    <b>Good to know:</b> {children}
+  </p>
+);
+
 /** A picture card for short chapters: an icon, a bold line, and a sentence. */
 function HbCard({ icon, big, text }: { icon: ReactNode; big: string; text: string }) {
   return (
@@ -41,13 +61,17 @@ function HbCard({ icon, big, text }: { icon: ReactNode; big: string; text: strin
 
 /** Each chapter's picture and one-line lead, shown in the page header (owner 2026-12-01: pages felt empty). */
 const ART: Record<string, { icon: ReactNode; lead: string }> = {
+  quick: { icon: <BookIcon size={44} />, lead: 'Everything you need for your first game.' },
   goal: { icon: <StarIcon size={44} />, lead: 'First to the target score wins.' },
   land: { icon: <ResourceIcon resource="grain" size={44} />, lead: 'Five resources, one per kind of land.' },
   setup: {
     icon: <SettlementIcon size={44} />,
     lead: 'Two settlements and two roads each, before the first roll.',
   },
-  placing: { icon: <RoadIcon size={44} />, lead: 'Two road lengths apart, and joined to your roads.' },
+  placing: {
+    icon: <RoadIcon size={44} />,
+    lead: 'One empty corner between buildings, and joined to your roads.',
+  },
   turn: { icon: <DieFace value={6} size={40} />, lead: 'Roll, trade and build, end your turn.' },
   odds: { icon: <DieFace value={5} size={40} />, lead: 'Some numbers come up far more often than others.' },
   robber: { icon: <RobberIcon size={44} />, lead: 'A 7 wakes the robber.' },
@@ -62,6 +86,7 @@ const ART: Record<string, { icon: ReactNode; lead: string }> = {
   house: { icon: <BookIcon size={44} />, lead: 'Optional rules the host can switch on.' },
   fans: { icon: <BookIcon size={44} />, lead: 'Already know the classic settling game? Start here.' },
   keys: { icon: <EndTurnIcon size={44} />, lead: 'Play without the mouse.' },
+  faq: { icon: <BookIcon size={44} />, lead: 'Quick answers to the questions players ask most.' },
   words: { icon: <BankIcon size={44} />, lead: 'What the game means by some words.' },
 };
 
@@ -192,6 +217,50 @@ export const SHORTCUTS: [string, string][] = [
 
 export const CHAPTERS: Chapter[] = [
   {
+    id: 'quick',
+    title: 'The game in one minute',
+    body: (
+      <>
+        <div className="hb-steps">
+          <HbCard
+            icon={<SettlementIcon size={40} />}
+            big="1. Settle"
+            text="Everyone places two settlements, each with a road, on corners where tiles meet."
+          />
+          <HbCard
+            icon={
+              <span className="hb-dice">
+                <DieFace value={2} size={30} />
+                <DieFace value={6} size={30} />
+              </span>
+            }
+            big="2. Roll and collect"
+            text="Each turn starts with a roll. Tiles with that number give cards to the buildings around them."
+          />
+          <HbCard
+            icon={<TradeIcon size={40} />}
+            big="3. Trade and build"
+            text="Swap cards, then spend them on roads, settlements, cities and development cards."
+          />
+          <HbCard
+            icon={<StarIcon size={40} />}
+            big="4. Reach 10 points"
+            text="Settlements are worth 1, cities 2. First to 10 on their own turn wins."
+          />
+        </div>
+        <Know>
+          a 7 means no cards for anyone: the robber moves instead (see The robber). Keep 7 cards or fewer when
+          you can, or you may lose half.
+        </Know>
+        <p>
+          That is the whole game. The rest of this book explains each part, with pictures. In a game, the
+          buttons light up only when you can afford something, and clicking a spot you can't use tells you
+          why.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'goal',
     title: 'The goal',
     body: (
@@ -220,6 +289,45 @@ export const CHAPTERS: Chapter[] = [
           />
         </div>
       </>
+    ),
+  },
+  {
+    id: 'faq',
+    title: 'Common questions',
+    body: (
+      <dl className="hb-words">
+        <dt>Does a settlement need two roads?</dt>
+        <dd>
+          No, one of your roads touching the corner is enough. The next corner along is always too close.
+        </dd>
+        <dt>Does the robber stop building, or a harbour?</dt>
+        <dd>Neither. It only stops its tile producing.</dd>
+        <dt>Does a Knight make people discard?</dt>
+        <dd>No, only a rolled 7 does.</dd>
+        <dt>How many development cards can I buy or play?</dt>
+        <dd>Buy as many as you can pay for; play one a turn, never on the turn you bought it.</dd>
+        <dt>Can I play a card before rolling?</dt>
+        <dd>Yes, but then it is your one card for that turn.</dd>
+        <dt>Do my own settlements break my road?</dt>
+        <dd>No, only other players' buildings do.</dd>
+        <dt>Can I trade right after building on a harbour?</dt>
+        <dd>Yes, in the same turn.</dd>
+        <dt>Can I use another player's harbour?</dt>
+        <dd>No, only harbours you have built on.</dd>
+        <dt>Can I trade before the robber has moved after a 7?</dt>
+        <dd>No, discards and the robber come first. Then you carry on with your turn as normal.</dd>
+        <dt>What if the bank runs out of a resource?</dt>
+        <dd>
+          If only one player is owed it, they get whatever is left. If several are, nobody gets that resource
+          that roll.
+        </dd>
+        <dt>Can I steal from someone with no cards?</dt>
+        <dd>No, there is nothing to take.</dd>
+        <dt>Can I give cards away, or trade for promises?</dt>
+        <dd>No. A trade is always cards for cards, there and then.</dd>
+        <dt>I had enough points without noticing. Did I win?</dt>
+        <dd>Yes: the game checks for you, and ends the moment you reach the target on your turn.</dd>
+      </dl>
     ),
   },
   {
@@ -318,6 +426,10 @@ export const CHAPTERS: Chapter[] = [
           Your <b>second</b> settlement gives you one card from each tile around it, so you start with a few
           cards. The distance rule (next chapter) applies from the very first settlement.
         </p>
+        <Know>
+          starting on a harbour is fine. Setup is the only time a settlement can go anywhere; after that,
+          everything you build must join your own roads.
+        </Know>
       </>
     ),
   },
@@ -356,6 +468,15 @@ export const CHAPTERS: Chapter[] = [
           <b>Cities</b> replace one of your own settlements (the settlement piece comes back to you), so they
           never break the distance rule.
         </p>
+        <Know>
+          a settlement never needs two roads. One road touching the corner is enough. It only feels like two
+          because the corner next to your own building is always too close.
+        </Know>
+        <Know>
+          coastal corners count like any other. Buildings can't be moved once placed, and nobody can reserve a
+          corner. Your first city doesn't need all five settlements built, but it must replace a settlement
+          already on the board, and that settlement goes back to you to build again.
+        </Know>
         <p className="hb-tip">
           Tip: in a game, click a corner you can't build on and the game tells you why.
         </p>
@@ -389,6 +510,10 @@ export const CHAPTERS: Chapter[] = [
           You may play one development card per turn, even before rolling (usually a Knight, to move the
           robber off your tile first).
         </p>
+        <Know>
+          a card played before the roll is your one card for the turn. Production can't be turned down: every
+          card you are owed comes to you.
+        </Know>
       </>
     ),
   },
@@ -448,6 +573,15 @@ export const CHAPTERS: Chapter[] = [
           </li>
         </ol>
         <p>Playing a Knight card does steps 2 and 3, with no discarding.</p>
+        <Know>
+          the robber doesn't stop anyone building on its tile, and a harbour next to it still works. You can
+          move the robber twice in one turn: once for a 7 and once with a Knight.
+        </Know>
+        <Know>
+          you discard once per 7, even if you still hold more than 7 afterwards, and no trading until the 7 is
+          dealt with. The robber must move to a different tile; the desert is allowed, and you still steal
+          from someone next to it. A Knight never makes anyone discard.
+        </Know>
       </>
     ),
   },
@@ -539,6 +673,15 @@ export const CHAPTERS: Chapter[] = [
             harbour trades 2 of its own resource for 1.
           </li>
         </ul>
+        <Know>
+          a harbour works the moment you build on it, even in the same turn. Trades are always out in the
+          open, and nobody can give cards away for nothing.
+        </Know>
+        <Know>
+          only the player whose turn it is trades: two other players can't swap between themselves, and there
+          is no trading on credit. A harbour helps only the player built on it. A resource the robber is
+          blocking can still be traded for.
+        </Know>
       </>
     ),
   },
@@ -568,6 +711,14 @@ export const CHAPTERS: Chapter[] = [
             <DevCardIcon card="victoryPoint" size={26} /> <b>Victory Point:</b> 1 hidden point.
           </li>
         </ul>
+        <Know>
+          you can buy as many as you can pay for, but play only one a turn. Buy them early: a card can't be
+          played on the turn you bought it.
+        </Know>
+        <Know>
+          Victory Point cards are not limited to one a turn: when they take you to the target, they all count
+          at once and you win. Used Road Building, Year of Plenty and Monopoly cards leave the game.
+        </Know>
       </>
     ),
   },
@@ -585,6 +736,15 @@ export const CHAPTERS: Chapter[] = [
           <b>Largest Army</b> (2 points) goes to the first player to play 3 Knights, and moves to anyone who
           plays more.
         </p>
+        <Know>
+          your own settlements never break your road, only other players' do. Six roads round one tile count
+          as 6. Knights still in your hand don't count toward the army.
+        </Know>
+        <Know>
+          a tie never takes Longest Road from its holder. If someone cuts the holder's road, the holder keeps
+          the award while still (joint) longest; otherwise it goes to a single longest player with 5 or more,
+          or to nobody. Losing an award loses its 2 points.
+        </Know>
       </>
     ),
   },
@@ -600,9 +760,13 @@ export const CHAPTERS: Chapter[] = [
             text="Hidden Victory Point cards count. The moment you get there, you win: no need to wait."
           />
         </div>
+        <Know>
+          if you already have enough points when your turn starts, you win straight away, without rolling.
+          Reaching the target on someone else's turn counts at the start of your next turn.
+        </Know>
         <p>
           The game then shows everyone the results: the standings, the story of the match, the dice and what
-          you earned. You can watch the whole game again in the Theatre.
+          you earned. You can watch the whole game again from Matches.
         </p>
       </>
     ),
@@ -685,19 +849,28 @@ export const CHAPTERS: Chapter[] = [
   },
 ];
 
-export function HelpBook({ onClose, start = 'goal' }: { onClose: () => void; start?: string }) {
+export function HelpBook({ onClose, start = 'quick' }: { onClose: () => void; start?: string }) {
   const [at, setAt] = useState(start);
-  const ch = CHAPTERS.find((c) => c.id === at) ?? CHAPTERS[0]!;
-  const i = CHAPTERS.indexOf(ch);
+  const order = GROUPS.flatMap((g) => g.ids);
+  const i = Math.max(0, order.indexOf(at));
+  const ch = CHAPTERS.find((c) => c.id === order[i])!;
   return (
     <div className="overlay" onClick={onClose}>
       <div className="helpbook" role="dialog" aria-label="How to play" onClick={(e) => e.stopPropagation()}>
         <nav className="hb-nav">
           <h2>How to play</h2>
-          {CHAPTERS.map((c) => (
-            <button key={c.id} className={c.id === at ? 'on' : ''} onClick={() => setAt(c.id)}>
-              {c.title}
-            </button>
+          {GROUPS.map((g) => (
+            <Fragment key={g.title}>
+              <h4 className="hb-group">{g.title}</h4>
+              {g.ids.map((id) => {
+                const c = CHAPTERS.find((x) => x.id === id)!;
+                return (
+                  <button key={id} className={id === at ? 'on' : ''} onClick={() => setAt(id)}>
+                    {c.title}
+                  </button>
+                );
+              })}
+            </Fragment>
           ))}
         </nav>
         <article className="hb-page">
@@ -705,7 +878,7 @@ export function HelpBook({ onClose, start = 'goal' }: { onClose: () => void; sta
             <span className="hb-head-icon">{ART[ch.id]?.icon}</span>
             <div>
               <small>
-                Chapter {i + 1} of {CHAPTERS.length}
+                Page {i + 1} of {order.length}
               </small>
               <h3>{ch.title}</h3>
               {ART[ch.id] && <p className="hb-lead">{ART[ch.id]!.lead}</p>}
@@ -713,11 +886,11 @@ export function HelpBook({ onClose, start = 'goal' }: { onClose: () => void; sta
           </header>
           <div className="hb-body">{ch.body}</div>
           <div className="hb-turn">
-            <button disabled={i === 0} onClick={() => setAt(CHAPTERS[i - 1]!.id)}>
+            <button disabled={i === 0} onClick={() => setAt(order[i - 1]!)}>
               Previous
             </button>
             <button onClick={onClose}>Close</button>
-            <button disabled={i === CHAPTERS.length - 1} onClick={() => setAt(CHAPTERS[i + 1]!.id)}>
+            <button disabled={i === order.length - 1} onClick={() => setAt(order[i + 1]!)}>
               Next
             </button>
           </div>

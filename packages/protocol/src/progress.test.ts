@@ -99,3 +99,24 @@ describe('achievements for each kind of island (owner 2026-12-01: a completionis
     expect(notYet.unlocked.map((a) => a.id)).not.toContain('islandHopper');
   });
 });
+
+describe('mergeProgress (owner moves an old account, D265)', () => {
+  it('adds games and points, keeps the earlier achievement date, and never counts one game twice', async () => {
+    const { mergeProgress, emptyProgress } = await import('./progress');
+    const a = { ...emptyProgress(), xp: 100, counted: ['g1'], achievements: { firstWin: '2026-12-01' } };
+    a.stats = { ...a.stats, played: 3, wins: 1, placements: [1, 2, 0, 0] };
+    const b = {
+      ...emptyProgress(),
+      xp: 40,
+      counted: ['g2'],
+      achievements: { firstWin: '2026-12-03', trader: 'x' },
+    };
+    b.stats = { ...b.stats, played: 2, placements: [0, 1, 1, 0] };
+    const m = mergeProgress(a, b);
+    expect(m.xp).toBe(140);
+    expect(m.stats.played).toBe(5);
+    expect(m.stats.placements).toEqual([1, 3, 1, 0]);
+    expect(m.achievements).toEqual({ firstWin: '2026-12-01', trader: 'x' });
+    expect(mergeProgress(a, { ...b, counted: ['g1'] })).toBe(a); // overlap: the bigger side, not a sum
+  });
+});

@@ -279,6 +279,15 @@ export const THEMES: Record<ThemeId, { name: string; rarity: Rarity; rule: Theme
 
 const key = (r: Reward) => `${r.kind}:${r.id}`;
 
+/** Items the owner gave this account by hand (server grants `gift:<kind>:<id>`, D265). */
+export function giftsOf(
+  grants: readonly string[],
+  kind: 'card' | 'emblem' | 'title' | 'emote' | 'theme',
+): string[] {
+  const head = `gift:${kind}:`;
+  return grants.filter((g) => g.startsWith(head)).map((g) => g.slice(head.length));
+}
+
 /** Everything unlocked: the starter set, claimed Voyage levels, and achievement rewards. */
 export function unlocks(p: Progress, claimed: number[], grants: readonly string[] = []): Unlocks {
   const level = levelOf(p.xp).level;
@@ -297,13 +306,16 @@ export function unlocks(p: Progress, claimed: number[], grants: readonly string[
     themes: new Set(
       THEME_IDS.filter((id) => {
         const r = THEMES[id].rule;
-        if (!r || grants.includes('maker')) return true;
+        if (!r || grants.includes('maker') || giftsOf(grants, 'theme').includes(id)) return true;
         if ('level' in r) return level >= r.level;
         if ('achievement' in r) return r.achievement in p.achievements;
         return r.grant.some((g) => grants.includes(g));
       }),
     ),
   };
+  for (const id of giftsOf(grants, 'card')) if (id in CARDS) u.cards.add(id as CardId);
+  for (const id of giftsOf(grants, 'emblem')) if (id in EMBLEMS) u.emblems.add(id as EmblemId);
+  for (const id of giftsOf(grants, 'title')) if (ALL_TITLES.includes(id)) u.titles.add(id);
   for (const r of got) {
     if (r.kind === 'card') u.cards.add(r.id);
     else if (r.kind === 'emblem') u.emblems.add(r.id);
