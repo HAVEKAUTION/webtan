@@ -14,6 +14,7 @@ table is for our own testing only (D156).
 
 
 
+**Status 2026-12-05: verification submitted, App Directory listing filled in, waiting on Discord (NEXT_SESSION.md).**
 **Launch and after (2026-12-05): docs/audit/07-launch-and-beyond.md holds the current order** (before Verify,
 updates and seasons, getting noticed, upkeep). The sections below are the history and the long list.
 
@@ -97,7 +98,7 @@ point of making the Discord server and verifying the app, so the kit is made fro
 docs/audit/02-visual-review.md round 4.**
 
 **Before Discord verification (owner's steps, Claude prepares what it can):**
-- [ ] Move the app into a Discord developer **team** (Developer Portal > Teams > New team, then the app's
+- [x] (done by the owner before Verify, 2026-12-05) Move the app into a Discord developer **team** (Developer Portal > Teams > New team, then the app's
       Transfer to team). The owner does this; it needs their account.
 - [x] Terms of service and privacy policy: reread 2026-12-05 (D242; privacy now covers the bot, ratings, maps,
       reports, backups, and bug reports really are deleted after 14 days). Claude rereads them against

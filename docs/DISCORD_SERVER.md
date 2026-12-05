@@ -226,7 +226,7 @@ and run the command again: it updates what exists and makes what's missing, neve
    Reset Token; General Information > Public Key), so they never pass through the chat. Then it walks you through:
    - **inviting the bot**: it prints a link; open it, pick Webtan, Authorize. The bot asks for what it needs to build
      and run the server, never Administrator;
-   - **Community**: Server Settings > Enable Community (Discord allows only people to do this). Let it create the
+   - **Community**: Server Settings > Enable Community (Discord allows only people to do this). Let it create the **Done (2026-12-05)**: it is the app's support server in the App Directory, which requires a Community server.
      rules and updates channels; the bot moves them into place as #rules and #mod-log.
    Then it builds everything and prints the server's invite link.
 3. By hand, as it says at the end (Discord doesn't let bots do these):

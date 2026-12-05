@@ -2,15 +2,30 @@
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
-**Latest (2026-12-05, D271):** instant invites: friends, invites, one place at a time and player counts arrive over
-one WebSocket per page (server watch.ts, page online/watch.ts) instead of polling; the old timers only stand in while
-it is down. That was the last Claude item before the public listing. Owner items left (docs/audit/06): uptime
-alert, fresh start, home server on standby, name check, then switch on Discovery.
+## Where Webtan stands (2026-12-05, end of the launch push; owner: "We will keep it at this for now")
 
-**Latest (D274):** fresh start done on Cloudflare (kept riannaj and tdQau; backup file fresh-start-backup-2026-12-05.json
-on the server). Uptime guide: docs/UPTIME.md (owner sets it up). Decided: no meter, no donations; launch now. Uptime alert set up and
-Verify clicked by the owner (2026-12-05); waiting on Discord's review, then Discovery. The "bring friends" ideas (audit 07 item 3 discussion) are parked: owner
-unsure; ask again after launch numbers.
+- **Live:** https://webtan.webtan-game.workers.dev (Cloudflare, free plan). Home server updated too, on standby
+  (it still holds old test accounts: wipe them first if it ever goes live again, D274).
+- **Discord:** verification submitted by the owner, **waiting on Discord's review**. App Directory listing filled
+  in (summary, long description, tags, English, support server = the Webtan server, now a Community server;
+  media served from /media/; install link = Discord Provided Link, applications.commands only). When Discord
+  approves: the owner switches Discovery on and may post the launch message (launch-kit/promo/launch-posts.md).
+- **Accounts:** fresh start done; only riannaj (QDXJGEK5) and tdQau (YSCTFAN6) remain (D274).
+- **Watching:** uptime alert set up (UptimeRobot on /healthz, docs/UPTIME.md); `pnpm reports` for bug reports,
+  crashes, play counts and coming-back numbers (none yet).
+- **Decided:** no free-plan meter, no donations, no paid tiers ever; launch with the art drawn in code and the
+  credited Suno music, replaced over time with the owner's own work. Minimal promotion (owner's choice).
+- **Parked (ask after launch numbers):** ideas to get solo players to bring friends (end-screen nudge, extra
+  progress with people, a cosmetic for bringing a friend; never limiting solo).
+
+**What to do next session, depending on what the owner brings:**
+1. Discord's verification answer: fix what they ask, draft replies.
+2. "Patch time": `pnpm reports`, fix bugs (regression test first), then the next item in docs/audit/07 section 5
+   (Season 1: music player and the owner's tracks, ranked season, weekly island).
+3. An uptime alert: check /healthz and the Cloudflare dashboard; `pnpm cloud-move rollback` if an update broke it.
+
+**History of this push, newest first:** D274 fresh start and uptime guide; D273 Quick play, Quick game,
+coming-back counts, rollback; D272 the launch-and-beyond plan (docs/audit/07); D271 instant invites over one socket.
 
 **D273:** Quick play (Multiplayer), Quick game (Solo), anonymous coming-back counts in `pnpm reports`,
 `pnpm cloud-move rollback`. The free-plan meter (audit 07 item 3) waits: the owner wants to talk it through first,

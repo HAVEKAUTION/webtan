@@ -28,7 +28,7 @@ plan's daily request allowance.
 | Privacy, terms, Discord policy | /privacy and /terms live and match what is stored (now naming Cloudflare as host, D268); in-app account delete; 13+; chat is set phrases only; no privileged intents; nothing sold, no ads or trackers | Ready |
 | Name and look | Our own art, names and words; the name "Webtan" is the one open question (RELEASE_PLAN section 4) | Owner's call before public release |
 
-## Before Verify (owner, about 30 minutes)
+## Before Verify (owner, about 30 minutes): all done, Verify submitted 2026-12-05
 
 1. **Developer Portal addresses point at Cloudflare** (CLOUDFLARE_MOVE step 10): Terms of Service URL, Privacy
    Policy URL, Interactions Endpoint URL, OAuth2 redirect, and Activities > URL Mappings. All must use

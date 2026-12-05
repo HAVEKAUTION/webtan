@@ -132,7 +132,7 @@ Recommended order:
 - [ ] Duo Mode B: allied 2v2 seats with team score and partner perks, behind a switch (needs owner answers in DUO_MODE.md)
 - [ ] Map editor (paint terrains/numbers/ports, export JSON)
 - [ ] Map/seed generator (`pnpm maps` + in-app custom-game screen): choose tile counts per terrain, board size/shape, number rules, port count; batch-generate boards (owner 2026-11-30). The engine already accepts any custom map JSON.
-- [ ] Extra visual themes for boards and pieces (later: possibly unlocked by optional donations, never pay-to-win)
+- [ ] Extra visual themes for boards and pieces (earned by playing; no donations or paid tiers, D274)
 - [x] Sound effects
 - [x] Balanced dice + friendly robber variants
 - [x] Bot skill setting separate from speed: Easy / Normal (D51)
@@ -172,7 +172,7 @@ Ordered by the report's priorities. Done items are ticked.
 - [x] Tested live by the owner: launch from a voice channel, Discord sign-in, shared table, play (D136)
 - [x] Discord opens the normal main menu; "Play with this channel" first under Online (D137)
 - [x] Profile and progress inside Discord (Bearer session header) (D137)
-- [ ] Check PIP, phones and a friend joining (App Testers) in a real client
+- [x] Check PIP, phones and a friend joining (App Testers) in a real client (owner 2026-12-05: works in Discord and the browser, on phone too)
 - [x] Owner: create the Discord application, URL mappings, client secret in the server environment (D135/D136)
 
 **Owner test:** launch Webtan from a voice channel with a friend on the team and play.
