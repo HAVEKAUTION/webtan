@@ -18,6 +18,10 @@
 - **Parked (ask after launch numbers):** ideas to get solo players to bring friends (end-screen nudge, extra
   progress with people, a cosmetic for bringing a friend; never limiting solo).
 
+**Steam (owner idea, 2026-12-05):** the layout is in docs/STEAM.md; nothing built. Waiting on the owner's three
+decisions there ($100 fee, take-down risk and name, music licence). Phase 1 (a desktop build, also for itch.io) is
+free and safe to start whatever is decided.
+
 **What to do next session, depending on what the owner brings:**
 1. Discord's verification answer: fix what they ask, draft replies.
 2. "Patch time": `pnpm reports`, fix bugs (regression test first), then the next item in docs/audit/07 section 5
