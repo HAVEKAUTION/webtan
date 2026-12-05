@@ -3,8 +3,12 @@
  * so "any tile" and "any number" stay chance each game.
  */
 import { draftProblems, type MapDraft } from '@webtan/engine';
+import type { KeptItem } from '@webtan/protocol';
+import { notifyChanged } from '../progress/changes';
 
 const KEY = 'webtan.workshop.v1';
+/** Islands deleted here, remembered so the account copy forgets them too (D261). */
+const GONE_KEY = 'webtan.workshop.gone';
 export const MAX_SAVED = 50;
 
 export interface SavedMap {
@@ -42,6 +46,49 @@ function write(list: SavedMap[]) {
   } catch {
     /* private mode or full: lasts this visit */
   }
+  notifyChanged(); // the account keeps My islands too (D261)
+}
+
+function gone(): { id: string; updated: number }[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(GONE_KEY) ?? '[]') as unknown;
+    return Array.isArray(raw)
+      ? raw.filter(
+          (g): g is { id: string; updated: number } =>
+            typeof g?.id === 'string' && Number.isFinite(g?.updated),
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+function writeGone(list: { id: string; updated: number }[]) {
+  try {
+    localStorage.setItem(GONE_KEY, JSON.stringify(list.slice(0, 100)));
+  } catch {
+    /* lasts this visit */
+  }
+}
+
+/** This device's islands and deletions, for the account (D261). */
+export function keptIslands(): KeptItem[] {
+  return [
+    ...savedMaps().map((m) => ({ id: m.id, updated: m.updated, data: m.draft })),
+    ...gone().map((g) => ({ id: g.id, updated: g.updated, deleted: true as const })),
+  ];
+}
+
+/** The account's joined list replaces this device's. */
+export function applyKeptIslands(items: readonly KeptItem[]) {
+  const live = items
+    .filter((i) => !i.deleted && isDraft(i.data))
+    .map((i) => ({ id: i.id, updated: i.updated, draft: i.data as MapDraft }));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(live.slice(0, MAX_SAVED)));
+  } catch {
+    /* lasts this visit */
+  }
+  writeGone(items.filter((i) => i.deleted).map((i) => ({ id: i.id, updated: i.updated })));
 }
 
 /** Saves (or updates, when `id` is given) a draft; returns its id. The oldest falls off past MAX_SAVED. */
@@ -52,7 +99,8 @@ export function saveMap(draft: MapDraft, id?: string, now = Date.now()): string 
   return mapId;
 }
 
-export function deleteMap(id: string) {
+export function deleteMap(id: string, now = Date.now()) {
+  writeGone([{ id, updated: now }, ...gone().filter((g) => g.id !== id)]);
   write(savedMaps().filter((m) => m.id !== id));
 }
 

@@ -16,8 +16,7 @@ Discord verification. Updates go out with `pnpm cloud-move deploy`; give Cloudfl
    (a row per finished online game for each signed-in player: date, players, placement, points, log name; the
    log itself is already kept 14 days), plus solo results pushed by the client as summaries; the Matches tab reads
    the account's list when signed in and offers the replay while the log is kept.
-2. (done D250 + D257; still to do: My islands and saved rule sets on the account, each needs server storage like
-   D253's matches) **"New rewards" note every sign-in**: fixed in D250 (seen rewards travel with the account). Owner: check every
+2. (done D250 + D257 + D261: My islands and saved rule sets follow the account too) **"New rewards" note every sign-in**: fixed in D250 (seen rewards travel with the account). Owner: check every
    such "seen/claimed" state is per account, not per browser (patch notes seen, first-game guide, tips).
 3. (done D252) **One place at a time**: don't allow the same account in the browser and a Discord voice channel at once (risk
    of double seats and odd states). Design: the server keeps one game connection per account; a second one asks

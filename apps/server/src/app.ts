@@ -9,7 +9,10 @@ import {
   CUP_FINALIST_WINS,
   CUP_MAX_WINS,
   PROTOCOL_VERSION,
+  KEEP_KINDS,
   checkText,
+  cleanKept,
+  isKeepKind,
   weeklyCup,
   type ServerMessage,
 } from '@webtan/protocol';
@@ -35,6 +38,7 @@ import { Matchmaker } from './ranked/queue';
 import { RankedStore } from './ranked/store';
 import { Presence } from './presence';
 import { MAX_GAME, MatchHistory, cleanMatch } from './accounts/matches';
+import { Kept } from './accounts/keep';
 import { DISCORD_SHARED, PerKeyLimit, RateLimit, SHARED_FACTOR, rateKey } from './rateLimit';
 import { ReliabilityStore } from './reliability/store';
 import type { Room } from './room';
@@ -352,6 +356,27 @@ export function createApp(p: Platform) {
       matches.add(me.id, game);
       return answer(200, { ok: true });
     }
+    // My islands and saved rule sets, kept with your account (D261)
+    const keepKind = /^\/api\/keep\/(\w+)$/.exec(path)?.[1];
+    if (keepKind !== undefined) {
+      const answer = (status: number, value: unknown) => {
+        res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+        res.end(JSON.stringify(value));
+        return true;
+      };
+      if (!isKeepKind(keepKind)) return answer(404, { error: 'Not found.' });
+      const bearer = /^Bearer ([\w-]{10,100})$/.exec(req.headers.authorization ?? '')?.[1];
+      const me = accounts.session(bearer ?? readCookie(req, COOKIE));
+      if (!me) return answer(401, { error: 'Sign in first.' });
+      if (req.method === 'GET') return answer(200, { items: kept.list(me.id, keepKind) });
+      if (req.method !== 'POST') return answer(405, { error: 'Not allowed.' });
+      const origin = siteOf(req, config.trustProxy, config.publicOrigin).origin;
+      if (!bearer && req.headers.origin !== origin) return answer(403, { error: 'Wrong origin.' });
+      if (!keepLimit.take(me.id)) return answer(429, { error: 'Slow down a little.' });
+      const items = cleanKept((await readJson(req, KEEP_KINDS[keepKind].bytes + 1024))?.items, keepKind);
+      if (!items) return answer(400, { error: 'That is not a list I can keep.' });
+      return answer(200, { items: kept.merge(me.id, keepKind, items) });
+    }
     if (await handleClientError(req, res, ip, files, () => readJson(req))) return true;
     if (await handlePlayCount(req, res, ip, playCounts, () => readJson(req))) return true;
     if (discordBot?.interactions && (await discordBot.interactions.handle(req, res))) return true;
@@ -419,6 +444,8 @@ export function createApp(p: Platform) {
   const presence = new Presence();
   const matches = new MatchHistory(accounts.db);
   const matchLimit = new PerKeyLimit(30, 60 * 60_000);
+  const kept = new Kept(accounts.db);
+  const keepLimit = new PerKeyLimit(120, 60 * 60_000);
   const creations = new PerKeyLimit(Number(env.TABLES_PER_MINUTE ?? 5), 60_000);
 
   /**

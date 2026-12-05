@@ -16,6 +16,18 @@ async function fingerprintReader(page: Page) {
   });
 }
 
+/** A playable 19-tile island saved in the workshop (D261: it follows the account too). */
+const island = (() => {
+  const terrains = ['forest', 'hills', 'pasture', 'fields', 'mountains'];
+  const tiles: { q: number; r: number; terrain: string }[] = [];
+  let i = 0;
+  for (let q = -2; q <= 2; q++)
+    for (let r = -2; r <= 2; r++)
+      if (Math.abs(q + r) <= 2)
+        tiles.push({ q, r, terrain: q === 0 && r === 0 ? 'desert' : terrains[i++ % 5]! });
+  return [{ id: 'mfollow1', updated: Date.UTC(2026, 11, 5), draft: { name: 'Travelling Isle', tiles } }];
+})();
+
 const played = [
   {
     key: 'e2e-game-1',
@@ -29,12 +41,18 @@ const played = [
   },
 ];
 
-test('a game played on one device shows in Matches on another after signing in', async ({ browser }) => {
+test('a game played and an island built on one device show on another after signing in', async ({
+  browser,
+}) => {
   const first = await browser.newContext();
   const page = await first.newPage();
-  await page.addInitScript((g) => {
-    if (!localStorage.getItem('webtan.recent.v1')) localStorage.setItem('webtan.recent.v1', g);
-  }, JSON.stringify(played));
+  await page.addInitScript(
+    ([g, m]) => {
+      if (!localStorage.getItem('webtan.recent.v1')) localStorage.setItem('webtan.recent.v1', g!);
+      if (!localStorage.getItem('webtan.workshop.v1')) localStorage.setItem('webtan.workshop.v1', m!);
+    },
+    [JSON.stringify(played), JSON.stringify(island)],
+  );
   await fingerprintReader(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Your profile' }).click();
@@ -44,9 +62,13 @@ test('a game played on one device shows in Matches on another after signing in',
   const sent = page.waitForResponse(
     (r) => r.url().endsWith('/api/matches') && r.request().method() === 'POST',
   );
+  const islandSent = page.waitForResponse(
+    (r) => r.url().endsWith('/api/keep/islands') && r.request().method() === 'POST',
+  );
   await page.getByRole('button', { name: 'Create with a passkey' }).click();
   const code = (await page.locator('.pf-code').textContent())!.trim();
   expect((await sent).ok()).toBe(true);
+  expect((await islandSent).ok()).toBe(true);
   await first.close(); // that device lets go of the account
 
   // a different device: nothing stored, sign in with the recovery code
@@ -62,5 +84,13 @@ test('a game played on one device shows in Matches on another after signing in',
   await other.getByRole('button', { name: 'Done' }).click();
   await other.getByRole('tab', { name: 'Matches' }).click();
   await expect(other.getByText('12 points · 3 players')).toBeVisible();
+  // and the island built on the first device is in My islands (D261)
+  await other
+    .getByRole('button', { name: /Close|Back/ })
+    .first()
+    .click();
+  await other.getByRole('button', { name: /^Map workshop/ }).click();
+  await other.getByRole('tab', { name: /^My islands/ }).click();
+  await expect(other.getByText('Travelling Isle')).toBeVisible();
   await second.close();
 });

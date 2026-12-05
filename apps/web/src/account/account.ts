@@ -9,6 +9,15 @@ import { loadProgress, loadRecent, mergeRecent, replaceProgress } from '../progr
 import type { RecentGame } from '../progress/progress';
 import { isCloudProfile, mergeProfiles, type CloudProfile } from './merge';
 import { applyFlags, loadFlags } from './flags';
+import type { KeepKind, KeptItem } from '@webtan/protocol';
+import { applyKeptIslands, keptIslands } from '../workshop/store';
+import { applyKeptRuleSets, keptRuleSets } from '../ui/RuleSets';
+
+/** What follows the account besides the profile (D261): this device's list, and how to take the joined one. */
+const KEPT: Record<KeepKind, { local: () => KeptItem[]; apply: (items: readonly KeptItem[]) => void }> = {
+  islands: { local: keptIslands, apply: applyKeptIslands },
+  rulesets: { local: keptRuleSets, apply: applyKeptRuleSets },
+};
 import { apiBase, discordAuthHeader, isDiscord } from '../discord/discord';
 
 export interface OwnAccount {
@@ -135,6 +144,7 @@ class AccountClient {
     if (s.status !== 'in' && this.state.status === 'in') {
       this.sentMatches.clear();
       this.matchesLoaded = false;
+      this.keptSent = {};
     }
     this.state = s;
     for (const fn of this.listeners) fn();
@@ -189,6 +199,29 @@ class AccountClient {
       // tried again on the next change
     }
     await this.pushMatches();
+    await this.syncKept();
+  }
+
+  /** The last list each kind sent or took, so an unchanged kind isn't sent again (D261). */
+  private keptSent: Partial<Record<KeepKind, string>> = {};
+
+  /** My islands and saved rule sets follow the account (D261): send this device's list, take the joined one. */
+  private async syncKept() {
+    for (const kind of Object.keys(KEPT) as KeepKind[]) {
+      if (this.state.status !== 'in') return;
+      const local = KEPT[kind].local();
+      const sig = JSON.stringify(local);
+      if (this.keptSent[kind] === sig) continue;
+      try {
+        const { items } = await call<{ items: KeptItem[] }>(`/api/keep/${kind}`, { items: local });
+        this.applying = true;
+        KEPT[kind].apply(items);
+        this.applying = false;
+        this.keptSent[kind] = JSON.stringify(KEPT[kind].local());
+      } catch {
+        // an older server, or offline: tried again on the next change
+      }
+    }
   }
 
   /** Games the account already has (D253): what the server sent, or what we sent it. */

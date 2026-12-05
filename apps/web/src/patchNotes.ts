@@ -21,6 +21,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Your account plays in one place at a time. Open Webtan in a second window or in Discord and it asks whether to play there instead; the other one stops, so nothing gets mixed up.',
       'Your recent matches now stay with your account: sign in anywhere, in the browser or in Discord, and your last 5 games are there to watch again.',
       'Fixed: a tile or two could stay oddly bright after quick rolls one after another. Every tile now always fades back to its own colour.',
+      'Signed in, your islands from the Map workshop and your saved rule sets now follow you to every device and into Discord.',
       'The Road, Settlement and City buttons now show how many of each piece you have left, and so does the building costs card.',
       'The Solo menu is shorter: watch your games back from Profile, Matches.',
       'New Map workshop on the main menu: this week maps (the ranked map, the cup map and the players favourite), players maps, the map shelf, your own islands and the island builder, all in one place, each ready to play.',

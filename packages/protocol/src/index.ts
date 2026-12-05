@@ -387,3 +387,12 @@ export {
   type PublishStatus,
   type PublishedMap,
 } from './publishing';
+export {
+  KEEP_KINDS,
+  TOMBSTONE_MS,
+  cleanKept,
+  isKeepKind,
+  mergeKept,
+  type KeepKind,
+  type KeptItem,
+} from './keep';
