@@ -7,6 +7,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { mergeProgress, type Progress } from '@webtan/protocol/progress';
 import type { AccountStore } from './accounts/store';
+import { freshStart, planFreshStart } from './accounts/freshStart';
 import type { BugReports } from './bugReports';
 import { inTransaction, type Db, type SqlValue } from './db';
 import type { Files } from './files';
@@ -68,7 +69,16 @@ export function importData(db: Db, files: Files, body: ImportBody): string | nul
 }
 
 /** The token tools' addresses, under /api/admin/. */
-const TOOLS = ['list', 'file', 'play-counts', 'bug-status', 'import', 'accounts', 'move-account'];
+const TOOLS = [
+  'list',
+  'file',
+  'play-counts',
+  'bug-status',
+  'import',
+  'accounts',
+  'move-account',
+  'fresh-start',
+];
 
 export async function handleAdmin(
   req: HttpReq,
@@ -147,6 +157,26 @@ export async function handleAdmin(
         xp: (store.serverProgress(id) as { xp?: number } | null)?.xp ?? 0,
       })),
     );
+  }
+  // the fresh start before launch (D274): GET shows what would go; POST with confirm "WIPE" does it, after
+  // storing a full copy of the database as a file (importable into an empty server)
+  if (what === 'fresh-start') {
+    const keepParam = (url.searchParams.get('keep') ?? '').split(',').filter(Boolean);
+    if (req.method === 'GET') return reply(200, planFreshStart(d.db, keepParam));
+    if (req.method !== 'POST') return reply(405, { error: 'GET to look, POST to do it.' });
+    const b = await json(4096);
+    if (b?.confirm !== 'WIPE') return reply(400, { error: 'Send confirm: "WIPE" to do it.' });
+    const keep = Array.isArray(b.keep) ? b.keep.map(String) : [];
+    const r = freshStart(d.db, keep);
+    if (!r.ok) return reply(400, { error: r.error });
+    const file = `fresh-start-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    d.files.write(file, JSON.stringify(r.backup));
+    return reply(200, {
+      removed: r.plan.remove.length,
+      kept: r.plan.keep,
+      ranked: r.plan.ranked,
+      backup: file,
+    });
   }
   if (req.method === 'POST' && what === 'move-account' && d.accounts) {
     const b = await json(4096);
