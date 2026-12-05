@@ -5,6 +5,8 @@
  * with no token set, none of this exists (404).
  */
 import { timingSafeEqual } from 'node:crypto';
+import { mergeProgress, type Progress } from '@webtan/protocol/progress';
+import type { AccountStore } from './accounts/store';
 import type { BugReports } from './bugReports';
 import { inTransaction, type Db, type SqlValue } from './db';
 import type { Files } from './files';
@@ -15,6 +17,8 @@ export interface AdminDeps {
   files: Files;
   bugs: BugReports;
   db: Db;
+  /** For finding and moving accounts (D266); absent in tests that don't need it. */
+  accounts?: AccountStore;
 }
 
 /** A row value as JSON: blobs travel as {"$b64": "..."}. */
@@ -63,6 +67,9 @@ export function importData(db: Db, files: Files, body: ImportBody): string | nul
   return null;
 }
 
+/** The token tools' addresses, under /api/admin/. */
+const TOOLS = ['list', 'file', 'play-counts', 'bug-status', 'import', 'accounts', 'move-account'];
+
 export async function handleAdmin(
   req: HttpReq,
   res: HttpRes,
@@ -70,7 +77,9 @@ export async function handleAdmin(
   json: (max: number) => Promise<Record<string, unknown> | null>,
 ): Promise<boolean> {
   const url = new URL(req.url ?? '/', 'http://x');
-  if (!url.pathname.startsWith('/api/admin/')) return false;
+  // only the token tools below; the owner's in-game panels (/api/admin/grants, bugs, reports, flags) are checked
+  // by signed-in owner account elsewhere, and must fall through (they were swallowed here on Cloudflare, D266)
+  if (!TOOLS.includes(url.pathname.slice('/api/admin/'.length))) return false;
   const reply = (status: number, body: unknown) => {
     res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify(body));
@@ -116,6 +125,39 @@ export async function handleAdmin(
       return reply(400, { error: 'Bad import.' });
     const err = importData(d.db, d.files, b);
     return err ? reply(409, { error: err }) : reply(200, { ok: true });
+  }
+  if (req.method === 'GET' && what === 'accounts' && d.accounts) {
+    // find a player's accounts by name (D266: a tester's old passkey account and her new Discord one)
+    const name = (url.searchParams.get('name') ?? '').trim();
+    if (name.length < 2) return reply(400, { error: 'Give at least 2 letters of the name.' });
+    const rows = d.db
+      .prepare(
+        `SELECT a.id, a.name, a.friend_code AS friendCode, a.created,
+           (SELECT COUNT(*) FROM discord_links l WHERE l.account_id = a.id) AS discord,
+           (SELECT COUNT(*) FROM passkeys p WHERE p.account_id = a.id) AS passkeys
+         FROM accounts a WHERE a.name LIKE ? ORDER BY a.created LIMIT 20`,
+      )
+      .all(`%${name}%`) as { id: string }[];
+    const store = d.accounts;
+    return reply(
+      200,
+      rows.map(({ id, ...r }) => ({
+        ...r,
+        grants: store.grantsOf(id),
+        xp: (store.serverProgress(id) as { xp?: number } | null)?.xp ?? 0,
+      })),
+    );
+  }
+  if (req.method === 'POST' && what === 'move-account' && d.accounts) {
+    const b = await json(4096);
+    const from = d.accounts.byFriendCode(String(b?.from ?? ''));
+    const to = d.accounts.byFriendCode(String(b?.to ?? ''));
+    if (!from || !to || from.id === to.id)
+      return reply(400, { error: 'Two different friend codes, please.' });
+    const moved = d.accounts.moveEarnings(from.id, to.id, (x, y) =>
+      mergeProgress(x as Progress, y as Progress),
+    );
+    return reply(200, { ok: true, moved });
   }
   return reply(404, { error: 'Not found.' });
 }

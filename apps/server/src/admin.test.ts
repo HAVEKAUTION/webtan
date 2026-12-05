@@ -51,6 +51,12 @@ describe("the owner's tools on the server (D245)", () => {
     expect((await call(deps, 'GET', '/api/tables')).handled).toBe(false);
   });
 
+  it("leaves the owner's in-game panels to the account check (D266: they said Not allowed on Cloudflare)", async () => {
+    const { deps } = world();
+    for (const path of ['/api/admin/grants', '/api/admin/bugs', '/api/admin/reports', '/api/admin/flags'])
+      expect((await call(deps, 'POST', path, {}, 'no-token')).handled).toBe(false);
+  });
+
   it('lists and reads bug reports and logs, marks a report, never reads other files', async () => {
     const { deps, bugs, files } = world();
     const b = bugFrom({ text: 'stuck card' }, '', null, 5, '0123456789')!;
@@ -106,5 +112,44 @@ describe("the owner's tools on the server (D245)", () => {
     expect(
       importData(world().db, cloud.files, { tables: [{ name: 'x; DROP', rows: [] }], files: {} }),
     ).toMatch(/Bad table/);
+  });
+});
+
+describe('finding and moving accounts with the token (D266)', () => {
+  it('finds accounts by name and moves one onto another', async () => {
+    const { deps, accounts } = world();
+    const d = { ...deps, accounts };
+    const old = accounts.create('acc-old', 'Ria', {
+      id: 'k',
+      publicKey: new Uint8Array([1]),
+      counter: 0,
+      transports: [],
+    }).account;
+    const fresh = accounts.discordAccount('42', 'Ria');
+    accounts.grant('acc-old', 'bugHunter');
+    const found = (await call(d, 'GET', '/api/admin/accounts?name=ri')).body as {
+      friendCode: string;
+      discord: number;
+      passkeys: number;
+      grants: string[];
+    }[];
+    expect(found).toHaveLength(2);
+    expect(found[0]).toMatchObject({
+      friendCode: old.friendCode,
+      passkeys: 1,
+      discord: 0,
+      grants: ['bugHunter'],
+    });
+    expect(found[1]).toMatchObject({ friendCode: fresh.friendCode, discord: 1 });
+    expect(found[0]).not.toHaveProperty('id');
+    const r = await call(d, 'POST', '/api/admin/move-account', {
+      from: old.friendCode,
+      to: fresh.friendCode,
+    });
+    expect(r.body).toEqual({ ok: true, moved: 1 });
+    expect(accounts.grantsOf(fresh.id)).toEqual(['bugHunter']);
+    expect((await call(d, 'GET', '/api/admin/accounts?name=ri', undefined, 'bad'.repeat(14))).status).toBe(
+      401,
+    );
   });
 });

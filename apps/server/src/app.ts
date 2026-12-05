@@ -309,7 +309,7 @@ export function createApp(p: Platform) {
     }
     // the owner's tools (D245): reports and the data import, only with the ADMIN_TOKEN secret
     if (
-      await handleAdmin(req, res, { token: env.ADMIN_TOKEN, files, bugs, db: accounts.db }, (max) =>
+      await handleAdmin(req, res, { token: env.ADMIN_TOKEN, files, bugs, db: accounts.db, accounts }, (max) =>
         readJson(req, max),
       )
     )
