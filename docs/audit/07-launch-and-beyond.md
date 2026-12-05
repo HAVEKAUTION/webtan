@@ -46,7 +46,7 @@ everything below is built to work for 5 players or 5,000 without the owner havin
 
 ### Owner
 
-1. Uptime alert on `https://webtan.webtan-game.workers.dev/healthz`: step by step in docs/UPTIME.md.
+1. **Done (2026-12-05).** Uptime alert on `https://webtan.webtan-game.workers.dev/healthz` (docs/UPTIME.md).
 2. **Done (D274).** Fresh start: test accounts wiped, riannaj and tdQau kept.
 3. Name: the decision was to keep Webtan (D157, risk accepted). Last chance to change it cheaply is before the
    listing. No change needed if you are happy with it.
