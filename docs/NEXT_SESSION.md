@@ -7,7 +7,12 @@ one WebSocket per page (server watch.ts, page online/watch.ts) instead of pollin
 it is down. That was the last Claude item before the public listing. Owner items left (docs/audit/06): uptime
 alert, fresh start, home server on standby, name check, then switch on Discovery.
 
-**Latest (D273):** Quick play (Multiplayer), Quick game (Solo), anonymous coming-back counts in `pnpm reports`,
+**Latest (D274):** fresh start done on Cloudflare (kept riannaj and tdQau; backup file fresh-start-backup-2026-12-05.json
+on the server). Uptime guide: docs/UPTIME.md (owner sets it up). Decided: no meter, no donations; launch now. Owner
+next: uptime alert, Verify, then Discovery. The "bring friends" ideas (audit 07 item 3 discussion) are parked: owner
+unsure; ask again after launch numbers.
+
+**D273:** Quick play (Multiplayer), Quick game (Solo), anonymous coming-back counts in `pnpm reports`,
 `pnpm cloud-move rollback`. The free-plan meter (audit 07 item 3) waits: the owner wants to talk it through first,
 together with ideas to get solo players to invite friends (never paid tiers; keep it minimal). Start the next
 session by asking about that. Owner items before Verify: uptime alert, fresh start, then Verify and Discovery.

@@ -40,14 +40,14 @@ everything below is built to work for 5 players or 5,000 without the owner havin
 |---|---|---|
 | 1 | **Done (D273).** **Coming-back counts:** anonymous "returned after 1 day / 7 days / 30 days" and a first-game funnel (opened, started a game, finished it, played a second), shown by `pnpm reports` | The only way to know if updates work. Same privacy as today's counts: an event name and a day total, no ids (the "first seen" day stays in the player's own browser) |
 | 2 | **Done (D273).** **Quick play (casual):** one button that seats you at an open public table, or opens one; empty seats become bots after about 45 seconds, and a person arriving later can take over a bot's seat in the lobby | Fixes "nobody's online" for strangers. Today a stranger has to find an open table or host one and wait |
-| 3 | **On hold: owner wants to talk first** (with ideas to get solo players to bring friends; no paid tiers). **Free-plan meter:** the hub counts its own requests and messages per day; `pnpm reports` shows them, and the bot posts in the private studio channel at 70% of the free allowance | So a sudden rush is seen before the site stops for the day |
+| 3 | **Dropped for launch (D274): no meter, no donations; revisit if the allowance is ever hit** (with ideas to get solo players to bring friends; no paid tiers). **Free-plan meter:** the hub counts its own requests and messages per day; `pnpm reports` shows them, and the bot posts in the private studio channel at 70% of the free allowance | So a sudden rush is seen before the site stops for the day |
 | 4 | **Done (D273).** **One-command rollback:** `pnpm cloud-move rollback` (Cloudflare keeps earlier versions) | If an update goes wrong at night, going back is one line |
 | 5 | **Done (D273).** **Short games easy to find:** Points to win already exists in the table settings; add a one-click "Quick game" choice in Solo (8 points, about 20 minutes) | Comfort: many visits are short; a 45-minute commitment loses them |
 
 ### Owner
 
-1. Uptime alert on `https://webtan.webtan-game.workers.dev/healthz` (free monitor that emails you).
-2. Fresh start: wipe the test accounts, keep Ri and tdQau (`docs/audit/06`, Claude runs it on your word).
+1. Uptime alert on `https://webtan.webtan-game.workers.dev/healthz`: step by step in docs/UPTIME.md.
+2. **Done (D274).** Fresh start: test accounts wiped, riannaj and tdQau kept.
 3. Name: the decision was to keep Webtan (D157, risk accepted). Last chance to change it cheaply is before the
    listing. No change needed if you are happy with it.
 4. Click Verify, then switch on Discovery / App Directory once verified.
