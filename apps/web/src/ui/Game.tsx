@@ -327,7 +327,7 @@ export function Game({
   };
   const onEdge = (e: number) => seat !== null && propose({ kind: 'road', id: e });
   // Build feedback (owner 2026-12-01): clicking a spot you can't build on asks the engine, whose error
-  // ("Too close: settlements must be at least two roads apart.") shows in the toast. The engine decides.
+  // ("Too close: no settlement may be right next to another...") shows in the toast. The engine decides.
   const placing: 'road' | 'settlement' | 'city' | null =
     phase.kind === 'setup'
       ? legal?.settlementVertices.length

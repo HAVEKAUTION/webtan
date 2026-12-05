@@ -63,6 +63,9 @@ the longer game stays close and nobody is robbed out of it early.
 ### 2.1 Distance rule
 A settlement may not be placed on a vertex adjacent to (one edge away from) any settlement or city, of any
 player. Placement is only on vertices touching at least one land hex.
+(So a new settlement is always at least two road pieces from your nearest building: one road touching the corner
+is all §2.3 asks, the distance is what makes the road two long. Players misread "two roads apart" as "needs two
+roads", D264; the game's wording now says "leave one empty corner between them".)
 
 ### 2.2 Road placement
 A road goes on an empty edge touching at least one land hex. Outside setup it must connect to the player's own

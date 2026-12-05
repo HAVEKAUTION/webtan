@@ -21,6 +21,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'Your account plays in one place at a time. Open Webtan in a second window or in Discord and it asks whether to play there instead; the other one stops, so nothing gets mixed up.',
       'Your recent matches now stay with your account: sign in anywhere, in the browser or in Discord, and your last 5 games are there to watch again.',
       'Fixed: a tile or two could stay oddly bright after quick rolls one after another. Every tile now always fades back to its own colour.',
+      'Rules check: every answer in the official rules FAQ for the base game is now tested against Webtan, and all of them pass.',
+      'Clearer wording for the distance rule: a settlement needs one of your roads and an empty corner on every side. It never needs two roads.',
       'Safety: names can no longer be made of invisible characters, guessing table codes is limited, and bug reports in Discord show exactly what was typed.',
       'The pieces-left numbers sit neatly inside their bubbles.',
       'In Discord, your profile now shows what you are doing in Webtan: solo against bots, a ranked game or the cup, the turn and your points, and how long you have been playing. Discord asks you once to allow it.',

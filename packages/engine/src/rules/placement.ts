@@ -16,7 +16,10 @@ export function settlementError(s: GameState, p: PlayerId, v: VertexId, setup: b
   if (s.vertices[v]) return ruleError('OCCUPIED', 'That corner is already taken.');
   const topo = s.board.topology;
   if (topo.vertexNeighbors[v]!.some((n) => s.vertices[n])) {
-    return ruleError('DISTANCE_RULE', 'Too close: settlements must be at least two roads apart.');
+    return ruleError(
+      'DISTANCE_RULE',
+      'Too close: no settlement may be right next to another. Leave at least one empty corner between them.',
+    );
   }
   if (!setup && !topo.vertexEdges[v]!.some((e) => s.edges[e] === p)) {
     return ruleError('NOT_CONNECTED', 'A settlement must touch one of your roads.');

@@ -327,8 +327,10 @@ export const CHAPTERS: Chapter[] = [
     body: (
       <>
         <p>
-          <b>The distance rule:</b> a settlement needs every neighbouring corner to be empty. In other words,
-          two buildings are always at least two road lengths apart, whoever owns them.
+          <b>The distance rule:</b> a settlement needs every neighbouring corner to be empty. So there is
+          always at least one empty corner between two buildings, whoever owns them. One road touching the
+          corner is all a settlement needs; it is the empty corner in between that makes your road two pieces
+          long before you can build again.
         </p>
         <Diagram
           built={[1]}

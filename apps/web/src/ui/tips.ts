@@ -38,7 +38,7 @@ export function beginnerTip(
   if (!legal.mustAct || view.turn.active !== seat) return null;
 
   const crosses = legal.blockedVertices.length
-    ? ' Crossed-out corners are too close to another settlement: they must be two roads apart.'
+    ? ' Crossed-out corners are right next to a settlement, so nobody may build there.'
     : '';
   if (ph.kind === 'setup')
     return ph.step === 'settlement'

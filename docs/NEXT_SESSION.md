@@ -2,6 +2,12 @@
 
 **Priority order lives in docs/RELEASE_PLAN.md section 0 (and 0b for owner ideas).**
 
+**Latest (2026-12-05, D263-D264):** security check done and live (docs/audit/ write-up pending: see D263 for the list);
+rules check against the official FAQ done (D264, test/unit/rulesFaq.test.ts). Owner to decide: the 5-6 player
+special building phase (official rule, left out in D97) and rewriting the commit author email before the repo goes
+public. Owner to retest: Discord sign-in inside Discord (proxy detection changed in D263). e2e: one test fails
+per full run on a busy PC (friends, firstGame); each passes alone.
+
 **In progress: the move to Cloudflare (D245-D248).** Live at https://webtan.webtan-game.workers.dev with the home
 data imported (CLOUDFLARE_MOVE.md steps 1-9 done). The owner has made the four Discord portal changes; their first
 tries failed with "Couldn't reach Discord" (D248: Cloudflare refuses `fetch` called as a method; fixed and live).
