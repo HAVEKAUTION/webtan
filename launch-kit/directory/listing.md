@@ -64,8 +64,9 @@ Developer Portal > your app > App Directory (Discovery Settings):
 - **Support Server:** the Webtan Discord server. It must be a Community server first: in Discord, Webtan server >
   Server Settings > Enable Community (DISCORD_SERVER.md section 9). Pick #rules for rules and #announcements for
   updates when it asks.
-- **Media:** launch-kit/directory/cover-1920x1080.jpg first, then launch-kit/screenshots/computer-1 to 4 and
-  phone-2-board.jpg.
+- **Media:** the field takes https links only, so the pictures are served from the site (apps/web/public/media/):
+  https://webtan.webtan-game.workers.dev/media/cover.jpg, then /media/computer-1-menu.jpg, computer-2-board.jpg,
+  computer-3-trade.jpg, computer-4-game-over.jpg and phone-2-board.jpg (same address start).
 - **Links:** Website, Terms of service, Privacy policy, and the Discord server invite (above).
 - **Expanded Description:** the long description above, as is (it is markdown).
 - **Tags:** the closest of the portal's choices to: Board game, Strategy, Multiplayer, Casual, Family.
