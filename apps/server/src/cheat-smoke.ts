@@ -192,8 +192,10 @@ if (firstGame) {
     },
   });
   bad.send({ t: 'action', action: { type: 'bankTrade', player: 1, give: 'ore', get: 'ore' } });
-  await wait(500);
-  const errors = bad.msgs.filter((m) => m.t === 'error').length - before;
+  // replies take a round trip; over the internet to a hosted server that can be well over half a second
+  const refusals = () => bad.msgs.filter((m) => m.t === 'error').length - before;
+  for (let waited = 0; refusals() < 5 && waited < 4000; waited += 100) await wait(100);
+  const errors = refusals();
   check('every out-of-turn or impossible action is refused', errors >= 4, `${errors} refusals`);
   const games = bad.msgs.filter((m): m is Extract<ServerMessage, { t: 'game' }> => m.t === 'game');
   const latest = games[games.length - 1]!;
