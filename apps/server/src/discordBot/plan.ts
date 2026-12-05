@@ -92,14 +92,17 @@ export interface CategoryPlan {
   channels: ChannelPlan[];
 }
 
+/**
+ * Kept minimal (owner 2026-12-05: playing and bug reporting only; an overcrowded server is something "no one likes";
+ * D260). Ten channels a member sees: how to start, news, a chat and two voice tables, bug reports and help.
+ */
 export const CATEGORIES: CategoryPlan[] = [
   {
     name: 'START HERE',
     readOnly: true,
     channels: [
-      { key: 'welcome', name: 'welcome', kind: 'text', topic: 'What Webtan is and how to start.' },
+      { key: 'welcome', name: 'welcome', kind: 'text', topic: 'What Webtan is and how to play.' },
       { key: 'rules', name: 'rules', kind: 'text', topic: 'Please read before posting.', adopt: 'rules' },
-      { key: 'howToPlay', name: 'how-to-play', kind: 'text', topic: 'Discord, browser and phone.' },
       { key: 'faq', name: 'faq', kind: 'text', topic: 'Sign-in, saves, blank boards, ranked.' },
     ],
   },
@@ -107,7 +110,12 @@ export const CATEGORIES: CategoryPlan[] = [
     name: 'NEWS',
     readOnly: true,
     channels: [
-      { key: 'announcements', name: 'announcements', kind: 'announce', topic: 'Releases and big news.' },
+      {
+        key: 'announcements',
+        name: 'announcements',
+        kind: 'announce',
+        topic: 'Releases and the weekly cup.',
+      },
       { key: 'patchNotes', name: 'patch-notes', kind: 'text', topic: 'What changed in each update.' },
       {
         key: 'knownIssues',
@@ -115,29 +123,18 @@ export const CATEGORIES: CategoryPlan[] = [
         kind: 'text',
         topic: 'What is broken and what we are doing.',
       },
-      { key: 'roadmap', name: 'roadmap', kind: 'text', topic: 'What comes next.' },
     ],
   },
   {
     name: 'PLAY',
     channels: [
-      {
-        key: 'lfg',
-        name: 'looking-for-game',
-        kind: 'text',
-        slow: 30,
-        topic: 'Post your table code: "Table ABCDE, 2 seats, casual".',
-      },
       { key: 'general', name: 'general', kind: 'text', topic: 'Chat about the game.' },
-      { key: 'clips', name: 'clips-and-screenshots', kind: 'media', topic: 'Great games and funny moments.' },
       { key: 'table1', name: 'Table 1', kind: 'voice' },
       { key: 'table2', name: 'Table 2', kind: 'voice' },
-      { key: 'table3', name: 'Table 3', kind: 'voice' },
-      { key: 'rankedLounge', name: 'Ranked lounge', kind: 'voice' },
     ],
   },
   {
-    name: 'FEEDBACK',
+    name: 'BUGS AND HELP',
     channels: [
       {
         key: 'bugReports',
@@ -161,15 +158,6 @@ export const CATEGORIES: CategoryPlan[] = [
           'from the game',
         ],
       },
-      {
-        key: 'ideas',
-        name: 'ideas',
-        kind: 'forum',
-        reaction: '👍',
-        topic: 'One post per idea. Vote with a thumbs-up on the ones you like.',
-        tags: ['under review', 'planned', 'done', 'not planned'],
-      },
-      { key: 'feedback', name: 'feedback', kind: 'text', topic: 'Opinions that are not bugs or ideas.' },
       {
         key: 'help',
         name: 'help',
@@ -196,6 +184,22 @@ export const CATEGORIES: CategoryPlan[] = [
     ],
   },
 ];
+
+/**
+ * Channels and categories earlier plans made and the minimal server dropped (D260). `pnpm discord-setup` deletes
+ * them, but only the ones it made itself (found by the id it saved, or by this exact name and kind).
+ */
+export const RETIRED_CHANNELS: { key: string; name: string; kind: ChannelKind }[] = [
+  { key: 'howToPlay', name: 'how-to-play', kind: 'text' },
+  { key: 'roadmap', name: 'roadmap', kind: 'text' },
+  { key: 'lfg', name: 'looking-for-game', kind: 'text' },
+  { key: 'clips', name: 'clips-and-screenshots', kind: 'media' },
+  { key: 'table3', name: 'Table 3', kind: 'voice' },
+  { key: 'rankedLounge', name: 'Ranked lounge', kind: 'voice' },
+  { key: 'ideas', name: 'ideas', kind: 'forum' },
+  { key: 'feedback', name: 'feedback', kind: 'text' },
+];
+export const RETIRED_CATEGORIES = ['FEEDBACK'];
 
 /** AutoMod (section 7): Discord's own lists, spam, mention spam and scam phrases; alerts to #mod-log. */
 export const AUTOMOD = [

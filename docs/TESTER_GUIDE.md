@@ -1,6 +1,6 @@
 # Webtan closed beta: tester guide
 
-*(For testers. The server's #how-to-play and #beta-info posts (apps/server/src/discordBot/posts.ts) carry the short
+*(For testers. The server's #welcome and #beta-info posts (apps/server/src/discordBot/posts.ts) carry the short
 version. Server invite: https://discord.gg/PT4KTwfZhQ)*
 
 Thanks for helping test **Webtan**, a friendly island game of settling, trading and building. It's free, it runs in
@@ -11,7 +11,7 @@ broken or confusing before anyone else sees it.
 
 - **In Discord:** in a voice channel, open Activities and pick Webtan. Everyone in the channel can join the same
   table with "Play with this channel".
-- **In a browser:** open https://webtan.tail1d0aed.ts.net (also in #how-to-play). On iPhone you can add it to your home screen (Share, Add to
+- **In a browser:** open https://webtan.webtan-game.workers.dev (also in #welcome). On iPhone you can add it to your home screen (Share, Add to
   Home Screen) and it opens like an app.
 - **New to it?** The main menu offers a guided first game against two bots. It teaches everything as you
   play, and earns you the First chart calling card.

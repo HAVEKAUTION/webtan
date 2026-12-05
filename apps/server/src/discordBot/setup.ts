@@ -3,7 +3,16 @@
  * (by the id it was given last time, else by name) and brought in line; nothing else is touched. Roles and channels
  * here; emoji, stickers, AutoMod, onboarding and the posts in setupExtras.ts.
  */
-import { CATEGORIES, GUILD_SETTINGS, ROLES, type CategoryPlan, type ChannelPlan, type RoleKey } from './plan';
+import {
+  CATEGORIES,
+  GUILD_SETTINGS,
+  RETIRED_CATEGORIES,
+  RETIRED_CHANNELS,
+  ROLES,
+  type CategoryPlan,
+  type ChannelPlan,
+  type RoleKey,
+} from './plan';
 import { P, type Rest } from './rest';
 import { setupExtras } from './setupExtras';
 
@@ -205,6 +214,32 @@ export async function setupServer(d: SetupDeps): Promise<ServerIds> {
       }
       ids.channels[ch.key] = c.id;
     }
+  }
+
+  // ---------- channels the minimal server dropped (D260): only ones this tool made (saved id, or exact name and kind)
+  const gone = async (id: string, label: string) => {
+    try {
+      await rest.send('DELETE', `/channels/${id}`);
+      log(`  ${label}: removed`);
+    } catch (e) {
+      log(
+        `  ${label}: could not remove (${(e as Error).message.slice(0, 80)}); delete it by hand if you like`,
+      );
+    }
+  };
+  for (const r of RETIRED_CHANNELS) {
+    const c =
+      find(r.key, r.name, TYPE[r.kind]) ?? (r.kind === 'media' ? find(r.key, r.name, TYPE.text) : undefined);
+    if (c) await gone(c.id, `${r.kind === 'voice' ? '' : '#'}${r.name}`);
+  }
+  for (const name of RETIRED_CATEGORIES) {
+    const c = find(`cat:${name}`, name, TYPE.category);
+    if (!c) continue;
+    const left = (await rest.get<Channel[]>(`/guilds/${guild.id}/channels`)).filter(
+      (x) => x.parent_id === c.id,
+    );
+    if (left.length === 0) await gone(c.id, `category ${name}`);
+    else log(`  category ${name}: kept, it still holds channels you made yourself`);
   }
 
   // ---------- server settings and pictures (pictures only where none is set, so the owner's own choice stays)

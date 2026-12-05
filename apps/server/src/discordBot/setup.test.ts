@@ -70,20 +70,29 @@ describe('Discord server setup (DISCORD_SERVER.md, D237)', () => {
     expect(second.posts).toEqual(first.posts);
   });
 
-  it('a server that refuses gallery channels gets a text channel instead, also on later runs', async () => {
+  it('the minimal server (D260): channels earlier plans made are removed, ones the owner made are kept', async () => {
     const fake = new FakeDiscord();
-    const make = fake.send.bind(fake);
-    fake.send = ((method: string, path: string, body?: unknown, files?: never) =>
-      method === 'POST' && (body as { type?: number })?.type === 16
-        ? Promise.reject(new Error('400 Cannot execute action on this channel type'))
-        : make(method as never, path, body, files)) as typeof fake.send;
-    const ids = await run(fake);
-    const clips = fake.channels.find((c) => c.id === ids.channels.clips)!;
-    expect(clips).toMatchObject({ name: 'clips-and-screenshots', type: 0 });
-    expect(ids.channels.general).toBeTruthy(); // the rest carried on
-    const count = fake.channels.length;
-    await run(fake); // even without the saved ids, it finds the text channel rather than making another
-    expect(fake.channels.length).toBe(count);
+    fake.channels.push(
+      { id: 'c-cat-fb', name: 'FEEDBACK', type: 4, parent_id: null },
+      { id: 'c-lfg', name: 'looking-for-game', type: 0, parent_id: null },
+      { id: 'c-ideas', name: 'ideas', type: 15, parent_id: 'c-cat-fb' },
+      { id: 'c-clips', name: 'clips-and-screenshots', type: 0, parent_id: null },
+      { id: 'c-t3', name: 'Table 3', type: 2, parent_id: null },
+      { id: 'c-memes', name: 'memes', type: 0, parent_id: null },
+    );
+    const log: string[] = [];
+    const ids = await run(fake, null, log);
+    const names = fake.channels.map((c) => c.name);
+    for (const n of ['looking-for-game', 'ideas', 'clips-and-screenshots', 'Table 3', 'FEEDBACK'])
+      expect(names).not.toContain(n);
+    expect(names).toContain('memes');
+    expect(names).toContain('bug-reports');
+    expect(ids.channels.lfg).toBeUndefined();
+    expect(log.some((l) => l.includes('#looking-for-game: removed'))).toBe(true);
+    // the next run has nothing left to remove
+    const again: string[] = [];
+    await run(fake, ids, again);
+    expect(again.some((l) => l.includes('removed'))).toBe(false);
   });
 
   it('server settings Discord refuses are named and skipped, the rest still happens', async () => {

@@ -18,12 +18,14 @@ export interface PostPlan {
 const welcome = `# Welcome to Webtan!
 
 Webtan is a free island game for 2 to 6 players: roll, gather, trade and build, and be the first to 10 points.
-Play it right here as an Activity in any voice channel, or in your browser at ${SITE}
 
-**Play:** join <#table1>, press the Activities (rocket) button and pick Webtan. Looking for players? Post your table code in <#lfg>.
-**Found a bug?** Use Report a bug in the game (it sends us the game's record), or post in <#bugReports>.
-**Got an idea?** Post it in <#ideas> and vote with a thumbs-up on the ones you like.
-**Stuck?** <#howToPlay>, <#faq>, then <#help>.
+**Play in Discord:** join <#table1> or <#table2>, press the Activities (rocket) button and pick Webtan. Everyone in the channel sits at the same table.
+**Play in a browser:** ${SITE}. On iPhone, Share > Add to Home Screen and it opens like an app.
+**New to it?** The main menu offers a guided first game against two bots.
+**Found a bug?** Use Report a bug in the game (it sends us the game's record), \`/bug\` here, or post in <#bugReports>.
+**Stuck?** <#faq>, then <#help>.
+
+**Slash commands:** \`/bug\` report a bug, \`/status\` check one, \`/profile\` your Webtan card, \`/link\` join your Discord to a Webtan account made with a passkey.
 
 Please read <#rules> first. Have fun out there.`;
 
@@ -36,27 +38,12 @@ Be good company: it's a game for friends.
 **3. Keep it clean.** No sexual, violent or shocking content. No spam, scams or self-promotion.
 **4. Keep it private.** Don't share anyone's personal details, including your own address or phone number.
 **5. Play fair.** No cheating, no exploiting bugs, no teaming in ranked. Found a cheat or a security problem? Message a Team member privately instead of posting it. It earns Bug Hunter.
-**6. Right place, right post.** Bugs in <#bugReports>, ideas in <#ideas>, help in <#help>.
+**6. Right place, right post.** Bugs in <#bugReports>, help in <#help>, everything else in <#general>.
 **7. English in public channels** so the team can moderate.
 **8. The Team's call is final.** Breaking the rules means a warning, then a timeout, then a ban. Serious breaches (threats, sexual content involving minors, doxxing) mean an immediate ban and a report to Discord.
 
 Something wrong? Use Discord's Report button, or message a Team member.
 The game's own Fair play, Terms and Privacy: ${SITE}/fair-play, ${SITE}/terms, ${SITE}/privacy`;
-
-const howToPlay = `# How to play
-
-**In Discord:** join a voice channel (<#table1>, <#table2>, <#table3>), press the Activities (rocket) button and pick Webtan. Everyone in the channel sits at the same table with "Play with this channel".
-**In a browser:** ${SITE}. On iPhone, Share > Add to Home Screen and it opens like an app.
-**New to it?** The main menu offers a guided first game against two bots. It teaches everything as you play.
-
-**Things to try**
-1. A guided first game, then a solo game against bots.
-2. A game with friends: Multiplayer > Casual > Create a table, and share the code in <#lfg>.
-3. Quick chat and emotes: the bubble on your own banner. Build your emote deck in Profile > Emotes.
-4. Ranked, once you have signed in and finished three games: Multiplayer > Ranked.
-5. The weekly Cup, the map shelf and the map workshop.
-
-**Your slash commands here:** \`/bug\` to report a bug, \`/status\` to check one, \`/profile\` for your Webtan card, \`/link\` to join your Discord to a Webtan account made with a passkey (get the code in Profile > Account).`;
 
 const faq = `# FAQ
 
@@ -73,15 +60,6 @@ const knownIssues = `# Known issues
 
 Nothing listed yet. Found something? <#bugReports>`;
 
-const roadmap = `# What's next
-
-1. **The closed beta:** find what's broken or confusing, fix it fast.
-2. **Music:** new tracks for each kind of island, and a music player with tracks to unlock.
-3. **Public release:** Webtan verified by Discord, so anyone can start it in a voice channel.
-4. **After release:** seasons, a campaign, new islands and the map workshop opened up.
-
-Ideas move here from <#ideas> when we plan them.`;
-
 const betaInfo = `# Beta: what to test
 
 Play on whatever you normally use, and on a phone if you can: phones are where most layout problems hide.
@@ -93,10 +71,8 @@ You'll get a message from this bot when a bug you reported is fixed.
 export const POSTS: PostPlan[] = [
   { key: 'welcome', channel: 'welcome', content: welcome, image: 'discord/server-banner-960x540.jpg' },
   { key: 'rules', channel: 'rules', content: rules },
-  { key: 'howToPlay', channel: 'howToPlay', content: howToPlay },
   { key: 'faq', channel: 'faq', content: faq },
   { key: 'knownIssues', channel: 'knownIssues', content: knownIssues, pin: true },
-  { key: 'roadmap', channel: 'roadmap', content: roadmap },
   { key: 'betaInfo', channel: 'betaInfo', content: betaInfo, pin: true },
 ];
 

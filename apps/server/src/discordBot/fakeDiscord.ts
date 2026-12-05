@@ -121,6 +121,10 @@ export class FakeDiscord implements Rest {
         }));
       return patch(this.channels, m[1]!);
     }
+    if (method === 'DELETE' && (m = /^\/channels\/([\w-]+)$/.exec(path))) {
+      this.channels = this.channels.filter((c) => c.id !== m![1]);
+      return Promise.resolve(null as T);
+    }
     if (method === 'PATCH' && path === `/guilds/${g}`)
       return (Object.assign(this.guild, b), Promise.resolve(this.guild as T));
     if (method === 'POST' && path === `/guilds/${g}/emojis`) return make(this.emojis);

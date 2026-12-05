@@ -33,7 +33,7 @@ Discord verification. Updates go out with `pnpm cloud-move deploy`; give Cloudfl
 Owner confirmed: launching in a voice channel goes to the menu ("very nice! this is what I was wanting!").
 
 **Owner ideas, 2026-12-05 (not started; do after the move):**
-1. **Keep the Discord server minimal**: playing and bug reporting only. Remove the looking-for-game side (channels,
+1. (done D260, owner runs `pnpm discord-setup` to apply) **Keep the Discord server minimal**: playing and bug reporting only. Remove the looking-for-game side (channels,
    pings). If there are server events at all, the only one is the weekly cup that is running. Owner: an overcrowded
    server is something "no one likes". Touches discordBot/plan.ts (channels and roles) and `pnpm discord-setup`.
 2. (done D259) **Pieces left**: show how many roads, settlements and cities a player still has (RULES: 15 / 5 / 4), so nobody

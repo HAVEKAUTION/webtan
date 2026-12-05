@@ -27,7 +27,7 @@ Owner creates it (free). Suggested channels:
 |---|---|---|
 | #welcome, #rules | everyone | what Webtan is, how to play (link the site and the Discord activity), fair-play rules |
 | #announcements | everyone (only owner posts) | updates, patch notes ("what's new / what to look for") |
-| #general, #looking-for-game | everyone | chat, finding players for a table (share table codes) |
+| #general | everyone | chat about the game (the server is kept minimal, D260) |
 | #suggestions | everyone | ideas |
 | #beta-info | Beta tester role | what to test this week, known issues |
 | #bug-reports | Beta tester role (public after launch) | the in-game bug report posts here automatically (section 4) |

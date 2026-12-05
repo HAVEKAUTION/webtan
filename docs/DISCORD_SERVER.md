@@ -4,7 +4,7 @@
 dev type server, where people can go to report bugs or whatever they may need to do, play in the server or such";
 "whatever follows current Australian and Discord rules".)*
 
-This is the one place for the server: what it's for, every channel and role, how people join, how bugs and ideas
+This is the one place for the server: what it's for, every channel and role, how people join, how bugs
 flow, how we moderate, which rules apply (Australia and Discord), and a step-by-step build checklist. Everything
 here is free. BETA.md keeps the beta itself (testers, rewards, the bug pipeline); this file is the server.
 
@@ -12,78 +12,70 @@ here is free. BETA.md keeps the beta itself (testers, rewards, the bug pipeline)
 
 ## 1. What the server is for
 
-A small game studio's home, not a chat room with a game attached. A visitor should be able to do any of these
-within a minute of joining:
+**Kept minimal (owner 2026-12-05, D260):** playing and bug reporting, nothing else. An overcrowded server is
+something "no one likes". No looking-for-game channel or pings, no ideas or feedback channels, no clips. The only
+event, if any, is the weekly cup that is running (announced in #announcements).
 
-1. **Play** – launch Webtan in a voice channel, or find people for a table.
-2. **Report a bug** – with a clear form, see that it was received, and later that it was fixed.
-3. **Suggest an idea** – and see what others asked for and what we decided.
-4. **Know what's going on** – patch notes, known issues, what's coming.
-5. **Get help** – how to play, account and sign-in problems.
+A visitor should be able to do any of these within a minute of joining:
 
-Principles (from Discord's own community guidance: keep the channel list lean, rules up front, verify members):
+1. **Play**: launch Webtan in a voice channel, or open the browser link.
+2. **Report a bug**: with a clear form, see that it was received, and later that it was fixed.
+3. **Get help**: account, sign-in and loading problems.
+4. **Know what's going on**: patch notes and known issues.
 
-- **Few channels, clearly named.** A new member sees about 12 channels, not 40. Add channels only when one gets busy.
-- **One place per job.** Bugs only in the bug forum, ideas only in the ideas forum, so nothing gets lost.
-- **Everything we decide is written down** where players can see it (known issues, roadmap, patch notes).
-- **Safe by default:** set phrases in the game, AutoMod on in the server, clear rules, quick moderation.
+Principles: ten channels a member sees, one place per job, rules up front, AutoMod on. Add a channel only when
+players clearly need one.
 
 ---
 
 ## 2. Channels
 
-Categories are in **bold caps**; "locked" = only that role sees it. Forum channels are Discord's built-in "forum" type:
-each post is its own thread with tags, which is exactly what bugs and ideas need.
+Categories are in **bold caps**; "locked" = only that role sees it. Forums are Discord's "forum" type: each post is
+its own thread with tags. `pnpm discord-setup` builds exactly this (apps/server/src/discordBot/plan.ts) and removes
+channels earlier plans made (RETIRED_CHANNELS: how-to-play, roadmap, looking-for-game, clips-and-screenshots,
+Table 3, Ranked lounge, ideas, feedback, and the FEEDBACK category once empty). It only removes channels it made
+itself; ones the owner adds by hand stay.
 
-### START HERE
-| Channel | Type | Who posts | Purpose |
-|---|---|---|---|
-| #welcome | text, read-only | owner | What Webtan is (two lines), a picture, the three buttons in words: Play, Report a bug, Suggest. Links to the site. |
-| #rules | text, read-only | owner | The server rules (section 6) and a link to the in-game Fair play, Terms and Privacy. Discord's onboarding asks new members to agree. |
-| #how-to-play | text, read-only | owner | The tester guide (docs/TESTER_GUIDE.md) in short: launching the Activity, the browser link, iPhone home screen, guided first game. |
-| #faq | text, read-only | owner | Sign-in (passkeys, Discord sign-in), "my save is gone", "the board is blank" (WebGL), how ranked works. Grows from repeated questions. |
+### START HERE (read-only)
+| Channel | Purpose |
+|---|---|
+| #welcome | What Webtan is, how to play in Discord and in a browser, how to report a bug, the slash commands. |
+| #rules | The server rules (section 6). Discord's onboarding asks new members to agree. |
+| #faq | Sign-in, "my save is gone", "the board is blank", ranked. Grows from repeated questions. |
 
-### NEWS
-| Channel | Type | Who posts | Purpose |
-| --- | --- | --- | --- |
-| #announcements | announcement, read-only | owner | Releases and big news. Members can "Follow" it into their own servers. |
-| #patch-notes | text, read-only | owner (later the bot) | The same notes as Settings > News, one post per release. |
-| #known-issues | text, read-only | owner | One pinned message, kept current: what's broken and whether it's being fixed. In-game Settings > Help links here. |
-| #roadmap | text, read-only | owner | What's next, in plain words (from RELEASE_PLAN), updated monthly. |
+### NEWS (read-only)
+| Channel | Purpose |
+|---|---|
+| #announcements | Releases and the weekly cup. |
+| #patch-notes | The bot posts each release's notes (same as Settings > News). |
+| #known-issues | One pinned message: what's broken and whether it's being fixed. |
 
 ### PLAY
-| Channel | Type | Who posts | Purpose |
-| --- | --- | --- | --- |
-| #looking-for-game | text | everyone | "Table ABCDE, 2 seats, casual". Slow mode 30 s. |
-| #general | text | everyone | Chat about the game. |
-| #clips-and-screenshots | media | everyone | Great games, funny moments. Doubles as marketing. |
-| Table 1, Table 2, Table 3 | voice | everyone | Start the Webtan Activity here (Activities button). Three is plenty to start; add more when they're full. |
-| Ranked lounge | voice | everyone | For ranked players to hang out between games. |
+| Channel | Purpose |
+|---|---|
+| #general | Chat about the game (and anything that isn't a bug). |
+| Table 1, Table 2 | Voice: start the Webtan Activity here. Add a third only if both are often full. |
 
-### FEEDBACK
-| Channel | Type | Who posts | Purpose |
-| --- | --- | --- | --- |
-| #bug-reports | **forum** | everyone (after beta); testers only during beta | One post per bug. The in-game report also arrives here by webhook. Template and tags in section 4. |
-| #ideas | **forum** | everyone | One post per idea; people react with a thumbs-up to vote. Tags: *under review*, *planned*, *done*, *not planned*. |
-| #feedback | text | everyone | Opinions that aren't bugs or ideas ("trading felt slow"). |
-| #help | **forum** | everyone | Account, sign-in, "it won't load". Mark the post *solved*. |
+### BUGS AND HELP
+| Channel | Purpose |
+|---|---|
+| #bug-reports | **Forum**, one post per bug; testers only during the beta. In-game reports arrive here. Section 4. |
+| #help | **Forum**: accounts, sign-in, "it won't load". Marked *solved* when answered. |
 
 ### BETA (locked: Beta tester role; archived after release)
-| Channel | Type | Who posts | Purpose |
-| --- | --- | --- | --- |
-| #beta-info | text, read-only | owner | What to test this week, the build to look at. |
-| #beta-chat | text | testers | Testers talking. |
+| Channel | Purpose |
+|---|---|
+| #beta-info | What to test this week (read-only). |
+| #beta-chat | Testers talking. |
 
 ### STUDIO (locked: Team role only)
-| Channel | Type | Who posts | Purpose |
-| --- | --- | --- | --- |
-| #team | text | team | Planning, decisions. |
-| #mod-log | text | bots | Discord's AutoMod alerts and the audit trail. |
-| #webhook-test | text | team | For testing the bug webhook before pointing it at #bug-reports. |
+| Channel | Purpose |
+|---|---|
+| #team | Planning, decisions. |
+| #mod-log | AutoMod alerts and Discord's updates. |
 
-The **Rules screening / onboarding** (Server Settings > Onboarding) shows #welcome, #rules and #how-to-play first,
-asks one question ("What brings you here?" Play / Test the beta / Just looking) that hands out the matching role,
-and asks members to agree to the rules.
+**Onboarding** shows #welcome, #rules and #faq first, asks "What brings you here?" (Play / Test the beta / Just
+looking) and hands out the matching role.
 
 ---
 
@@ -105,7 +97,7 @@ Moderator can't change roles above their own.
 
 ---
 
-## 4. Bugs, ideas and help: how they flow
+## 4. Bugs and help: how they flow
 
 ### Bug reports (#bug-reports forum)
 
@@ -131,10 +123,6 @@ Screenshot:
 **Security problems and cheats** are not posted publicly: #rules says to message a Team member directly. They
 count for Bug Hunter too.
 
-### Ideas (#ideas forum)
-Members post; others vote with a thumbs-up. Once a month the team reads the top ones and tags them `planned`,
-`not planned` (with one line why) or `under review`. Planned ones appear in #roadmap.
-
 ### Help (#help forum)
 Questions about accounts, sign-in or loading. The Team answers and marks `solved`. Repeated questions go into #faq.
 
@@ -147,15 +135,14 @@ Questions about accounts, sign-in or loading. The Team answers and marks `solved
 
 ## 5. Playing in the server
 
-- **Activities in voice channels.** Anyone in Table 1-3 presses the Activities (rocket) button and picks Webtan;
+- **Activities in voice channels.** Anyone in Table 1 or 2 presses the Activities (rocket) button and picks Webtan;
   everyone in that channel joins the same table with "Play with this channel".
 - While the app is unverified, only the developer and **App Testers** can launch it (Discord Developer Portal >
   your app > App Testers). For the closed beta, add each tester there. Before public release the app must be
   **verified** by Discord (section 8); then anyone in the server can launch it, and it can be listed for Discovery
   (listing is never guaranteed).
-- **Browser players** use the site link from #how-to-play and share a table code in #looking-for-game.
-- **Events** (Discord's Events feature, free): a weekly "Friday night tables" in Table 1, a monthly tournament
-  later. Announce in #announcements.
+- **Browser players** use the site link from #welcome; friends share a table code however they like.
+- **Events:** only the weekly cup that is running, announced in #announcements (D260). No other events.
 
 ---
 
@@ -170,7 +157,7 @@ Questions about accounts, sign-in or loading. The Team answers and marks `solved
 > 4. **Keep it private.** Don't share anyone's personal details, including your own address or phone number.
 > 5. **Play fair.** No cheating, no exploiting bugs, no teaming in ranked. Found a cheat or a security problem?
 >    Message a Team member privately instead of posting it. It earns Bug Hunter.
-> 6. **Right place, right post.** Bugs in #bug-reports, ideas in #ideas, help in #help.
+> 6. **Right place, right post.** Bugs in #bug-reports, help in #help, everything else in #general.
 > 7. **English in public channels** so the team can moderate (change if the community grows elsewhere).
 > 8. **The Team's call is final.** Breaking the rules means a warning, then a timeout, then a ban. Serious
 >    breaches (threats, sexual content involving minors, doxxing) mean an immediate ban and a report to Discord.
@@ -190,7 +177,7 @@ Questions about accounts, sign-in or loading. The Team answers and marks `solved
   slurs, sexual content, severe profanity); a custom list for scam phrases ("free nitro", "steam gift"); alerts to
   #mod-log. (Owner and Administrator are exempt, as are bots and webhooks.)
 - **Require two-factor for moderation** (Server Settings > Safety Setup).
-- **Slow mode** 30 s in #looking-for-game; 5 s in #general if it gets busy.
+- **Slow mode** 5 s in #general if it gets busy.
 
 **Ladder:** a friendly reminder → a warning (written, logged in #mod-log) → a timeout (1 hour, then 1 day) → a
 ban. Skip straight to a ban for rule 8's serious breaches, and use Discord's Report button so Discord's Trust &
@@ -248,18 +235,17 @@ and run the command again: it updates what exists and makes what's missing, neve
    - Server Settings > Safety Setup > **Require 2FA for moderator actions**;
    - Server Settings > Onboarding: check it, press Enable if it isn't on;
    - Developer Portal > **App Testers**: add each beta tester.
-   - Onboarding's **Server Guide** (the bot can't fill it; suggested text): welcome sign "Welcome to Webtan! Find
-     a table, report bugs, and show off your best games."; to-dos: *Read the rules* (#rules), *Say hi* (#general),
-     *Find players* (#looking-for-game), *Play now* (Table 1, then Activities); resource pages: #how-to-play,
-     #faq, #known-issues. Safety Setup > **Rules screening** (members accept the rules before they can talk):
+   - Onboarding's **Server Guide** (the bot can't fill it; suggested text): welcome sign "Welcome to Webtan! Play
+     in a voice channel, report bugs here."; to-dos: *Read the rules* (#rules), *Play now* (Table 1, then
+     Activities), *Report a bug* (#bug-reports); resource pages: #welcome, #faq, #known-issues. Safety Setup > **Rules screening** (members accept the rules before they can talk):
      paste the eight rule headings from section 6.
 4. Tell Claude the invite link so the game can show it, and post the first #announcements (launch-kit/promo).
 
 Not automated on purpose: the bug webhook is no longer needed once the bot runs (it posts each report itself);
 `BUG_WEBHOOK_URL` still works as a fallback while the server isn't set up.
 
-**After launch, monthly:** update #roadmap and #known-issues (edit posts.ts and run `pnpm discord-setup`, or edit
-in Discord), tag ideas, thank Bug Hunters, prune dead channels.
+**After launch, monthly:** update #known-issues (edit posts.ts and run `pnpm discord-setup`, or edit
+in Discord), thank Bug Hunters, keep the channel list short.
 
 ---
 

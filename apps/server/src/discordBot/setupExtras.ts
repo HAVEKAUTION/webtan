@@ -121,16 +121,12 @@ export async function setupExtras(d: SetupDeps, guildId: string, ids: ServerIds)
       default_channel_ids: [
         c.welcome,
         c.rules,
-        c.howToPlay,
         c.faq,
         c.announcements,
         c.patchNotes,
         c.knownIssues,
-        c.lfg,
         c.general,
-        c.clips,
-        c.ideas,
-        c.feedback,
+        c.bugReports,
         c.help,
       ].filter(Boolean),
       prompts: [
@@ -142,7 +138,7 @@ export async function setupExtras(d: SetupDeps, guildId: string, ids: ServerIds)
           required: true,
           in_onboarding: true,
           options: [
-            option(0, 'Play', 'Find tables and chat about the game', [r.player], [c.lfg]),
+            option(0, 'Play', 'Play in a voice channel and chat about the game', [r.player], [c.general]),
             option(
               1,
               'Test the beta',
