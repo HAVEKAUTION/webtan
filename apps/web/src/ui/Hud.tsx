@@ -508,20 +508,32 @@ export function luckSentence(rolls: number[], total: number): string {
 
 // ---------------------------------------------------------------- costs card
 
-const COST_ROWS: { name: string; icon: ReactElement; cost: Partial<ResourceCounts>; vp: string }[] = [
-  { name: 'Road', icon: <RoadIcon size={22} />, cost: { lumber: 1, brick: 1 }, vp: '' },
+const COST_ROWS: {
+  name: string;
+  icon: ReactElement;
+  cost: Partial<ResourceCounts>;
+  vp: string;
+  piece?: 'roads' | 'settlements' | 'cities';
+}[] = [
+  { name: 'Road', piece: 'roads', icon: <RoadIcon size={22} />, cost: { lumber: 1, brick: 1 }, vp: '' },
   {
     name: 'Settlement',
+    piece: 'settlements',
     icon: <SettlementIcon size={22} />,
     cost: { lumber: 1, brick: 1, wool: 1, grain: 1 },
     vp: '1',
   },
-  { name: 'City', icon: <CityIcon size={22} />, cost: { grain: 2, ore: 3 }, vp: '2' },
+  { name: 'City', piece: 'cities', icon: <CityIcon size={22} />, cost: { grain: 2, ore: 3 }, vp: '2' },
   { name: 'Development', icon: <ScrollIcon size={22} />, cost: { wool: 1, grain: 1, ore: 1 }, vp: '?' },
 ];
 
 /** Shown and hidden from the toolbar's Building costs button (prefs `costs`); tap the card itself to hide it. */
-export function CostsCard() {
+export function CostsCard({
+  supply,
+}: {
+  /** your pieces left, shown beside each piece (D259) */
+  supply?: { roads: number; settlements: number; cities: number } | undefined;
+}) {
   const on = useSyncExternalStore(costs.subscribe, () => costs.on);
   if (!on) return null;
   return (
@@ -530,7 +542,14 @@ export function CostsCard() {
       {COST_ROWS.map((row) => (
         <div key={row.name} className="cost-row">
           <span className="cost-piece">{row.icon}</span>
-          <span className="cost-name">{row.name}</span>
+          <span className="cost-name">
+            {row.name}
+            {supply && row.piece && (
+              <small className={`cost-left ${supply[row.piece] === 0 ? 'none' : ''}`}>
+                {supply[row.piece]} left
+              </small>
+            )}
+          </span>
           <span className="cost-res">
             {RESOURCES.flatMap((r) =>
               Array.from({ length: row.cost[r] ?? 0 }, (_, k) => (

@@ -661,7 +661,7 @@ export function Game({
 
         {/* One bottom row: costs card | your cards | dice and actions, so they can never collide (owner 2026-12-01). */}
         <div className="bottom-hud">
-          <CostsCard />
+          <CostsCard supply={me?.supply} />
           {me && seat !== null && (
             <HandBar
               rates={myRates(view, seat)}
@@ -944,6 +944,7 @@ function ActionBar({
   const main = legal.phase === 'main' && view.turn.active === seat && !view.tradeOffer;
   const toggle = (b: Exclude<BuildMode, null>) => setBuild(build === b ? null : b);
   const hand = view.players[seat]!.resources ?? emptyCounts();
+  const supply = view.players[seat]!.supply; // pieces left (owner idea, D259)
   const hasCards = totalCards(hand) > 0;
   // quicker turns (D229): repeat your last bank trade in one tap, while you can still pay for it
   const last = lastBank.get(seat);
@@ -1040,7 +1041,8 @@ function ActionBar({
             <ActionButton
               label="Road"
               help="road"
-              title="Build a road"
+              title={`Build a road (${supply.roads} left)`}
+              left={supply.roads}
               on={build === 'road'}
               disabled={legal.roadEdges.length === 0}
               onClick={() => toggle('road')}
@@ -1049,7 +1051,8 @@ function ActionBar({
             <ActionButton
               label="Settlement"
               help="settlement"
-              title="Build a settlement"
+              title={`Build a settlement (${supply.settlements} left)`}
+              left={supply.settlements}
               on={build === 'settlement'}
               disabled={legal.settlementVertices.length === 0}
               onClick={() => toggle('settlement')}
@@ -1058,7 +1061,8 @@ function ActionBar({
             <ActionButton
               label="City"
               help="city"
-              title="Upgrade to a city"
+              title={`Upgrade to a city (${supply.cities} left)`}
+              left={supply.cities}
               on={build === 'city'}
               disabled={legal.cityVertices.length === 0}
               onClick={() => toggle('city')}
@@ -1191,8 +1195,11 @@ function ActionButton({
   disabled,
   on,
   help,
+  left,
 }: {
   help?: string;
+  /** pieces of this kind still in your supply (D259) */
+  left?: number;
   label: string;
   title: string;
   icon: ReactElement;
@@ -1212,6 +1219,11 @@ function ActionButton({
     >
       {icon}
       <span className="act-label">{label}</span>
+      {left !== undefined && (
+        <span className={`pieces-left ${left === 0 ? 'none' : left <= 1 ? 'low' : ''}`} aria-hidden>
+          {left}
+        </span>
+      )}
     </button>
   );
 }

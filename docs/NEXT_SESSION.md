@@ -36,7 +36,7 @@ Owner confirmed: launching in a voice channel goes to the menu ("very nice! this
 1. **Keep the Discord server minimal**: playing and bug reporting only. Remove the looking-for-game side (channels,
    pings). If there are server events at all, the only one is the weekly cup that is running. Owner: an overcrowded
    server is something "no one likes". Touches discordBot/plan.ts (channels and roles) and `pnpm discord-setup`.
-2. **Pieces left**: show how many roads, settlements and cities a player still has (RULES: 15 / 5 / 4), so nobody
+2. (done D259) **Pieces left**: show how many roads, settlements and cities a player still has (RULES: 15 / 5 / 4), so nobody
    saves up for a piece they cannot place. Near the build buttons or the building-costs card; greyed build button
    when none left, with the reason.
 3. **Discord Rich Presence in depth** (Developer Portal > Rich Presence art assets + the SDK's setActivity): what
