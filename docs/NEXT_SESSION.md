@@ -7,6 +7,10 @@ one WebSocket per page (server watch.ts, page online/watch.ts) instead of pollin
 it is down. That was the last Claude item before the public listing. Owner items left (docs/audit/06): uptime
 alert, fresh start, home server on standby, name check, then switch on Discovery.
 
+**D272:** launch and beyond plan: docs/audit/07-launch-and-beyond.md. Next for Claude, before the owner clicks
+Verify (section 2): coming-back counts and first-game funnel, casual Quick play with bot fill, free-plan meter,
+`pnpm cloud-move rollback`, one-click short game. Then the update rhythm in section 5.
+
 **D270:** big files split (pure moves, all tests and browser tests pass); the owner's email
 rewritten out of all commits (GitHub private address, force-pushed; backup bundle in data/). Owner: in GitHub
 Settings > Emails, tick Keep my email addresses private and Block command line pushes that expose my email.

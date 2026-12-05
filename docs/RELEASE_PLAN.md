@@ -14,6 +14,9 @@ table is for our own testing only (D156).
 
 
 
+**Launch and after (2026-12-05): docs/audit/07-launch-and-beyond.md holds the current order** (before Verify,
+updates and seasons, getting noticed, upkeep). The sections below are the history and the long list.
+
 ## 0. Priority order for the closed beta, then release (owner 2026-12-04: "note these with what maintains priority")
 
 The owner's view, which Claude shares: the game is feature-complete enough; **looks and sound** are what stand
