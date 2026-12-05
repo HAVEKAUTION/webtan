@@ -15,7 +15,7 @@ import { ProfileScreen, openProfileTab } from './ui/profile/ProfileScreen';
 
 /** The name sent when joining (a signed-in player's account name wins on the server). */
 const myName = () => loadProfile().name.trim() || 'Player';
-import { discordNetOptions, isDiscord } from './discord/discord';
+import { discordNetOptions, isDiscord, showPresence } from './discord/discord';
 import { beginDiscord } from './discord/DiscordJoin';
 import { Elsewhere } from './ui/Elsewhere';
 import { MapHub } from './workshop/MapHub';
@@ -44,6 +44,21 @@ export default function App() {
     return table ? { kind: 'net', session: new NetSession(savedName(), table) } : { kind: 'menu' };
   });
   useEffect(() => beginDiscord(), []);
+  // your Discord profile line for the screens outside a game (D262); games and lobbies set their own
+  useEffect(() => {
+    if (!isDiscord()) return;
+    const at = (
+      {
+        menu: 'menu',
+        newLocal: 'setup',
+        maps: 'maps',
+        workshop: 'builder',
+        profile: 'profile',
+        theatre: 'replay',
+      } as const
+    )[screen.kind as 'menu'];
+    if (at) showPresence({ at });
+  }, [screen.kind]);
   const toMenu = () => {
     if (screen.kind === 'local' || screen.kind === 'net' || screen.kind === 'theatre') screen.session.close();
     setScreen({ kind: 'menu' });
@@ -156,6 +171,13 @@ function NetScreen({
   // The lobby is shown over a running game only for the game it was opened from.
   const [lobbyFor, setLobbyFor] = useState<number | null>(null);
   const showLobby = lobby !== null && lobbyFor === lobby.gameId;
+  const waiting = !snap || !lobby?.started;
+  const people = lobby?.seats.filter((s) => s.kind === 'human' && s.clientId).length ?? 0;
+  const seatsFor = lobby?.seats.filter((s) => s.kind === 'human').length ?? 0;
+  const mode = lobby?.options.cup ? 'cup' : lobby?.options.ranked ? 'ranked' : 'casual';
+  useEffect(() => {
+    if (isDiscord() && waiting) showPresence({ at: 'lobby', mode, people, seats: seatsFor });
+  }, [waiting, mode, people, seatsFor]);
   if (!snap || !lobby?.started || showLobby) {
     return (
       <>

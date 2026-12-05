@@ -38,7 +38,7 @@ Owner confirmed: launching in a voice channel goes to the menu ("very nice! this
 2. (done D259) **Pieces left**: show how many roads, settlements and cities a player still has (RULES: 15 / 5 / 4), so nobody
    saves up for a piece they cannot place. Near the build buttons or the building-costs card; greyed build button
    when none left, with the reason.
-3. **Discord Rich Presence in depth** (Developer Portal > Rich Presence art assets + the SDK's setActivity): what
+3. (done D262) **Discord Rich Presence in depth** (Developer Portal > Rich Presence art assets + the SDK's setActivity): what
    shows on a player's profile while they play (menu, solo vs bots, online table, ranked, the cup; turn and score;
    party size and a join button). Research Discord's current Activity presence rules first.
 4. **A nicer web address** than webtan.webtan-game.workers.dev. Free options only ($0 rule): rename the worker

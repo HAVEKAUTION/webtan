@@ -7,6 +7,7 @@
  * stays on the server, accounts/discord.ts) and signs the player in to their Webtan account, then the SDK is told
  * who they are. Everyone who launched the Activity together shares an instanceId, which is their table.
  */
+import { activityFor, type Where } from './presence';
 import type { DiscordSDK } from '@discord/embedded-app-sdk';
 
 const params = () => new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
@@ -84,7 +85,8 @@ export async function startDiscord(): Promise<DiscordStart> {
       response_type: 'code',
       state: '',
       prompt: 'none',
-      scope: ['identify'],
+      // rpc.activities.write: the line on your Discord profile while you play (D262); without it Discord ignores it
+      scope: ['identify', 'rpc.activities.write'],
     }),
     120, // the player may be reading the Authorize window
   );
@@ -105,6 +107,7 @@ export async function startDiscord(): Promise<DiscordStart> {
   if (!r.ok || !body.access_token || !body.session) throw new Error(body.error ?? 'Discord sign-in failed.');
   await step('Finishing Discord sign-in', sdk.commands.authenticate({ access_token: body.access_token }));
   sdkRef = sdk;
+  showPresence(wantedPresence);
   // No orientation lock (owner 2026-12-02): our landscape lock made Discord letterbox the game, and any extra
   // request here is one more thing that can go wrong after sign-in. The Discord portal's own default applies.
   signedIn = { name: body.name ?? 'Player', session: body.session, instanceId: sdk.instanceId, sdk };
@@ -142,9 +145,18 @@ export async function openDiscordInvite(): Promise<boolean> {
   }
 }
 
-/** "Playing Webtan: turn 12, 7 points" on the player's Discord profile. Best effort: ignored if refused. */
-export function setPresence(details: string, state?: string) {
-  void sdkRef?.commands
-    .setActivity({ activity: { type: 0, details, ...(state ? { state } : {}) } })
-    .catch(() => {});
+let lastPresence = '';
+let wantedPresence: Where = { at: 'menu' };
+/**
+ * What your Discord profile shows (discord/presence.ts, D262). Only sent when it changed; ignored if refused.
+ * Before sign-in finishes it is remembered and sent then.
+ */
+export function showPresence(where: Where) {
+  wantedPresence = where;
+  if (!sdkRef) return;
+  const activity = activityFor(where);
+  const key = JSON.stringify(activity);
+  if (key === lastPresence) return;
+  lastPresence = key;
+  void sdkRef.commands.setActivity({ activity }).catch(() => (lastPresence = ''));
 }
